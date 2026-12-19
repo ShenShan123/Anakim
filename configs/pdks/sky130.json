@@ -1,0 +1,27 @@
+{
+  "revision": "97d08448b2f813d15d71d3cc183014e9ac7a4f3f",
+  "source": "open_pdks 1.0.471 sky130A, sky130_fd_pr ce7e41ed298100b3974fb47c601ac8eadef50c4e",
+  "license": "Apache-2.0",
+  "nominal_vdd_v": 1.8,
+  "models": {"nmos": "sky130_fd_pr__nfet_01v8", "pmos": "sky130_fd_pr__pfet_01v8"},
+  "prefix": "X",
+  "geometry": "L=0.5 W='{size}*0.001'",
+  "size_unit": "nm",
+  "length_nm": 500,
+  "probe_size": 2000,
+  "corners": {"TT": "tt", "SS": "ss", "FF": "ff"},
+  "reference_files": [
+    ".config/nodeinfo.json",
+    "libs.tech/ngspice/sky130.lib.spice",
+    "libs.tech/ngspice/corners/{corner}.spice",
+    "libs.tech/ngspice/all.spice"
+  ],
+  "files": [
+    "libs.tech/ngspice/parameters/lod.spice",
+    "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__{corner}.pm3.spice",
+    "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__mismatch.corner.spice",
+    "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__{corner}.corner.spice",
+    "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__mismatch.corner.spice",
+    "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__{corner}.pm3.spice"
+  ]
+}

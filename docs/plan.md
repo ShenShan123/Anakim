@@ -1,10 +1,10 @@
-# Anakim project plan v0.10
+# Anakim project plan v0.13
 
 **A large pretrained foundation model for analog circuit performance regression**
 
 Anakim aims to predict continuous quantities such as gain, bandwidth and power from a circuit graph, design parameters, device characteristics and operating conditions. Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), the model will use a few simulated examples to predict new designs with its weights fixed.
 
-The first milestone is a reproducible multi-process dataset. The [pilot configuration](../configs/pilot.json) gives starting values. Sampling, simulation and training strategies can change as evidence accumulates. Record what changed, why and how it affected coverage, accuracy or cost. The budgets below are estimates.
+The first milestone is a reproducible multi-process dataset. The [pilot configuration](../configs/pilot.json) gives starting values. Sampling, simulation and training strategies can change as evidence accumulates. Record what changed, why and how it affected coverage, accuracy or cost. Section 1.7 distinguishes the measured pilot from the expansion estimate.
 
 [Repository layout](../README.md#repository-layout) · [Original discussion](https://chatgpt.com/share/6b25f0fe-2534-83ea-a845-ec5ec1a6ec3d) · [Archived notes](original_plan.md)
 
@@ -22,6 +22,8 @@ The first milestone is a reproducible multi-process dataset. The [pilot configur
 
 ## Part II. Phase 1 — Dataset construction
 
+**Current checkpoint.** The [Phase 1 pilot](../data/releases/phase1-v1/manifest.json) covers all 30 topology–process combinations with HSPICE. It contains the five-transistor OTA and four transient benches. The [data guide](dataset.md) defines the measurements and the limits of the models. Qualification fixtures, device checks, replays and diagnostic variants are separate from the reported design count.
+
 ### 1.1 Validate processes before allocating the simulation budget
 
 | Pool | Candidate process design kits (PDKs) |
@@ -31,13 +33,26 @@ The first milestone is a reproducible multi-process dataset. The [pilot configur
 
 Pin [local PDK revisions](../pdks/README.md), model checksums, device mappings and license terms. Check device curves and a common OTA before qualifying each topology, analysis and operating range. Record unsupported combinations and reasons. Report real and predictive processes separately.
 
+**Measured qualification checks, 2026-12-19.** Each process used three fixed designs. The first four kits used TT/25 °C, SS/125 °C and FF/−40 °C at nominal supply. IHP and FreePDK3 used TT/25 °C for the initial check. The full pilot below uses three points per process. The SS and FF combinations change temperature and corner together. They cannot identify separate effects or establish worst-case performance. The counts below apply only to the [clamped OTA test](#15-determine-functionality-and-collect-metrics).
+
+| Pool | Model mapping | VDD | Functional | Nonfunctional | Unknown | Coverage |
+|---|---|---:|---:|---:|---:|---|
+| Real | [SKY130A](../configs/pdks/sky130.json) 1.8 V | 1.8 V | 4 | 5 | 0 | HSPICE DC |
+| Real | [GF180MCU](../configs/pdks/gf180mcu.json) 3.3 V | 3.3 V | 3 | 6 | 0 | HSPICE DC |
+| Real | [IHP SG13G2](../configs/pdks/ihp_sg13g2.json) low voltage | 1.2 V | 2 | 1 | 0 | HSPICE PSP103VA, nominal |
+| Predictive | [FreePDK45](../configs/pdks/freepdk45.json) VTG | 1.0 V | 6 | 3 | 0 | HSPICE DC, model warnings under review |
+| Predictive | [ASAP7](../configs/pdks/asap7.json) RVT | 0.7 V | 4 | 5 | 0 | HSPICE DC |
+| Predictive | [FreePDK3](../configs/pdks/freepdk3.json) | 0.8 V | 1 | 2 | 0 | HSPICE typical cards, nominal |
+
+The [independent device check](../circuits/smoke/mos_dc.sp) samples drain current at five equally spaced gate biases from zero to full drive, with |VDS| at half supply and bulk tied to source. Require increasing current for both polarities. SKY130 and GF180MCU matched ngspice at the qualification sizes. The pilot extends these HSPICE checks to eight sizes per polarity and process, yielding 1,440 independent device measurements across the three conditions. More drain voltages and body biases are needed for a general LUT.
+
 ### 1.2 Curate topologies and balance the dataset
 
-Start with one topology in each of the [five circuit classes](#15-determine-functionality-and-collect-metrics). Aim for about 20% of distinct designs per class, spread across supported process families and topology clusters. Report gaps and the cost of each class.
+The pilot has one original schematic per [circuit class](#15-determine-functionality-and-collect-metrics), with 20% of distinct designs per class. It tests breadth across processes. Within-class topology transfer remains unmeasured.
 
 Use [LOADBench](https://zenodo.org/records/21759759) and [AnalogGym](https://github.com/CODA-Team/AnalogGym) as sources of candidate netlists, constraints and testbenches. Keep each circuit [with its testbenches](../README.md#where-a-new-circuit-goes). Check provenance, reuse rights and measurement definitions.
 
-The fifth pilot topology is a **closed-loop synchronous buck converter** (`buck/synchronous_pwm`). Include the voltage-mode PWM controller, gate drivers, switching pair and LC output filter. It shares regulation tests with the LDO and adds switching behavior. Record any behavioral blocks and measure transient cost before expanding coverage.
+The [synchronous buck converter](../circuits/buck/synchronous_pwm/dut.sp) uses a closed feedback loop, behavioral voltage-mode PWM and nonoverlap drivers, a process-specific switching pair, external rail clamps and an LC output filter. The [hybrid bandgap](../circuits/bandgap/dual_pnp/dut.sp) uses process-specific PMOS devices with a shared external generic PNP pair and an ideal weighted summer. Its results describe that hybrid circuit only.
 
 Deduplicate device–net graphs using device types, terminal roles and external connections. Keep distinct sizings and source mappings. Group near duplicates before splitting. Limit dense clusters while preserving extremes, rare failures and both sides of the functional boundary.
 
@@ -47,6 +62,25 @@ Use an LLM agent during dataset preparation to propose parameter bounds and matc
 
 Freeze evaluation candidates before adaptation. Start with broad coverage, then explore sparse regions and functional boundaries. Use the pilot sampling fractions as a starting point. Recheck constraints and duplicates after rounding. Widen bounds if full-range probes uncover missed behavior.
 
+The [qualification fixtures](../configs/spaces/ota_5t/) deliberately exercise zero, weak and stronger tail bias. The input pair and mirror each share a size. The pilot varies three sizes independently and records the tail gate bias as a fraction of VDD. The following ranges define a discrete schematic experiment. They do not establish layout legality or maximum device ratings.
+
+| Process | Fixed L | Eight sizes spanning | Broad bias / VDD | Evidence for the sizing grid |
+|---|---:|---:|---:|---|
+| SKY130A | 500 nm | 600–3,000 nm | 0–0.56 | Inside the 1.8 V MOS model bins at this length |
+| GF180MCU | 500 nm | 600–3,400 nm | 0–0.36 | Inside the 3.3 V MOS model bins at this length |
+| IHP SG13G2 | 500 nm | 600–3,000 nm | 0–0.58 | Inside the stated low-voltage model dimensions, single gate |
+| FreePDK45 | 100 nm | 150–800 nm | 0–0.56 | Above the kit's 90 nm active and 50 nm poly minimum widths |
+| ASAP7 | 20 nm | 1–12 fins | 0–0.54 | Integer fin counts present in the RVT standard-cell CDL |
+| FreePDK3 | 15 nm | 1–12 fins | 0–0.20 | Integer NFIN on the supplied 15 nm model, screened by device sweeps |
+
+For the OTA, use the [configured seed](../configs/pilot.json) plus process index. Draw scrambled Sobol points and round to the allowed sizes. Each process uses a size triple at most once across all splits and excludes every qualification triple, regardless of bias. Adjacent sizes differ by at least 10% of the larger size. The broad bias intervals cover the weak-to-active transition seen in qualification. Keep the 0–1 source range for exploration.
+
+1. Freeze 128 broad designs per process, including 32 test and 16 validation designs. Add 26 full-range training probes. Save this entire first wave and its checksum before simulation.
+2. Use only the 106 nominal training labels per process to fit a bias threshold minimizing classification error. Choose 64 additional training designs on either side to compensate for class imbalance. Draw 38 more within ±0.03 VDD of the fitted threshold, half on each side.
+3. Retain every design at all three conditions. Supply the split, geometry group and sampling decision for auditing. Never use them as predictor features.
+
+For the [four transient classes](../configs/spaces/transient.json), freeze 256 scrambled Sobol designs per class and process before the first circuit run. Reserve 32 test and 16 validation designs in each cell and use 208 for training. Each group contains the discrete geometry and passive or gain settings within a process and cluster. Varying only the gate bias cannot create a second group. These benches use broad coverage because the OTA’s one-dimensional bias threshold has no established counterpart for settling, regulation or switching. Their observed functional balance is a result of this distribution.
+
 ### 1.4 Accelerate simulation without changing the benchmark
 
 Use HSPICE as the benchmark reference. Compare FineSim full SPICE on the same designs, conditions and analyses. Keep unverified results and faster screening modes separate. See [simulator options and sources](simulation-sources.md).
@@ -55,6 +89,12 @@ Use HSPICE as the benchmark reference. Compare FineSim full SPICE on the same de
 - Compare single, batched and shuffled runs on working, failing and borderline cases. Require consistent labels, valid measurements and agreement within predefined metric tolerances. Use independent starts for state-sensitive circuits.
 - Match outputs by run, batch and row ID. Preserve logs and partial results. Retry unresolved rows in smaller batches or individually. Audit qualified accelerated runs against HSPICE.
 - Tune batch size and concurrency under CPU, memory and license limits. Compare validated design–PVT pairs per hour, including confirmed functional failures. Report unknown rates, metric coverage and retry costs alongside throughput.
+
+The first check uses independent jobs, a three-row batch and its reversal. Require RC magnitude within 10⁻⁶ of the analytic value at 100 MHz. Compare each OTA current and transconductance against the independent HSPICE row. Allow the larger of 0.1% relative error and an absolute tolerance of 10 pA or 1 nS, respectively. Require identical functionality. A missing, duplicate, misidentified or nonfinite row fails the check. Keep partial evidence for diagnosis.
+
+HSPICE and FineSim SPICE V-2023.12-SP1 passed the RC check. HSPICE reproduced all 36 OTA observations across row orders. FineSim matched all 12 nominal observations with a maximum absolute transconductance difference of 2.6 × 10⁻¹¹ S. Review [model warnings](simulation-sources.md#first-dc-comparison) and extend the comparison before accepting accelerated labels. No throughput gain has been established.
+
+The five-class pilot uses HSPICE alone with `ICSWEEP=0` for independent starts. The default setting produced 125 out-of-tolerance FreePDK3 rows in a 154-row OTA sweep. Discard that run. Replay every accepted batch in reverse. Independently replay the OTA training row closest to 1 µS in each batch and the first training row in each transient batch. For transient signals require unchanged functionality and agreement within the larger of 0.1% relative error and 1 µV or 10 pA absolute error, as appropriate. Bisect failed batches with bounded retries. Stop on unresolved rows or disagreement. The release audit checks raw measurements, deck hashes, row mappings, sampled designs, split integrity and device curves. [FreePDK45 sensitivity tests](simulation-sources.md#freepdk45-dc-sensitivity) support retaining the original DC labels with their model warning.
 
 ### 1.5 Determine functionality and collect metrics
 
@@ -69,6 +109,10 @@ Define stimuli, loads, observation windows and decision thresholds before sampli
 | Synchronous buck converter | Starts under load and sustains regulated output over complete switching cycles | Efficiency, output ripple, startup time, load-step recovery |
 
 Keep three independent labels. **Simulation status** describes execution. **Functionality** records whether the circuit works at that condition. **Specification compliance** records which limits it meets. A timeout leaves functionality unknown unless other measurements establish it. Retain valid measurements from nonfunctional designs.
+
+The first [OTA](../circuits/ota/ota_5t/dut.sp) uses an NMOS differential pair, PMOS mirror and voltage-biased NMOS tail. The [DC bench](../circuits/ota/ota_5t/tb_dc.sp) drives the inputs symmetrically about 0.65 VDD and clamps the output at 0.5 VDD. Measure current into the clamp at −1 and +1 mV differential input. Divide the signed change by 2 mV to get transconductance in S. Use ≥1 µS as a provisional functionality threshold to reject leakage-only responses. At zero differential input record current drawn from VDD in A and supply power in W, excluding the clamp and ideal bias sources. Specification compliance remains `not_run`.
+
+The [Miller op-amp](../circuits/opamp/miller_2stage/tb_tran.sp) measures follower tracking and late settling. The [PMOS LDO](../circuits/ldo/pmos_feedback/tb_tran.sp) starts into a load and sees a conductance step. The [bandgap](../circuits/bandgap/dual_pnp/tb_tran.sp) measures startup and the settled reference. The [buck](../circuits/buck/synchronous_pwm/tb_tran.sp) checks five complete cycles at 10 MHz. Its windowed power ratio can exceed one and is undefined for nonpositive input power. See the [thresholds and units](dataset.md#bench-definitions). The pilot does not measure open-loop AC, noise or steady-state efficiency.
 
 Aim for roughly equal numbers of functional and nonfunctional training designs at nominal conditions within each class and process family. Keep evaluation distributions fixed. Sample expensive optional analyses across outcomes, mark omissions as `not_run` and retain every point needed for aggregate metrics.
 
@@ -85,7 +129,7 @@ Aim for roughly equal numbers of functional and nonfunctional training designs a
 | 3. PDK characteristics · `pdk/` | Model catalog, supported PVT ranges, model revisions and independent device lookup tables (LUTs) | Reproduce device curves and check legal bounds. |
 | 4. Circuit performance · `performance/` | Condition catalog, **actual PVT**, testbench revision, stimulus, load, analysis attempts, labels and measured values | Trace each value to its condition and raw output. Check units and replay selected cases. |
 
-The [candidate grid](../configs/pilot.json) has 75 possible points across SS, FF, TT, SF and FS corners, 90%, 100% and 110% of nominal VDD, and −40, 0, 25, 75 and 125 °C. Select three supported points per design where possible, including nominal.
+The [candidate grid](../configs/pilot.json) has 75 possible points across SS, FF, TT, SF and FS corners, 90%, 100% and 110% of nominal VDD, and −40, 0, 25, 75 and 125 °C. Select three supported points per design where possible, including nominal. The released pilot uses nominal supply throughout. Five families use TT/25 °C, SS/125 °C and FF/−40 °C. FreePDK3 supplies only typical cards and uses TT at all three temperatures. Do not infer independent temperature slopes from the mixed-corner sweeps.
 
 ```text
 performance.observation (design_id, condition_id)
@@ -107,12 +151,28 @@ Keep variable-length graphs and sequences. Use `[EOS]` to end serialized paramet
 
 ### 1.7 Pilot size and criteria for scaling up
 
-These planning estimates assume all six PDKs qualify and each design has three PVT points. Compute actual totals from supported combinations.
+**Measured pilot release `phase1-v1`.** Each class has 1,536 designs and 4,608 observations. The [frozen partitions](../data/releases/phase1-v1/splits.csv) contain 6,240 training, 480 validation and 960 test designs. Each design has all three conditions. The six-process OTA table supersedes the four-process `ota-dc-v1` table and retains the same 3,072 original design–condition keys and functionality labels. Use only the new table when counting designs.
+
+**Measured functionality by class and process.** Each process cell reports the number of functional observations out of 768. The first three columns are real processes and the next three are predictive. The last column sums elapsed HSPICE job seconds, including license waits, reverse sweeps and single checks. Jobs ran concurrently. Device characterization and RC checks are separate.
+
+| Class | SKY130A | GF180MCU | IHP | FreePDK45 | ASAP7 | FreePDK3 | Functional / 4,608 | Job seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| OTA | 365 | 410 | 459 | 463 | 401 | 345 | 2,443 | 413.8 |
+| Op-amp | 232 | 222 | 362 | 454 | 451 | 369 | 2,090 | 634.5 |
+| Hybrid bandgap | 768 | 768 | 768 | 768 | 767 | 768 | 4,607 | 337.2 |
+| LDO | 227 | 346 | 407 | 398 | 432 | 457 | 2,267 | 422.3 |
+| Buck | 328 | 500 | 402 | 539 | 408 | 483 | 2,660 | 1,228.5 |
+
+All 23,040 circuit observations completed and matched their reversed replays. The 96 independent circuit checks also passed. Real processes yielded 6,564 functional and 4,956 nonfunctional observations. Predictive processes yielded 7,503 functional and 4,017 nonfunctional observations. There were no unknown outcomes. Retain the 8,973 nonfunctional observations for regression wherever metrics are defined.
+
+Only one hybrid bandgap observation failed the functional check, leaving too little variation to assess failure classification reliably. One buck power ratio is undefined because input power was nonpositive. The validity mask excludes that value. Another 413 ratios exceed one. Do not treat these finite-window ratios as steady-state efficiency. Keep the [model and solver limitations](simulation-sources.md#six-process-hspice-collection) with downstream comparisons.
+
+The table below compares the measured pilot with a possible expansion.
 
 | Stage | Topologies | Designs per topology × PDK | Distinct designs | Design–PVT pairs |
 |---|---:|---:|---:|---:|
-| Five-class pilot | 5 | 256 | 7,680 | 23,040 |
-| Possible expansion | 20 | 2,500 | 300,000 | 900,000 |
+| Five-class pilot (measured) | 5 | 256 | 7,680 | 23,040 |
+| Possible expansion (estimate) | 20 | 2,500 | 300,000 | 900,000 |
 
 The expansion estimate includes the pilot topologies. Additional analyses, loads and retries affect cost without creating new designs. Before expanding, review traceability, duplicate rates, functional balance, metric coverage, failure reasons and cost by class and process.
 
@@ -163,6 +223,6 @@ Explore precision sensor interfaces, fully differential signal chains, baseband 
 
 ## Part IV. Immediate priorities
 
-1. Select a reproducible netlist and testbench for each class. Define essential tests and the metric dictionary.
-2. Check the six PDKs, run the RC comparison and benchmark representative short and long simulations.
-3. Freeze evaluation candidates, run the supported pilot and trace one measurement back to its deck. Use the evidence to choose the next sampling and scaling experiments.
+1. Review model warnings and switching energy windows. Add independent supply and temperature variation and qualify AC and noise benches before drawing broader process conclusions.
+2. Improve coverage of bandgap failures and validate native bipolar devices where available. Keep the existing holdouts fixed. Check numerical sensitivity to startup, transient timestep and integration method.
+3. Run matched Phase 2 baselines on the frozen splits. For joint transfer, regenerate task-specific partitions excluding the target topology cluster and process independently. Report the three real and three predictive processes separately.

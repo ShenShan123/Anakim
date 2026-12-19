@@ -1,0 +1,14 @@
+{
+  "revision": "58d72c9d291e186a77468586ab0c43d8a21eda6a",
+  "source": "https://github.com/The-OpenROAD-Project/asap7_pdk_r1p7",
+  "license": "BSD-3-Clause",
+  "nominal_vdd_v": 0.7,
+  "models": {"nmos": "nmos_rvt", "pmos": "pmos_rvt"},
+  "prefix": "M",
+  "geometry": "L=20n NFIN='{size}'",
+  "size_unit": "fin",
+  "length_nm": 20,
+  "probe_size": 3,
+  "corners": {"TT": "TT", "SS": "SS", "FF": "FF"},
+  "files": ["models/hspice/7nm_{corner}.pm"]
+}

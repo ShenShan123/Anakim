@@ -1,0 +1,37 @@
+{
+  "revision": "e73adb4045731ddec21634146d536380057f6a26",
+  "source": "https://github.com/IHP-GmbH/IHP-Open-PDK",
+  "license": "Apache-2.0",
+  "models": {
+    "nmos": "sg13_lv_nmos",
+    "pmos": "sg13_lv_pmos"
+  },
+  "corners": {
+    "TT": "mos_tt",
+    "SS": "mos_ss",
+    "FF": "mos_ff",
+    "FS": "mos_fs",
+    "SF": "mos_sf"
+  },
+  "files": [
+    "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib",
+    "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod.lib",
+    "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib",
+    "ihp-sg13g2/libs.tech/verilog-a/psp103/psp103.va",
+    "ihp-sg13g2/libs.tech/verilog-a/psp103/Common103_macrodefs.include",
+    "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_InitModel.include",
+    "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_macrodefs.include",
+    "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_parlist.include",
+    "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_varlist.include",
+    "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_macrodefs.include",
+    "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_module.include",
+    "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_parlist.include",
+    "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_scaling.include"
+  ],
+  "nominal_vdd_v": 1.2,
+  "prefix": "X",
+  "geometry": "L=500n W='{size}*1e-9'",
+  "size_unit": "nm",
+  "length_nm": 500,
+  "probe_size": 2000
+}

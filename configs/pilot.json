@@ -14,6 +14,18 @@
     "vdd_ratios": [0.9, 1.0, 1.1],
     "temperatures_c": [-40, 0, 25, 75, 125]
   },
+  "ota_qualification": {
+    "vdd_ratio": 1.0,
+    "temperature_c_by_corner": {"TT": 25, "SS": 125, "FF": -40},
+    "overrides": {"freepdk3": [["TT", 25], ["TT", 125], ["TT", -40]]}
+  },
+  "ota_dc": {
+    "pdks": ["sky130", "gf180mcu", "freepdk45", "asap7", "ihp_sg13g2", "freepdk3"],
+    "seed": 20261219,
+    "validation_per_pdk": 16,
+    "test_per_pdk": 32,
+    "boundary_half_width": 0.03
+  },
   "sampling_fractions": {
     "scrambled_sobol": 0.50,
     "adaptive": 0.25,

@@ -1,0 +1,14 @@
+{
+  "revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "https://github.com/google/globalfoundries-pdk-libs-gf180mcu_fd_pr",
+  "license": "Apache-2.0",
+  "nominal_vdd_v": 3.3,
+  "models": {"nmos": "nmos_3p3", "pmos": "pmos_3p3"},
+  "prefix": "X",
+  "geometry": "L=500n W='{size}*1e-9'",
+  "size_unit": "nm",
+  "length_nm": 500,
+  "probe_size": 2000,
+  "corners": {"TT": "typical", "SS": "ss", "FF": "ff"},
+  "files": ["models/ngspice/design.ngspice", "models/ngspice/sm141064.ngspice"]
+}

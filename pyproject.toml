@@ -8,5 +8,8 @@ version = "0.1.0.dev0"
 description = "Research tools for predicting analog circuit performance across topologies and processes"
 readme = "README.md"
 
+[project.optional-dependencies]
+pilot = ["numpy==2.4.6", "scipy==1.17.1"]
+
 [tool.setuptools.packages.find]
 where = ["src"]

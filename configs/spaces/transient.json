@@ -1,0 +1,53 @@
+{
+  "seed": 20261220,
+  "bias_vdd": {
+    "sky130": [0.25, 0.56],
+    "gf180mcu": [0.15, 0.40],
+    "ihp_sg13g2": [0.16, 0.48],
+    "freepdk45": [0.25, 0.60],
+    "asap7": [0.24, 0.60],
+    "freepdk3": [0.06, 0.40]
+  },
+  "units": {
+    "vb": "V/V", "ccpf": "pF", "rbk": "kohm", "kptat": "V/V",
+    "luh": "uH", "cpf": "pF", "gainfb": "V/V"
+  },
+  "classes": {
+    "opamp": {
+      "topology": "miller_2stage",
+      "parameters": ["inp", "mir", "tail", "drive", "sink", "vb", "ccpf"],
+      "grid": {"ccpf": [0.10, 0.18, 0.30, 0.47, 0.68, 1.0, 1.5, 2.2]},
+      "stimulus": "Unity feedback, step 0.60 to 0.70 VDD at 100 ns",
+      "load": "0.5 pF",
+      "behavioral": []
+    },
+    "bandgap": {
+      "topology": "dual_pnp",
+      "parameters": ["biasw", "branch", "rbk", "kptat"],
+      "grid": {"rbk": [50, 80, 120, 180, 270, 390, 620, 1000], "kptat": [4, 6, 8, 10, 12, 14, 16, 18]},
+      "stimulus": "50 ns supply ramp",
+      "load": "10 Mohm",
+      "behavioral": ["External generic matched PNP pair, 1:8 area", "Ideal supply-limited weighted summer"]
+    },
+    "ldo": {
+      "topology": "pmos_feedback",
+      "parameters": ["inp", "mir", "tail", "drive", "vb", "ccpf"],
+      "grid": {"ccpf": [0.10, 0.18, 0.30, 0.47, 0.68, 1.0, 1.5, 2.2]},
+      "stimulus": "50 ns supply ramp, 0.56 VDD reference, 0.70 VDD target",
+      "load": "5 pF and 200 kohm, add 100 kohm in parallel at 1 us",
+      "behavioral": ["Ideal reference and bias"]
+    },
+    "buck": {
+      "topology": "synchronous_pwm",
+      "parameters": ["highw", "loww", "luh", "cpf", "gainfb"],
+      "grid": {
+        "luh": [25, 32, 40, 50, 63, 80, 100, 125],
+        "cpf": [120, 150, 180, 220, 270, 330, 390, 470],
+        "gainfb": [0.15, 0.20, 0.27, 0.36, 0.47, 0.62, 0.82, 1.0]
+      },
+      "stimulus": "100 ns supply ramp, 10 MHz PWM, 0.50 VDD target",
+      "load": "2 kohm",
+      "behavioral": ["Voltage controller, PWM ramp and gate drivers", "External 5 ohm rail clamps"]
+    }
+  }
+}

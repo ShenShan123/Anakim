@@ -1,0 +1,11 @@
+{
+  "size_unit": "fin",
+  "pilot_sizes": [1, 2, 3, 4, 5, 6, 9, 12],
+  "bias_range": [0.0, 1.0],
+  "broad_bias_range": [0.0, 0.54],
+  "fixtures": [
+    {"inp": 2, "mir": 3, "tail": 2, "vb": 0.0},
+    {"inp": 3, "mir": 3, "tail": 3, "vb": 0.27},
+    {"inp": 3, "mir": 3, "tail": 3, "vb": 0.60}
+  ]
+}

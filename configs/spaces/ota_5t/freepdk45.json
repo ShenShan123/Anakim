@@ -1,0 +1,11 @@
+{
+  "size_unit": "nm",
+  "pilot_sizes": [150, 200, 250, 320, 400, 500, 650, 800],
+  "bias_range": [0.0, 1.0],
+  "broad_bias_range": [0.0, 0.56],
+  "fixtures": [
+    {"inp": 200, "mir": 400, "tail": 200, "vb": 0.0},
+    {"inp": 400, "mir": 800, "tail": 400, "vb": 0.30},
+    {"inp": 400, "mir": 800, "tail": 400, "vb": 0.55}
+  ]
+}

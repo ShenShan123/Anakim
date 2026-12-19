@@ -1,0 +1,373 @@
+{
+  "release_id": "phase1-v1",
+  "purpose": "phase1_schematic_pilot",
+  "ota_run": "ota-dc-v3",
+  "transient_run": "tran-pilot-01",
+  "classes": [
+    "ota",
+    "opamp",
+    "bandgap",
+    "ldo",
+    "buck"
+  ],
+  "pdks": [
+    "sky130",
+    "gf180mcu",
+    "freepdk45",
+    "asap7",
+    "ihp_sg13g2",
+    "freepdk3"
+  ],
+  "designs": 7680,
+  "observations": 23040,
+  "splits": {
+    "test": 960,
+    "validation": 480,
+    "train": 6240
+  },
+  "coverage": {
+    "ota": {
+      "sky130": {
+        "designs": 256,
+        "functional": 365,
+        "nonfunctional": 403,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "gf180mcu": {
+        "designs": 256,
+        "nonfunctional": 358,
+        "functional": 410,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "freepdk45": {
+        "designs": 256,
+        "functional": 463,
+        "nonfunctional": 305,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 12
+      },
+      "asap7": {
+        "designs": 256,
+        "nonfunctional": 367,
+        "functional": 401,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "ihp_sg13g2": {
+        "designs": 256,
+        "functional": 459,
+        "nonfunctional": 309,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "freepdk3": {
+        "designs": 256,
+        "nonfunctional": 423,
+        "functional": 345,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 12
+      }
+    },
+    "opamp": {
+      "sky130": {
+        "designs": 256,
+        "nonfunctional": 536,
+        "functional": 232,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "gf180mcu": {
+        "designs": 256,
+        "nonfunctional": 546,
+        "functional": 222,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "freepdk45": {
+        "designs": 256,
+        "nonfunctional": 314,
+        "functional": 454,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 9
+      },
+      "asap7": {
+        "designs": 256,
+        "nonfunctional": 317,
+        "functional": 451,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "ihp_sg13g2": {
+        "designs": 256,
+        "functional": 362,
+        "nonfunctional": 406,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 1
+      },
+      "freepdk3": {
+        "designs": 256,
+        "nonfunctional": 399,
+        "functional": 369,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 9
+      }
+    },
+    "bandgap": {
+      "sky130": {
+        "designs": 256,
+        "functional": 768,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "gf180mcu": {
+        "designs": 256,
+        "functional": 768,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "freepdk45": {
+        "designs": 256,
+        "functional": 768,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 9
+      },
+      "asap7": {
+        "designs": 256,
+        "functional": 767,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0,
+        "nonfunctional": 1
+      },
+      "ihp_sg13g2": {
+        "designs": 256,
+        "functional": 768,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "freepdk3": {
+        "designs": 256,
+        "functional": 768,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 9
+      }
+    },
+    "ldo": {
+      "sky130": {
+        "designs": 256,
+        "nonfunctional": 541,
+        "functional": 227,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "gf180mcu": {
+        "designs": 256,
+        "functional": 346,
+        "nonfunctional": 422,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "freepdk45": {
+        "designs": 256,
+        "functional": 398,
+        "nonfunctional": 370,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 9
+      },
+      "asap7": {
+        "designs": 256,
+        "functional": 432,
+        "nonfunctional": 336,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "ihp_sg13g2": {
+        "designs": 256,
+        "nonfunctional": 361,
+        "functional": 407,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "freepdk3": {
+        "designs": 256,
+        "nonfunctional": 311,
+        "functional": 457,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 9
+      }
+    },
+    "buck": {
+      "sky130": {
+        "designs": 256,
+        "nonfunctional": 440,
+        "functional": 328,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "gf180mcu": {
+        "designs": 256,
+        "functional": 500,
+        "nonfunctional": 268,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "freepdk45": {
+        "designs": 256,
+        "functional": 539,
+        "nonfunctional": 229,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 9
+      },
+      "asap7": {
+        "designs": 256,
+        "functional": 408,
+        "nonfunctional": 360,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "ihp_sg13g2": {
+        "designs": 256,
+        "nonfunctional": 366,
+        "functional": 402,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 0
+      },
+      "freepdk3": {
+        "designs": 256,
+        "functional": 483,
+        "nonfunctional": 285,
+        "observations": 768,
+        "failed_attempts": 0,
+        "warning_attempts": 9
+      }
+    }
+  },
+  "device_points": 1440,
+  "conditions": 90,
+  "sampling": {
+    "ota-dc-v3": {
+      "frozen_sha256": "515190caee49a5e21db1cb3f2561b798823c649bce197dcf5f3a72027d446e8c",
+      "scipy": "1.17.1",
+      "jobs": 4
+    },
+    "tran-pilot-01": {
+      "frozen_sha256": "63f01d86d0557f2175360aaa1798e72b310823fb1083044b465b9c7e44ba59ca",
+      "scipy": "1.17.1",
+      "jobs": 6
+    }
+  },
+  "numpy": "2.4.6",
+  "ota_adaptation": {
+    "sky130": {
+      "threshold_vdd_ratio": 0.28317000000000003,
+      "training_count": 106,
+      "functional_count": 56,
+      "adaptive_above": 29
+    },
+    "gf180mcu": {
+      "threshold_vdd_ratio": 0.17891,
+      "training_count": 106,
+      "functional_count": 61,
+      "adaptive_above": 24
+    },
+    "freepdk45": {
+      "threshold_vdd_ratio": 0.27134,
+      "training_count": 106,
+      "functional_count": 65,
+      "adaptive_above": 20
+    },
+    "asap7": {
+      "threshold_vdd_ratio": 0.260165,
+      "training_count": 106,
+      "functional_count": 61,
+      "adaptive_above": 24
+    },
+    "ihp_sg13g2": {
+      "threshold_vdd_ratio": 0.16136,
+      "training_count": 106,
+      "functional_count": 81,
+      "adaptive_above": 4
+    },
+    "freepdk3": {
+      "threshold_vdd_ratio": 0.064415,
+      "training_count": 106,
+      "functional_count": 69,
+      "adaptive_above": 16
+    }
+  },
+  "inputs_sha256": {
+    "circuits/ota/ota_5t/dut.sp": "183570764a198520e0ab43b920d40ee06e76bd7a0bf115a2fb01ca84dfc6e371",
+    "circuits/ota/ota_5t/tb_dc.sp": "9213b0bcde855cd293a90d335912c0e258adf7db67ab3b735cf6ce838175dc6e",
+    "circuits/smoke/mos_dc.sp": "64f66a26c73f24eb4722a9805a37ae90be305c6bec48874daebd90b26cd33bfa",
+    "circuits/smoke/rc_sweep.sp": "6a24ae6e2e37063b52f05a0777cb954eb9c1ded6261f4f58ad98315eb9f9bd6e",
+    "configs/pdks/asap7.json": "3ca2e123541cb177afa4a1e3aa3d8e78c7eef9f5e2ce664c893ad1548f4bb828",
+    "configs/pdks/checksums.json": "4f881c36c31da0b716467907e0306d77953e8c644edefe770e1fe7dc90e6a15d",
+    "configs/pdks/freepdk3.json": "260bae7a7d76e621a72c0d141a9c034c74a0bb9a1082b1fd8c1b1ab66a4e8600",
+    "configs/pdks/freepdk45.json": "7d67638bbef2de5bbcda9aab8cad5872366199cee83e1f9fe52fbf7b32f2dd6f",
+    "configs/pdks/gf180mcu.json": "d16a8787f5d089fe4af0b4dad009d835444251f8328d15e992bbb105ee3d9e8e",
+    "configs/pdks/ihp_sg13g2.json": "998c55de67d1ddbcfea501c8b45c15be0abfc485ff3d6be3fb58b805f1ad89a9",
+    "configs/pdks/sky130.json": "f1f03ecfd4cc9e61a67f610bd22dbbcb06eb76e9159b1dd9a73f0056e5b99220",
+    "configs/pilot.json": "8721a61faecee0787addc9006091ae656e41fb758777c34b173c002856557160",
+    "configs/spaces/ota_5t/asap7.json": "962d076b04fe030a181d9aa4aa392dd5ddfe16ce13ae34d78d223fc87a993994",
+    "configs/spaces/ota_5t/freepdk3.json": "157d91c2ee0e53cca6480a8161f4234f171c838a7b4f0ee280ea1c64565da66b",
+    "configs/spaces/ota_5t/freepdk45.json": "cfc6aa984a91f8e68abade4c222230d1f41b11c0331113086e3cfb494946a0ec",
+    "configs/spaces/ota_5t/gf180mcu.json": "c767ed85fea4ef5218fb58dae5578922e225b4f27004b8df7128e4ec4a7c1d7e",
+    "configs/spaces/ota_5t/ihp_sg13g2.json": "4fa28e75ee1062458a58d83475f08c102db80bae5225965e5b86fdfbfab3021e",
+    "configs/spaces/ota_5t/sky130.json": "dfa651cb02809bab1eb3684aae9115541571697fa85005b89f64c7a1988b04cb",
+    "src/anakim/performance/__init__.py": "d8b3abf142f54d33bbd5f1f010e767887e9341f5eeac89e82d999195d9ab769f",
+    "src/anakim/performance/ota.py": "0900768a69a876fcd6f1284a7a952dd561bb587654c4d4d4ef96a9ec54d44db1",
+    "circuits/bandgap/dual_pnp/dut.sp": "6c5b1c262126e6611523ff87758de798636ab34e6fcde481faab586403f0e6e1",
+    "circuits/bandgap/dual_pnp/tb_tran.sp": "a99175fcefd4882b0af07fc9fe132bae467489a6091b5b5baf65258ce59827b0",
+    "circuits/buck/synchronous_pwm/dut.sp": "7c523022c43046d001a212278edd0b5192a804ae1df2229f68266290af1105b9",
+    "circuits/buck/synchronous_pwm/tb_tran.sp": "72e813047bad6b3e6488a5dbcf524709d2e6860aa0583dd6e44e54fcb13a2c68",
+    "circuits/ldo/pmos_feedback/dut.sp": "4a66112f9ffcfcff95f51ea92d448864e78775e7e32d1b1b863c934e7e48f1c3",
+    "circuits/ldo/pmos_feedback/tb_tran.sp": "51900f6bc5138109647eb1147a9b910067d09b6dee35fe1a112651f798fffa26",
+    "circuits/opamp/miller_2stage/dut.sp": "3a898bc41c1dd988d9b3ba7e0fddaffd36109c8fd92cc760d7ee5dd32554c13c",
+    "circuits/opamp/miller_2stage/tb_tran.sp": "6f1ce17f235353794809237256af369a43047971f91955c7a6717a4f4e6bbe55",
+    "configs/spaces/transient.json": "7b10c144ac86d33a4a356204bfc47469f458719909b193889b6404247c464d60",
+    "src/anakim/performance/transient.py": "5819b2d8d47d9559b90d0109c53ea0eeffa70712d3e8272666f2edd606def505"
+  },
+  "sha256": {
+    "attempts.csv": "423d1d8ab4ea8698a7c43d1b98d62bf29f327f41fae7c58e2d91f9eb802da2e7",
+    "bandgap.csv": "8cc835a31e706396f650394e61844755364af2efdb881b9040a2117489064fe9",
+    "buck.csv": "4f677293f258509898795a3ec1bcf2cb759bc7136f2b0609e72641fcf7e97472",
+    "conditions.json": "c851d531ef6bef85751c5de1d3dbdc2988674b58a136f03b7e4590f5b5d72302",
+    "device_curves.csv": "6e918e7f01a49c58888ea450de96ac68d630342bd62db8e3ba784caa2e89672d",
+    "graphs.json": "570ed43079beb62b5ab31f884e6f32418882c6c8287575ead4357bb377ad07dc",
+    "ldo.csv": "5c5be24cac8d1efc483486fe8f61af9298f61c8446f45cc6ffd4b1fca0ddf752",
+    "models.json": "fde995257cb834d5cf3860fa7b1f9815305d0cb67537b9645e30a07fbdf8cc2c",
+    "opamp.csv": "c0a77c2a7546382a7e0ecc5d40dc1119cd8be075169690183acc05543ed519cb",
+    "ota.csv": "5d83f6e7ff4a7c19f21358996fa5eb754a10d80775aeea6176282c760bd7df7c",
+    "splits.csv": "4c13e0d1eec144ced19450373cc8141421fa7463ac2a659644d0038bc1a44a46"
+  }
+}

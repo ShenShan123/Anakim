@@ -223,7 +223,10 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Anakim workspace and machine-specific settings
-/data/
+/data/*
+!/data/releases/
+/data/releases/*
+!/data/releases/phase1-v1/
 /runs/
 /configs/local/
 .env.*
