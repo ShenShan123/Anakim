@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="224" height="192" viewBox="16 32 224 192"
+     role="img" aria-labelledby="title">
+  <title id="title">A</title>
+  <path fill="#1555F5" d="M16 224 104 46Q111 32 126 32H130Q145 32 152 46L240 224H202L128 69 54 224Z"/>
+  <g fill="#00CDA6">
+    <path fill="none" stroke="#00CDA6" stroke-width="12"
+          d="M61 159C77 159 85 133 104 133S133 179 152 179 179 159 195 159"/>
+    <circle cx="61" cy="159" r="10.5"/>
+    <circle cx="195" cy="159" r="10.5"/>
+  </g>
+</svg>

@@ -1,10 +1,7 @@
 <p align="center">
   <img src="docs/assets/anakim-cover.jpg" width="100%" alt="An Anakim giant touches a golden contact on a vast circuit, sending a turquoise sine wave across the valley.">
 </p>
-<h1 align="center">
-  <img src="docs/assets/anakim.svg" alt="" width="42" height="42" align="middle">
-  Anakim
-</h1>
+<h1 align="center"><img src="docs/assets/anakim-initial.svg" alt="A" height="23">nakim</h1>
 
 Anakim studies how well an analog circuit performance model can transfer to a new topology and a new fabrication process with a small simulation budget.
 
