@@ -9,7 +9,7 @@ Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim
 
 The [proposed regressor](docs/plan.md#shared-predictor) uses a graph neural network (GNN) to encode circuit topology. A shared Transformer combines the graph features with numerical inputs and simulated examples. A linear layer predicts each metric directly, with no language modeling or text generation. Circuit functionality is an auxiliary classification task.
 
-**Current milestone** — build a reproducible dataset for OTAs, voltage-output op-amps, bandgap references, and LDOs. The repository contains the [research plan](docs/plan.md), a [pilot configuration](configs/pilot.json), a [standalone RC sweep](circuits/smoke/rc_sweep.sp), and a Python package skeleton. The dataset pipeline and model training are planned work.
+**Current milestone** — build a reproducible dataset for OTAs, voltage-output op-amps, bandgap references, LDOs and synchronous buck converters. The repository contains the [research plan](docs/plan.md), a [pilot configuration](configs/pilot.json), a [standalone RC sweep](circuits/smoke/rc_sweep.sp), and a Python package skeleton. The dataset pipeline and model training are planned work.
 
 ## Repository layout
 
@@ -34,6 +34,7 @@ Anakim/
 │   ├── opamp/                Voltage-output op-amps
 │   ├── bandgap/              Bandgap references
 │   ├── ldo/                  Low-dropout regulators
+│   ├── buck/                 Synchronous buck converters
 │   └── smoke/                Standalone simulator checks
 ├── pdks/                     Local PDK files by process and revision
 ├── src/anakim/               Python modules
@@ -108,5 +109,5 @@ The [simulation plan](docs/plan.md#14-accelerate-simulation-without-changing-the
 The [data model](docs/plan.md#161-keep-four-independently-verifiable-datasets) defines the keys. Use these paths as the pipeline is implemented.
 
 1. Open `data/releases/<release_id>/manifest.json` to identify the four domain versions, their checksums, and the split assignments. Each version lives under `data/<domain>/<version>/`.
-2. Find the metric's accepted attempt in `performance/` by design, condition, and analysis. Follow its artifact path to `runs/<simulator>/<run_id>/<batch_id>/`. Match `row_id` in `rows.csv` to the deck and raw output.
+2. In `performance/`, look up `condition_id` for the actual PVT combination and testbench settings. Find the accepted attempt by design, condition and analysis. Follow its artifact path to `runs/<simulator>/<run_id>/<batch_id>/`. Match `row_id` in `rows.csv` to the deck and raw output.
 3. Use the design's instance bindings to check its topology and PDK model. Keep the release ID and split ID with each training or evaluation run under `runs/experiments/<experiment_id>/`.

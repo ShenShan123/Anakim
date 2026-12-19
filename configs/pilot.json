@@ -1,5 +1,5 @@
 {
-  "circuit_classes": ["ota", "opamp", "bandgap", "ldo"],
+  "circuit_classes": ["ota", "opamp", "bandgap", "ldo", "buck"],
   "pdk_pools": {
     "core": ["sky130", "gf180mcu", "ihp_sg13g2"],
     "expansion": ["freepdk45", "asap7", "freepdk3"]
