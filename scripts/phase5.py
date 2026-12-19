@@ -20,6 +20,7 @@ def main() -> None:
     parser.add_argument("--release")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--expand", action="store_true", help="Extend the frozen Phase 5 pilot")
     args = parser.parse_args()
     work = Path(os.environ.get("ANAKIM_WORKDIR") or REPO).expanduser()
     if (not work.is_absolute() or args.jobs < 1 or any(not re.fullmatch(r"[A-Za-z0-9_-]+", s)
@@ -33,7 +34,7 @@ def main() -> None:
         systems.publish(work, args.run_id, args.release)
     else:
         if not args.resume:
-            systems.freeze(REPO, work, args.run_id, args.jobs)
+            systems.freeze(REPO, work, args.run_id, args.jobs, args.expand)
         if not (work / "data/sources" / args.run_id / "configs/spaces/phase5.json").exists():
             parser.error("expected a Phase 5 run")
         run_tasks(REPO, work, args.run_id, args.jobs, args.resume)

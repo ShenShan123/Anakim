@@ -1,10 +1,38 @@
-# Phase 1 schematic pilot
+# Dataset guide
+
+## Read the complete collections
+
+Phase 1 uses five compressed class tables per release. Append matching tables in v2, v3 and v4. Phase 5 v2 contains its parent rows and has one plain CSV per category. Each observation joins by `design_id` and `condition_id`. Look up `run_id` and `batch_id` together in that release’s `attempts.csv` before using `row_id`. The same batch name can occur in different runs. Keep conditions and graph catalogs keyed by ID to avoid doubling rows shared across releases.
+
+This example checks one Phase 1 class and one Phase 5 category from the repository root.
+
+```python
+from collections import Counter
+import csv
+import gzip
+from pathlib import Path
+
+releases = Path("data/releases")
+ota: Counter[str] = Counter()
+for version in ("phase1-v2", "phase1-v3", "phase1-v4"):
+    with gzip.open(releases / version / "ota.csv.gz", "rt", newline="") as stream:
+        ota.update(row["design_id"] for row in csv.DictReader(stream))
+assert len(ota) == 6 * 6 * 4096 and set(ota.values()) == {3}
+
+with (releases / "phase5-v2/adc.csv").open(newline="") as stream:
+    adc = Counter(row["topology"] for row in csv.DictReader(stream))
+assert len(adc) == 3 and set(adc.values()) == {6 * 128 * 3}
+```
+
+For Phase 1, each `splits.csv.gz` covers only that release's measurements. The [v3 candidate files](../data/releases/phase1-v3/) record the earlier selection decision. Rows with `selected=1` have results in v3 and those with `selected=0` have results in [v4](../data/releases/phase1-v4/). New OTA widths are per device. Apply the row multiplicities when grouping by effective size. Keep all rows from a design in its frozen partition.
+
+For Phase 5, read [designs.json](../data/releases/phase5-v2/designs.json) for splits, parameters, units, and hierarchical instance bindings. Look up the topology's blocks and expanded nets in [graphs.json](../data/releases/phase5-v2/graphs.json). Join each measurement to [conditions.json](../data/releases/phase5-v2/conditions.json) and use its `device_condition_id` to select a device curve. The [system guide](collections.md#phase-5-variants) explains internal probes and idealizations.
+
+## Phase 1 schematic pilot
 
 The [phase1-v1 release](../data/releases/phase1-v1/) contains HSPICE measurements for five circuits on six MOS process families. Each class table has 1,536 designs and 4,608 observations. There are three observations per design. Characterization points, repeated sweeps and independent checks are counted separately. The data describe schematic simulations with ideal elements and specified loads. They do not establish manufactured performance.
 
 See the [per-process audit](phase1-v1-audit.csv) and [numerical sensitivity checks](expansion.md#sensitivity-to-solver-settings). The expanded dataset retains these rows and split assignments. In the original buck graph the clamp control lists omit the second argument to `v(sw,vss)` and `v(sw,vdd)`. The definitions and terminals retain the connections. The expanded graph lists both sensed nets.
-
-The [Phase 1 supplement and separate Phase 5 release](collections.md) describe additional design candidates, internal measurements and benchmark limits.
 
 ## Read a row
 

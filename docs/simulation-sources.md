@@ -53,3 +53,33 @@ The five-class pilot uses HSPICE V-2023.12-SP1. The earlier FineSim comparison d
 - The IHP adapter selects the low-voltage, non-RF, one-gate pre-layout branch, applies the pinned corner parameters and sets junction areas and perimeters from the wrapper's 0.34 µm extension. HSPICE compiles the supplied PSP103VA module locally. Compiler messages about unused intermediate variables are retained. The runner reuses the compilation within an invocation. Independent solver validation is still pending for IHP and FreePDK3.
 - The first buck probes showed large switch-node excursions. The released idealized circuit adds 5 Ω forward-slope rail clamps and 1 pF at the switch node. Treat the device stresses, switching loss and power ratio as model-dependent. No signoff or reliability inference has been made.
 - The [independent audit](expansion.md#sensitivity-to-solver-settings) found timestep sensitivity in extreme op-amp, LDO and buck transients, including buck classification changes. Retain the original settings for replay and keep results from smaller timesteps or Gear integration separate.
+
+## Completing the grid and expanding the systems
+
+The [Phase 1 completion](../data/releases/phase1-v4/attempts.csv) and [Phase 5 expansion](../data/releases/phase5-v2/attempts.csv) use the same HSPICE release and independent starts. Both retain row maps, reverse each sweep and replay one training design per batch. The OTA check chooses the training row closest to the 1 µS threshold. The transient check chooses the first training row. See the [replay tolerances](plan.md#14-accelerate-simulation-without-changing-the-benchmark). Job seconds include licensing and concurrent runs.
+
+The [collector](../src/anakim/dataset/expansion.py) limits batch size using the time observed in earlier sweeps. New buck stages have additional switching devices. The 600-second subprocess timeout makes long sweeps of these circuits particularly expensive to retry. The counts below are upper bounds on rows per sweep. The runner divides a cell into nearly equal parts and keeps a training row in every part.
+
+| Phase 1 circuit | IHP | Other processes |
+|---|---:|---:|
+| CMOS driver or interleaved buck | 256 | 768 |
+| Other buck | 512 | 1,500 |
+| Op-amp | 1,024 | 1,024 on FreePDK45, otherwise 4,096 |
+| Bandgap, LDO or OTA | 1,024 | 4,096 |
+
+The [Phase 5 collector](../src/anakim/dataset/systems.py) groups IHP additions in batches of 32. Each other process uses one batch of 96 or 128 additions per variant and condition. The shared benches limit the maximum internal timestep with `DELMAX` at 0.5 ns for sensor, differential, ADC and DAC tests, 1 ns for the filters and 0.2 ns for the converters. The [numerical checks](collections.md#numerical-checks) compare a training sample with smaller steps. Keep these diagnostics separate from accepted measurements. The original gm-C filter relies on HSPICE's automatic DC paths. Its two new variants have explicit DC paths.
+
+### Order-sensitive rows
+
+The [v2 recovery](expansion.md#order-dependent-measurements) first repeats the disputed rows in both orders with a training control and checks each on its own. New cases required two more checks. Keep both original sweeps and the same numerical tolerances throughout.
+
+1. If a reduced sweep still disagrees, run that design and the control alone as a two-row sweep in both orders. Compare with the standalone result.
+2. If that pair disagrees, or a stable recovery disagrees with both original measurements, repeat the two-row comparison using the next undisputed training control and run the design alone again. Require agreement between both new orders, both standalone runs and at least one earlier sweep. Both controls must also reproduce. Reject an unresolved case.
+
+The [replay audit](../src/anakim/dataset/audit.py) verifies the two controls and the row orders. The [measurement audit](../src/anakim/dataset/release.py) checks why each extra comparison was needed and rederives the accepted metrics. `superseded_row_ids` identifies excluded entries in the [attempts](../data/releases/phase1-v4/attempts.csv). Count each recovered design and condition once through its class table. Replaying an interrupted run with `--resume` checks and reuses the recorded decks.
+
+The FreePDK45 op-amp sweeps had 1,014 disputed rows in 20 batches. They comprised 957 nested Miller, 43 two-stage Miller, eight push-pull and six shunt-compensated observations. HSPICE logged matrix pivot changes. These may explain some differences on oscillatory waveforms, but the cause is unconfirmed. Seventy nested Miller rows needed a two-row comparison after the reduced sweeps differed. Standalone results matched 619 original forward values and 393 reverse values within tolerance.
+
+Two nested Miller observations matched neither original direction. In `nested_miller-freepdk45-SS-125C-2`, rows 318 and 340 agreed in the reduced sweep, its reversal, a second control pair in both orders and two standalone runs. Both remained nonfunctional. The sole label disagreement between the original sweeps occurred in `shunt_compensated-freepdk45-TT-25C-1`, row 349. The late span was 20.028 mV forward and 19.127 mV in reverse against a 20 mV limit. Both reduced sweeps and the standalone result reproduced 19.127 mV.
+
+The [Phase 5 DAC recovery](collections.md#phase-5-variants) also used the second control. Original and replayed results remain dependent on solver settings. Keep these cases identifiable in downstream sensitivity analyses.

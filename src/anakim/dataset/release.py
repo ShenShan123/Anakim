@@ -65,6 +65,44 @@ def audit_curves(work: Path, version: str, point: dict, lut: dict, sizes: list[i
         hashes[str((path / f).relative_to(work))] = digest(path / f)
 
 
+def isolation_evidence(kind: str, vd: float, obs: dict, checks: list[tuple], payload: dict) -> list[tuple]:
+    """Reconstruct every escalation and accept only independently reproduced rows."""
+    rid = obs["row_id"]
+    paired = rid in payload.get("paired_row_ids", [])
+    confirmed = rid in payload.get("confirmed_row_ids", [])
+    pair = f"isolated-pair-{rid}"
+    confirm = f"isolated-confirm-{rid}"
+    single = f"isolated-single-{rid}"
+    final = confirm if confirmed else pair if paired else "isolated"
+    prefix = obs["artifact"].removesuffix(f"-{final}-batch")
+    raw = {path.removeprefix(prefix + "-"): values for path, i, values in checks if i == rid}
+    roles = {"batch", "reverse", "isolated-batch", "isolated-reverse", single}
+    if paired:
+        roles.update((f"{pair}-batch", f"{pair}-reverse"))
+    if confirmed:
+        roles.update((f"{confirm}-batch", f"{confirm}-reverse", f"{confirm}-single-{rid}"))
+    if len(checks) != len(roles) or set(raw) != roles or benches.agrees(kind, vd, raw["batch"], raw["reverse"]):
+        raise ValueError(f"invalid isolation evidence at row {rid}")
+
+    def stable(group: str) -> bool:
+        return all(benches.agrees(kind, vd, raw[f"{group}-batch"], raw[k])
+                   for k in (f"{group}-reverse", single))
+
+    previous = pair if paired else "isolated"
+    agrees_original = any(benches.agrees(kind, vd, raw[f"{previous}-batch"], raw[k]) for k in ("batch", "reverse"))
+    needs_pair = not stable("isolated")
+    needs_confirmation = not stable(previous) or not agrees_original
+    if paired != needs_pair or confirmed != needs_confirmation:
+        raise ValueError(f"inconsistent isolation escalation at row {rid}")
+    accepted = [f"{final}-batch", f"{final}-reverse", single]
+    if confirmed:
+        accepted.append(f"{confirm}-single-{rid}")
+        earlier = roles.difference(accepted)
+        if not any(benches.agrees(kind, vd, raw[accepted[0]], raw[k]) for k in earlier):
+            raise ValueError(f"no earlier sweep corroborates confirmation at row {rid}")
+    return [(k, rid, raw[k]) for k in accepted]
+
+
 def audit_point(work: Path, version: str, point: dict, designs: dict, payload: dict,
                 hashes: dict, kind: str = "ota", fields: list[str] | None = None) -> list[dict]:
     """Join original solver rows to the accepted attempt by batch and row, never position."""
@@ -113,16 +151,7 @@ def audit_point(work: Path, version: str, point: dict, designs: dict, payload: d
         checks = evidence[o["design_id"]]
         accepted = [raw for artifact, rid, raw in checks if (artifact, rid) == (o["artifact"], o["row_id"])]
         if not dc and o["row_id"] in payload.get("rejected_row_ids", []):
-            # Discard an order-dependent pair only with a matching isolated pair and standalone run.
-            rid = o["row_id"]
-            prefix = o["artifact"].removesuffix("-isolated-batch")
-            raw_by_role = {path.removeprefix(prefix + "-"): values for path, i, values in checks if i == rid}
-            roles = {"batch", "reverse", "isolated-batch", "isolated-reverse", f"isolated-single-{rid}"}
-            if (len(checks) != 5 or set(raw_by_role) != roles or len(accepted) != 1
-                    or benches.agrees(kind, vd, raw_by_role["batch"], raw_by_role["reverse"])
-                    or not any(benches.agrees(kind, vd, accepted[0], raw_by_role[k]) for k in ("batch", "reverse"))):
-                raise ValueError(f"invalid isolation evidence at {cid} row {rid}")
-            checks = [(path, i, raw) for path, i, raw in checks if path.startswith(prefix + "-isolated-")]
+            checks = isolation_evidence(kind, vd, o, checks, payload)
         if (o["condition_id"] != cid or o["status"] != "completed" or len(accepted) != 1
                 or len({a for a, _, _ in checks}) < 2
                 or not all(compare_ota(raw, accepted[0]) if dc else benches.agrees(kind, vd, raw, accepted[0])

@@ -229,7 +229,9 @@ __marimo__/
 !/data/releases/phase1-v1/
 !/data/releases/phase1-v2/
 !/data/releases/phase1-v3/
+!/data/releases/phase1-v4/
 !/data/releases/phase5-v1/
+!/data/releases/phase5-v2/
 /runs/
 /configs/local/
 .env.*

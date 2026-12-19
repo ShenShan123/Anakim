@@ -13,10 +13,10 @@ from tempfile import TemporaryDirectory
 from typing import Iterator
 
 from anakim.dataset.audit import audit_pilot, audit_rc, check_replays
-from anakim.dataset.expansion import baseline, prior_groups
+from anakim.dataset.expansion import baseline, pending_rows, prior_groups
 from anakim.dataset.ota import point_label
 from anakim.dataset.phase1 import attempt_record, check_files
-from anakim.dataset.quality import coverage, table
+from anakim.dataset.quality import check_completion, coverage, table
 from anakim.dataset.release import audit_point, read, write_table
 from anakim.design.expansion import additions, candidates, circuit, operating_point
 from anakim.design.transient import measure_names, render_dut
@@ -47,6 +47,13 @@ def checked_batch(work: Path, run: str, task: dict, point: dict, kind: str, temp
         attempt = attempt_record(work, run, kind, point["condition_id"], a)
         if attempt["batch_id"] in (task["label"] + "-batch", task["label"] + "-reverse"):
             attempt["superseded_row_ids"] = " ".join(map(str, payload.get("rejected_row_ids", [])))
+        elif attempt["batch_id"] in (task["label"] + "-isolated-batch", task["label"] + "-isolated-reverse"):
+            replaced = set(payload.get("paired_row_ids", [])) | set(payload.get("confirmed_row_ids", []))
+            attempt["superseded_row_ids"] = " ".join(map(str, sorted(replaced)))
+        elif "-isolated-pair-" in attempt["batch_id"]:
+            rid = int(attempt["batch_id"].split("-")[-2])
+            if rid in payload.get("confirmed_row_ids", []):
+                attempt["superseded_row_ids"] = str(rid)
         attempts.append(dict(attempt, topology=task["top"]))
         warnings[a["artifact"]] = attempt["warnings"]
     for obs in observations:
@@ -79,14 +86,19 @@ def audit_class(work: Path, run: str, out: Path, kind: str, fields: list[str]) -
     devices = [p for p in read(base / "conditions.json") if p["condition_id"] == p["device_condition_id"]]
     points = read(data / "performance" / run / "conditions.json")
     tasks = read(work / "runs/experiments" / run / "tasks.json")
+    source = read(work / "runs/experiments" / run / "frozen.json")["base"]
+    remaining = source == "phase1-v3"
+    if remaining:
+        published = {r["design_id"]: r for r in table(data / "releases" / source, kind + "_candidates")}
     names = cfg["topologies"][kind]
     splits, attempts, conditions, observations = [], [], {}, 0
     old_rows = [] if supplement else list(table(base, kind))
     extra = ["minp", "mmir", "mtail"] if kind == "ota" else []
     columns = list(next(table(base, kind))) if supplement else ["topology", *old_rows[0], *extra]
     params = columns[columns.index("length_nm")+1:columns.index("corner")] + extra
-    grid = compressed(out / f"{kind}_candidates.csv.gz", [*fields, "topology", *params, "selected"])
-    with compressed(out / f"{kind}.csv.gz", columns) as writer, (grid if supplement else nullcontext()) as pool:
+    grid = (compressed(out / f"{kind}_candidates.csv.gz", [*fields, "topology", *params, "selected"])
+            if supplement and not remaining else nullcontext())
+    with compressed(out / f"{kind}.csv.gz", columns) as writer, grid as pool:
         for r in old_rows:
             writer.writerow(dict(r, topology=names[0], **dict.fromkeys(extra, 1)))
         for top in names:
@@ -98,9 +110,13 @@ def audit_class(work: Path, run: str, out: Path, kind: str, fields: list[str]) -
                 rows = read(data / "design" / run / f"{top}-{pdk}.json")
                 expected = sample(sources, cfg, pilot, config, graph, pdk, model, old,
                                   parent["ota_adaptation"][pdk]["threshold_vdd_ratio"])
-                if rows != expected or len(old) + len(rows) != cfg["designs_per_topology_pdk"]:
+                if len(old) + len(expected) != cfg["designs_per_topology_pdk"]:
+                    raise ValueError(f"wrong grid size at {top}/{pdk}")
+                if remaining:
+                    expected = pending_rows(expected, published, cfg["measure_per_cell"])
+                if rows != expected:
                     raise ValueError(f"changed frozen candidates at {top}/{pdk}")
-                n = cfg.get("measure_per_cell", len(rows))
+                n = len(rows) if remaining else cfg.get("measure_per_cell", len(rows))
                 for i, d in enumerate(rows):
                     assignment = {f: kind if f == "class" else d[f] for f in fields}
                     if pool:
@@ -130,6 +146,8 @@ def audit_class(work: Path, run: str, out: Path, kind: str, fields: list[str]) -
                         raise ValueError(f"missing observations at {top}/{cid}")
                     observations += cursor
             print(f"Audited {top}", flush=True)
+    if remaining and published:
+        raise ValueError(f"incomplete {kind} candidate audit")
     return splits, attempts, conditions, observations
 
 
@@ -146,7 +164,8 @@ def build(work: Path, run: str, version: str, out: Path) -> dict:
     spaces = sources / "configs/spaces"
     supplement = (spaces / "collection.json").exists()
     cfg = read(spaces / ("collection.json" if supplement else "expansion.json"))
-    base = data / "releases" / cfg["base"]
+    base = data / "releases" / frozen["base"]
+    remaining = frozen["base"] == "phase1-v3"
     parent = read(base / "manifest.json") if supplement else audit_pilot(work, cfg["base"])
     models = read(base / "models.json")
     if models != read(data / "pdk" / run / "catalog.json"):
@@ -179,6 +198,8 @@ def build(work: Path, run: str, version: str, out: Path) -> dict:
                 observations += count
     cells = sum(map(len, cfg["topologies"].values())) * len(models)
     expected = cells * cfg.get("measure_per_cell", cfg["designs_per_topology_pdk"])
+    if remaining:
+        expected = parent["added_candidates"] - parent["designs"]
     if len(graphs)*len(models) != cells or sum(splits.values()) != expected or observations != 3*expected:
         raise ValueError("section 1.7 budget mismatch")
     for name in ("models.json", "device_curves.csv"):
@@ -188,7 +209,7 @@ def build(work: Path, run: str, version: str, out: Path) -> dict:
     write_json(out / "conditions.json", list(conditions.values()))
     inputs = {f.removeprefix(f"data/sources/{run}/"): sha for f, sha in frozen["sha256"].items()
               if f.startswith((f"data/sources/{run}/circuits/", f"data/sources/{run}/configs/"))}
-    manifest = dict(release_id=version, purpose="phase1_expansion", base=cfg["base"], expansion_run=run,
+    manifest = dict(release_id=version, purpose="phase1_expansion", base=frozen["base"], expansion_run=run,
                     base_sha256=digest(base / "manifest.json"), collection_sha256=digest(report / "collection.json"),
                     frozen_sha256=digest(report / "frozen.json"), classes=parent["classes"], pdks=parent["pdks"],
                     topologies=cfg["topologies"], conditions=len(conditions), device_points=parent["device_points"],
@@ -197,13 +218,20 @@ def build(work: Path, run: str, version: str, out: Path) -> dict:
                     ota_adaptation=parent["ota_adaptation"],
                     qualification="HSPICE replay at fixed solver settings. Transient accuracy is provisional.",
                     limitations="See docs/expansion.md for timestep sensitivity and changed buck labels.")
-    if supplement:
+    if remaining:
+        manifest.update(purpose="phase1_completion", designs_per_cell=parent["designs_per_cell"],
+                        combined_designs=parent["candidates_including_base"],
+                        combined_observations=3*parent["candidates_including_base"],
+                        limitations="See docs/collections.md for transient sensitivity and windowed power limits.")
+    elif supplement:
         total = cells * cfg["designs_per_topology_pdk"]
         manifest.update(purpose="phase1_supplement", candidates_including_base=total,
                         added_candidates=total-parent["designs"], measured_per_cell=cfg["measure_per_cell"],
                         designs_per_cell=cfg["designs_per_topology_pdk"])
     write_json(out / "manifest.json", manifest)
     write_table(out / "coverage.csv", coverage(out))
+    if remaining:
+        check_completion(out)
     manifest["sha256"] = {p.name: digest(p) for p in sorted(out.iterdir()) if p.name != "manifest.json"}
     write_json(out / "manifest.json", manifest)
     return manifest

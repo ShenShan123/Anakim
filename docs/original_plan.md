@@ -6,6 +6,8 @@
 
 > **归档说明**　本页整理自[原始讨论](https://chatgpt.com/share/6b25f0fe-2534-83ea-a845-ec5ec1a6ec3d)，沿用当时的模型暂名 **AnalogFM**。文中的双工艺起步方案、射频方向、PVT 网格和时间表均属于早期设想。当前范围、仿真流程和验收标准以 [Anakim 项目计划](plan.md) 为准。
 >
+> 当前的 Phase 5 指[复杂模拟与混合信号电路集](plan.md#phase-5-build-complex-analog-and-mixed-signal-design-collections)。[数据说明](collections.md)列出了最新的拓扑、仿真覆盖范围和验证结果。下文第 10 节保留原讨论的阶段编号。
+>
 > 文献和数据集的数字沿用讨论时的记录。本文中的规模、成本和精度目标均为估算或研究假设，Anakim 尚未验证这些数值。
 
 ## 目录

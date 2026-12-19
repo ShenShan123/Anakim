@@ -7,7 +7,7 @@ import re
 from anakim.dataset.ota import point_label, rows_for
 from anakim.dataset.release import read, write_table
 from anakim.design.expansion import circuit
-from anakim.design.systems import system
+from anakim.design.systems import configuration, system
 from anakim.design.transient import measure_names, render_dut
 from anakim.performance.ota import compare_ota, ota_metrics
 from anakim.performance.benches import agrees, metrics
@@ -27,7 +27,8 @@ def probe(work: Path, version: str, run: str, jobs: int, filter_leakage: bool = 
     data = work / "data"
     sources = data / "sources" / version
     systems = (sources / "configs/spaces/phase5.json").exists()
-    config = read(sources / "configs/spaces" / ("phase5.json" if systems else "transient.json"))
+    config = (configuration(sources, (sources / "configs/spaces/phase5-v2.json").exists())
+              if systems else read(sources / "configs/spaces/transient.json"))
     models = read(data / "pdk" / version / "catalog.json")
     graphs = read(data / "topology" / version / "graphs.json")
     points = read(data / "performance" / version / "conditions.json")
@@ -57,7 +58,7 @@ def probe(work: Path, version: str, run: str, jobs: int, filter_leakage: bool = 
         rows = selected[f"{top}-{pdk}"]
         header = headers[point_label(pt)]
         if systems:
-            graph, dut, bench = system(sources, kind, config)
+            graph, dut, bench = system(sources, kind, config, top)
             if filter_leakage:
                 dut = dut.replace(".ends section", "Rbp_leak bp cm 1g\nRlp_leak lp cm 1g\n.ends section")
             else:

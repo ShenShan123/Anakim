@@ -1,0 +1,197 @@
+{
+  "release_id": "phase1-v4",
+  "purpose": "phase1_completion",
+  "base": "phase1-v3",
+  "expansion_run": "grid-02",
+  "base_sha256": "14f7937a68d1c03ad33a0191564f7fc8f6fb95cad640556738adaf9d4d483d1b",
+  "collection_sha256": "20b7cea75d5cf10a9b302ab07204d879f151c0af8a48bc99456e8525d71e702a",
+  "frozen_sha256": "db7b8d4c9d18d4d7b0d5eb325ea65904aa1701310c396a27ab08a36172a18d94",
+  "classes": [
+    "ota",
+    "opamp",
+    "bandgap",
+    "ldo",
+    "buck"
+  ],
+  "pdks": [
+    "sky130",
+    "gf180mcu",
+    "freepdk45",
+    "asap7",
+    "ihp_sg13g2",
+    "freepdk3"
+  ],
+  "topologies": {
+    "buck": [
+      "interleaved_pwm",
+      "cmos_driver",
+      "synchronous_pwm",
+      "current_feedback",
+      "two_section",
+      "snubber_pwm"
+    ],
+    "opamp": [
+      "nested_miller",
+      "push_pull",
+      "miller_2stage",
+      "nulling_resistor",
+      "shunt_compensated",
+      "split_source"
+    ],
+    "bandgap": [
+      "cascode_reference",
+      "ptat_feedback",
+      "dual_pnp",
+      "emitter_ballast",
+      "shunt_trim",
+      "lowpass_reference"
+    ],
+    "ldo": [
+      "nmos_pass",
+      "pmos_input",
+      "pmos_feedback",
+      "miller_pass",
+      "lead_feedback",
+      "buffered_pass"
+    ],
+    "ota": [
+      "telescopic",
+      "folded_cascode",
+      "ota_5t",
+      "source_degenerated",
+      "diode_load",
+      "symmetric_mirror"
+    ]
+  },
+  "conditions": 558,
+  "device_points": 1440,
+  "designs": 414240,
+  "observations": 1242720,
+  "splits": {
+    "test": 29760,
+    "train": 369600,
+    "validation": 14880
+  },
+  "sampling": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "jobs": 48
+  },
+  "inputs_sha256": {
+    "circuits/bandgap/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "circuits/bandgap/cascode_reference/dut.sp": "718cdc7e2e6e2297cf8bd2b5b3c9f7d3a91e49b2aa8deeca57e46385b2381719",
+    "circuits/bandgap/dual_pnp/dut.sp": "6c5b1c262126e6611523ff87758de798636ab34e6fcde481faab586403f0e6e1",
+    "circuits/bandgap/dual_pnp/tb_tran.sp": "a99175fcefd4882b0af07fc9fe132bae467489a6091b5b5baf65258ce59827b0",
+    "circuits/bandgap/emitter_ballast/dut.sp": "2207c5ee9ef051d99e2d7989a9501c3a14435e2ae34d4ec2f11bc6fa39a1195b",
+    "circuits/bandgap/lowpass_reference/dut.sp": "ec5252deeec835bd0d5f47104e37290cd82c7e54c56ec1eacd2c6e5752db47d3",
+    "circuits/bandgap/ptat_feedback/dut.sp": "46aa83e8c8059105cfd8e0ad37395c65f41317360292aaaf03c07185a1c5b97d",
+    "circuits/bandgap/shunt_trim/dut.sp": "500691bc24a9e7e9ac89cd4ef84200c6880c1b40761a6560557e214843f36e41",
+    "circuits/buck/cmos_driver/dut.sp": "e093257e079e7b5491b7893f56491e995f065447c1fec747ad29e9977ef89754",
+    "circuits/buck/current_feedback/dut.sp": "03d5f454ce12e806f851c6303796515e2d082d6e37ae96f251a0a5f0d79ff80a",
+    "circuits/buck/interleaved_pwm/dut.sp": "731d7c777a108dd5f08510f5fae42d54abfeb42893c9aaa58f4d94d5ddcbff3b",
+    "circuits/buck/snubber_pwm/dut.sp": "bb23aceaaba05427ab8b7e435bb4659c3e82101e2af4097bfd9e2331ea686414",
+    "circuits/buck/synchronous_pwm/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "circuits/buck/synchronous_pwm/dut.sp": "7c523022c43046d001a212278edd0b5192a804ae1df2229f68266290af1105b9",
+    "circuits/buck/synchronous_pwm/tb_tran.sp": "72e813047bad6b3e6488a5dbcf524709d2e6860aa0583dd6e44e54fcb13a2c68",
+    "circuits/buck/two_section/dut.sp": "7d9ce7b46667442df8355333c845187d0616df4dcb34d1aa6c0d36a17a9bf58f",
+    "circuits/ldo/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "circuits/ldo/buffered_pass/dut.sp": "353a57f6e9d347f333ba4a1594a3086f364b0d4030cd354437c56232b49a714d",
+    "circuits/ldo/lead_feedback/dut.sp": "88bf24e1a656093928f58e956e222f4860d9529fe9a9f80c5c9068c760b6b9e3",
+    "circuits/ldo/miller_pass/dut.sp": "4c84f0bd0e19cafc7af9cb853aeccf603cb2c79dd7284b8e6b40f2764d0117d9",
+    "circuits/ldo/nmos_pass/dut.sp": "a6c8f68a99fa1482f931915b470839babda496c750c35bbe6cc3fb48bbba6525",
+    "circuits/ldo/pmos_feedback/dut.sp": "4a66112f9ffcfcff95f51ea92d448864e78775e7e32d1b1b863c934e7e48f1c3",
+    "circuits/ldo/pmos_feedback/tb_tran.sp": "51900f6bc5138109647eb1147a9b910067d09b6dee35fe1a112651f798fffa26",
+    "circuits/ldo/pmos_input/dut.sp": "1bb1ee221f1d18a4a60b23bf6d9b8e7a84652256895089852ec7f541b87c947a",
+    "circuits/opamp/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "circuits/opamp/miller_2stage/dut.sp": "3a898bc41c1dd988d9b3ba7e0fddaffd36109c8fd92cc760d7ee5dd32554c13c",
+    "circuits/opamp/miller_2stage/tb_tran.sp": "6f1ce17f235353794809237256af369a43047971f91955c7a6717a4f4e6bbe55",
+    "circuits/opamp/nested_miller/dut.sp": "962b4b3e2f2bb7b073f84f2c4d4a242c5ae0852929054a2839ba2e4b46ac746e",
+    "circuits/opamp/nulling_resistor/dut.sp": "37550b35a8206aceb65b3e2f0820132b1143132c86497301dd890114c4778e71",
+    "circuits/opamp/push_pull/dut.sp": "5e449fb13e8c78e93970775141f2460ba93f1c0e6f1d9086fd14cec60cb88deb",
+    "circuits/opamp/shunt_compensated/dut.sp": "175eab4456355547ae58d93f80f64e03e06876aa553717e933f8b320ec5f6948",
+    "circuits/opamp/split_source/dut.sp": "7af9e40c9ce4c2be89c3d5a23aae1c928faa8a4799aa0ce0c21a7503030c8a1f",
+    "circuits/ota/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "circuits/ota/diode_load/dut.sp": "d4d7bb226bfeed9dc9ca5701afc0316bbc838686c3b3ed2e1fd6c96755d63669",
+    "circuits/ota/folded_cascode/dut.sp": "7541ad5c9ec1b1398631ea5af68a0eae4c061107a633410241dc41da05ef8703",
+    "circuits/ota/ota_5t/dut.sp": "183570764a198520e0ab43b920d40ee06e76bd7a0bf115a2fb01ca84dfc6e371",
+    "circuits/ota/ota_5t/tb_dc.sp": "9213b0bcde855cd293a90d335912c0e258adf7db67ab3b735cf6ce838175dc6e",
+    "circuits/ota/source_degenerated/dut.sp": "76f856839127d96506d033fa97a4254619f69925d943db90e0a756c06ecb2ead",
+    "circuits/ota/symmetric_mirror/dut.sp": "f0c76b75e2086cd418d73f94a33ae8351e0794dc69a1034db4815f5dbd272ba8",
+    "circuits/ota/telescopic/dut.sp": "f1c3c7c0506981799770bbeb781ee3ee0183740fc4147c0d1f5b4a713c4c0d6f",
+    "circuits/smoke/mos_dc.sp": "64f66a26c73f24eb4722a9805a37ae90be305c6bec48874daebd90b26cd33bfa",
+    "circuits/smoke/rc_sweep.sp": "6a24ae6e2e37063b52f05a0777cb954eb9c1ded6261f4f58ad98315eb9f9bd6e",
+    "configs/pdks/asap7.json": "3ca2e123541cb177afa4a1e3aa3d8e78c7eef9f5e2ce664c893ad1548f4bb828",
+    "configs/pdks/checksums.json": "4f881c36c31da0b716467907e0306d77953e8c644edefe770e1fe7dc90e6a15d",
+    "configs/pdks/freepdk3.json": "260bae7a7d76e621a72c0d141a9c034c74a0bb9a1082b1fd8c1b1ab66a4e8600",
+    "configs/pdks/freepdk45.json": "7d67638bbef2de5bbcda9aab8cad5872366199cee83e1f9fe52fbf7b32f2dd6f",
+    "configs/pdks/gf180mcu.json": "d16a8787f5d089fe4af0b4dad009d835444251f8328d15e992bbb105ee3d9e8e",
+    "configs/pdks/ihp_sg13g2.json": "998c55de67d1ddbcfea501c8b45c15be0abfc485ff3d6be3fb58b805f1ad89a9",
+    "configs/pdks/sky130.json": "f1f03ecfd4cc9e61a67f610bd22dbbcb06eb76e9159b1dd9a73f0056e5b99220",
+    "configs/pilot.json": "8721a61faecee0787addc9006091ae656e41fb758777c34b173c002856557160",
+    "configs/spaces/collection.json": "4f8ef5955a3cf6c0639890f8ff18b49b7e8e4920ce6bad711897bab4c182fc30",
+    "configs/spaces/ota_5t/asap7.json": "962d076b04fe030a181d9aa4aa392dd5ddfe16ce13ae34d78d223fc87a993994",
+    "configs/spaces/ota_5t/freepdk3.json": "157d91c2ee0e53cca6480a8161f4234f171c838a7b4f0ee280ea1c64565da66b",
+    "configs/spaces/ota_5t/freepdk45.json": "cfc6aa984a91f8e68abade4c222230d1f41b11c0331113086e3cfb494946a0ec",
+    "configs/spaces/ota_5t/gf180mcu.json": "c767ed85fea4ef5218fb58dae5578922e225b4f27004b8df7128e4ec4a7c1d7e",
+    "configs/spaces/ota_5t/ihp_sg13g2.json": "4fa28e75ee1062458a58d83475f08c102db80bae5225965e5b86fdfbfab3021e",
+    "configs/spaces/ota_5t/sky130.json": "dfa651cb02809bab1eb3684aae9115541571697fa85005b89f64c7a1988b04cb",
+    "configs/spaces/transient.json": "7b10c144ac86d33a4a356204bfc47469f458719909b193889b6404247c464d60"
+  },
+  "ota_adaptation": {
+    "sky130": {
+      "threshold_vdd_ratio": 0.28317000000000003,
+      "training_count": 106,
+      "functional_count": 56,
+      "adaptive_above": 29
+    },
+    "gf180mcu": {
+      "threshold_vdd_ratio": 0.17891,
+      "training_count": 106,
+      "functional_count": 61,
+      "adaptive_above": 24
+    },
+    "freepdk45": {
+      "threshold_vdd_ratio": 0.27134,
+      "training_count": 106,
+      "functional_count": 65,
+      "adaptive_above": 20
+    },
+    "asap7": {
+      "threshold_vdd_ratio": 0.260165,
+      "training_count": 106,
+      "functional_count": 61,
+      "adaptive_above": 24
+    },
+    "ihp_sg13g2": {
+      "threshold_vdd_ratio": 0.16136,
+      "training_count": 106,
+      "functional_count": 81,
+      "adaptive_above": 4
+    },
+    "freepdk3": {
+      "threshold_vdd_ratio": 0.064415,
+      "training_count": 106,
+      "functional_count": 69,
+      "adaptive_above": 16
+    }
+  },
+  "qualification": "HSPICE replay at fixed solver settings. Transient accuracy is provisional.",
+  "limitations": "See docs/collections.md for transient sensitivity and windowed power limits.",
+  "designs_per_cell": 4096,
+  "combined_designs": 737280,
+  "combined_observations": 2211840,
+  "sha256": {
+    "attempts.csv": "886daa438714afcc08a36e9b02ae06efd52024d094c56dbfc29933f73f8c94f0",
+    "bandgap.csv.gz": "bfc1a97b95e27d184f273f54a066c6cdbb0f496b9d598cc9a6abc784dba83563",
+    "buck.csv.gz": "1dcbda328d4fc4ac4442fe3e1e8951ffd0ff253ed94b6df69e005356c974a718",
+    "conditions.json": "0f815c6b6362b4471ab1f957e7078057311ea03646afe318fdb175d0680bd6ce",
+    "coverage.csv": "e8f89da13fbc3c4a3299fe1ef6c7e440aa1d43098f497f3c3f523c52703c2775",
+    "device_curves.csv": "6e918e7f01a49c58888ea450de96ac68d630342bd62db8e3ba784caa2e89672d",
+    "graphs.json": "c89b0de93e201edda9be393582285c970acf97e0dba040d02f0d9ad6eecb6be4",
+    "ldo.csv.gz": "b4637638f0552d9571e8f58bc890389b2fe8c283e8ae7fdd9c3fa341112e43a5",
+    "models.json": "fde995257cb834d5cf3860fa7b1f9815305d0cb67537b9645e30a07fbdf8cc2c",
+    "opamp.csv.gz": "db0259812baa69ed7e6e26d48b0c20b9f739cfa7f69fcb86a48d4c698c621ea5",
+    "ota.csv.gz": "7b8b313a506c4e738be7a8f6b96ff15297cffd4c467e99edb71c2ee65d36e27d",
+    "splits.csv.gz": "82ad25b5df568f611b1c71a0bb7c8bb25f27c1f85a5c3ad74c2ffa9c60e39bf0"
+  }
+}

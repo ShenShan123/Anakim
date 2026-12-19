@@ -87,6 +87,11 @@ def check_replays(work: Path, payload: dict, designs: dict, point: dict, templat
         role = match[2].split("-")[0]
         groups[match[1]][role].extend((int(r["row_id"]), r["design_id"]) for r in rows)
     accepted = {o["design_id"]: o for o in payload["observations"]}
+    rejected = payload.get("rejected_row_ids", [])
+    paired = set(payload.get("paired_row_ids", []))
+    confirmed = set(payload.get("confirmed_row_ids", []))
+    if not (paired | confirmed).issubset(rejected):
+        raise ValueError("paired replay must follow a disputed row")
     for name, variants in groups.items():
         order = variants["batch"]
         training = [(i, did) for i, did in order if designs[did]["split"] == "train"]
@@ -95,15 +100,28 @@ def check_replays(work: Path, payload: dict, designs: dict, point: dict, templat
         reference = training[0]
         if "gm_s" in accepted[reference[1]]:
             reference = min(training, key=lambda r: abs(accepted[r[1]]["gm_s"] - 1e-6))
-        rejected = payload.get("rejected_row_ids", [])
+        pair = re.fullmatch(r"(.+)-isolated-(pair|confirm)-(\d+)", name)
         isolated = name.endswith("-isolated")
+        if pair:
+            rid = int(pair[3])
+            original = groups[pair[1]]
+            alternate = pair[2] == "confirm"
+            controls = [r for r in original["batch"] if r[0] not in rejected and designs[r[1]]["split"] == "train"]
+            index = int(alternate)
+            if (rid not in (confirmed if alternate else paired) or len(order) != 2 or order[1][0] != rid
+                    or order[:1] != controls[index:index+1] or variants["single"] != (order[1:] if alternate else [])):
+                raise ValueError(f"incorrect paired control or row at {name}")
         if isolated and ([i for i, _ in order[1:]] != rejected or variants["single"] != order[1:]):
             raise ValueError(f"incomplete independent recovery at {name}")
-        if not isolated and variants["single"] != [reference]:
+        if not pair and not isolated and variants["single"] != [reference]:
             raise ValueError(f"wrong independent check at {name}")
         for i, did in order:
             obs = accepted[did]
-            primary = name.removesuffix("-isolated") + ("-isolated" if i in rejected else "")
+            primary = pair[1] if pair else name.removesuffix("-isolated")
+            if i in confirmed:
+                primary += f"-isolated-confirm-{i}"
+            elif i in rejected:
+                primary += f"-isolated-pair-{i}" if i in paired else "-isolated"
             if obs["row_id"] != i or not Path(obs["artifact"]).name.startswith(primary + "-batch"):
                 raise ValueError(f"incorrect accepted batch at {name}")
 

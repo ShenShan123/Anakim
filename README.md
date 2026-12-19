@@ -9,21 +9,28 @@ Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim
 
 The [proposed regressor](docs/plan.md#shared-predictor) uses a graph neural network (GNN) to encode circuit topology. A shared Transformer combines the graph features with numerical inputs and simulated examples. A linear layer predicts each metric directly, with no language modeling or text generation. Circuit functionality is an auxiliary classification task.
 
-**Phase 1.** The [30-topology collection](docs/collections.md#phase-1-candidates) contains 737,280 candidates across six processes. Of these, 323,040 designs have 969,120 HSPICE observations. Use [phase1-v2](data/releases/phase1-v2/) and the [phase1-v3 supplement](data/releases/phase1-v3/) together. The [pilot](data/releases/phase1-v1/) is already in v2.
+**Phase 1.** The [completed candidate grid](docs/collections.md#phase-1-candidates) spans 30 topologies and six processes. Each topology has 4,096 designs per process. Use [phase1-v2](data/releases/phase1-v2/), [phase1-v3](data/releases/phase1-v3/) and [phase1-v4](data/releases/phase1-v4/) together for 737,280 distinct designs and 2,211,840 HSPICE observations. The pilot is already in v2.
 
-**Phase 5.** The [hierarchical systems](docs/collections.md#phase-5-systems) include a sensor interface, differential chain, filter, ADC, DAC and switched-capacitor converter. Their [separate release](data/releases/phase5-v1/) contains 1,152 designs and 3,456 observations. See the [research plan](docs/plan.md) for scope and limitations.
+**Phase 5.** The [expanded system release](data/releases/phase5-v2/) includes three variants in each of six categories. Each variant has 128 designs per process. The release contains 13,824 designs and 41,472 HSPICE observations, including the original 1,152 designs once. See the [system variants](docs/collections.md#phase-5-variants) and [research plan](docs/plan.md).
 
-**Transient accuracy is provisional.** Replays at fixed settings passed after recovery. Tighter settings changed 188 of 2,880 sampled labels in [v2](docs/expansion.md#sensitivity-to-solver-settings) and 237 of 4,320 in the [v3 supplement](docs/collections.md#numerical-checks). Buck converters showed the largest shifts.
+**Transient accuracy is provisional.** Replays at fixed settings passed after recovery. Tighter settings changed 188 of 2,880 sampled labels in [Phase 1 v2](docs/expansion.md#sensitivity-to-solver-settings), 237 of 4,320 in [v3](docs/phase1-v3-sensitivity.csv) and 274 of 4,320 in [v4](docs/phase1-v4-sensitivity.csv). Buck converters showed the largest shifts. In [Phase 5 v2](docs/phase5-v2-sensitivity.csv), all 2,592 sampled labels stayed fixed and 562 observations exceeded at least one measurement tolerance.
 
 ## Use the dataset
 
-Start with the compressed [OTA](data/releases/phase1-v2/ota.csv.gz), [op-amp](data/releases/phase1-v2/opamp.csv.gz), [bandgap](data/releases/phase1-v2/bandgap.csv.gz), [LDO](data/releases/phase1-v2/ldo.csv.gz) or [buck](data/releases/phase1-v2/buck.csv.gz) table. Each has one row per design and condition. The [data guide](docs/dataset.md) describes the measurements and [coverage.csv](data/releases/phase1-v2/coverage.csv) reports failures and costs by topology and process. The pilot remains available as plain CSV. For the additional designs, use the [candidate and observation tables](data/releases/phase1-v3/) and the [reproduction guide](docs/collections.md#reproduction). Verify Phase 1 with Python 3.10+ and Phase 5 with the [pinned sampling dependencies](pyproject.toml). These checks run without a PDK or simulator.
+| Release | Contents | Distinct designs | Observations |
+|---|---|---:|---:|
+| [Phase 1 v2](data/releases/phase1-v2/coverage.csv) | Original 20 topologies, including v1 | 300,000 | 900,000 |
+| [Phase 1 v3](data/releases/phase1-v3/coverage.csv) | First 128 additions in each of 180 cells | 23,040 | 69,120 |
+| [Phase 1 v4](data/releases/phase1-v4/coverage.csv) | Remaining designs from the v3 candidate files | 414,240 | 1,242,720 |
+| [Phase 5 v2](data/releases/phase5-v2/coverage.csv) | Complete hierarchical system collection, including Phase 5 v1 | 13,824 | 41,472 |
+
+Read the [data guide](docs/dataset.md#read-the-complete-collections) for a Python example and [collection notes](docs/collections.md#reproduction) for reproduction. These checks run without a PDK or simulator. Phase 1 needs Python 3.10+ and Phase 5 also needs the [pinned sampling dependencies](pyproject.toml).
 
 ```sh
-python3 scripts/phase5.py --release phase5-v1 --verify
-python3 scripts/audit_phase1.py --release phase1-v3 --portable
 python3 scripts/audit_phase1.py --release phase1-v2 --portable
-python3 scripts/audit_phase1.py --release phase1-v1 --portable
+python3 scripts/audit_phase1.py --release phase1-v3 --portable
+python3 scripts/audit_phase1.py --release phase1-v4 --portable
+python3 scripts/phase5.py --release phase5-v2 --verify
 ```
 
 ## Repository layout
@@ -138,7 +145,7 @@ For a qualification run, open `runs/experiments/<run_id>/manifest.json`. The run
 
 ### Reproduce the five-class pilot
 
-For the 20-topology run, follow the [expanded release instructions](docs/expansion.md#reproduction) after preparing the pilot.
+For the 20-topology run, follow the [expanded release instructions](docs/expansion.md#reproduction) after preparing the pilot. For all 30 topologies and the 18 hierarchical systems, use the [collection commands](docs/collections.md#reproduction).
 
 The published data used HSPICE V-2023.12-SP1, Python 3.11, SciPy 1.17.1 and NumPy 2.4.6. Run the [qualification checks](#phase-1-qualification) for the installed PDKs first. FreePDK3 supplies only TT. Use the default TT check on that kit. The collectors use the [sampling and split rules](docs/plan.md#13-prune-the-design-space-with-an-llm-agent-and-sample-adaptively) and require HSPICE. Both release commands run offline. Choose fresh IDs for a replay.
 
@@ -165,7 +172,7 @@ Use `size_unit` to distinguish nm from fin counts. Multiply `vb` by `vdd_v` to r
 
 ### Trace a result
 
-The [data model](docs/plan.md#161-keep-four-independently-verifiable-datasets) defines the keys.
+The [data model](docs/plan.md#161-keep-four-independently-verifiable-datasets) defines the keys. For the current releases, use [the complete collection guide](docs/dataset.md#read-the-complete-collections). The steps below trace the pilot.
 
 1. Open `data/releases/<release_id>/manifest.json` to identify the OTA and transient run IDs, checksums and coverage. Use `splits.csv` for design assignments. The original workspace retains `data/<domain>/<run_id>/` and the simulator artifacts.
 2. In `performance/`, look up `condition_id` for the actual PVT combination and testbench settings. Find the accepted attempt by design, condition and analysis. Follow its artifact path to `runs/<simulator>/<run_id>/<batch_id>/`. Match `row_id` in `rows.csv` to the deck and raw output.

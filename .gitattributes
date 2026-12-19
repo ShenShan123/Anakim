@@ -5,4 +5,8 @@ data/releases/phase1-v2/*.gz binary
 data/releases/phase1-v3/*.csv text eol=lf
 data/releases/phase1-v3/*.json text eol=lf
 data/releases/phase1-v3/*.gz binary
+data/releases/phase1-v4/*.csv text eol=lf
+data/releases/phase1-v4/*.json text eol=lf
+data/releases/phase1-v4/*.gz binary
 data/releases/phase5-v1/* text eol=lf
+data/releases/phase5-v2/* text eol=lf

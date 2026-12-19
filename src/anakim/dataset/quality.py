@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 
 from anakim.dataset.ota import key
+from anakim.dataset.phase1 import check_files
 from anakim.dataset.release import read
 from anakim.pdk.catalog import digest
 
@@ -22,7 +23,8 @@ def connectivity(graph: dict) -> tuple:
     """A differing per-net terminal signature rules out an isomorphic duplicate."""
     nets = defaultdict(list)
     for ident, device in graph["instances"].items():
-        kind = device.get("model", ident[0])
+        # Hierarchical paths start with a block call. The leaf identifies the component.
+        kind = device.get("model", ident.rsplit(".", 1)[-1][0])
         for role, net in device["terminals"].items():
             nets[net].append((kind, role))
         for net in device.get("control_nets", []):
@@ -118,7 +120,7 @@ def coverage(folder: Path) -> list[dict]:
             stats["job_seconds"] += float(a["elapsed_s"])
             stats["failed_attempts"] += int(a["status"] != "completed")
             stats["warning_attempts"] += int(int(a["warnings"]) > 0)
-            if a["batch_id"].endswith("-batch"):
+            if a["batch_id"].endswith("-batch") and "-isolated" not in a["batch_id"]:
                 stats["recovered_rows"] += len(a.get("superseded_row_ids", "").split())
     curves = defaultdict(dict)
     for r in table(folder, "device_curves"):
@@ -263,3 +265,43 @@ def check_candidates(folder: Path) -> None:
             or len(designs) != manifest["candidates_including_base"]
             or len(designs)-parent_count != manifest["added_candidates"] or sum(measured.values()) != len(selected)):
         raise ValueError("incomplete candidate or measurement grid")
+
+
+def check_completion(folder: Path) -> None:
+    """Require one three-condition result set per previously unselected design."""
+    manifest = read(folder / "manifest.json")
+    grid = folder.parent / manifest["base"]
+    parent = read(grid / "manifest.json")
+    base = grid.parent / parent["base"]
+    if (digest(grid / "manifest.json") != manifest["base_sha256"]
+            or parent["purpose"] != "phase1_supplement"
+            or manifest["designs"] != parent["added_candidates"] - parent["designs"]
+            or manifest["combined_designs"] != parent["candidates_including_base"]
+            or manifest["combined_observations"] != 3 * manifest["combined_designs"]):
+        raise ValueError("incorrect Phase 1 parent or completion budget")
+    check_files(grid, parent)
+    check_files(base, read(base / "manifest.json"))
+    check_candidates(grid)
+    for name in ("graphs.json", "models.json", "device_curves.csv", "conditions.json"):
+        if digest(folder / name) != parent["sha256"][name]:
+            raise ValueError(f"changed Phase 1 reference {name}")
+    splits = table(folder, "splits")
+    for kind in manifest["topologies"]:
+        pending = {}
+        for d in table(grid, kind + "_candidates"):
+            if d["selected"] == "1":
+                continue
+            assignment = next(splits, None)
+            if not assignment or any(d[k] != v for k, v in assignment.items()):
+                raise ValueError(f"missing or changed candidate split {d['design_id']}")
+            pending[d["design_id"]] = {k: v for k, v in d.items() if k not in assignment and k != "selected"}
+        counts = Counter()
+        for row in table(folder, kind):
+            did = row["design_id"]
+            if did not in pending or any(row[k] != v for k, v in pending[did].items()):
+                raise ValueError(f"unexpected or changed candidate {did}")
+            counts[did] += 1
+        if counts.keys() != pending.keys() or set(counts.values()) != {3}:
+            raise ValueError(f"missing or repeated candidate measurements for {kind}")
+    if next(splits, None) is not None:
+        raise ValueError("extra Phase 1 completion assignments")

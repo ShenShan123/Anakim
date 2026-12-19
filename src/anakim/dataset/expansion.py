@@ -3,6 +3,7 @@
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
+import math
 from pathlib import Path
 import re
 import shutil
@@ -14,7 +15,7 @@ from anakim.dataset.quality import connectivity, table
 from anakim.dataset.qualification import snapshot
 from anakim.dataset.release import read
 from anakim.design.expansion import additions, candidates, circuit, operating_point
-from anakim.design.systems import system
+from anakim.design.systems import configuration, system
 from anakim.design.transient import render_dut
 from anakim.pdk.catalog import digest, inventory, model_lines
 from anakim.simulation.multiplicity import check_multipliers
@@ -43,7 +44,31 @@ def prior_groups(base: Path, cfg: dict) -> dict:
     return groups
 
 
-def freeze(repo: Path, work: Path, version: str, jobs: int, collection: bool = False) -> None:
+def pending_rows(rows: list[dict], published: dict, selected: int) -> list[dict]:
+    """Require the exact frozen assignments and sizes before excluding measured rows."""
+    for i, design in enumerate(rows):
+        candidate = published.pop(design["design_id"])
+        if (candidate["selected"] != str(int(i < selected))
+                or any(candidate[k] != str(design[k]) for k in
+                       ("pdk", "topology_id", "group_id", "split", "space_id", "seed", "stage"))
+                or any(candidate[k] != str(v) for k, v in design["parameters"].items())):
+            raise ValueError(f"changed frozen candidate {design['design_id']}")
+    return rows[selected:]
+
+
+def batch_limit(kind: str, top: str, pdk: str) -> int:
+    """Keep the longest switching and PSP batches below the solver timeout."""
+    if kind == "buck":
+        if top in ("cmos_driver", "interleaved_pwm"):
+            return 256 if pdk == "ihp_sg13g2" else 768
+        return 512 if pdk == "ihp_sg13g2" else 1500
+    if pdk == "ihp_sg13g2" or (kind == "opamp" and pdk == "freepdk45"):
+        return 1024
+    return 4096
+
+
+def freeze(repo: Path, work: Path, version: str, jobs: int, collection: bool = False,
+           remaining: bool = False) -> None:
     pilot = read(repo / "configs/pilot.json")
     name = "collection.json" if collection else "expansion.json"
     cfg = read(repo / "configs/spaces" / name)
@@ -55,6 +80,13 @@ def freeze(repo: Path, work: Path, version: str, jobs: int, collection: bool = F
     if catalog != read(base / "models.json") or any(p["status"] != "ready" for p in catalog.values()):
         raise ValueError("pilot model pins required")
     groups = prior_groups(base, cfg) if collection else baseline(work, manifest)
+    if remaining:
+        prior = base.parent / "phase1-v3"
+        grid = read(prior / "manifest.json")
+        check_files(prior, grid)
+        check_files(repo, {"sha256": grid["inputs_sha256"]})
+        if grid["base_sha256"] != digest(base / "manifest.json") or grid["topologies"] != cfg["topologies"]:
+            raise ValueError("unexpected Phase 1 candidate grid")
     sample = candidates if collection else additions
     sources = snapshot(repo, work, version, manifest["pdks"], "expand_phase1.py")
     for filename in ("transient.json", name):
@@ -65,6 +97,8 @@ def freeze(repo: Path, work: Path, version: str, jobs: int, collection: bool = F
     devices = prepare_models(sources, data, version, pilot, catalog, roots)
     graphs, tasks, points = {}, [], {}
     for kind, names in cfg["topologies"].items():
+        if remaining:
+            published = {r["design_id"]: r for r in table(prior, kind + "_candidates")}
         for top in names:
             graph, _, bench = circuit(sources, kind, top, config)
             graphs[top] = graph
@@ -74,11 +108,15 @@ def freeze(repo: Path, work: Path, version: str, jobs: int, collection: bool = F
                               manifest["ota_adaptation"][pdk]["threshold_vdd_ratio"])
                 if len({d["group_id"] for d in old + rows}) != cfg["designs_per_topology_pdk"]:
                     raise ValueError(f"duplicate group in {top}/{pdk}")
+                if remaining:
+                    rows = pending_rows(rows, published, cfg["measure_per_cell"])
                 path = data / "design" / version / f"{top}-{pdk}.json"
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(json.dumps(rows, allow_nan=False))
                 pieces = 1
-                if collection:
+                if remaining:
+                    pieces = math.ceil(len(rows)/batch_limit(kind, top, pdk))
+                elif collection:
                     rows = rows[:cfg["measure_per_cell"]]
                 elif kind == "buck":
                     pieces = 4 if pdk == "ihp_sg13g2" else 2
@@ -91,13 +129,22 @@ def freeze(repo: Path, work: Path, version: str, jobs: int, collection: bool = F
                     for i in range(pieces):
                         tasks.append(dict(top=top, condition_id=cid, start=i*len(rows)//pieces,
                                           stop=(i+1)*len(rows)//pieces, label=f"{top}-{point_label(pt)}-{i}"))
+        if remaining and published:
+            raise ValueError(f"omitted candidates in {kind}")
     count = sum(map(len, cfg["topologies"].values()))
     expected = count * len(devices) * cfg.get("measure_per_cell", cfg["designs_per_topology_pdk"])
+    if remaining:
+        expected = grid["added_candidates"]*pilot["pilot"]["pvt_points_per_design"]-grid["observations"]
+        # Leave short DC sweeps to fill available slots as the switching jobs finish.
+        order = ("bandgap", "opamp", "buck", "ldo", "ota")
+        tasks.sort(key=lambda t: (order.index(graphs[t["top"]]["class"]), t["start"], t["top"]))
+        if any(t["start"] >= t["stop"] for t in tasks):
+            raise ValueError("empty measurement batch")
     if (len(graphs) != count or len({connectivity(g) for g in graphs.values()}) != count
             or sum(t["stop"]-t["start"] for t in tasks) != expected - (0 if collection else manifest["observations"])
             or (collection and not read(base / "graphs.json").items() <= graphs.items())):
         raise ValueError("incomplete expansion")
-    seal(work, version, jobs, base, graphs, points, tasks)
+    seal(work, version, jobs, prior if remaining else base, graphs, points, tasks)
 
 
 def prepare_models(sources: Path, data: Path, version: str, pilot: dict, catalog: dict, roots: dict) -> list[dict]:
@@ -135,13 +182,17 @@ def seal(work: Path, version: str, jobs: int, base: Path, graphs: dict, points: 
         raise RuntimeError(f"failed RC qualification in {rc[-1]['artifact']}")
 
 
-def collect(repo: Path, work: Path, version: str, jobs: int, resume: bool, collection: bool = False) -> None:
+def collect(repo: Path, work: Path, version: str, jobs: int, resume: bool, collection: bool = False,
+            remaining: bool = False) -> None:
     if not work.is_absolute() or not re.fullmatch(r"[A-Za-z0-9_-]+", version) or jobs < 1:
         raise ValueError("invalid workspace, run ID or job count")
+    collection = collection or remaining
     if not resume:
-        freeze(repo, work, version, jobs, collection)
+        freeze(repo, work, version, jobs, collection, remaining)
     spaces = work / "data/sources" / version / "configs/spaces"
-    if not (spaces / ("collection.json" if collection else "expansion.json")).exists():
+    frozen = read(work / "runs/experiments" / version / "frozen.json")
+    if (not (spaces / ("collection.json" if collection else "expansion.json")).exists()
+            or remaining != (frozen["base"] == "phase1-v3")):
         raise ValueError("run type differs from frozen configuration")
     run_tasks(repo, work, version, jobs, resume)
 
@@ -158,7 +209,8 @@ def run_tasks(repo: Path, work: Path, version: str, jobs: int, resume: bool) -> 
         raise RuntimeError("missing successful RC check")
     if not systems:
         check_multipliers(work, version, jobs, verify=resume)
-    config = read(sources / "configs/spaces" / ("phase5.json" if systems else "transient.json"))
+    config = (configuration(sources, (sources / "configs/spaces/phase5-v2.json").exists())
+              if systems else read(sources / "configs/spaces/transient.json"))
     headers = read(sources / "headers.json")
     points = read(perf / "conditions.json")
     catalog = read(data / "pdk" / version / "catalog.json")
@@ -176,7 +228,7 @@ def run_tasks(repo: Path, work: Path, version: str, jobs: int, resume: bool) -> 
         if resume and output.exists():
             return f"{label} already measured"
         rows = read(data / "design" / version / f"{top}-{point['pdk']}.json")[task["start"]:task["stop"]]
-        graph, dut, bench = system(sources, kind, config) if systems else circuit(sources, kind, top, config)
+        graph, dut, bench = system(sources, kind, config, top) if systems else circuit(sources, kind, top, config)
         template = headers[point_label(point)] + render_dut(dut, graph, model) + bench
         if resume and kind != "ota" and (folder / f"{label}-reverse/attempt.json").exists():
             payload = recover_transient(folder, label, template, rows, point, kind)

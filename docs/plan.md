@@ -1,4 +1,4 @@
-# Anakim project plan v0.15
+# Anakim project plan v0.16
 
 **A large pretrained foundation model for analog circuit performance regression**
 
@@ -22,7 +22,7 @@ The first milestone is a reproducible multi-process dataset. The [pilot configur
 
 ## Part II. Phase 1 — Dataset construction
 
-**Current checkpoint.** The [Phase 1 supplement](collections.md#phase-1-candidates) extends [phase1-v2](../data/releases/phase1-v2/manifest.json) to 30 topologies and six processes. Together they contain 737,280 candidates, of which 323,040 have HSPICE measurements at three conditions. The [Phase 5 systems](#phase-5-build-complex-analog-and-mixed-signal-design-collections) have a separate release. The [data guide](dataset.md) defines the Phase 1 measurements. The [sensitivity audit](expansion.md#sensitivity-to-solver-settings) found substantial timestep dependence in transient simulations. Qualification fixtures, device checks, replays and diagnostics are outside the design counts.
+**Current checkpoint.** The [completed Phase 1 grid](collections.md#phase-1-candidates) spans 30 topologies and six processes. All 737,280 candidates have HSPICE measurements at three conditions each. The [Phase 5 systems](#phase-5-build-complex-analog-and-mixed-signal-design-collections) have a separate release. The [data guide](dataset.md) defines the Phase 1 measurements. The [sensitivity audit](expansion.md#sensitivity-to-solver-settings) found substantial timestep dependence in transient simulations. Qualification fixtures, device checks, replays and diagnostics are outside the design counts.
 
 ### 1.1 Validate processes before allocating the simulation budget
 
@@ -87,7 +87,7 @@ For the [four transient classes](../configs/spaces/transient.json), freeze 256 s
 
 The [expanded grid](../configs/spaces/expansion.json) preserves the original candidates. Only new topology–process cells receive new holdouts. The OTA adds integer multiplicities at the largest characterized size to reach enough distinct effective geometries. The new reference variants explore higher ideal PTAT weights because every original nominal training reference passed. See the [ranges, sampling decisions and split counts](expansion.md#topology-and-sizing-choices).
 
-The [4,096-candidate grid](../configs/spaces/collection.json) retains every earlier assignment and excludes its geometry from new draws. New OTA multiplicities of 10, 12 and 14 raise the effective grid to 4,913 triples before exclusions. All added bandgap candidates draw from the wider PTAT range. The HSPICE run used 128 additions per cell selected by design hash within split. The [candidate files](collections.md#phase-1-candidates) flag this subset explicitly. The other candidates are available for future sweeps.
+The [4,096-candidate grid](../configs/spaces/collection.json) retains every earlier assignment and excludes its geometry from new draws. New OTA multiplicities of 10, 12 and 14 raise the effective grid to 4,913 triples before exclusions. All added bandgap candidates draw from the wider PTAT range. The first HSPICE run used 128 additions per cell selected by design hash within split. In the [candidate files](collections.md#phase-1-candidates), `selected=1` identifies those v3 measurements. The v4 follow-up measures exactly the `selected=0` candidates with unchanged parameters, splits, models and benches.
 
 ### 1.4 Accelerate simulation without changing the benchmark
 
@@ -181,6 +181,7 @@ The [pilot audit by class and process](phase1-v1-audit.csv) reproduces the measu
 |---|---:|---:|---:|---:|
 | Five-class pilot (measured) | 5 | 256 | 7,680 | 23,040 |
 | Expanded release (measured) | 20 | 2,500 | 300,000 | 900,000 |
+| Completed grid (v2 + v3 + v4) | 30 | 4,096 | 737,280 | 2,211,840 |
 
 **Measured expansion `phase1-v2`.** The [expanded release](expansion.md) adds 292,320 designs and 876,960 observations. All original rows and holdouts are retained once. The combined split has 256,440 training, 14,520 validation and 29,040 test designs. Below, each process column reports functional observations out of 30,000. The [120-cell report](../data/releases/phase1-v2/coverage.csv) gives failures, metric coverage, nominal training balance, warnings and costs for each topology and process.
 
@@ -197,6 +198,8 @@ Real processes had 252,190 functional and 197,810 nonfunctional observations. Pr
 **Numerical qualification remains open.** In a separate [2,880-row training sample](phase1-v2-sensitivity.csv), tighter settings changed 188 labels, including 132 of 576 buck labels. Reproduction at the recorded settings establishes repeatability only. Qualify transient accuracy before relying on these values for physical design decisions.
 
 **Measured supplement `phase1-v3`.** The [manifest](../data/releases/phase1-v3/manifest.json) covers 23,040 additional designs, split into 21,600 training, 480 validation and 960 test designs. Each of the 180 cells contributes 384 observations. The [coverage report](../data/releases/phase1-v3/coverage.csv) records 38,049 functional and 31,071 nonfunctional observations with no unresolved rows. The 540 reversed batches and 540 single checks agreed at the recorded settings. Combined with the parent, this gives 969,120 observations. The [candidate grid and measured subset](collections.md#phase-1-candidates) have different denominators. Tighter settings changed 237 of 4,320 training labels, including 156 of 864 buck checks. See the [numerical checks](collections.md#numerical-checks).
+
+**Completion supplement `phase1-v4`.** The [manifest](../data/releases/phase1-v4/manifest.json) adds 414,240 designs and 1,242,720 observations. Of the new designs, 369,600 are training, 14,880 validation and 29,760 test. The [180-cell report](../data/releases/phase1-v4/coverage.csv) describes this increment only. Combine v2, v3 and v4 once each to obtain 647,640 training, 29,880 validation and 59,760 test designs. Every topology–process cell has 4,096 designs and 12,288 observations. The [combined coverage](collections.md#phase-1-candidates) is 1,234,202 functional and 977,638 nonfunctional observations with no unknown outcomes. Keep the 14 undefined buck power ratios masked. The [data guide](dataset.md#read-the-complete-collections) shows the joins. Tighter settings changed [274 of 4,320 sampled labels](phase1-v4-sensitivity.csv), including 200 buck labels.
 
 Keep each design, its near duplicates and all their PVT observations in one split. Fit preprocessing on training data only. For joint transfer, independently exclude the target topology cluster and target process family from pretraining. Evaluate on their intersection. Keep support and query designs disjoint.
 
@@ -242,6 +245,8 @@ Compare frozen-weight predictions at 0, 5, 10, 20, 50 and 100 support designs on
 ### Phase 5. Build complex analog and mixed-signal design collections
 
 The [first system release](../data/releases/phase5-v1/manifest.json) covers a bridge sensor readout, a fully differential chain, a baseband biquad, a flash ADC, an R–2R DAC and a flying-capacitor converter. Each has [hierarchical blocks, internal probes and a dedicated transient bench](collections.md#phase-5-systems). The six processes contribute 32 designs per system and three observations per design. The resulting 1,152 designs and 3,456 HSPICE observations remain separate from Phase 1. The [36-cell audit](../data/releases/phase5-v1/coverage.csv) counted 2,577 functional and 879 nonfunctional observations. All 108 batches agreed on reversal and independent replay. Halving the maximum timestep preserved all [864 sampled labels](phase5-v1-sensitivity.csv), but 184 rows had at least one out-of-tolerance measurement.
+
+The [second system release](../data/releases/phase5-v2/manifest.json) expands each category to [three variants](collections.md#phase-5-variants) with 128 designs per variant and process. The 18 graphs and six processes yield 13,824 designs and 41,472 HSPICE observations. This includes the first release once. Each original cell retains its four test and two validation designs. Its 96 additions are training designs. Each new cell freezes 16 test, eight validation and 104 training designs. The overall split is 11,880 training, 648 validation and 1,296 test designs. The [108-cell report](../data/releases/phase5-v2/coverage.csv) records 30,389 functional and 11,083 nonfunctional observations. The [system guide](collections.md#phase-5-variants) documents the recovered DAC row. In the [v2 sensitivity check](phase5-v2-sensitivity.csv), halving the maximum timestep changed no labels but moved 562 of 2,592 sampled rows outside the measurement tolerance.
 
 These schematic experiments test system collection and replay. Transfer performance, precision, noise, mismatch and dynamic converter accuracy remain open. Hold out shared block families and processes independently. Keep RF outside scope and restrict commercial-process experiments to authorized environments.
 

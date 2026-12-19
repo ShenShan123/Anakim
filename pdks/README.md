@@ -11,6 +11,8 @@ Git tracks this guide and the directory placeholders. The installed files stay u
 
 Keep portable corner aliases, pin maps, model entry points, and units in `configs/pdks/<pdk_id>.json`. Record the revision and model file checksums with each simulation. Store generated device curves and lookup tables in the workspace under `data/pdk/<version>/`. Changing `ANAKIM_WORKDIR` relocates workspace outputs and leaves this directory in the repository root.
 
+The [full circuit grid and hierarchical systems](../docs/collections.md) reuse the same six revisions and [characterized sizes](../configs/spaces/ota_5t/). For the released measurements, use `device_condition_id` to resolve the independent curves. The [dataset guide](../docs/dataset.md#read-the-complete-collections) shows the version and instance joins. The public tables omit local model libraries.
+
 ## OTA qualification inputs
 
 Run `python3 scripts/qualify.py` to compare the local files against [SHA-256 pins](../configs/pdks/checksums.json). The default root is `pdks/<pdk_id>/<revision>/` with the full revision from the mapping. For installations elsewhere, create `configs/local/pdks.json` with absolute paths, for example `{"sky130": "/opt/pdk/sky130A"}`. A `ready` result means the pinned files match and a runner exists. Check the [measured coverage](../docs/plan.md#11-validate-processes-before-allocating-the-simulation-budget) before using any labels.

@@ -16,10 +16,12 @@ def main() -> None:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--resume", action="store_true")
-    parser.add_argument("--collection", action="store_true", help="Extend phase1-v2 and measure a frozen subset")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--collection", action="store_true", help="Extend phase1-v2 and measure a frozen subset")
+    mode.add_argument("--remaining", action="store_true", help="Measure exactly the unselected phase1-v3 rows")
     args = parser.parse_args()
     work = Path(os.environ.get("ANAKIM_WORKDIR") or REPO).expanduser()
-    collect(REPO, work, args.run_id, args.jobs, args.resume, args.collection)
+    collect(REPO, work, args.run_id, args.jobs, args.resume, args.collection, args.remaining)
 
 
 if __name__ == "__main__":

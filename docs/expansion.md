@@ -6,6 +6,8 @@ The [phase1-v2 release](../data/releases/phase1-v2/manifest.json) contains 300,0
 
 Download the [OTA](../data/releases/phase1-v2/ota.csv.gz), [op-amp](../data/releases/phase1-v2/opamp.csv.gz), [bandgap](../data/releases/phase1-v2/bandgap.csv.gz), [LDO](../data/releases/phase1-v2/ldo.csv.gz) or [buck](../data/releases/phase1-v2/buck.csv.gz) table. See the [coverage and failure counts](../data/releases/phase1-v2/coverage.csv), [splits](../data/releases/phase1-v2/splits.csv.gz), [attempts](../data/releases/phase1-v2/attempts.csv) and [sampling configuration](../configs/spaces/expansion.json).
 
+The [completed 30-topology grid](collections.md#phase-1-candidates) adds two disjoint supplements. Keep these v2 rows once and combine them with the v3 and v4 measurement tables. The [data guide](dataset.md#read-the-complete-collections) shows how to load them.
+
 ## Audit before scaling
 
 The [pilot audit](phase1-v1-audit.csv) gives results for every class and process. Each row counts designs by split, all three observations per design by functionality, nominal training balance, failed and warning-bearing attempts, simulator job seconds and individual failed tests. One observation can fail several tests. Job seconds include reversals, independent checks and license waits. They exclude device characterization and RC checks.

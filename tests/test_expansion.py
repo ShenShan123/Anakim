@@ -114,12 +114,25 @@ class ExpansionTests(unittest.TestCase):
 
 class AuditTests(unittest.TestCase):
     def test_disputed_rows_require_both_orders_and_an_independent_replay(self) -> None:
+        self._exercise_recovery({"opamp-batch"}, [])
+
+    def test_repeated_order_effect_requires_a_control_pair_and_standalone_match(self) -> None:
+        self._exercise_recovery({"opamp-batch", "opamp-isolated-reverse"}, [2])
+
+    def test_control_dependent_value_requires_another_control_and_second_single(self) -> None:
+        self._exercise_recovery({"opamp-batch", "opamp-isolated-reverse",
+                                 "opamp-isolated-pair-2-batch"}, [2], [2])
+
+    def test_isolated_value_different_from_both_originals_requires_confirmation(self) -> None:
+        self._exercise_recovery({"opamp-batch", "opamp-reverse"}, [], [2])
+
+    def _exercise_recovery(self, unstable: set[str], paired: list[int], confirmed: list[int] | None = None) -> None:
         graph, dut, bench = circuit(ROOT, "opamp", "miller_2stage", CONFIG)
         template = "* test\n.temp 25\n.param vd=1.0\n" + render_dut(dut, graph, MODELS["asap7"]) + bench
         point = {"condition_id": "test", "vdd_v": 1.0, "temperature_c": 25}
-        rows = [{"design_id": f"d{i}", "split": "train" if i == 1 else "test",
+        rows = [{"design_id": f"d{i}", "split": "test" if i == 2 else "train",
                  "parameters": dict(inp=i, mir=2, tail=2, drive=2, sink=1, vb=0.45, ccpf=1)}
-                for i in (1, 2)]
+                for i in (1, 2, 3)]
 
         def solve(command: list[str], cwd: Path, **kwargs: object) -> None:
             with (cwd / "rows.csv").open() as stream:
@@ -130,7 +143,9 @@ class AuditTests(unittest.TestCase):
             for r in records:
                 rid = r["row_id"]
                 prefix = [rid if f == "rid" else r[f] for f in fields]
-                high = "0.9" if rid == "2" and cwd.name == "opamp-batch" else "0.701"
+                high = "0.9" if rid == "2" and cwd.name in unstable else "0.701"
+                if rid == "2" and cwd.name == "opamp-reverse" and cwd.name in unstable:
+                    high = "0.8"
                 result.append(" ".join(prefix + [rid, "0.6", "0.7", "0.699", high, "-1e-5", "25", "1"]))
             (cwd / "result.mt0").write_text("\n".join(result))
             (cwd / "result.lis").write_text("job concluded")
@@ -142,11 +157,19 @@ class AuditTests(unittest.TestCase):
                 measure(*args)
             payload = recover_transient(*args)
             self.assertEqual(payload["rejected_row_ids"], [2])
+            self.assertEqual(payload["paired_row_ids"], paired)
+            self.assertEqual(payload["confirmed_row_ids"], confirmed or [])
             local = {d["design_id"]: d for d in rows}
             check_replays(work, payload, local, point, template)
             fields = ["before_v", "after_v", "low_v", "high_v", "i_vdd"]
             obs = audit_point(work, "check", point, local, payload, {}, "opamp", fields)
             self.assertEqual(obs[1]["high_v"], 0.701)
+            if confirmed:
+                self.assertTrue(obs[1]["artifact"].endswith("-isolated-confirm-2-batch"))
+                self.assertEqual([a["row_ids"] for a in payload["attempts"][-3:]], [[3, 2], [2, 3], [2]])
+            elif paired:
+                self.assertTrue(obs[1]["artifact"].endswith("-isolated-pair-2-batch"))
+                self.assertEqual(payload["attempts"][-1]["row_ids"], [2, 1])
             payload["attempts"].pop()
             with self.assertRaisesRegex(ValueError, "isolation evidence"):
                 audit_point(work, "check", point, local, payload, {}, "opamp", fields)

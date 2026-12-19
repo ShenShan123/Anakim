@@ -1,0 +1,121 @@
+{
+  "release_id": "phase5-v2",
+  "purpose": "phase5_systems",
+  "run_id": "systems-02",
+  "base": "phase5-v1",
+  "base_sha256": "758e013b2e9615c62e69c991e24ec71f52c12793f356d7ee26026a7f5eb7fb58",
+  "collection_sha256": "74c26aa95e1aed37b9f6217d41bf977123cb1f041a4a51357588da57b9a356de",
+  "frozen_sha256": "be54482d9c088bad76d8a296c94952aba418a803c612430c39911d95fdd3075a",
+  "inputs_sha256": {
+    "circuits/adc/flash_3b/dut.sp": "eaf130086fbd7a55b64b936b5d9360cf07671c259727c88858f95de262a3c27e",
+    "circuits/adc/flash_3b/tb_tran.sp": "c885844ba734fd5399ac4d3cf1ebc9d89102990edae883cc0c8387d12b4693c5",
+    "circuits/adc/interpolating_flash/dut.sp": "1e08dbbf963a306dc21cac473144ac2507cea9fb5d9315ae717148b59f9727cf",
+    "circuits/adc/subranging_3b/dut.sp": "6f64945db1a1fca17e95c488130d024b9ac49d73489b8b74aa4611a753c566c6",
+    "circuits/converter/flying_cap_2to1/dut.sp": "c1006923389a83fc0e5233691ae386f6228153901b7bd8f27dc7e5f5fffdb5c2",
+    "circuits/converter/flying_cap_2to1/tb_tran.sp": "018e6fd09b172da448ed81c3b543cd63a8bcd538a5810aeb6e71166981e2f12a",
+    "circuits/converter/interleaved_2to1/dut.sp": "2b70595edbf001e2bc0558bfb7046cd5944ba2c488a4827da3d2142f11a0a4cf",
+    "circuits/converter/rail_switch_2to1/dut.sp": "999ceeba27d720a1f1c0e9e6122d8f4c73c6cd272114d9349f2fe6a2018d685c",
+    "circuits/dac/r2r_3b/dut.sp": "5138c2eb41d6bbb45ed01a2ed76ff60b84ff00ef7a27999e61936f0b71866f30",
+    "circuits/dac/r2r_3b/tb_tran.sp": "3caa1570ddad30f5a02beb869fa03ffa43fbac366b20d11242d8af73312ac866",
+    "circuits/dac/segmented_3b/dut.sp": "a95a3b8c3626417cb1f4448f642e3a16c6709540c49378a90ba9c271c4a7a0fd",
+    "circuits/dac/weighted_3b/dut.sp": "9288716535be3ac73db4e3254ace357f434402fd3cf4663b0aee01c9993e97dc",
+    "circuits/differential/cascode_chain/dut.sp": "7c7f25467eea1ba8e962b5832e7cea908e12da3bbc8fdb1fcf1c009013485ceb",
+    "circuits/differential/degenerated_chain/dut.sp": "09f95812a0524e7324f0f8bba52911f4045374bbde1501639136241b3ed7e39f",
+    "circuits/differential/dual_stage/dut.sp": "aa4ce960d021d8d537c49770d33f8e581dbfd793c762bb9465210378bb3ad274",
+    "circuits/differential/dual_stage/tb_tran.sp": "cfeae8aae578e30e9bee0afc79678008e5be821402051ae9090faf60a34132db",
+    "circuits/filter/gm_c_biquad/dut.sp": "2c40461894b0acda32776fe6e36b06d6e46aaf2b78c87486e34d18219d39efcb",
+    "circuits/filter/gm_c_biquad/tb_tran.sp": "7d9b74e042408ec6e0708cdc8682794ec920dddaa72a6ef71907b64980f38af0",
+    "circuits/filter/gm_c_third_order/dut.sp": "87d04493749471ccd283e42c9d87c52a2daa33af0d1f20cca3bd9f2b13a7cb18",
+    "circuits/filter/sallen_key/dut.sp": "aa11a124f462c25dc5d25beeb6c4cbc2a60442a4c512e77e1ebd610264bb2663",
+    "circuits/ota/ota_5t/dut.sp": "183570764a198520e0ab43b920d40ee06e76bd7a0bf115a2fb01ca84dfc6e371",
+    "circuits/ota/ota_5t/tb_dc.sp": "9213b0bcde855cd293a90d335912c0e258adf7db67ab3b735cf6ce838175dc6e",
+    "circuits/sensor/bridge_readout/dut.sp": "21cf8ba16738b962c3b541cb7048785cba02852b83c84901ae344e9592eedd47",
+    "circuits/sensor/bridge_readout/tb_tran.sp": "781b87de4b94d750ea2b9f70a460476b4b9bd03afd40d202e2393598573d5570",
+    "circuits/sensor/half_bridge/dut.sp": "dfb910ca1cdde70262e2635ec7099e78ac2fa9bfd2f6422a2862446a9b1ee1f2",
+    "circuits/sensor/pmos_bridge/dut.sp": "53f4f5c081d47f336ee03c3fc1b5b467d90df8a5157fbe445c48fa355678eae1",
+    "circuits/smoke/mos_dc.sp": "64f66a26c73f24eb4722a9805a37ae90be305c6bec48874daebd90b26cd33bfa",
+    "circuits/smoke/rc_sweep.sp": "6a24ae6e2e37063b52f05a0777cb954eb9c1ded6261f4f58ad98315eb9f9bd6e",
+    "configs/pdks/asap7.json": "3ca2e123541cb177afa4a1e3aa3d8e78c7eef9f5e2ce664c893ad1548f4bb828",
+    "configs/pdks/checksums.json": "4f881c36c31da0b716467907e0306d77953e8c644edefe770e1fe7dc90e6a15d",
+    "configs/pdks/freepdk3.json": "260bae7a7d76e621a72c0d141a9c034c74a0bb9a1082b1fd8c1b1ab66a4e8600",
+    "configs/pdks/freepdk45.json": "7d67638bbef2de5bbcda9aab8cad5872366199cee83e1f9fe52fbf7b32f2dd6f",
+    "configs/pdks/gf180mcu.json": "d16a8787f5d089fe4af0b4dad009d835444251f8328d15e992bbb105ee3d9e8e",
+    "configs/pdks/ihp_sg13g2.json": "998c55de67d1ddbcfea501c8b45c15be0abfc485ff3d6be3fb58b805f1ad89a9",
+    "configs/pdks/sky130.json": "f1f03ecfd4cc9e61a67f610bd22dbbcb06eb76e9159b1dd9a73f0056e5b99220",
+    "configs/pilot.json": "8721a61faecee0787addc9006091ae656e41fb758777c34b173c002856557160",
+    "configs/spaces/ota_5t/asap7.json": "962d076b04fe030a181d9aa4aa392dd5ddfe16ce13ae34d78d223fc87a993994",
+    "configs/spaces/ota_5t/freepdk3.json": "157d91c2ee0e53cca6480a8161f4234f171c838a7b4f0ee280ea1c64565da66b",
+    "configs/spaces/ota_5t/freepdk45.json": "cfc6aa984a91f8e68abade4c222230d1f41b11c0331113086e3cfb494946a0ec",
+    "configs/spaces/ota_5t/gf180mcu.json": "c767ed85fea4ef5218fb58dae5578922e225b4f27004b8df7128e4ec4a7c1d7e",
+    "configs/spaces/ota_5t/ihp_sg13g2.json": "4fa28e75ee1062458a58d83475f08c102db80bae5225965e5b86fdfbfab3021e",
+    "configs/spaces/ota_5t/sky130.json": "dfa651cb02809bab1eb3684aae9115541571697fa85005b89f64c7a1988b04cb",
+    "configs/spaces/phase5-v2.json": "19295b35b5b9ac49d67ad7eb1474bc8400e301506e89b06857411f800a80dea4",
+    "configs/spaces/phase5.json": "5651c21a1ac9cfb0d06653d48e908332987b7260a8d76a3ee37ac9015af94479",
+    "src/anakim/performance/__init__.py": "d8b3abf142f54d33bbd5f1f010e767887e9341f5eeac89e82d999195d9ab769f",
+    "src/anakim/performance/benches.py": "7a273a3cca0975d8562160cb2efabf73c78148eb9c68c2fd2bfc3cfa3ab1b063",
+    "src/anakim/performance/ota.py": "0900768a69a876fcd6f1284a7a952dd561bb587654c4d4d4ef96a9ec54d44db1",
+    "src/anakim/performance/transient.py": "5819b2d8d47d9559b90d0109c53ea0eeffa70712d3e8272666f2edd606def505"
+  },
+  "sampling": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "jobs": 44
+  },
+  "designs": 13824,
+  "splits": {
+    "test": 1296,
+    "validation": 648,
+    "train": 11880
+  },
+  "observations": 41472,
+  "conditions": 324,
+  "qualification": "HSPICE schematic checks with ideal elements. See docs/collections.md.",
+  "topologies": {
+    "sensor": [
+      "bridge_readout",
+      "half_bridge",
+      "pmos_bridge"
+    ],
+    "differential": [
+      "dual_stage",
+      "cascode_chain",
+      "degenerated_chain"
+    ],
+    "filter": [
+      "gm_c_biquad",
+      "sallen_key",
+      "gm_c_third_order"
+    ],
+    "adc": [
+      "flash_3b",
+      "interpolating_flash",
+      "subranging_3b"
+    ],
+    "dac": [
+      "r2r_3b",
+      "weighted_3b",
+      "segmented_3b"
+    ],
+    "converter": [
+      "flying_cap_2to1",
+      "rail_switch_2to1",
+      "interleaved_2to1"
+    ]
+  },
+  "designs_per_cell": 128,
+  "sha256": {
+    "adc.csv": "7fbd507679ee010213437959efd541d22aec6a5954a33362eea359af12a628c1",
+    "attempts.csv": "1e8b817879d94b8429aa0186ca30cb1ee7a218ca1e228ba509505ee3fc992029",
+    "conditions.json": "1972c62c04f46a1e3a645ab2cd8fdd354a8deb022bc19a6e9d6a22bd9555f1dd",
+    "converter.csv": "56135926e07dca25de78e5850ba63b7f3bb6f7854e90af9cce51027da12197ad",
+    "coverage.csv": "4f287df65bd96b449b9ec64b5cc2e9832144631d44bdb3f8099c77d2c7440d03",
+    "dac.csv": "4f4108e3f7a93373055f600b807e2b1398c3a09195b9a31ab9fafebb8932be0a",
+    "designs.json": "4e152839bab1671cb14d11366ca8ffce5905b07668b00bb543872c9ece483d1b",
+    "device_curves.csv": "6e918e7f01a49c58888ea450de96ac68d630342bd62db8e3ba784caa2e89672d",
+    "differential.csv": "11452f63ac0d6321517f460566b0460d6bc89a3af0b0993baeb2704eb9ac68ab",
+    "filter.csv": "5a8603aecfb555379cf993aced132ee36885d1e39589555e7089d62f08f53a46",
+    "graphs.json": "a72914e66d88af7f0f6def0a05187f9d37ffb7bff53a6ead678400eec93ae1aa",
+    "models.json": "fde995257cb834d5cf3860fa7b1f9815305d0cb67537b9645e30a07fbdf8cc2c",
+    "sensor.csv": "0706229b4897e2a2e88c6cb3ec06670f1fdcf2f9718021f79b50c41c6bd19a96"
+  }
+}

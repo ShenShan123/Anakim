@@ -14,6 +14,7 @@ Maintain the [project plan](docs/plan.md) as the record of current research deci
 | Change the data schema, sampling budget, or evaluation splits          | Sections 1.6–1.7 and the sampling rules in 1.3 |
 | Trace a measurement, its PVT combination or a device binding           | Section 1.6.1                                   |
 | Align device models, batch graphs, or mask variable-length sequences   | Sections 1.6.2–1.6.3                           |
+| Work with the complete Phase 1 and Phase 5 releases                    | [Dataset joins](docs/dataset.md#read-the-complete-collections) and [reproduction](docs/collections.md#reproduction) |
 | Train models, compare transfer methods, or extend the benchmark        | Part III                                        |
 
 ## Repo Structure

@@ -1,0 +1,235 @@
+{
+  "sky130": {
+    "revision": "97d08448b2f813d15d71d3cc183014e9ac7a4f3f",
+    "source": "open_pdks 1.0.471 sky130A, sky130_fd_pr ce7e41ed298100b3974fb47c601ac8eadef50c4e",
+    "license": "Apache-2.0",
+    "nominal_vdd_v": 1.8,
+    "models": {
+      "nmos": "sky130_fd_pr__nfet_01v8",
+      "pmos": "sky130_fd_pr__pfet_01v8"
+    },
+    "prefix": "X",
+    "geometry": "L=0.5 W='{size}*0.001'",
+    "size_unit": "nm",
+    "length_nm": 500,
+    "probe_size": 2000,
+    "corners": {
+      "TT": "tt",
+      "SS": "ss",
+      "FF": "ff"
+    },
+    "reference_files": [
+      ".config/nodeinfo.json",
+      "libs.tech/ngspice/sky130.lib.spice",
+      "libs.tech/ngspice/corners/{corner}.spice",
+      "libs.tech/ngspice/all.spice"
+    ],
+    "files": [
+      "libs.tech/ngspice/parameters/lod.spice",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__{corner}.pm3.spice",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__mismatch.corner.spice",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__{corner}.corner.spice",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__mismatch.corner.spice",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__{corner}.pm3.spice"
+    ],
+    "pool": "core",
+    "sha256": {
+      ".config/nodeinfo.json": "aa1039a97870877656231258a254817f6c868429ad8f59ca9520f1072bc7fbab",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ff.pm3.spice": "abbf671996e76bf3e75ea2bb26036fa17b99f92599330e25bb814ac498b600fe",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__mismatch.corner.spice": "24a3b29d7d7f26f99098811c31eb5497950a3aed520ab83768a96f35467fe818",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ss.pm3.spice": "4a70607ef6e016b426e9b447fe75ca417cdb7e44fe98ca6d7f0319656e65ed0c",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__tt.pm3.spice": "459eca963a134574cf7c842ad6d3814e7e0752bfb5de8e581c2f483534b5ad06",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.corner.spice": "30ba71bde4024ff291a68352930bf2fc3e07f627efb090e1575b9dbd7b6e75da",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.pm3.spice": "2712f1132a4b21c608db59697c9ed284a8702b6a5a38c9e09a49fc592255d958",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__mismatch.corner.spice": "f4d560668712678ea60641de923fce7691e64acda951949f840986837c31741a",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.corner.spice": "8d8b59726b48aa7a435b8f9bf0d0ecce0cef9f6359d4bb206f0a31306712e310",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.pm3.spice": "14f5f987c67b0d1d0b0c3d0f5ea21fcee06485798661a44832cf36a9da0b80f2",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.corner.spice": "641d251a08bf9ddcfc67ba4bd4698ae1978d09447eb6ebf90055fdf3d21917ab",
+      "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.pm3.spice": "c943246ce012ea3db2777e3f4633ddccdfee7c8f1bf4dca79af9f7ff17b3d51f",
+      "libs.tech/ngspice/all.spice": "ada86dba53017af314dfa04dac253c8424e0941158cf476a7ca191c55aea3bbb",
+      "libs.tech/ngspice/corners/ff.spice": "3635cfbfc67a8375c1c9fff99cd32bac57ef04cc0a9e7372d2b55e17599a4a04",
+      "libs.tech/ngspice/corners/ss.spice": "1a1c30ec682899f9c890f21b02fa225002cc6ff7577c304c38b491687c24abb8",
+      "libs.tech/ngspice/corners/tt.spice": "961b2e4f381bb8a6306a16840afacd8772b400b42cd4dee6c284d58e03983d9d",
+      "libs.tech/ngspice/parameters/lod.spice": "6200b50c14eebb68d8009ca68e452d4c045e2d25d7438ee417c155883527fd7c",
+      "libs.tech/ngspice/sky130.lib.spice": "5efa041a988893c1a3580d0ecd57870ea3146b27741c7d42b56baaa336b9549e"
+    },
+    "status": "ready"
+  },
+  "gf180mcu": {
+    "revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+    "source": "https://github.com/google/globalfoundries-pdk-libs-gf180mcu_fd_pr",
+    "license": "Apache-2.0",
+    "nominal_vdd_v": 3.3,
+    "models": {
+      "nmos": "nmos_3p3",
+      "pmos": "pmos_3p3"
+    },
+    "prefix": "X",
+    "geometry": "L=500n W='{size}*1e-9'",
+    "size_unit": "nm",
+    "length_nm": 500,
+    "probe_size": 2000,
+    "corners": {
+      "TT": "typical",
+      "SS": "ss",
+      "FF": "ff"
+    },
+    "files": [
+      "models/ngspice/design.ngspice",
+      "models/ngspice/sm141064.ngspice"
+    ],
+    "pool": "core",
+    "sha256": {
+      "models/ngspice/design.ngspice": "8d9721a5bf8f079d3fddbd03339af9a0c84d4feb06db8e06465fbd02c7500508",
+      "models/ngspice/sm141064.ngspice": "73fc67d38747d95ce03f3c2ba5f0a25c98f56a293363a9df4c971a3a28a3dcda"
+    },
+    "status": "ready"
+  },
+  "ihp_sg13g2": {
+    "revision": "e73adb4045731ddec21634146d536380057f6a26",
+    "source": "https://github.com/IHP-GmbH/IHP-Open-PDK",
+    "license": "Apache-2.0",
+    "models": {
+      "nmos": "sg13_lv_nmos",
+      "pmos": "sg13_lv_pmos"
+    },
+    "corners": {
+      "TT": "mos_tt",
+      "SS": "mos_ss",
+      "FF": "mos_ff",
+      "FS": "mos_fs",
+      "SF": "mos_sf"
+    },
+    "files": [
+      "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib",
+      "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod.lib",
+      "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/psp103.va",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/Common103_macrodefs.include",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_InitModel.include",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_macrodefs.include",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_parlist.include",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_varlist.include",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_macrodefs.include",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_module.include",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_parlist.include",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_scaling.include"
+    ],
+    "nominal_vdd_v": 1.2,
+    "prefix": "X",
+    "geometry": "L=500n W='{size}*1e-9'",
+    "size_unit": "nm",
+    "length_nm": 500,
+    "probe_size": 2000,
+    "pool": "core",
+    "sha256": {
+      "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+      "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod.lib": "84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e",
+      "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/Common103_macrodefs.include": "14fb6781da0b440a7627aa605c3c59fbf9f755c8eca2b641765bb8d6248029e7",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_InitModel.include": "335c2b2e8d1ffc9a9c7d820cbe82308e4a91894455f6bbae0e62cdfa9049c690",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_macrodefs.include": "00d5153fe0a5f1da6523e67354e05c1ae08db2196bf711534fe44b65fb907b65",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_parlist.include": "d4350de852c966098f74adbd24f70b3e2ed8fec87c7f7d3569ee18168ece5901",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_varlist.include": "ee30317a2f4a03bfb6bdca471d72feacfa02d5f7cce664fe6ede99482fed37e7",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_macrodefs.include": "fcb3d0830353c28710645cd28c9caf7610ebc0a05ed1ef89e0ef3e0799581d2b",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_module.include": "1a37803aea033a823a472d13c9a4fcd98fd8c0e069d8b95474e01a49647cc069",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_parlist.include": "7adbc8e7010fdc6b9c906dace441f2a443c4079693733387dad0d3e3a737ec6f",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_scaling.include": "1a560ceffd722940f3aa67d64bcfc8f7925d4aa55a0c2caf0c933cf7a47dd54b",
+      "ihp-sg13g2/libs.tech/verilog-a/psp103/psp103.va": "9bab5086f8e203a820043538ede898d0812d07371b1aa6f081d806aaad95cd50"
+    },
+    "status": "ready"
+  },
+  "freepdk45": {
+    "revision": "a75cb116a3efd1d3ae05b695285452e6ffbc7ca5",
+    "source": "https://github.com/baichen318/FreePDK45 (1.4, SVN r173, FreePDK45/)",
+    "license": "Apache-2.0 (model cards only)",
+    "nominal_vdd_v": 1.0,
+    "models": {
+      "nmos": "NMOS_VTG",
+      "pmos": "PMOS_VTG"
+    },
+    "prefix": "M",
+    "geometry": "L=100n W='{size}*1e-9'",
+    "size_unit": "nm",
+    "length_nm": 100,
+    "probe_size": 400,
+    "corners": {
+      "TT": "nom",
+      "SS": "ss",
+      "FF": "ff"
+    },
+    "files": [
+      "ncsu_basekit/models/hspice/tran_models/models_{corner}/NMOS_VTG.inc",
+      "ncsu_basekit/models/hspice/tran_models/models_{corner}/PMOS_VTG.inc"
+    ],
+    "pool": "expansion",
+    "sha256": {
+      "ncsu_basekit/models/hspice/tran_models/models_ff/NMOS_VTG.inc": "da493d23d096fda91bea155a4403e80770a245df22c41bb50d4bda9ebcfd9139",
+      "ncsu_basekit/models/hspice/tran_models/models_ff/PMOS_VTG.inc": "3f0f6adf64860db926d44b37d2f2701a6bfbe7785740b0800c39371d4290da1c",
+      "ncsu_basekit/models/hspice/tran_models/models_nom/NMOS_VTG.inc": "3cb730470427d99b6d22ab4d029493fa949daa1040d2ed51179118263682a14c",
+      "ncsu_basekit/models/hspice/tran_models/models_nom/PMOS_VTG.inc": "a7d95a2631897134d2f52a9fa8469aef4e7c6dd2a2b5a499fc08645da3465d4a",
+      "ncsu_basekit/models/hspice/tran_models/models_ss/NMOS_VTG.inc": "8a1c18b90c489562b1f82b62c3695b98d4e89cb5196cb663c20535adee4a4fc5",
+      "ncsu_basekit/models/hspice/tran_models/models_ss/PMOS_VTG.inc": "ac491ad6f58c07458145b72eddd2f2781dd1754d5836ec29b96430a66a1f2f20"
+    },
+    "status": "ready"
+  },
+  "asap7": {
+    "revision": "58d72c9d291e186a77468586ab0c43d8a21eda6a",
+    "source": "https://github.com/The-OpenROAD-Project/asap7_pdk_r1p7",
+    "license": "BSD-3-Clause",
+    "nominal_vdd_v": 0.7,
+    "models": {
+      "nmos": "nmos_rvt",
+      "pmos": "pmos_rvt"
+    },
+    "prefix": "M",
+    "geometry": "L=20n NFIN='{size}'",
+    "size_unit": "fin",
+    "length_nm": 20,
+    "probe_size": 3,
+    "corners": {
+      "TT": "TT",
+      "SS": "SS",
+      "FF": "FF"
+    },
+    "files": [
+      "models/hspice/7nm_{corner}.pm"
+    ],
+    "pool": "expansion",
+    "sha256": {
+      "models/hspice/7nm_FF.pm": "cdb1f67e81cbfb49cd9f570c276dcdbab860cd1f06deb1878d0e1137911c5b56",
+      "models/hspice/7nm_SS.pm": "ae06193a1a31e72d759a852dabda5b4c02b631068a34a02731e7285fa7e7b302",
+      "models/hspice/7nm_TT.pm": "684708eec0f7d5960be1df6a045de811c8dd2d6b0e1ed7d0f805a3f697f262fc"
+    },
+    "status": "ready"
+  },
+  "freepdk3": {
+    "revision": "2a6dd3c6c34a36c232b6c9320e5d05b6afac24c7",
+    "source": "https://github.com/ncsu-eda/FreePDK3",
+    "license": "FreePDK3 LICENSE (NCSU three-clause)",
+    "nominal_vdd_v": 0.8,
+    "models": {
+      "nmos": "nfet",
+      "pmos": "pfet"
+    },
+    "prefix": "M",
+    "geometry": "L=15n NFIN='{size}'",
+    "size_unit": "fin",
+    "length_nm": 15,
+    "probe_size": 3,
+    "corners": {
+      "TT": [
+        "nfet_typ",
+        "pfet_typ"
+      ]
+    },
+    "files": [
+      "hspice/models/fet.mod"
+    ],
+    "pool": "expansion",
+    "sha256": {
+      "hspice/models/fet.mod": "b6135e87905a218b5c4696323233d064a0dcb6545ff8e412ad0cdd7ae87960b0"
+    },
+    "status": "ready"
+  }
+}

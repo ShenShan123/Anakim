@@ -1,0 +1,32 @@
+{
+  "base": "phase5-v1",
+  "designs_per_cell": 128,
+  "new_test": 16,
+  "new_validation": 8,
+  "variants": {
+    "sensor": {
+      "half_bridge": ["Two active bridge arms", "Ideal limited differential readout"],
+      "pmos_bridge": ["Linear strain-sensitive resistors", "Ideal limited differential readout"]
+    },
+    "differential": {
+      "cascode_chain": ["Ideal interstage common-mode restoration and supply-tracking cascode bias"],
+      "degenerated_chain": ["Ideal interstage common-mode restoration"]
+    },
+    "filter": {
+      "sallen_key": ["Ideal voltage follower and common-mode reference"],
+      "gm_c_third_order": ["Ideal linear transconductors and common-mode reference"]
+    },
+    "adc": {
+      "interpolating_flash": ["Ideal preamplifiers and interpolation", "Smooth comparators and ideal thermometer sum"],
+      "subranging_3b": ["Smooth comparators", "Ideal residue subtraction and weighted code sum"]
+    },
+    "dac": {
+      "weighted_3b": [],
+      "segmented_3b": ["Ideal two-bit thermometer decoder"]
+    },
+    "converter": {
+      "rail_switch_2to1": ["Ideal complementary clock generation"],
+      "interleaved_2to1": ["Ideal complementary clock generation"]
+    }
+  }
+}

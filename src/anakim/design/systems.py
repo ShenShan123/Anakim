@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 
 from anakim.dataset.ota import key
+from anakim.dataset.release import read
 from anakim.design.transient import graph_for
 
 
@@ -48,14 +49,41 @@ def hierarchy(kind: str, spec: dict, dut: str) -> dict:
             "blocks": blocks, "behavioral": spec["behavioral"]}
 
 
-def system(root: Path, kind: str, config: dict) -> tuple[dict, str, str]:
+def configuration(root: Path, expanded: bool) -> dict:
+    spaces = root / "configs/spaces"
+    config = read(spaces / "phase5.json")
+    if expanded:
+        config.update(read(spaces / "phase5-v2.json"))
+        if config["variants"].keys() != config["classes"].keys():
+            raise ValueError("incomplete Phase 5 variant list")
+    return config
+
+
+def topologies(config: dict) -> dict[str, tuple[str, int]]:
+    """Keep v1 seeds stable and allocate a separate Sobol sequence to each variant."""
+    result = {}
+    for i, (kind, spec) in enumerate(config["classes"].items()):
+        names = [spec["topology"], *config.get("variants", {}).get(kind, {})]
+        for j, top in enumerate(names):
+            if top in result:
+                raise ValueError(f"duplicate topology {top}")
+            result[top] = (kind, config["seed"] + 100*i + 1000*j)
+    return result
+
+
+def system(root: Path, kind: str, config: dict, top: str | None = None) -> tuple[dict, str, str]:
     spec = config["classes"][kind]
-    folder = root / "circuits" / kind / spec["topology"]
-    dut = (folder / "dut.sp").read_text()
-    bench = (folder / "tb_tran.sp").read_text()
+    base = spec["topology"]
+    top = top or base
+    folder = root / "circuits" / kind
+    dut = (folder / top / "dut.sp").read_text()
+    bench = (folder / base / "tb_tran.sp").read_text()
+    if top != base:
+        spec = dict(spec, topology=top, behavioral=config["variants"][kind][top])
+        bench = bench.replace(base, top)
     graph = hierarchy(kind, spec, dut)
     params = bench.split(".DATA candidates rid ")[1].splitlines()[0].split()
-    if params != ["width", *spec["grid"]] or f" {spec['topology']}\n" not in bench:
+    if params != ["width", *spec["grid"]] or f" {top}\n" not in bench:
         raise ValueError(f"{kind} bench mismatch")
     return graph, dut, bench
 
@@ -78,6 +106,8 @@ def designs(kind: str, config: dict, graph: dict, pdk: str, model: dict, space: 
         raise ValueError("unbound MOS sizing")
     rows, groups = [], set()
     total, test, val = (config[k] for k in ("designs_per_cell", "test", "validation"))
+    if graph["cluster"] != config["classes"][kind]["topology"]:
+        test, val = config["new_test"], config["new_validation"]
     if min(test, val, total-test-val) < 1:
         raise ValueError("invalid system split")
     for point in qmc.Sobol(len(grid), scramble=True, seed=seed).random_base2(10):
