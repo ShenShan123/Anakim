@@ -1,4 +1,7 @@
-# Anakim
+<p align="center">
+  <img src="docs/assets/anakim.svg" alt="Anakim logo" width="144" height="144">
+</p>
+<h1 align="center">Anakim</h1>
 
 Anakim studies how well an analog circuit performance model can transfer to a new topology and a new fabrication process with a small simulation budget.
 
@@ -14,6 +17,7 @@ Anakim/
 ├── AGENTS.md                 Instructions for contributors using agents
 ├── pyproject.toml            Python package metadata
 ├── docs/
+│   ├── assets/               Anakim logo in SVG and transparent PNG
 │   ├── plan.md               Current research plan
 │   └── original_plan.md      Archived discussion in Chinese
 ├── configs/
