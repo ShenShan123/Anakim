@@ -9,6 +9,7 @@ from pathlib import Path
 
 from anakim.dataset.ota import key
 from anakim.dataset.release import read
+from anakim.pdk.catalog import digest
 
 
 def table(folder: Path, name: str) -> Iterator[dict[str, str]]:
@@ -207,3 +208,58 @@ def coverage(folder: Path) -> list[dict]:
                            job_seconds=round(stats["job_seconds"], 3),
                            failures=" ".join(f"{k[5:]}={stats[k]}" for k in sorted(stats) if k.startswith("fail_"))))
     return report
+
+
+def check_candidates(folder: Path) -> None:
+    """The supplement must extend every parent cell without resampling any group."""
+    manifest = read(folder / "manifest.json")
+    base = folder.parent / manifest["base"]
+    if digest(base / "manifest.json") != manifest["base_sha256"]:
+        raise ValueError("changed parent release")
+    graphs = read(folder / "graphs.json")
+    if not read(base / "graphs.json").items() <= graphs.items():
+        raise ValueError("parent connectivity changed")
+    totals, measured = Counter(), Counter()
+    groups, designs = set(), set()
+    selected = {r["design_id"]: r for r in table(folder, "splits")}
+    for row in table(base, "splits"):
+        totals[row["topology_id"], row["pdk"]] += 1
+        groups.add(row["group_id"])
+        designs.add(row["design_id"])
+    inherited = set(totals)
+    parent_count = len(designs)
+    for kind in manifest["classes"]:
+        values = {}
+        for row in table(folder, kind):
+            fields = list(row)
+            params = fields[fields.index("length_nm")+1:fields.index("corner")]
+            if kind == "ota":
+                params.extend(["minp", "mmir", "mtail"])
+            values[row["design_id"]] = {f: row[f] for f in params}
+        for d in table(folder, kind + "_candidates"):
+            graph = graphs[d["topology"]]
+            cell = (d["topology_id"], d["pdk"])
+            did = d["design_id"]
+            if kind == "ota":
+                geometry = [int(d[f])*int(d["m"+f]) for f in ("inp", "mir", "tail")]
+            else:
+                geometry = {f: float(d[f]) if "." in d[f] else int(d[f]) for f in params if f != "vb"}
+            if (d["class"] != kind or graph["class"] != kind or graph["topology_id"] != cell[0]
+                    or d["split"] not in ("train", "validation", "test")
+                    or (cell in inherited and d["split"] != "train")
+                    or d["group_id"] != key([d["pdk"], graph["cluster"], geometry])
+                    or d["group_id"] in groups or did in designs or d["selected"] != str(int(did in selected))):
+                raise ValueError(f"invalid or overlapping candidate {did}")
+            groups.add(d["group_id"])
+            designs.add(did)
+            totals[cell] += 1
+            if did in selected:
+                if any(d[k] != v for k, v in (selected[did] | values[did]).items()):
+                    raise ValueError(f"measured candidate changed {did}")
+                measured[cell] += 1
+    cells = {(g["topology_id"], p) for g in graphs.values() for p in manifest["pdks"]}
+    if (set(totals) != cells or set(measured) != cells or set(totals.values()) != {manifest["designs_per_cell"]}
+            or set(measured.values()) != {manifest["measured_per_cell"]}
+            or len(designs) != manifest["candidates_including_base"]
+            or len(designs)-parent_count != manifest["added_candidates"] or sum(measured.values()) != len(selected)):
+        raise ValueError("incomplete candidate or measurement grid")

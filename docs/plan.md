@@ -1,4 +1,4 @@
-# Anakim project plan v0.14
+# Anakim project plan v0.15
 
 **A large pretrained foundation model for analog circuit performance regression**
 
@@ -22,7 +22,7 @@ The first milestone is a reproducible multi-process dataset. The [pilot configur
 
 ## Part II. Phase 1 — Dataset construction
 
-**Current checkpoint.** The [expanded release](../data/releases/phase1-v2/manifest.json) covers all 120 topology–process combinations with HSPICE. It includes the [Phase 1 pilot](../data/releases/phase1-v1/manifest.json). The [data guide](dataset.md) defines the measurements. The [sensitivity audit](expansion.md#sensitivity-to-solver-settings) found substantial timestep dependence in transient simulations. Qualification fixtures, device checks, replays and diagnostic variants are separate from the reported design count.
+**Current checkpoint.** The [Phase 1 supplement](collections.md#phase-1-candidates) extends [phase1-v2](../data/releases/phase1-v2/manifest.json) to 30 topologies and six processes. Together they contain 737,280 candidates, of which 323,040 have HSPICE measurements at three conditions. The [Phase 5 systems](#phase-5-build-complex-analog-and-mixed-signal-design-collections) have a separate release. The [data guide](dataset.md) defines the Phase 1 measurements. The [sensitivity audit](expansion.md#sensitivity-to-solver-settings) found substantial timestep dependence in transient simulations. Qualification fixtures, device checks, replays and diagnostics are outside the design counts.
 
 ### 1.1 Validate processes before allocating the simulation budget
 
@@ -58,6 +58,8 @@ Deduplicate device–net graphs using device types, terminal roles and external 
 
 The [expansion schematics](expansion.md#topology-and-sizing-choices) add three in-repository variants per class. They retain the pilot's nominal voltages, three process conditions and measurement windows. Their connectivity differs, but they share substantial circuit structure. Hold out the corresponding family of related schematics together for conservative transfer comparisons.
 
+The [source register](circuit-sources.csv) pins the upstream examples for the next two variants per class. The [new circuits](collections.md#phase-1-candidates) explore telescopic and folded OTAs, nested and complementary-output amplifiers, reference bias networks, regulator polarity and buck power stages. All ten use the original class stimuli and metric definitions. Keep related schematics together for transfer. No upstream performance labels enter the release.
+
 ### 1.3 Prune the design space with an LLM agent and sample adaptively
 
 Use an LLM agent during dataset preparation to propose parameter bounds and matching relationships. Validate units, geometry, integer constraints and voltage limits against each PDK. Keep the full legal range, evidence for changes, configuration version and seed.
@@ -84,6 +86,8 @@ For the OTA, use the [configured seed](../configs/pilot.json) plus process index
 For the [four transient classes](../configs/spaces/transient.json), freeze 256 scrambled Sobol designs per class and process before the first circuit run. Reserve 32 test and 16 validation designs in each cell and use 208 for training. Each group contains the discrete geometry and passive or gain settings within a process and cluster. Varying only the gate bias cannot create a second group. These benches use broad coverage because the OTA’s one-dimensional bias threshold has no established counterpart for settling, regulation or switching. Their observed functional balance is a result of this distribution.
 
 The [expanded grid](../configs/spaces/expansion.json) preserves the original candidates. Only new topology–process cells receive new holdouts. The OTA adds integer multiplicities at the largest characterized size to reach enough distinct effective geometries. The new reference variants explore higher ideal PTAT weights because every original nominal training reference passed. See the [ranges, sampling decisions and split counts](expansion.md#topology-and-sizing-choices).
+
+The [4,096-candidate grid](../configs/spaces/collection.json) retains every earlier assignment and excludes its geometry from new draws. New OTA multiplicities of 10, 12 and 14 raise the effective grid to 4,913 triples before exclusions. All added bandgap candidates draw from the wider PTAT range. The HSPICE run used 128 additions per cell selected by design hash within split. The [candidate files](collections.md#phase-1-candidates) flag this subset explicitly. The other candidates are available for future sweeps.
 
 ### 1.4 Accelerate simulation without changing the benchmark
 
@@ -192,6 +196,8 @@ Real processes had 252,190 functional and 197,810 nonfunctional observations. Pr
 
 **Numerical qualification remains open.** In a separate [2,880-row training sample](phase1-v2-sensitivity.csv), tighter settings changed 188 labels, including 132 of 576 buck labels. Reproduction at the recorded settings establishes repeatability only. Qualify transient accuracy before relying on these values for physical design decisions.
 
+**Measured supplement `phase1-v3`.** The [manifest](../data/releases/phase1-v3/manifest.json) covers 23,040 additional designs, split into 21,600 training, 480 validation and 960 test designs. Each of the 180 cells contributes 384 observations. The [coverage report](../data/releases/phase1-v3/coverage.csv) records 38,049 functional and 31,071 nonfunctional observations with no unresolved rows. The 540 reversed batches and 540 single checks agreed at the recorded settings. Combined with the parent, this gives 969,120 observations. The [candidate grid and measured subset](collections.md#phase-1-candidates) have different denominators. Tighter settings changed 237 of 4,320 training labels, including 156 of 864 buck checks. See the [numerical checks](collections.md#numerical-checks).
+
 Keep each design, its near duplicates and all their PVT observations in one split. Fit preprocessing on training data only. For joint transfer, independently exclude the target topology cluster and target process family from pretraining. Evaluate on their intersection. Keep support and query designs disjoint.
 
 ## Part III. Phases 2–5 — Modeling, transfer, and validation
@@ -235,7 +241,9 @@ Compare frozen-weight predictions at 0, 5, 10, 20, 50 and 100 support designs on
 
 ### Phase 5. Build complex analog and mixed-signal design collections
 
-Explore precision sensor interfaces, fully differential signal chains, baseband filters, ADCs and DACs, and power converters beyond the pilot buck. Start with testable blocks and preserve hierarchy when combining them. Keep RF outside the current scope. Validate selected designs in HSPICE and explore licensed commercial processes where available.
+The [first system release](../data/releases/phase5-v1/manifest.json) covers a bridge sensor readout, a fully differential chain, a baseband biquad, a flash ADC, an R–2R DAC and a flying-capacitor converter. Each has [hierarchical blocks, internal probes and a dedicated transient bench](collections.md#phase-5-systems). The six processes contribute 32 designs per system and three observations per design. The resulting 1,152 designs and 3,456 HSPICE observations remain separate from Phase 1. The [36-cell audit](../data/releases/phase5-v1/coverage.csv) counted 2,577 functional and 879 nonfunctional observations. All 108 batches agreed on reversal and independent replay. Halving the maximum timestep preserved all [864 sampled labels](phase5-v1-sensitivity.csv), but 184 rows had at least one out-of-tolerance measurement.
+
+These schematic experiments test system collection and replay. Transfer performance, precision, noise, mismatch and dynamic converter accuracy remain open. Hold out shared block families and processes independently. Keep RF outside scope and restrict commercial-process experiments to authorized environments.
 
 ## Part IV. Immediate priorities
 

@@ -11,7 +11,7 @@ from anakim.dataset.ota import nominal_point, pilot_conditions, point_label, top
 from anakim.dataset.qualification import CIRCUIT
 from anakim.design.ota import geometry, sample
 from anakim.pdk.catalog import digest
-from anakim.performance import transient
+from anakim.performance import benches
 from anakim.performance.ota import compare_ota, ota_metrics
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import measurements
@@ -119,16 +119,16 @@ def audit_point(work: Path, version: str, point: dict, designs: dict, payload: d
             raw_by_role = {path.removeprefix(prefix + "-"): values for path, i, values in checks if i == rid}
             roles = {"batch", "reverse", "isolated-batch", "isolated-reverse", f"isolated-single-{rid}"}
             if (len(checks) != 5 or set(raw_by_role) != roles or len(accepted) != 1
-                    or transient.agrees(kind, vd, raw_by_role["batch"], raw_by_role["reverse"])
-                    or not any(transient.agrees(kind, vd, accepted[0], raw_by_role[k]) for k in ("batch", "reverse"))):
+                    or benches.agrees(kind, vd, raw_by_role["batch"], raw_by_role["reverse"])
+                    or not any(benches.agrees(kind, vd, accepted[0], raw_by_role[k]) for k in ("batch", "reverse"))):
                 raise ValueError(f"invalid isolation evidence at {cid} row {rid}")
             checks = [(path, i, raw) for path, i, raw in checks if path.startswith(prefix + "-isolated-")]
         if (o["condition_id"] != cid or o["status"] != "completed" or len(accepted) != 1
                 or len({a for a, _, _ in checks}) < 2
-                or not all(compare_ota(raw, accepted[0]) if dc else transient.agrees(kind, vd, raw, accepted[0])
+                or not all(compare_ota(raw, accepted[0]) if dc else benches.agrees(kind, vd, raw, accepted[0])
                            for _, _, raw in checks)):
             raise ValueError(f"missing or inconsistent replay at {cid}")
-        derived = ota_metrics(accepted[0], vd) if dc else transient.metrics(kind, accepted[0], vd)
+        derived = ota_metrics(accepted[0], vd) if dc else benches.metrics(kind, accepted[0], vd)
         if any(o[k] != v for k, v in derived.items()):
             raise ValueError(f"derived metric or label changed at {cid}")
     return observations

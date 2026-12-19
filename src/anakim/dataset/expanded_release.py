@@ -2,7 +2,7 @@
 
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import csv
 import gzip
 import io
@@ -13,12 +13,12 @@ from tempfile import TemporaryDirectory
 from typing import Iterator
 
 from anakim.dataset.audit import audit_pilot, audit_rc, check_replays
-from anakim.dataset.expansion import baseline
+from anakim.dataset.expansion import baseline, prior_groups
 from anakim.dataset.ota import point_label
 from anakim.dataset.phase1 import attempt_record, check_files
 from anakim.dataset.quality import coverage, table
 from anakim.dataset.release import audit_point, read, write_table
-from anakim.design.expansion import additions, circuit, operating_point
+from anakim.design.expansion import additions, candidates, circuit, operating_point
 from anakim.design.transient import measure_names, render_dut
 from anakim.pdk.catalog import digest
 from anakim.simulation.multiplicity import check_multipliers
@@ -64,24 +64,29 @@ def audit_class(work: Path, run: str, out: Path, kind: str, fields: list[str]) -
     """Stream one class into a temporary file and return its provenance in deterministic order."""
     data = work / "data"
     sources = data / "sources" / run
-    cfg = read(sources / "configs/spaces/expansion.json")
+    spaces = sources / "configs/spaces"
+    supplement = (spaces / "collection.json").exists()
+    cfg = read(spaces / ("collection.json" if supplement else "expansion.json"))
     pilot = read(sources / "configs/pilot.json")
     config = read(sources / "configs/spaces/transient.json")
     base = data / "releases" / cfg["base"]
     parent = read(base / "manifest.json")
-    original = baseline(work, parent)
+    original = prior_groups(base, cfg) if supplement else baseline(work, parent)
+    sample = candidates if supplement else additions
     models = read(base / "models.json")
     graphs = read(data / "topology" / run / "graphs.json")
     headers = read(sources / "headers.json")
-    devices = [p for p in read(base / "conditions.json") if p["circuit_class"] == "ota"]
+    devices = [p for p in read(base / "conditions.json") if p["condition_id"] == p["device_condition_id"]]
     points = read(data / "performance" / run / "conditions.json")
     tasks = read(work / "runs/experiments" / run / "tasks.json")
     names = cfg["topologies"][kind]
     splits, attempts, conditions, observations = [], [], {}, 0
-    old_rows = list(table(base, kind))
+    old_rows = [] if supplement else list(table(base, kind))
     extra = ["minp", "mmir", "mtail"] if kind == "ota" else []
-    columns = ["topology", *old_rows[0], *extra]
-    with compressed(out / f"{kind}.csv.gz", columns) as writer:
+    columns = list(next(table(base, kind))) if supplement else ["topology", *old_rows[0], *extra]
+    params = columns[columns.index("length_nm")+1:columns.index("corner")] + extra
+    grid = compressed(out / f"{kind}_candidates.csv.gz", [*fields, "topology", *params, "selected"])
+    with compressed(out / f"{kind}.csv.gz", columns) as writer, (grid if supplement else nullcontext()) as pool:
         for r in old_rows:
             writer.writerow(dict(r, topology=names[0], **dict.fromkeys(extra, 1)))
         for top in names:
@@ -91,12 +96,18 @@ def audit_class(work: Path, run: str, out: Path, kind: str, fields: list[str]) -
             for pdk, model in models.items():
                 old = original.get((graph["topology_id"], pdk), [])
                 rows = read(data / "design" / run / f"{top}-{pdk}.json")
-                expected = additions(sources, cfg, pilot, config, graph, pdk, model, old,
-                                     parent["ota_adaptation"][pdk]["threshold_vdd_ratio"])
-                if rows != expected or len(old) + len(rows) != 2500:
+                expected = sample(sources, cfg, pilot, config, graph, pdk, model, old,
+                                  parent["ota_adaptation"][pdk]["threshold_vdd_ratio"])
+                if rows != expected or len(old) + len(rows) != cfg["designs_per_topology_pdk"]:
                     raise ValueError(f"changed frozen candidates at {top}/{pdk}")
-                for d in rows:
-                    splits.append({f: kind if f == "class" else d[f] for f in fields})
+                n = cfg.get("measure_per_cell", len(rows))
+                for i, d in enumerate(rows):
+                    assignment = {f: kind if f == "class" else d[f] for f in fields}
+                    if pool:
+                        pool.writerow(dict(assignment, topology=top, **d["parameters"], selected=int(i < n)))
+                    if i < n:
+                        splits.append(assignment)
+                rows = rows[:n]
                 for device in devices:
                     if device["pdk"] != pdk:
                         continue
@@ -132,26 +143,29 @@ def build(work: Path, run: str, version: str, out: Path) -> dict:
         raise ValueError("incorrect expansion run")
     check_files(work, frozen)
     check_files(work, collection)
-    cfg = read(sources / "configs/spaces/expansion.json")
-    parent = audit_pilot(work, cfg["base"])
+    spaces = sources / "configs/spaces"
+    supplement = (spaces / "collection.json").exists()
+    cfg = read(spaces / ("collection.json" if supplement else "expansion.json"))
     base = data / "releases" / cfg["base"]
+    parent = read(base / "manifest.json") if supplement else audit_pilot(work, cfg["base"])
     models = read(base / "models.json")
     if models != read(data / "pdk" / run / "catalog.json"):
         raise ValueError("model revision changed")
     graphs = read(data / "topology" / run / "graphs.json")
-    conditions = {p["condition_id"]: p for p in read(base / "conditions.json")}
-    attempts = [dict(a, superseded_row_ids="",
+    conditions = {p["condition_id"]: p for p in read(base / "conditions.json")
+                  if not supplement or p["condition_id"] == p["device_condition_id"]}
+    attempts = [] if supplement else [dict(a, superseded_row_ids="",
                      topology=cfg["topologies"][a["class"]][0] if a["class"] in cfg["topologies"] else "")
                 for a in table(base, "attempts")]
     for a in audit_rc(work, run):
-        attempts.append(dict(attempt_record(work, run, "rc", "", a), topology=""))
+        attempts.append(dict(attempt_record(work, run, "rc", "", a), topology="", superseded_row_ids=""))
     for entry in check_multipliers(work, run, 1, verify=True):
         a = attempt_record(work, run, "multiplicity", entry["condition_id"], entry["attempt"])
         attempts.append(dict(a, topology=""))
-    assignments = list(table(base, "splits"))
-    fields = list(assignments[0])
+    assignments = [] if supplement else list(table(base, "splits"))
+    fields = list(next(table(base, "splits")))
     splits = Counter(d["split"] for d in assignments)
-    observations = parent["observations"]
+    observations = 0 if supplement else parent["observations"]
     with ProcessPoolExecutor(max_workers=len(cfg["topologies"])) as pool:
         jobs = [pool.submit(audit_class, work, run, out, kind, fields) for kind in cfg["topologies"]]
         with compressed(out / "splits.csv.gz", fields) as split_table:
@@ -163,7 +177,9 @@ def build(work: Path, run: str, version: str, out: Path) -> dict:
                 attempts.extend(records)
                 conditions.update(pts)
                 observations += count
-    if len(graphs) != 20 or sum(splits.values()) != 300000 or observations != 900000:
+    cells = sum(map(len, cfg["topologies"].values())) * len(models)
+    expected = cells * cfg.get("measure_per_cell", cfg["designs_per_topology_pdk"])
+    if len(graphs)*len(models) != cells or sum(splits.values()) != expected or observations != 3*expected:
         raise ValueError("section 1.7 budget mismatch")
     for name in ("models.json", "device_curves.csv"):
         shutil.copyfile(base / name, out / name)
@@ -181,6 +197,11 @@ def build(work: Path, run: str, version: str, out: Path) -> dict:
                     ota_adaptation=parent["ota_adaptation"],
                     qualification="HSPICE replay at fixed solver settings. Transient accuracy is provisional.",
                     limitations="See docs/expansion.md for timestep sensitivity and changed buck labels.")
+    if supplement:
+        total = cells * cfg["designs_per_topology_pdk"]
+        manifest.update(purpose="phase1_supplement", candidates_including_base=total,
+                        added_candidates=total-parent["designs"], measured_per_cell=cfg["measure_per_cell"],
+                        designs_per_cell=cfg["designs_per_topology_pdk"])
     write_json(out / "manifest.json", manifest)
     write_table(out / "coverage.csv", coverage(out))
     manifest["sha256"] = {p.name: digest(p) for p in sorted(out.iterdir()) if p.name != "manifest.json"}

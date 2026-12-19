@@ -48,7 +48,7 @@ def render_dut(dut: str, graph: dict, pdk: dict) -> str:
 
 
 def transient_designs(name: str, pdk: dict, graph: dict, space: dict,
-                      config: dict, pilot: dict) -> list[dict]:
+                      config: dict, pilot: dict, excluded: set[str] | None = None) -> list[dict]:
     from scipy.stats import qmc
 
     kind = graph["class"]
@@ -70,13 +70,14 @@ def transient_designs(name: str, pdk: dict, graph: dict, space: dict,
         raise ValueError("invalid bias range")
     total = pilot["pilot"]["designs_per_topology_pdk"]
     test, val = settings["test_per_pdk"], settings["validation_per_pdk"]
-    if min(test, val) <= 0 or test + val >= total:
+    if min(test, val) < (0 if excluded else 1) or test + val >= total:
         raise ValueError("invalid split counts")
     units = {f: pdk["size_unit"] if f in sizes else config["units"][f] for f in spec["parameters"]}
     space_id = key([spec, space["pilot_sizes"], lo, hi])
-    groups = set()
+    groups = set(excluded or ())
     records = []
-    for point in qmc.Sobol(len(spec["parameters"]), scramble=True, seed=seed).random_base2(12):
+    power = max(12, (total + len(groups) - 1).bit_length() + 2)
+    for point in qmc.Sobol(len(spec["parameters"]), scramble=True, seed=seed).random_base2(power):
         parameters = {f: round(lo + float(x)*(hi-lo), 5) if f == "vb" else grid[f][int(x*len(grid[f]))]
                       for f, x in zip(spec["parameters"], point)}
         group = key([name, graph["cluster"], {f: parameters[f] for f in grid}])

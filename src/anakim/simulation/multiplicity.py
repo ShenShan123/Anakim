@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 
 from anakim.dataset.ota import device_template, point_label
+from anakim.dataset.quality import table
 from anakim.dataset.release import read
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import measurements, render_sweep, simulate
@@ -12,18 +13,20 @@ from anakim.simulation.sweep import measurements, render_sweep, simulate
 
 def check_multipliers(work: Path, version: str, jobs: int, verify: bool = False) -> list[dict]:
     sources = work / "data/sources" / version
-    cfg = read(sources / "configs/spaces/expansion.json")
+    spaces = sources / "configs/spaces"
+    cfg = read(spaces / ("collection.json" if (spaces / "collection.json").exists() else "expansion.json"))
     base = work / "data/releases" / cfg["base"]
     headers = read(sources / "headers.json")
     catalog = read(work / "data/pdk" / version / "catalog.json")
-    points = [pt for pt in read(base / "conditions.json") if pt["circuit_class"] == "ota"]
+    points = [pt for pt in read(base / "conditions.json") if pt["condition_id"] == pt["device_condition_id"]]
     probe = (sources / "circuits/smoke/mos_dc.sp").read_text()
     probe = probe.replace(".param rid=1", ".DATA candidates rid multest\n.ENDDATA")
     probe = probe.replace("${geometry}", "${geometry} M='multest'")
     probe = probe.replace(".dc Vstep 0 1 0.25", ".dc Vstep 0 1 0.25 SWEEP DATA=candidates")
     rows = {i: {"multest": m} for i, m in enumerate([1, *cfg["ota_max_size_multipliers"]], 1)}
     fields = [f"{kind}{i}" for kind in "np" for i in range(5)]
-    run = read(base / "manifest.json")["ota_run"]
+    currents = {(r["condition_id"], r["model"], int(r["size"]), float(r["abs_vgs_v"])): float(r["id_a"])
+                for r in table(base, "device_curves")}
 
     def check(pt: dict) -> dict:
         name, label = pt["pdk"], point_label(pt)
@@ -43,13 +46,11 @@ def check_multipliers(work: Path, version: str, jobs: int, verify: bool = False)
             raw = attempt.get("results", {})
         if attempt["status"] != "completed":
             raise RuntimeError(f"failed multiplier check in {path}")
-        lut = read(work / "data/pdk" / run / f"{pt['condition_id']}.json")
-        for curve in lut["curves"]:
-            if curve["size"] != size:
-                continue
-            polarity = "n" if curve["model"] == model["models"]["nmos"] else "p"
+        for kind, device in model["models"].items():
+            polarity = kind[0]
             for rid, row in rows.items():
-                for i, current in enumerate(curve["id_a"]):
+                for i in range(5):
+                    current = currents[pt["condition_id"], device, size, pt["vdd_v"]*i/4]
                     actual = raw[rid][f"{polarity}{i}"]
                     if not math.isclose(actual, current * row["multest"], abs_tol=1e-11, rel_tol=1e-3):
                         raise ValueError(f"{label} {polarity} multiplier {row} failed at bias {i}")

@@ -5,7 +5,7 @@ from pathlib import Path
 from anakim.dataset.ota import rows_for
 from anakim.dataset.release import read
 from anakim.design.transient import measure_names
-from anakim.performance.transient import agrees, metrics
+from anakim.performance.benches import agrees, metrics
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import render_sweep, simulate
 

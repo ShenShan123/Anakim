@@ -1,0 +1,2083 @@
+{
+  "bridge_readout": {
+    "class": "sensor",
+    "topology_id": "034840d8d7e1966661ddd4f15b4fa71ec8bf903af2461954ab2cc2d2c60c67e9",
+    "cluster": "bridge_readout",
+    "ports": [
+      "strain",
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Xgauge.Rp1": {
+        "terminals": {
+          "+": "vdd",
+          "-": "ip"
+        },
+        "definition": "Rp1 vdd p R='10k*(1-v(strain))'",
+        "control_nets": [
+          "strain"
+        ]
+      },
+      "Xgauge.Rp2": {
+        "terminals": {
+          "+": "ip",
+          "-": "vss"
+        },
+        "definition": "Rp2 p vss R='10k*(1+v(strain))'",
+        "control_nets": [
+          "strain"
+        ]
+      },
+      "Xgauge.Rm1": {
+        "terminals": {
+          "+": "vdd",
+          "-": "im"
+        },
+        "definition": "Rm1 vdd m R='10k*(1+v(strain))'",
+        "control_nets": [
+          "strain"
+        ]
+      },
+      "Xgauge.Rm2": {
+        "terminals": {
+          "+": "im",
+          "-": "vss"
+        },
+        "definition": "Rm2 m vss R='10k*(1-v(strain))'",
+        "control_nets": [
+          "strain"
+        ]
+      },
+      "Xpre.1": {
+        "terminals": {
+          "d": "om",
+          "g": "ip",
+          "s": "Xpre.src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xpre.2": {
+        "terminals": {
+          "d": "op",
+          "g": "im",
+          "s": "Xpre.src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xpre.Rtail": {
+        "terminals": {
+          "+": "Xpre.src",
+          "-": "vss"
+        },
+        "definition": "Rtail src vss 'rtk*1k'"
+      },
+      "Xpre.Rp": {
+        "terminals": {
+          "+": "vdd",
+          "-": "op"
+        },
+        "definition": "Rp vdd op 'rlk*1k'"
+      },
+      "Xpre.Rm": {
+        "terminals": {
+          "+": "vdd",
+          "-": "om"
+        },
+        "definition": "Rm vdd om 'rlk*1k'"
+      },
+      "Xpre.Cp": {
+        "terminals": {
+          "+": "op",
+          "-": "vss"
+        },
+        "definition": "Cp op vss 100f"
+      },
+      "Xpre.Cm": {
+        "terminals": {
+          "+": "om",
+          "-": "vss"
+        },
+        "definition": "Cm om vss 100f"
+      },
+      "Eread": {
+        "terminals": {
+          "+": "buf",
+          "-": "vss"
+        },
+        "definition": "Eread buf vss vol='min(v(vdd),max(0,0.5*v(vdd)+av*v(op,om)))'",
+        "control_nets": [
+          "om",
+          "op",
+          "vdd"
+        ]
+      },
+      "Rout": {
+        "terminals": {
+          "+": "buf",
+          "-": "out"
+        },
+        "definition": "Rout buf out 1k"
+      }
+    },
+    "blocks": {
+      "bridge": {
+        "ports": [
+          "strain",
+          "p",
+          "m",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "Rp1": {
+            "terminals": {
+              "+": "vdd",
+              "-": "p"
+            },
+            "definition": "Rp1 vdd p R='10k*(1-v(strain))'",
+            "control_nets": [
+              "strain"
+            ]
+          },
+          "Rp2": {
+            "terminals": {
+              "+": "p",
+              "-": "vss"
+            },
+            "definition": "Rp2 p vss R='10k*(1+v(strain))'",
+            "control_nets": [
+              "strain"
+            ]
+          },
+          "Rm1": {
+            "terminals": {
+              "+": "vdd",
+              "-": "m"
+            },
+            "definition": "Rm1 vdd m R='10k*(1+v(strain))'",
+            "control_nets": [
+              "strain"
+            ]
+          },
+          "Rm2": {
+            "terminals": {
+              "+": "m",
+              "-": "vss"
+            },
+            "definition": "Rm2 m vss R='10k*(1-v(strain))'",
+            "control_nets": [
+              "strain"
+            ]
+          }
+        }
+      },
+      "diff_cell": {
+        "ports": [
+          "ip",
+          "im",
+          "op",
+          "om",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "1": {
+            "terminals": {
+              "d": "om",
+              "g": "ip",
+              "s": "src",
+              "b": "vss"
+            },
+            "model": "nmos",
+            "size": "width",
+            "multiplicity": 1
+          },
+          "2": {
+            "terminals": {
+              "d": "op",
+              "g": "im",
+              "s": "src",
+              "b": "vss"
+            },
+            "model": "nmos",
+            "size": "width",
+            "multiplicity": 1
+          },
+          "Rtail": {
+            "terminals": {
+              "+": "src",
+              "-": "vss"
+            },
+            "definition": "Rtail src vss 'rtk*1k'"
+          },
+          "Rp": {
+            "terminals": {
+              "+": "vdd",
+              "-": "op"
+            },
+            "definition": "Rp vdd op 'rlk*1k'"
+          },
+          "Rm": {
+            "terminals": {
+              "+": "vdd",
+              "-": "om"
+            },
+            "definition": "Rm vdd om 'rlk*1k'"
+          },
+          "Cp": {
+            "terminals": {
+              "+": "op",
+              "-": "vss"
+            },
+            "definition": "Cp op vss 100f"
+          },
+          "Cm": {
+            "terminals": {
+              "+": "om",
+              "-": "vss"
+            },
+            "definition": "Cm om vss 100f"
+          }
+        }
+      },
+      "bridge_readout": {
+        "ports": [
+          "strain",
+          "out",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "Xgauge": {
+            "terminals": {
+              "strain": "strain",
+              "p": "ip",
+              "m": "im",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xgauge strain ip im vdd vss bridge",
+            "block": "bridge"
+          },
+          "Xpre": {
+            "terminals": {
+              "ip": "ip",
+              "im": "im",
+              "op": "op",
+              "om": "om",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xpre ip im op om vdd vss diff_cell",
+            "block": "diff_cell"
+          },
+          "Eread": {
+            "terminals": {
+              "+": "buf",
+              "-": "vss"
+            },
+            "definition": "Eread buf vss vol='min(v(vdd),max(0,0.5*v(vdd)+av*v(op,om)))'",
+            "control_nets": [
+              "om",
+              "op",
+              "vdd"
+            ]
+          },
+          "Rout": {
+            "terminals": {
+              "+": "buf",
+              "-": "out"
+            },
+            "definition": "Rout buf out 1k"
+          }
+        }
+      }
+    },
+    "behavioral": [
+      "Linear strain-sensitive resistors",
+      "Ideal limited differential readout"
+    ]
+  },
+  "dual_stage": {
+    "class": "differential",
+    "topology_id": "538b2fb56d15a2197d365a475d298de4affaa51ab5284c1a8e093d5649bce063",
+    "cluster": "dual_stage",
+    "ports": [
+      "ip",
+      "im",
+      "op",
+      "om",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Xfront.1": {
+        "terminals": {
+          "d": "b",
+          "g": "ip",
+          "s": "Xfront.src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xfront.2": {
+        "terminals": {
+          "d": "a",
+          "g": "im",
+          "s": "Xfront.src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xfront.Rtail": {
+        "terminals": {
+          "+": "Xfront.src",
+          "-": "vss"
+        },
+        "definition": "Rtail src vss 'rtk*1k'"
+      },
+      "Xfront.Rp": {
+        "terminals": {
+          "+": "vdd",
+          "-": "a"
+        },
+        "definition": "Rp vdd op 'rlk*1k'"
+      },
+      "Xfront.Rm": {
+        "terminals": {
+          "+": "vdd",
+          "-": "b"
+        },
+        "definition": "Rm vdd om 'rlk*1k'"
+      },
+      "Xfront.Cp": {
+        "terminals": {
+          "+": "a",
+          "-": "vss"
+        },
+        "definition": "Cp op vss 100f"
+      },
+      "Xfront.Cm": {
+        "terminals": {
+          "+": "b",
+          "-": "vss"
+        },
+        "definition": "Cm om vss 100f"
+      },
+      "Xcm.Ep": {
+        "terminals": {
+          "+": "p",
+          "-": "vss"
+        },
+        "definition": "Ep op vss vol='0.7*v(vdd)+0.5*v(ip,im)'",
+        "control_nets": [
+          "b",
+          "a",
+          "vdd"
+        ]
+      },
+      "Xcm.Em": {
+        "terminals": {
+          "+": "m",
+          "-": "vss"
+        },
+        "definition": "Em om vss vol='0.7*v(vdd)-0.5*v(ip,im)'",
+        "control_nets": [
+          "b",
+          "a",
+          "vdd"
+        ]
+      },
+      "Xback.1": {
+        "terminals": {
+          "d": "om",
+          "g": "p",
+          "s": "Xback.src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xback.2": {
+        "terminals": {
+          "d": "op",
+          "g": "m",
+          "s": "Xback.src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xback.Rtail": {
+        "terminals": {
+          "+": "Xback.src",
+          "-": "vss"
+        },
+        "definition": "Rtail src vss 'rtk*1k'"
+      },
+      "Xback.Rp": {
+        "terminals": {
+          "+": "vdd",
+          "-": "op"
+        },
+        "definition": "Rp vdd op 'rlk*1k'"
+      },
+      "Xback.Rm": {
+        "terminals": {
+          "+": "vdd",
+          "-": "om"
+        },
+        "definition": "Rm vdd om 'rlk*1k'"
+      },
+      "Xback.Cp": {
+        "terminals": {
+          "+": "op",
+          "-": "vss"
+        },
+        "definition": "Cp op vss 100f"
+      },
+      "Xback.Cm": {
+        "terminals": {
+          "+": "om",
+          "-": "vss"
+        },
+        "definition": "Cm om vss 100f"
+      }
+    },
+    "blocks": {
+      "diff_cell": {
+        "ports": [
+          "ip",
+          "im",
+          "op",
+          "om",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "1": {
+            "terminals": {
+              "d": "om",
+              "g": "ip",
+              "s": "src",
+              "b": "vss"
+            },
+            "model": "nmos",
+            "size": "width",
+            "multiplicity": 1
+          },
+          "2": {
+            "terminals": {
+              "d": "op",
+              "g": "im",
+              "s": "src",
+              "b": "vss"
+            },
+            "model": "nmos",
+            "size": "width",
+            "multiplicity": 1
+          },
+          "Rtail": {
+            "terminals": {
+              "+": "src",
+              "-": "vss"
+            },
+            "definition": "Rtail src vss 'rtk*1k'"
+          },
+          "Rp": {
+            "terminals": {
+              "+": "vdd",
+              "-": "op"
+            },
+            "definition": "Rp vdd op 'rlk*1k'"
+          },
+          "Rm": {
+            "terminals": {
+              "+": "vdd",
+              "-": "om"
+            },
+            "definition": "Rm vdd om 'rlk*1k'"
+          },
+          "Cp": {
+            "terminals": {
+              "+": "op",
+              "-": "vss"
+            },
+            "definition": "Cp op vss 100f"
+          },
+          "Cm": {
+            "terminals": {
+              "+": "om",
+              "-": "vss"
+            },
+            "definition": "Cm om vss 100f"
+          }
+        }
+      },
+      "restore": {
+        "ports": [
+          "ip",
+          "im",
+          "op",
+          "om",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "Ep": {
+            "terminals": {
+              "+": "op",
+              "-": "vss"
+            },
+            "definition": "Ep op vss vol='0.7*v(vdd)+0.5*v(ip,im)'",
+            "control_nets": [
+              "im",
+              "ip",
+              "vdd"
+            ]
+          },
+          "Em": {
+            "terminals": {
+              "+": "om",
+              "-": "vss"
+            },
+            "definition": "Em om vss vol='0.7*v(vdd)-0.5*v(ip,im)'",
+            "control_nets": [
+              "im",
+              "ip",
+              "vdd"
+            ]
+          }
+        }
+      },
+      "dual_stage": {
+        "ports": [
+          "ip",
+          "im",
+          "op",
+          "om",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "Xfront": {
+            "terminals": {
+              "ip": "ip",
+              "im": "im",
+              "op": "a",
+              "om": "b",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xfront ip im a b vdd vss diff_cell",
+            "block": "diff_cell"
+          },
+          "Xcm": {
+            "terminals": {
+              "ip": "a",
+              "im": "b",
+              "op": "p",
+              "om": "m",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xcm a b p m vdd vss restore",
+            "block": "restore"
+          },
+          "Xback": {
+            "terminals": {
+              "ip": "p",
+              "im": "m",
+              "op": "op",
+              "om": "om",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xback p m op om vdd vss diff_cell",
+            "block": "diff_cell"
+          }
+        }
+      }
+    },
+    "behavioral": [
+      "Ideal interstage common-mode restoration"
+    ]
+  },
+  "gm_c_biquad": {
+    "class": "filter",
+    "topology_id": "4136624c97c8e0a671319d21a802ba37cd8345fac0bb50db8de7d92bd41caf93",
+    "cluster": "gm_c_biquad",
+    "ports": [
+      "ip",
+      "im",
+      "op",
+      "om",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Xgp.1": {
+        "terminals": {
+          "d": "ip",
+          "g": "vdd",
+          "s": "p",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "Xgp.2": {
+        "terminals": {
+          "d": "ip",
+          "g": "vss",
+          "s": "p",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "Xgm.1": {
+        "terminals": {
+          "d": "im",
+          "g": "vdd",
+          "s": "m",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "Xgm.2": {
+        "terminals": {
+          "d": "im",
+          "g": "vss",
+          "s": "m",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "Rbp": {
+        "terminals": {
+          "+": "p",
+          "-": "cm"
+        },
+        "definition": "Rbp p cm 1meg"
+      },
+      "Rbm": {
+        "terminals": {
+          "+": "m",
+          "-": "cm"
+        },
+        "definition": "Rbm m cm 1meg"
+      },
+      "Ecm": {
+        "terminals": {
+          "+": "cm",
+          "-": "vss"
+        },
+        "definition": "Ecm cm vss vol='v(vdd)*0.5'",
+        "control_nets": [
+          "vdd"
+        ]
+      },
+      "Xp.Gsum": {
+        "terminals": {
+          "+": "cm",
+          "-": "bp"
+        },
+        "definition": "Gsum cm bp cur='gmu*1u*(v(vin,cm)-damp*v(bp,cm)-v(lp,cm))'",
+        "control_nets": [
+          "bp",
+          "cm",
+          "op",
+          "p"
+        ]
+      },
+      "Xp.Gint": {
+        "terminals": {
+          "+": "cm",
+          "-": "op"
+        },
+        "definition": "Gint cm lp cur='gmu*1u*v(bp,cm)'",
+        "control_nets": [
+          "bp",
+          "cm"
+        ]
+      },
+      "Xp.Cbp": {
+        "terminals": {
+          "+": "bp",
+          "-": "cm"
+        },
+        "definition": "Cbp bp cm 'cpf*1p'"
+      },
+      "Xp.Clp": {
+        "terminals": {
+          "+": "op",
+          "-": "cm"
+        },
+        "definition": "Clp lp cm 'cpf*1p'"
+      },
+      "Xm.Gsum": {
+        "terminals": {
+          "+": "cm",
+          "-": "bm"
+        },
+        "definition": "Gsum cm bp cur='gmu*1u*(v(vin,cm)-damp*v(bp,cm)-v(lp,cm))'",
+        "control_nets": [
+          "bm",
+          "cm",
+          "om",
+          "m"
+        ]
+      },
+      "Xm.Gint": {
+        "terminals": {
+          "+": "cm",
+          "-": "om"
+        },
+        "definition": "Gint cm lp cur='gmu*1u*v(bp,cm)'",
+        "control_nets": [
+          "bm",
+          "cm"
+        ]
+      },
+      "Xm.Cbp": {
+        "terminals": {
+          "+": "bm",
+          "-": "cm"
+        },
+        "definition": "Cbp bp cm 'cpf*1p'"
+      },
+      "Xm.Clp": {
+        "terminals": {
+          "+": "om",
+          "-": "cm"
+        },
+        "definition": "Clp lp cm 'cpf*1p'"
+      }
+    },
+    "blocks": {
+      "gate_cell": {
+        "ports": [
+          "a",
+          "b",
+          "en",
+          "enb",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "1": {
+            "terminals": {
+              "d": "a",
+              "g": "en",
+              "s": "b",
+              "b": "vss"
+            },
+            "model": "nmos",
+            "size": "width",
+            "multiplicity": 8
+          },
+          "2": {
+            "terminals": {
+              "d": "a",
+              "g": "enb",
+              "s": "b",
+              "b": "vdd"
+            },
+            "model": "pmos",
+            "size": "width",
+            "multiplicity": 8
+          }
+        }
+      },
+      "section": {
+        "ports": [
+          "vin",
+          "bp",
+          "lp",
+          "cm"
+        ],
+        "instances": {
+          "Gsum": {
+            "terminals": {
+              "+": "cm",
+              "-": "bp"
+            },
+            "definition": "Gsum cm bp cur='gmu*1u*(v(vin,cm)-damp*v(bp,cm)-v(lp,cm))'",
+            "control_nets": [
+              "bp",
+              "cm",
+              "lp",
+              "vin"
+            ]
+          },
+          "Gint": {
+            "terminals": {
+              "+": "cm",
+              "-": "lp"
+            },
+            "definition": "Gint cm lp cur='gmu*1u*v(bp,cm)'",
+            "control_nets": [
+              "bp",
+              "cm"
+            ]
+          },
+          "Cbp": {
+            "terminals": {
+              "+": "bp",
+              "-": "cm"
+            },
+            "definition": "Cbp bp cm 'cpf*1p'"
+          },
+          "Clp": {
+            "terminals": {
+              "+": "lp",
+              "-": "cm"
+            },
+            "definition": "Clp lp cm 'cpf*1p'"
+          }
+        }
+      },
+      "gm_c_biquad": {
+        "ports": [
+          "ip",
+          "im",
+          "op",
+          "om",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "Xgp": {
+            "terminals": {
+              "a": "ip",
+              "b": "p",
+              "en": "vdd",
+              "enb": "vss",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xgp ip p vdd vss vdd vss gate_cell",
+            "block": "gate_cell"
+          },
+          "Xgm": {
+            "terminals": {
+              "a": "im",
+              "b": "m",
+              "en": "vdd",
+              "enb": "vss",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xgm im m vdd vss vdd vss gate_cell",
+            "block": "gate_cell"
+          },
+          "Rbp": {
+            "terminals": {
+              "+": "p",
+              "-": "cm"
+            },
+            "definition": "Rbp p cm 1meg"
+          },
+          "Rbm": {
+            "terminals": {
+              "+": "m",
+              "-": "cm"
+            },
+            "definition": "Rbm m cm 1meg"
+          },
+          "Ecm": {
+            "terminals": {
+              "+": "cm",
+              "-": "vss"
+            },
+            "definition": "Ecm cm vss vol='v(vdd)*0.5'",
+            "control_nets": [
+              "vdd"
+            ]
+          },
+          "Xp": {
+            "terminals": {
+              "vin": "p",
+              "bp": "bp",
+              "lp": "op",
+              "cm": "cm"
+            },
+            "definition": "Xp p bp op cm section",
+            "block": "section"
+          },
+          "Xm": {
+            "terminals": {
+              "vin": "m",
+              "bp": "bm",
+              "lp": "om",
+              "cm": "cm"
+            },
+            "definition": "Xm m bm om cm section",
+            "block": "section"
+          }
+        }
+      }
+    },
+    "behavioral": [
+      "Ideal linear transconductors and common-mode reference"
+    ]
+  },
+  "flash_3b": {
+    "class": "adc",
+    "topology_id": "06bd77a687d9ab963b9e6adfaafdb3832a3cebb1a334a82dd3634e521a834488",
+    "cluster": "flash_3b",
+    "ports": [
+      "vin",
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "R0": {
+        "terminals": {
+          "+": "vss",
+          "-": "r1"
+        },
+        "definition": "R0 vss r1 'rk*1k'"
+      },
+      "R1": {
+        "terminals": {
+          "+": "r1",
+          "-": "r2"
+        },
+        "definition": "R1 r1 r2 'rk*1k'"
+      },
+      "R2": {
+        "terminals": {
+          "+": "r2",
+          "-": "r3"
+        },
+        "definition": "R2 r2 r3 'rk*1k'"
+      },
+      "R3": {
+        "terminals": {
+          "+": "r3",
+          "-": "r4"
+        },
+        "definition": "R3 r3 r4 'rk*1k'"
+      },
+      "R4": {
+        "terminals": {
+          "+": "r4",
+          "-": "r5"
+        },
+        "definition": "R4 r4 r5 'rk*1k'"
+      },
+      "R5": {
+        "terminals": {
+          "+": "r5",
+          "-": "r6"
+        },
+        "definition": "R5 r5 r6 'rk*1k'"
+      },
+      "R6": {
+        "terminals": {
+          "+": "r6",
+          "-": "r7"
+        },
+        "definition": "R6 r6 r7 'rk*1k'"
+      },
+      "R7": {
+        "terminals": {
+          "+": "r7",
+          "-": "vdd"
+        },
+        "definition": "R7 r7 vdd 'rk*1k'"
+      },
+      "Xc1.Ecomp": {
+        "terminals": {
+          "+": "Xc1.raw",
+          "-": "vss"
+        },
+        "definition": "Ecomp raw vss vol='0.5*v(vdd)*(1-tanh(slope*v(vin,ref)/vd))'",
+        "control_nets": [
+          "r1",
+          "vdd",
+          "vin"
+        ]
+      },
+      "Xc1.Xbuf.1": {
+        "terminals": {
+          "d": "t1",
+          "g": "Xc1.raw",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xc1.Xbuf.2": {
+        "terminals": {
+          "d": "t1",
+          "g": "Xc1.raw",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "Xc1.Cbit": {
+        "terminals": {
+          "+": "t1",
+          "-": "vss"
+        },
+        "definition": "Cbit y vss 100f"
+      },
+      "Xc2.Ecomp": {
+        "terminals": {
+          "+": "Xc2.raw",
+          "-": "vss"
+        },
+        "definition": "Ecomp raw vss vol='0.5*v(vdd)*(1-tanh(slope*v(vin,ref)/vd))'",
+        "control_nets": [
+          "r2",
+          "vdd",
+          "vin"
+        ]
+      },
+      "Xc2.Xbuf.1": {
+        "terminals": {
+          "d": "t2",
+          "g": "Xc2.raw",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xc2.Xbuf.2": {
+        "terminals": {
+          "d": "t2",
+          "g": "Xc2.raw",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "Xc2.Cbit": {
+        "terminals": {
+          "+": "t2",
+          "-": "vss"
+        },
+        "definition": "Cbit y vss 100f"
+      },
+      "Xc3.Ecomp": {
+        "terminals": {
+          "+": "Xc3.raw",
+          "-": "vss"
+        },
+        "definition": "Ecomp raw vss vol='0.5*v(vdd)*(1-tanh(slope*v(vin,ref)/vd))'",
+        "control_nets": [
+          "r3",
+          "vdd",
+          "vin"
+        ]
+      },
+      "Xc3.Xbuf.1": {
+        "terminals": {
+          "d": "t3",
+          "g": "Xc3.raw",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xc3.Xbuf.2": {
+        "terminals": {
+          "d": "t3",
+          "g": "Xc3.raw",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "Xc3.Cbit": {
+        "terminals": {
+          "+": "t3",
+          "-": "vss"
+        },
+        "definition": "Cbit y vss 100f"
+      },
+      "Xc4.Ecomp": {
+        "terminals": {
+          "+": "Xc4.raw",
+          "-": "vss"
+        },
+        "definition": "Ecomp raw vss vol='0.5*v(vdd)*(1-tanh(slope*v(vin,ref)/vd))'",
+        "control_nets": [
+          "r4",
+          "vdd",
+          "vin"
+        ]
+      },
+      "Xc4.Xbuf.1": {
+        "terminals": {
+          "d": "t4",
+          "g": "Xc4.raw",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xc4.Xbuf.2": {
+        "terminals": {
+          "d": "t4",
+          "g": "Xc4.raw",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "Xc4.Cbit": {
+        "terminals": {
+          "+": "t4",
+          "-": "vss"
+        },
+        "definition": "Cbit y vss 100f"
+      },
+      "Xc5.Ecomp": {
+        "terminals": {
+          "+": "Xc5.raw",
+          "-": "vss"
+        },
+        "definition": "Ecomp raw vss vol='0.5*v(vdd)*(1-tanh(slope*v(vin,ref)/vd))'",
+        "control_nets": [
+          "r5",
+          "vdd",
+          "vin"
+        ]
+      },
+      "Xc5.Xbuf.1": {
+        "terminals": {
+          "d": "t5",
+          "g": "Xc5.raw",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xc5.Xbuf.2": {
+        "terminals": {
+          "d": "t5",
+          "g": "Xc5.raw",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "Xc5.Cbit": {
+        "terminals": {
+          "+": "t5",
+          "-": "vss"
+        },
+        "definition": "Cbit y vss 100f"
+      },
+      "Xc6.Ecomp": {
+        "terminals": {
+          "+": "Xc6.raw",
+          "-": "vss"
+        },
+        "definition": "Ecomp raw vss vol='0.5*v(vdd)*(1-tanh(slope*v(vin,ref)/vd))'",
+        "control_nets": [
+          "r6",
+          "vdd",
+          "vin"
+        ]
+      },
+      "Xc6.Xbuf.1": {
+        "terminals": {
+          "d": "t6",
+          "g": "Xc6.raw",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xc6.Xbuf.2": {
+        "terminals": {
+          "d": "t6",
+          "g": "Xc6.raw",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "Xc6.Cbit": {
+        "terminals": {
+          "+": "t6",
+          "-": "vss"
+        },
+        "definition": "Cbit y vss 100f"
+      },
+      "Xc7.Ecomp": {
+        "terminals": {
+          "+": "Xc7.raw",
+          "-": "vss"
+        },
+        "definition": "Ecomp raw vss vol='0.5*v(vdd)*(1-tanh(slope*v(vin,ref)/vd))'",
+        "control_nets": [
+          "r7",
+          "vdd",
+          "vin"
+        ]
+      },
+      "Xc7.Xbuf.1": {
+        "terminals": {
+          "d": "t7",
+          "g": "Xc7.raw",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xc7.Xbuf.2": {
+        "terminals": {
+          "d": "t7",
+          "g": "Xc7.raw",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "Xc7.Cbit": {
+        "terminals": {
+          "+": "t7",
+          "-": "vss"
+        },
+        "definition": "Cbit y vss 100f"
+      },
+      "Ecode": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Ecode out vss vol='(v(t1)+v(t2)+v(t3)+v(t4)+v(t5)+v(t6)+v(t7))/8'",
+        "control_nets": [
+          "t1",
+          "t2",
+          "t3",
+          "t4",
+          "t5",
+          "t6",
+          "t7"
+        ]
+      }
+    },
+    "blocks": {
+      "inverter": {
+        "ports": [
+          "a",
+          "y",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "1": {
+            "terminals": {
+              "d": "y",
+              "g": "a",
+              "s": "vss",
+              "b": "vss"
+            },
+            "model": "nmos",
+            "size": "width",
+            "multiplicity": 1
+          },
+          "2": {
+            "terminals": {
+              "d": "y",
+              "g": "a",
+              "s": "vdd",
+              "b": "vdd"
+            },
+            "model": "pmos",
+            "size": "width",
+            "multiplicity": 2
+          }
+        }
+      },
+      "slicer": {
+        "ports": [
+          "vin",
+          "ref",
+          "y",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "Ecomp": {
+            "terminals": {
+              "+": "raw",
+              "-": "vss"
+            },
+            "definition": "Ecomp raw vss vol='0.5*v(vdd)*(1-tanh(slope*v(vin,ref)/vd))'",
+            "control_nets": [
+              "ref",
+              "vdd",
+              "vin"
+            ]
+          },
+          "Xbuf": {
+            "terminals": {
+              "a": "raw",
+              "y": "y",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xbuf raw y vdd vss inverter",
+            "block": "inverter"
+          },
+          "Cbit": {
+            "terminals": {
+              "+": "y",
+              "-": "vss"
+            },
+            "definition": "Cbit y vss 100f"
+          }
+        }
+      },
+      "flash_3b": {
+        "ports": [
+          "vin",
+          "out",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "R0": {
+            "terminals": {
+              "+": "vss",
+              "-": "r1"
+            },
+            "definition": "R0 vss r1 'rk*1k'"
+          },
+          "R1": {
+            "terminals": {
+              "+": "r1",
+              "-": "r2"
+            },
+            "definition": "R1 r1 r2 'rk*1k'"
+          },
+          "R2": {
+            "terminals": {
+              "+": "r2",
+              "-": "r3"
+            },
+            "definition": "R2 r2 r3 'rk*1k'"
+          },
+          "R3": {
+            "terminals": {
+              "+": "r3",
+              "-": "r4"
+            },
+            "definition": "R3 r3 r4 'rk*1k'"
+          },
+          "R4": {
+            "terminals": {
+              "+": "r4",
+              "-": "r5"
+            },
+            "definition": "R4 r4 r5 'rk*1k'"
+          },
+          "R5": {
+            "terminals": {
+              "+": "r5",
+              "-": "r6"
+            },
+            "definition": "R5 r5 r6 'rk*1k'"
+          },
+          "R6": {
+            "terminals": {
+              "+": "r6",
+              "-": "r7"
+            },
+            "definition": "R6 r6 r7 'rk*1k'"
+          },
+          "R7": {
+            "terminals": {
+              "+": "r7",
+              "-": "vdd"
+            },
+            "definition": "R7 r7 vdd 'rk*1k'"
+          },
+          "Xc1": {
+            "terminals": {
+              "vin": "vin",
+              "ref": "r1",
+              "y": "t1",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xc1 vin r1 t1 vdd vss slicer",
+            "block": "slicer"
+          },
+          "Xc2": {
+            "terminals": {
+              "vin": "vin",
+              "ref": "r2",
+              "y": "t2",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xc2 vin r2 t2 vdd vss slicer",
+            "block": "slicer"
+          },
+          "Xc3": {
+            "terminals": {
+              "vin": "vin",
+              "ref": "r3",
+              "y": "t3",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xc3 vin r3 t3 vdd vss slicer",
+            "block": "slicer"
+          },
+          "Xc4": {
+            "terminals": {
+              "vin": "vin",
+              "ref": "r4",
+              "y": "t4",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xc4 vin r4 t4 vdd vss slicer",
+            "block": "slicer"
+          },
+          "Xc5": {
+            "terminals": {
+              "vin": "vin",
+              "ref": "r5",
+              "y": "t5",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xc5 vin r5 t5 vdd vss slicer",
+            "block": "slicer"
+          },
+          "Xc6": {
+            "terminals": {
+              "vin": "vin",
+              "ref": "r6",
+              "y": "t6",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xc6 vin r6 t6 vdd vss slicer",
+            "block": "slicer"
+          },
+          "Xc7": {
+            "terminals": {
+              "vin": "vin",
+              "ref": "r7",
+              "y": "t7",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xc7 vin r7 t7 vdd vss slicer",
+            "block": "slicer"
+          },
+          "Ecode": {
+            "terminals": {
+              "+": "out",
+              "-": "vss"
+            },
+            "definition": "Ecode out vss vol='(v(t1)+v(t2)+v(t3)+v(t4)+v(t5)+v(t6)+v(t7))/8'",
+            "control_nets": [
+              "t1",
+              "t2",
+              "t3",
+              "t4",
+              "t5",
+              "t6",
+              "t7"
+            ]
+          }
+        }
+      }
+    },
+    "behavioral": [
+      "Smooth comparator front ends",
+      "Thermometer sum encoded at VDD/8 per code"
+    ]
+  },
+  "r2r_3b": {
+    "class": "dac",
+    "topology_id": "71f5412ce9a8577d8d2f22f53b39ae5fd6a55812712f6dfd7c05c59b65f6bd94",
+    "cluster": "r2r_3b",
+    "ports": [
+      "b2",
+      "b1",
+      "b0",
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Xmsb.1": {
+        "terminals": {
+          "d": "d2",
+          "g": "b2",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xmsb.2": {
+        "terminals": {
+          "d": "d2",
+          "g": "b2",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "Xmid.1": {
+        "terminals": {
+          "d": "d1",
+          "g": "b1",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xmid.2": {
+        "terminals": {
+          "d": "d1",
+          "g": "b1",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "Xlsb.1": {
+        "terminals": {
+          "d": "d0",
+          "g": "b0",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Xlsb.2": {
+        "terminals": {
+          "d": "d0",
+          "g": "b0",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "R2": {
+        "terminals": {
+          "+": "out",
+          "-": "d2"
+        },
+        "definition": "R2 out d2 '2*rk*1k'"
+      },
+      "Ra": {
+        "terminals": {
+          "+": "out",
+          "-": "a"
+        },
+        "definition": "Ra out a 'rk*1k'"
+      },
+      "R1": {
+        "terminals": {
+          "+": "a",
+          "-": "d1"
+        },
+        "definition": "R1 a d1 '2*rk*1k'"
+      },
+      "Rb": {
+        "terminals": {
+          "+": "a",
+          "-": "b"
+        },
+        "definition": "Rb a b 'rk*1k'"
+      },
+      "R0": {
+        "terminals": {
+          "+": "b",
+          "-": "d0"
+        },
+        "definition": "R0 b d0 '2*rk*1k'"
+      },
+      "Rt": {
+        "terminals": {
+          "+": "b",
+          "-": "vss"
+        },
+        "definition": "Rt b vss '2*rk*1k'"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cout out vss 'cpf*1p'"
+      }
+    },
+    "blocks": {
+      "inverter": {
+        "ports": [
+          "a",
+          "y",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "1": {
+            "terminals": {
+              "d": "y",
+              "g": "a",
+              "s": "vss",
+              "b": "vss"
+            },
+            "model": "nmos",
+            "size": "width",
+            "multiplicity": 1
+          },
+          "2": {
+            "terminals": {
+              "d": "y",
+              "g": "a",
+              "s": "vdd",
+              "b": "vdd"
+            },
+            "model": "pmos",
+            "size": "width",
+            "multiplicity": 2
+          }
+        }
+      },
+      "r2r_3b": {
+        "ports": [
+          "b2",
+          "b1",
+          "b0",
+          "out",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "Xmsb": {
+            "terminals": {
+              "a": "b2",
+              "y": "d2",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xmsb b2 d2 vdd vss inverter",
+            "block": "inverter"
+          },
+          "Xmid": {
+            "terminals": {
+              "a": "b1",
+              "y": "d1",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xmid b1 d1 vdd vss inverter",
+            "block": "inverter"
+          },
+          "Xlsb": {
+            "terminals": {
+              "a": "b0",
+              "y": "d0",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xlsb b0 d0 vdd vss inverter",
+            "block": "inverter"
+          },
+          "R2": {
+            "terminals": {
+              "+": "out",
+              "-": "d2"
+            },
+            "definition": "R2 out d2 '2*rk*1k'"
+          },
+          "Ra": {
+            "terminals": {
+              "+": "out",
+              "-": "a"
+            },
+            "definition": "Ra out a 'rk*1k'"
+          },
+          "R1": {
+            "terminals": {
+              "+": "a",
+              "-": "d1"
+            },
+            "definition": "R1 a d1 '2*rk*1k'"
+          },
+          "Rb": {
+            "terminals": {
+              "+": "a",
+              "-": "b"
+            },
+            "definition": "Rb a b 'rk*1k'"
+          },
+          "R0": {
+            "terminals": {
+              "+": "b",
+              "-": "d0"
+            },
+            "definition": "R0 b d0 '2*rk*1k'"
+          },
+          "Rt": {
+            "terminals": {
+              "+": "b",
+              "-": "vss"
+            },
+            "definition": "Rt b vss '2*rk*1k'"
+          },
+          "Cout": {
+            "terminals": {
+              "+": "out",
+              "-": "vss"
+            },
+            "definition": "Cout out vss 'cpf*1p'"
+          }
+        }
+      }
+    },
+    "behavioral": []
+  },
+  "flying_cap_2to1": {
+    "class": "converter",
+    "topology_id": "cbbef38d86da4153444a9e34022a625454557d39282712b7ddd75cbc7e0c67f1",
+    "cluster": "flying_cap_2to1",
+    "ports": [
+      "a",
+      "b",
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Ea": {
+        "terminals": {
+          "+": "ab",
+          "-": "vss"
+        },
+        "definition": "Ea ab vss vol='v(vdd)-v(a)'",
+        "control_nets": [
+          "a",
+          "vdd"
+        ]
+      },
+      "Eb": {
+        "terminals": {
+          "+": "bb",
+          "-": "vss"
+        },
+        "definition": "Eb bb vss vol='v(vdd)-v(b)'",
+        "control_nets": [
+          "b",
+          "vdd"
+        ]
+      },
+      "Xhi.1": {
+        "terminals": {
+          "d": "vdd",
+          "g": "a",
+          "s": "top",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "Xhi.2": {
+        "terminals": {
+          "d": "vdd",
+          "g": "ab",
+          "s": "top",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "Xlo.1": {
+        "terminals": {
+          "d": "bot",
+          "g": "a",
+          "s": "out",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "Xlo.2": {
+        "terminals": {
+          "d": "bot",
+          "g": "ab",
+          "s": "out",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "Xmid.1": {
+        "terminals": {
+          "d": "top",
+          "g": "b",
+          "s": "out",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "Xmid.2": {
+        "terminals": {
+          "d": "top",
+          "g": "bb",
+          "s": "out",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "Xgnd.1": {
+        "terminals": {
+          "d": "bot",
+          "g": "b",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "Xgnd.2": {
+        "terminals": {
+          "d": "bot",
+          "g": "bb",
+          "s": "vss",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "Cf": {
+        "terminals": {
+          "+": "top",
+          "-": "bot"
+        },
+        "definition": "Cf top bot 'flypf*1p'"
+      },
+      "Co": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Co out vss 'outpf*1p'"
+      }
+    },
+    "blocks": {
+      "gate_cell": {
+        "ports": [
+          "a",
+          "b",
+          "en",
+          "enb",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "1": {
+            "terminals": {
+              "d": "a",
+              "g": "en",
+              "s": "b",
+              "b": "vss"
+            },
+            "model": "nmos",
+            "size": "width",
+            "multiplicity": 8
+          },
+          "2": {
+            "terminals": {
+              "d": "a",
+              "g": "enb",
+              "s": "b",
+              "b": "vdd"
+            },
+            "model": "pmos",
+            "size": "width",
+            "multiplicity": 8
+          }
+        }
+      },
+      "flying_cap_2to1": {
+        "ports": [
+          "a",
+          "b",
+          "out",
+          "vdd",
+          "vss"
+        ],
+        "instances": {
+          "Ea": {
+            "terminals": {
+              "+": "ab",
+              "-": "vss"
+            },
+            "definition": "Ea ab vss vol='v(vdd)-v(a)'",
+            "control_nets": [
+              "a",
+              "vdd"
+            ]
+          },
+          "Eb": {
+            "terminals": {
+              "+": "bb",
+              "-": "vss"
+            },
+            "definition": "Eb bb vss vol='v(vdd)-v(b)'",
+            "control_nets": [
+              "b",
+              "vdd"
+            ]
+          },
+          "Xhi": {
+            "terminals": {
+              "a": "vdd",
+              "b": "top",
+              "en": "a",
+              "enb": "ab",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xhi vdd top a ab vdd vss gate_cell",
+            "block": "gate_cell"
+          },
+          "Xlo": {
+            "terminals": {
+              "a": "bot",
+              "b": "out",
+              "en": "a",
+              "enb": "ab",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xlo bot out a ab vdd vss gate_cell",
+            "block": "gate_cell"
+          },
+          "Xmid": {
+            "terminals": {
+              "a": "top",
+              "b": "out",
+              "en": "b",
+              "enb": "bb",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xmid top out b bb vdd vss gate_cell",
+            "block": "gate_cell"
+          },
+          "Xgnd": {
+            "terminals": {
+              "a": "bot",
+              "b": "vss",
+              "en": "b",
+              "enb": "bb",
+              "vdd": "vdd",
+              "vss": "vss"
+            },
+            "definition": "Xgnd bot vss b bb vdd vss gate_cell",
+            "block": "gate_cell"
+          },
+          "Cf": {
+            "terminals": {
+              "+": "top",
+              "-": "bot"
+            },
+            "definition": "Cf top bot 'flypf*1p'"
+          },
+          "Co": {
+            "terminals": {
+              "+": "out",
+              "-": "vss"
+            },
+            "definition": "Co out vss 'outpf*1p'"
+          }
+        }
+      }
+    },
+    "behavioral": [
+      "Ideal complementary clock generation"
+    ]
+  }
+}

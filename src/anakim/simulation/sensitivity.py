@@ -2,13 +2,15 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import re
 
 from anakim.dataset.ota import point_label, rows_for
 from anakim.dataset.release import read, write_table
 from anakim.design.expansion import circuit
+from anakim.design.systems import system
 from anakim.design.transient import measure_names, render_dut
 from anakim.performance.ota import compare_ota, ota_metrics
-from anakim.performance.transient import agrees, metrics
+from anakim.performance.benches import agrees, metrics
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import render_sweep, simulate
 
@@ -20,16 +22,21 @@ def diagnostic_option(kind: str) -> str:
     return f"delmax={step}"
 
 
-def probe(work: Path, version: str, run: str, jobs: int) -> None:
+def probe(work: Path, version: str, run: str, jobs: int, filter_leakage: bool = False) -> None:
     """Select the same eight training designs by ID at all conditions without reading outcomes."""
     data = work / "data"
     sources = data / "sources" / version
-    config = read(sources / "configs/spaces/transient.json")
+    systems = (sources / "configs/spaces/phase5.json").exists()
+    config = read(sources / "configs/spaces" / ("phase5.json" if systems else "transient.json"))
     models = read(data / "pdk" / version / "catalog.json")
     graphs = read(data / "topology" / version / "graphs.json")
     points = read(data / "performance" / version / "conditions.json")
     headers = read(sources / "headers.json")
     tasks = read(work / "runs/experiments" / version / "tasks.json")
+    if filter_leakage:
+        tasks = [t for t in tasks if t["top"] == "gm_c_biquad"]
+        if not systems or not tasks:
+            raise ValueError("filter probe needs a Phase 5 system run")
     report = work / "runs/experiments" / run
     report.mkdir(parents=True)
     selected = {}
@@ -48,8 +55,17 @@ def probe(work: Path, version: str, run: str, jobs: int) -> None:
         kind, pt = graphs[top]["class"], points[cid]
         pdk = pt["pdk"]
         rows = selected[f"{top}-{pdk}"]
-        graph, dut, bench = circuit(sources, kind, top, config)
-        header = headers[point_label(pt)].replace(".option icsweep", f".option {diagnostic_option(kind)}\n.option icsweep")
+        header = headers[point_label(pt)]
+        if systems:
+            graph, dut, bench = system(sources, kind, config)
+            if filter_leakage:
+                dut = dut.replace(".ends section", "Rbp_leak bp cm 1g\nRlp_leak lp cm 1g\n.ends section")
+            else:
+                step, = re.findall(r"delmax=([\d.]+)n", bench)
+                bench = bench.replace(f"delmax={step}n", f"delmax={float(step)/2:g}n")
+        else:
+            graph, dut, bench = circuit(sources, kind, top, config)
+            header = header.replace(".option icsweep", f".option {diagnostic_option(kind)}\n.option icsweep")
         template = header + render_dut(dut, graph, models[pdk]) + bench
         fields = ["i_lo", "i_hi", "i_vdd"] if kind == "ota" else measure_names(bench)
         params = rows_for(rows)
@@ -65,12 +81,14 @@ def probe(work: Path, version: str, run: str, jobs: int) -> None:
         list(pool.map(measure, (t for t in tasks if t["start"] == 0)))
 
 
-def compare(work: Path, version: str, run: str) -> None:
+def compare(work: Path, version: str, run: str, filter_leakage: bool = False) -> None:
     """Compare diagnostic currents or transient signals to their exact primary rows."""
     perf = work / "data/performance" / version
     graphs = read(work / "data/topology" / version / "graphs.json")
     points = read(perf / "conditions.json")
     tasks = read(work / "runs/experiments" / version / "tasks.json")
+    if filter_leakage:
+        tasks = [t for t in tasks if t["top"] == "gm_c_biquad"]
     report = work / "runs/experiments" / run
     selected = read(report / "selected.json")
     comparisons = []
@@ -98,6 +116,7 @@ def compare(work: Path, version: str, run: str) -> None:
             comparisons.append(dict(circuit=kind, topology=top, pdk=pt["pdk"], design_id=did, condition_id=cid,
                                     original=o["functionality"], diagnostic=alternate["functionality"],
                                     within_tolerance=int(ok)))
-    if len(comparisons) != 2880 or len({(r["design_id"], r["condition_id"]) for r in comparisons}) != 2880:
+    expected = 8 * len({(t["top"], t["condition_id"]) for t in tasks})
+    if len(comparisons) != expected or len({(r["design_id"], r["condition_id"]) for r in comparisons}) != expected:
         raise ValueError("missing or duplicate sensitivity comparisons")
     write_table(report / "comparison.csv", comparisons)

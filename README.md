@@ -9,15 +9,19 @@ Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim
 
 The [proposed regressor](docs/plan.md#shared-predictor) uses a graph neural network (GNN) to encode circuit topology. A shared Transformer combines the graph features with numerical inputs and simulated examples. A linear layer predicts each metric directly, with no language modeling or text generation. Circuit functionality is an auxiliary classification task.
 
-**Phase 1 expansion.** [phase1-v2](data/releases/phase1-v2/) covers 20 circuit topologies and six processes. It contains 300,000 distinct designs and 900,000 HSPICE observations, including the [original pilot](data/releases/phase1-v1/) once. The [research plan](docs/plan.md) records the experiment and the [expansion guide](docs/expansion.md) explains how to read the data.
+**Phase 1.** The [30-topology collection](docs/collections.md#phase-1-candidates) contains 737,280 candidates across six processes. Of these, 323,040 designs have 969,120 HSPICE observations. Use [phase1-v2](data/releases/phase1-v2/) and the [phase1-v3 supplement](data/releases/phase1-v3/) together. The [pilot](data/releases/phase1-v1/) is already in v2.
 
-**Transient accuracy is provisional.** Replays at fixed settings passed after recovery. Smaller timesteps changed 188 of 2,880 sampled labels across the five classes, including 132 of 576 buck observations. Read the [numerical sensitivity audit](docs/expansion.md#sensitivity-to-solver-settings) before using these results.
+**Phase 5.** The [hierarchical systems](docs/collections.md#phase-5-systems) include a sensor interface, differential chain, filter, ADC, DAC and switched-capacitor converter. Their [separate release](data/releases/phase5-v1/) contains 1,152 designs and 3,456 observations. See the [research plan](docs/plan.md) for scope and limitations.
+
+**Transient accuracy is provisional.** Replays at fixed settings passed after recovery. Tighter settings changed 188 of 2,880 sampled labels in [v2](docs/expansion.md#sensitivity-to-solver-settings) and 237 of 4,320 in the [v3 supplement](docs/collections.md#numerical-checks). Buck converters showed the largest shifts.
 
 ## Use the dataset
 
-Start with the compressed [OTA](data/releases/phase1-v2/ota.csv.gz), [op-amp](data/releases/phase1-v2/opamp.csv.gz), [bandgap](data/releases/phase1-v2/bandgap.csv.gz), [LDO](data/releases/phase1-v2/ldo.csv.gz) or [buck](data/releases/phase1-v2/buck.csv.gz) table. Each has one row per design and condition. The [data guide](docs/dataset.md) describes the measurements and [coverage.csv](data/releases/phase1-v2/coverage.csv) reports failures and costs by topology and process. The pilot remains available as plain CSV. Verify both releases from the repository root with Python 3.10+ and no PDK or simulator.
+Start with the compressed [OTA](data/releases/phase1-v2/ota.csv.gz), [op-amp](data/releases/phase1-v2/opamp.csv.gz), [bandgap](data/releases/phase1-v2/bandgap.csv.gz), [LDO](data/releases/phase1-v2/ldo.csv.gz) or [buck](data/releases/phase1-v2/buck.csv.gz) table. Each has one row per design and condition. The [data guide](docs/dataset.md) describes the measurements and [coverage.csv](data/releases/phase1-v2/coverage.csv) reports failures and costs by topology and process. The pilot remains available as plain CSV. For the additional designs, use the [candidate and observation tables](data/releases/phase1-v3/) and the [reproduction guide](docs/collections.md#reproduction). Verify Phase 1 with Python 3.10+ and Phase 5 with the [pinned sampling dependencies](pyproject.toml). These checks run without a PDK or simulator.
 
 ```sh
+python3 scripts/phase5.py --release phase5-v1 --verify
+python3 scripts/audit_phase1.py --release phase1-v3 --portable
 python3 scripts/audit_phase1.py --release phase1-v2 --portable
 python3 scripts/audit_phase1.py --release phase1-v1 --portable
 ```
@@ -36,6 +40,7 @@ Anakim/
 │   ├── assets/               README cover and Anakim logo
 │   ├── plan.md               Current research plan
 │   ├── dataset.md            Pilot data guide and measurement definitions
+│   ├── collections.md        Phase 1 additions and hierarchical Phase 5 benches
 │   ├── expansion.md          Expansion audit, sizing decisions and reproduction
 │   ├── simulation-sources.md Simulator capabilities and sources for the pilot
 │   └── original_plan.md      Archived discussion in Chinese
@@ -49,6 +54,8 @@ Anakim/
 │   ├── bandgap/              Bandgap references
 │   ├── ldo/                  Low-dropout regulators
 │   ├── buck/                 Synchronous buck converters
+│   ├── sensor/, differential/, filter/  Analog chains and baseband systems
+│   ├── adc/, dac/, converter/           Mixed-signal and power converters
 │   └── smoke/                Standalone simulator checks
 ├── pdks/                     Local PDK files by process and revision
 ├── src/anakim/               Python modules

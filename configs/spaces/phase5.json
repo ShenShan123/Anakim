@@ -1,0 +1,54 @@
+{
+  "seed": 20261223,
+  "designs_per_cell": 32,
+  "test": 4,
+  "validation": 2,
+  "units": {
+    "rtk": "kohm", "rlk": "kohm", "av": "V/V", "gmu": "uS", "cpf": "pF", "damp": "1",
+    "rk": "kohm", "slope": "1", "flypf": "pF", "outpf": "pF"
+  },
+  "classes": {
+    "sensor": {
+      "topology": "bridge_readout",
+      "grid": {"rtk": [5, 10, 20, 40], "rlk": [5, 10, 20, 40], "av": [4, 8, 16, 32]},
+      "stimulus": "Bridge arm fractional change from -0.01 to +0.01",
+      "load": "2 pF",
+      "behavioral": ["Linear strain-sensitive resistors", "Ideal limited differential readout"]
+    },
+    "differential": {
+      "topology": "dual_stage",
+      "grid": {"rtk": [5, 10, 20, 40], "rlk": [5, 10, 20, 40]},
+      "stimulus": "Differential step from -0.01 to +0.01 VDD at 0.70 VDD common mode",
+      "load": "500 fF per side",
+      "behavioral": ["Ideal interstage common-mode restoration"]
+    },
+    "filter": {
+      "topology": "gm_c_biquad",
+      "grid": {"gmu": [10, 20, 40, 80], "cpf": [0.5, 1, 2, 4], "damp": [0.7, 1, 1.4, 2]},
+      "stimulus": "0.05 VDD differential peak, 1 MHz then 20 MHz",
+      "load": "Open circuit beyond integrating capacitors",
+      "behavioral": ["Ideal linear transconductors and common-mode reference"]
+    },
+    "adc": {
+      "topology": "flash_3b",
+      "grid": {"rk": [2, 5, 10, 20], "slope": [2, 4, 8, 16]},
+      "stimulus": "Eight ascending bin centers at 100 ns intervals",
+      "load": "100 fF per thermometer bit",
+      "behavioral": ["Smooth comparator front ends", "Thermometer sum encoded at VDD/8 per code"]
+    },
+    "dac": {
+      "topology": "r2r_3b",
+      "grid": {"rk": [2, 5, 10, 20], "cpf": [0.5, 1, 2, 4]},
+      "stimulus": "Inverted binary codes 0 to 7 at 100 ns intervals",
+      "load": "10 Mohm",
+      "behavioral": []
+    },
+    "converter": {
+      "topology": "flying_cap_2to1",
+      "grid": {"flypf": [5, 10, 20, 40], "outpf": [20, 40, 80, 160]},
+      "stimulus": "20 ns supply ramp, nonoverlapping 20 MHz phases",
+      "load": "10 kohm",
+      "behavioral": ["Ideal complementary clock generation"]
+    }
+  }
+}

@@ -52,7 +52,8 @@ def ota_additions(name: str, model: dict, graph: dict, space: dict, cfg: dict, s
             or any(a > 0.9*b for a, b in zip(widths, widths[1:]))):
         raise ValueError("invalid OTA width or multiplicity grid")
     seen = {geometry(f) for f in space["fixtures"]}
-    seen.update(geometry(d["parameters"]) for d in held)
+    excluded = {d["group_id"] for d in held if "parameters" not in d}
+    seen.update(geometry(d["parameters"]) for d in held if "parameters" in d)
     fields = ("inp", "mir", "tail")
     bindings = {model["prefix"] + i: {"model": model["models"][v["model"]], "size": v["size"],
                                       "multiplicity": v["multiplicity"]}
@@ -65,7 +66,8 @@ def ota_additions(name: str, model: dict, graph: dict, space: dict, cfg: dict, s
     for point in qmc.Sobol(4, scramble=True, seed=seed).random_base2(15):
         chosen = [choices[int(x*len(choices))] for x in point[:3]]
         triple = tuple(s*m for s, m in chosen)
-        if triple in seen:
+        group = key([name, graph["cluster"], triple])
+        if triple in seen or group in excluded:
             continue
         seen.add(triple)
         i = len(records)
@@ -87,7 +89,7 @@ def ota_additions(name: str, model: dict, graph: dict, space: dict, cfg: dict, s
         split = "train"
         if not held and i < cfg["new_test"] + cfg["new_validation"]:
             split = "test" if i < cfg["new_test"] else "validation"
-        records.append(dict(record, design_id=key(record), group_id=key([name, graph["cluster"], triple]),
+        records.append(dict(record, design_id=key(record), group_id=group,
                             seed=seed, stage=stage, space_id=sid, split=split))
         if len(records) == target:
             return records
@@ -118,3 +120,40 @@ def additions(root: Path, cfg: dict, pilot: dict, config: dict, graph: dict,
     if records[:len(original)] != original:
         raise ValueError(f"{kind}/{pdk}: pilot assignments changed")
     return records[len(original):]
+
+
+def candidates(root: Path, cfg: dict, pilot: dict, config: dict, graph: dict,
+               pdk: str, model: dict, original: list[dict], threshold: float) -> list[dict]:
+    """Add disjoint groups to a portable release. Order the qualification sample first."""
+    kind, top = graph["class"], graph["cluster"]
+    seed = cfg["seed"] + 1000 * (1 + cfg["topologies"][kind].index(top))
+    space = read(root / f"configs/spaces/ota_5t/{pdk}.json")
+    settings = pilot["ota_dc"]
+    if kind == "ota":
+        seed += settings["pdks"].index(pdk)
+        rows = ota_additions(pdk, model, graph, space, cfg, seed, original, threshold)
+    else:
+        spec = dict(config["classes"][kind], topology=top)
+        if kind == "bandgap":
+            grid = spec["grid"]
+            spec["grid"] = dict(grid, kptat=grid["kptat"] + cfg["additional_kptat"])
+        config = dict(config, seed=seed, classes={**config["classes"], kind: spec})
+        settings = dict(settings, test_per_pdk=0 if original else cfg["new_test"],
+                        validation_per_pdk=0 if original else cfg["new_validation"])
+        counts = dict(pilot["pilot"], designs_per_topology_pdk=cfg["designs_per_topology_pdk"]-len(original))
+        rows = transient_designs(pdk, model, graph, space, config, dict(pilot, pilot=counts, ota_dc=settings),
+                                 {r["group_id"] for r in original})
+    n = cfg["measure_per_cell"]
+    if n < 16 or n % 16 or n > len(rows):
+        raise ValueError("invalid qualification budget")
+    quotas = {"train": n} if original else {"train": 13*n//16, "validation": n//16, "test": n//8}
+    selected, remaining = [], []
+    for row in sorted(rows, key=lambda r: r["design_id"]):
+        if quotas[row["split"]]:
+            quotas[row["split"]] -= 1
+            selected.append(row)
+        else:
+            remaining.append(row)
+    if any(quotas.values()):
+        raise ValueError("insufficient candidates per split")
+    return selected + remaining

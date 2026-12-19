@@ -1,0 +1,43 @@
+"""Collect or audit the Phase 5 hierarchical systems."""
+
+import argparse
+import os
+from pathlib import Path
+import re
+import sys
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+
+from anakim.dataset import systems
+from anakim.dataset.expansion import run_tasks
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-id")
+    parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--release")
+    parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--resume", action="store_true")
+    args = parser.parse_args()
+    work = Path(os.environ.get("ANAKIM_WORKDIR") or REPO).expanduser()
+    if (not work.is_absolute() or args.jobs < 1 or any(not re.fullmatch(r"[A-Za-z0-9_-]+", s)
+            for s in (args.run_id, args.release) if s is not None)):
+        parser.error("invalid workspace, job count or ID")
+    if args.verify and args.release:
+        systems.verify(REPO, work / "data/releases" / args.release)
+    elif not args.run_id or args.verify:
+        parser.error("use --run-id for collection or --verify --release for offline audit")
+    elif args.release:
+        systems.publish(work, args.run_id, args.release)
+    else:
+        if not args.resume:
+            systems.freeze(REPO, work, args.run_id, args.jobs)
+        if not (work / "data/sources" / args.run_id / "configs/spaces/phase5.json").exists():
+            parser.error("expected a Phase 5 run")
+        run_tasks(REPO, work, args.run_id, args.jobs, args.resume)
+
+
+if __name__ == "__main__":
+    main()

@@ -4,6 +4,8 @@ The [phase1-v1 release](../data/releases/phase1-v1/) contains HSPICE measurement
 
 See the [per-process audit](phase1-v1-audit.csv) and [numerical sensitivity checks](expansion.md#sensitivity-to-solver-settings). The expanded dataset retains these rows and split assignments. In the original buck graph the clamp control lists omit the second argument to `v(sw,vss)` and `v(sw,vdd)`. The definitions and terminals retain the connections. The expanded graph lists both sensed nets.
 
+The [Phase 1 supplement and separate Phase 5 release](collections.md) describe additional design candidates, internal measurements and benchmark limits.
+
 ## Read a row
 
 Each observation is keyed by `design_id` and `condition_id`. For example, this code selects nominal OTA training rows using the standard library from the repository root.
