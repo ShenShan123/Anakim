@@ -221,3 +221,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Anakim workspace and machine-specific settings
+/data/
+/runs/
+/configs/local/
+.env.*
+.DS_Store
+
+# Keep the PDK directory layout in Git. Local model libraries stay private.
+/pdks/**
+!/pdks/*/
+!/pdks/*/.gitkeep
+!/pdks/README.md

@@ -1,4 +1,4 @@
-# Anakim project plan v0.5
+# Anakim project plan v0.6
 
 **A foundation model for analog circuit performance prediction**
 
@@ -41,6 +41,8 @@ Revise the schedule after the pilot. The main uncertainties are the effort requi
 
 Check HSPICE compatibility for **six PDKs** in parallel. The core pool covers three real fabrication processes. The expansion pool contains three predictive PDKs. Apply the same validation procedure to both pools and report coverage, sample counts, and transfer performance separately.
 
+Use the repository's [PDK directory](../pdks/README.md) for local model libraries. Resolve each revision from `pdks/<pdk_id>/<revision>/`, keep portable device mappings in `configs/pdks/`, and write generated characterization tables to the workspace under `data/pdk/`.
+
 | Pool | PDK | Process node | Initial validation |
 |---|---|---|---|
 | Core | [SKY130](https://github.com/google/skywater-pdk-libs-sky130_fd_pr/blob/main/models/sky130.lib.spice) | 130 nm | Check model references, device subcircuits, and geometry units. Reproduce reference results from existing amplifier netlists. |
@@ -60,6 +62,8 @@ To assess cross-node transfer, train once on the core pool alone and once with t
 4. Use HSPICE for the main dataset. Document any model syntax changes and repeat the reference checks. Keep combinations that run only in ngspice or Xyce in a separate reference dataset. Apply the same acceptance criteria to each new process.
 
 ### 1.2 Curate topologies and balance the dataset
+
+Keep the circuit under test and its testbenches in [one topology directory](../README.md#where-a-new-circuit-goes). Parse `dut.sp` for topology deduplication. Record the revision of each `tb_<analysis>.sp` separately so changes to stimulus or load preserve the circuit identity.
 
 **Sources and classification.** Extract op-amp topologies, sizing constraints, and annotations from [LOADBench](https://zenodo.org/records/21759759). Select amplifier, voltage reference, and low-dropout regulator (LDO) netlists and testbenches from [AnalogGym](https://github.com/CODA-Team/AnalogGym). Keep circuits without a reproducible testbench in the structural library for now. Distinguish OTAs from voltage-output op-amps by output type and test configuration. Map aliases from different sources to one primary class.
 
@@ -90,7 +94,7 @@ Start with Sobol sampling and full-range exploration while feedback is unavailab
 
 Run independent batches in parallel as CPU capacity and license availability permit. Batching can reduce repeated simulator startup, netlist loading, and file I/O. Measure the speedup during the pilot.
 
-Use the [PDK-independent RC netlist](../testbenches/smoke/rc_sweep.sp) to verify parameter substitution, row ID reporting, and measurement parsing. For syntax, see the [Synopsys HSPICE Quick Reference](https://www.synopsys.com/content/dam/synopsys/verification/hspice-quickrefcard-M-2017-03.pdf) and the [.DATA examples in the HSPICE command reference](https://cseweb.ucsd.edu/classes/wi10/cse241a/assign/hspice_cmdref.pdf#page=82).
+Use the [PDK-independent RC netlist](../circuits/smoke/rc_sweep.sp) to verify parameter substitution, row ID reporting, and measurement parsing. For syntax, see the [Synopsys HSPICE Quick Reference](https://www.synopsys.com/content/dam/synopsys/verification/hspice-quickrefcard-M-2017-03.pdf) and the [.DATA examples in the HSPICE command reference](https://cseweb.ucsd.edu/classes/wi10/cse241a/assign/hspice_cmdref.pdf#page=82).
 
 At 100 MHz, `|H| = 1 / sqrt(1 + (2πfRC)²)` gives theoretical magnitudes of **0.846733, 0.622677, and 0.369698** in row order. Compare the sweep results with these values and with three independent single-point netlists.
 

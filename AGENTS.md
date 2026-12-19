@@ -20,9 +20,10 @@ Maintain the [project plan](docs/plan.md) as the record of current research deci
 
 Use the [repository layout](README.md#repository-layout) for path conventions and the [workspace setup](README.md#workspace-setup) when moving to a new machine.
 
-- Keep reusable circuit templates in `circuits/`, stimuli and measurements in `testbenches/`, and PDK mappings, sizing bounds, and experiment settings in `configs/`. Place machine-specific paths in `configs/local/`.
+- Keep each circuit and its testbenches together in `circuits/<class>/<topology>/`. Put reusable class-wide testbenches in `circuits/<class>/shared/` and standalone checks in `circuits/smoke/`.
+- Store local PDK files in [pdks/](pdks/README.md) by process and revision. Keep portable model mappings in `configs/pdks/`, sizing bounds in `configs/spaces/`, and machine-specific paths in `configs/local/`.
 - Implement reusable logic in `src/anakim/`. Keep script entry points in `scripts/` and reproducible checks in `tests/`. Run `python3 -m unittest discover -s tests` from the repository root for offline checks.
-- Under the workspace root, keep source snapshots and versioned domain tables in `data/` and execution evidence in `runs/`. Pin inputs with a release manifest before training. Keep vendor model files outside the source tree.
+- Under the workspace root, keep source snapshots and versioned domain tables in `data/` and execution evidence in `runs/`. Pin inputs with a release manifest before training. Keep generated device characterization in `data/pdk/`.
 
 ## Preserve the experimental design
 

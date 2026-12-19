@@ -37,10 +37,12 @@ class WorkspaceTests(unittest.TestCase):
     def test_pilot_inputs(self):
         cfg = json.loads((ROOT / "configs/pilot.json").read_text())
         for family in cfg["circuit_classes"]:
-            for folder in ("circuits", "testbenches"):
-                self.assertTrue((ROOT / folder / family).is_dir(), family)
+            self.assertTrue((ROOT / "circuits" / family).is_dir(), family)
+        self.assertTrue((ROOT / "circuits/smoke/rc_sweep.sp").is_file())
         pdks = [pdk for pool in cfg["pdk_pools"].values() for pdk in pool]
         self.assertEqual(len(set(pdks)), len(pdks))
+        for pdk in pdks:
+            self.assertTrue((ROOT / "pdks" / pdk).is_dir(), pdk)
         fractions = cfg["sampling_fractions"].values()
         self.assertTrue(all(0 <= f <= 1 for f in fractions))
         self.assertAlmostEqual(sum(fractions), 1)

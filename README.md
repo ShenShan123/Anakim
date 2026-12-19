@@ -2,7 +2,7 @@
 
 Anakim studies how well an analog circuit performance model can transfer to a new topology and a new fabrication process with a small simulation budget.
 
-**Current milestone** — build a reproducible dataset for OTAs, voltage-output op-amps, bandgap references, and LDOs. The repository currently contains the [research plan](docs/plan.md), a [pilot configuration](configs/pilot.json), a [standalone RC sweep](testbenches/smoke/rc_sweep.sp), and a Python package skeleton. The dataset pipeline and model training are planned work.
+**Current milestone** — build a reproducible dataset for OTAs, voltage-output op-amps, bandgap references, and LDOs. The repository currently contains the [research plan](docs/plan.md), a [pilot configuration](configs/pilot.json), a [standalone RC sweep](circuits/smoke/rc_sweep.sp), and a Python package skeleton. The dataset pipeline and model training are planned work.
 
 ## Repository layout
 
@@ -20,8 +20,13 @@ Anakim/
 │   ├── pilot.json            Circuit classes, PDK pools, PVT grid, sampling budgets
 │   ├── pdks/                 Device mappings, model sections, and corner aliases
 │   └── spaces/               Bounds and constraints for each topology and PDK
-├── circuits/                 Reusable circuits under test, grouped by class
-├── testbenches/              Stimuli, loads, analyses, and measurement definitions
+├── circuits/                 Circuit templates and testbenches by class and topology
+│   ├── ota/                  Operational transconductance amplifiers
+│   ├── opamp/                Voltage-output op-amps
+│   ├── bandgap/              Bandgap references
+│   ├── ldo/                  Low-dropout regulators
+│   └── smoke/                Standalone simulator checks
+├── pdks/                     Local PDK files by process and revision
 ├── src/anakim/               Python modules
 ├── scripts/                  Entry points for repeatable tasks
 └── tests/                    Offline tests and small reproducible fixtures
@@ -29,7 +34,7 @@ Anakim/
 
 ### Where a new circuit goes
 
-Use the same class key in both trees — `ota`, `opamp`, `bandgap`, or `ldo`. Keep the device connections in one template and bind PDK models and parameter ranges separately. This lets several processes share a topology and several topologies share a testbench.
+Keep the circuit template and its testbenches side by side in `circuits/<class>/<topology>/`. Use `dut.sp` for connectivity and `tb_<analysis>.sp` for stimuli, loads, and measurements. Put a bench shared by several topologies in `circuits/<class>/shared/`. Only the circuit template contributes to the topology graph.
 
 For example, the planned five-transistor OTA on SKY130 would use these files.
 
@@ -37,11 +42,11 @@ For example, the planned five-transistor OTA on SKY130 would use these files.
 |---|---|
 | `circuits/ota/ota_5t/dut.sp` | Parameterized circuit with an explicit port order |
 | `circuits/ota/ota_5t/topology.json` | Source revision, terminal roles, and matched groups |
-| `testbenches/ota/open_loop_ac/bench.sp` | Bias, load, AC stimulus, and measurement commands |
+| `circuits/ota/ota_5t/tb_open_loop_ac.sp` | Bias, load, AC stimulus, and measurement commands |
 | `configs/pdks/sky130.json` | Model aliases, pin mapping, units, and supported corners |
 | `configs/spaces/ota_5t/sky130.json` | Legal bounds, sampling ranges, steps, and parameter relationships |
 
-Keep installed PDK libraries outside the repository. Use the ignored `configs/local/` directory for machine-specific paths when needed. The six PDKs in the pilot are candidates for compatibility checks. The candidate PVT grid is broader than the three points budgeted per design.
+Save local process files under [pdks/](pdks/README.md). Git tracks the directory layout and ignores installed libraries. Use `configs/local/` for machine-specific paths. The six PDKs in the pilot are candidates for compatibility checks. The candidate PVT grid is broader than the three points budgeted per design.
 
 ### Python modules
 
