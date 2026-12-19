@@ -1,0 +1,121 @@
+circuit,topology,pool,pdk,train,validation,test,functional,nonfunctional,nominal_train_functional,failed_attempts,warning_attempts,recovered_rows,negative_gm,rail_excursion,ratio_undefined,ratio_above_one,job_seconds,failures
+ota,ota_5t,core,sky130,2452,16,32,4222,3278,1369,0,0,0,0,0,0,0,165.895,low_gm=3278
+ota,ota_5t,core,gf180mcu,2452,16,32,4565,2935,1456,0,0,0,0,0,0,0,136.755,low_gm=2935
+ota,ota_5t,expansion,freepdk45,2452,16,32,5341,2159,1723,0,21,0,5,0,0,0,135.945,low_gm=2159
+ota,ota_5t,expansion,asap7,2452,16,32,4802,2698,1560,0,0,0,689,0,0,0,150.338,low_gm=2698
+ota,ota_5t,core,ihp_sg13g2,2452,16,32,5569,1931,1773,0,0,0,679,0,0,0,573.069,low_gm=1931
+ota,ota_5t,expansion,freepdk3,2452,16,32,4466,3034,1530,0,21,0,2498,0,0,0,148.222,low_gm=3034
+opamp,miller_2stage,core,sky130,2452,16,32,2345,5155,757,0,0,0,0,45,0,0,270.707,settling=1384 step_gain=4419 tracking=3917
+opamp,miller_2stage,core,gf180mcu,2452,16,32,2073,5427,667,0,0,0,0,80,0,0,221.356,settling=3109 step_gain=3521 tracking=2944
+opamp,miller_2stage,expansion,freepdk45,2452,16,32,4435,3065,1491,0,72,50,0,106,0,0,596.036,settling=1802 step_gain=2109 tracking=1664
+opamp,miller_2stage,expansion,asap7,2452,16,32,4345,3155,1434,0,0,0,0,89,0,0,283.551,settling=1248 step_gain=2564 tracking=2242
+opamp,miller_2stage,core,ihp_sg13g2,2452,16,32,3574,3926,1158,0,1,0,0,16,0,0,1695.061,settling=1470 step_gain=3002 tracking=2652
+opamp,miller_2stage,expansion,freepdk3,2452,16,32,3603,3897,1331,0,18,0,0,39,0,0,260.489,settling=1320 step_gain=3173 tracking=2860
+bandgap,dual_pnp,core,sky130,2452,16,32,7500,0,2452,0,0,0,0,0,0,0,167.91,
+bandgap,dual_pnp,core,gf180mcu,2452,16,32,7500,0,2452,0,0,0,0,0,0,0,155.927,
+bandgap,dual_pnp,expansion,freepdk45,2452,16,32,7500,0,2452,0,18,0,0,0,0,0,148.606,
+bandgap,dual_pnp,expansion,asap7,2452,16,32,7488,12,2452,0,0,0,0,0,0,0,178.982,reference=12
+bandgap,dual_pnp,core,ihp_sg13g2,2452,16,32,7500,0,2452,0,0,0,0,0,0,0,649.782,
+bandgap,dual_pnp,expansion,freepdk3,2452,16,32,7500,0,2452,0,18,0,0,0,0,0,167.36,
+ldo,pmos_feedback,core,sky130,2452,16,32,2225,5275,716,0,0,0,0,0,0,0,262.471,regulation=3124 settling=4013
+ldo,pmos_feedback,core,gf180mcu,2452,16,32,3242,4258,1027,0,0,0,0,0,0,0,202.551,regulation=2639 settling=2817
+ldo,pmos_feedback,expansion,freepdk45,2452,16,32,3918,3582,1305,0,18,0,0,0,0,0,210.148,regulation=2159 settling=3081
+ldo,pmos_feedback,expansion,asap7,2452,16,32,4300,3200,1352,0,0,0,0,0,0,0,265.833,regulation=2306 settling=2086
+ldo,pmos_feedback,core,ihp_sg13g2,2452,16,32,3997,3503,1267,0,0,0,0,0,0,0,1285.039,regulation=2104 settling=2805
+ldo,pmos_feedback,expansion,freepdk3,2452,16,32,4462,3038,1679,0,18,0,0,0,0,0,247.078,regulation=2415 settling=1723
+buck,synchronous_pwm,core,sky130,2452,16,32,3313,4187,1078,0,0,0,0,0,0,285,1168.29,cycle_mean=4176 ripple=234
+buck,synchronous_pwm,core,gf180mcu,2452,16,32,4950,2550,1636,0,0,0,0,0,0,409,1127.905,cycle_mean=2524 ripple=310
+buck,synchronous_pwm,expansion,freepdk45,2452,16,32,5240,2260,1786,0,27,0,0,0,0,686,1221.289,cycle_mean=2221 ripple=327
+buck,synchronous_pwm,expansion,asap7,2452,16,32,3972,3528,1310,0,0,0,0,0,1,904,1295.963,cycle_mean=3472 input_power=1 ripple=1310
+buck,synchronous_pwm,core,ihp_sg13g2,2452,16,32,3914,3586,1326,0,1,0,0,0,0,684,6825.494,cycle_mean=3554 ripple=647
+buck,synchronous_pwm,expansion,freepdk3,2452,16,32,4619,2881,1807,0,27,0,0,0,0,848,1545.52,cycle_mean=2837 ripple=407
+buck,current_feedback,core,sky130,2032,156,312,5,7495,2,0,0,0,0,0,0,1,1253.811,cycle_mean=7495 ripple=1
+buck,current_feedback,core,gf180mcu,2032,156,312,42,7458,12,0,0,0,0,0,0,0,1215.648,cycle_mean=7458 ripple=2
+buck,current_feedback,core,ihp_sg13g2,2032,156,312,98,7402,28,0,0,0,0,0,0,29,5304.856,cycle_mean=7402 ripple=6
+buck,current_feedback,expansion,freepdk45,2032,156,312,94,7406,24,0,18,0,0,0,0,2,1410.505,cycle_mean=7406
+buck,current_feedback,expansion,asap7,2032,156,312,249,7251,66,0,0,0,0,0,0,14,1646.633,cycle_mean=7251 ripple=11
+buck,current_feedback,expansion,freepdk3,2032,156,312,78,7422,13,0,18,0,0,0,0,9,1628.166,cycle_mean=7422
+buck,two_section,core,sky130,2032,156,312,3062,4438,849,0,0,0,0,0,0,387,1221.759,cycle_mean=4284 ripple=354
+buck,two_section,core,gf180mcu,2032,156,312,4560,2940,1198,0,0,0,0,0,0,526,1238.677,cycle_mean=2712 ripple=411
+buck,two_section,core,ihp_sg13g2,2032,156,312,3841,3659,1098,0,0,0,0,0,1,809,4663.085,cycle_mean=3438 input_power=1 ripple=432
+buck,two_section,expansion,freepdk45,2032,156,312,4799,2701,1407,0,18,0,0,0,0,921,1262.271,cycle_mean=2396 ripple=454
+buck,two_section,expansion,asap7,2032,156,312,3923,3577,1036,0,0,0,0,0,4,1287,1350.522,cycle_mean=3279 input_power=4 ripple=965
+buck,two_section,expansion,freepdk3,2032,156,312,4616,2884,1578,0,18,0,0,0,0,990,1596.493,cycle_mean=2591 ripple=431
+buck,snubber_pwm,core,sky130,2032,156,312,3998,3502,1130,0,0,0,0,0,0,7,1191.663,cycle_mean=3492 ripple=111
+buck,snubber_pwm,core,gf180mcu,2032,156,312,5385,2115,1504,0,0,0,0,0,0,32,1236.251,cycle_mean=2087 ripple=165
+buck,snubber_pwm,core,ihp_sg13g2,2032,156,312,5010,2490,1368,0,0,0,0,0,0,40,4940.733,cycle_mean=2462 ripple=239
+buck,snubber_pwm,expansion,freepdk45,2032,156,312,5423,2077,1652,0,18,0,0,0,0,135,1329.47,cycle_mean=2041 ripple=282
+buck,snubber_pwm,expansion,asap7,2032,156,312,5137,2363,1347,0,0,0,0,0,0,145,1540.066,cycle_mean=2316 ripple=728
+buck,snubber_pwm,expansion,freepdk3,2032,156,312,4450,3050,1455,0,18,0,0,0,0,221,1660.346,cycle_mean=3006 ripple=460 switch_span=109
+ldo,miller_pass,core,sky130,2032,156,312,5599,1901,1496,0,0,0,0,0,0,0,189.649,regulation=1879 settling=45
+ldo,miller_pass,core,gf180mcu,2032,156,312,7276,224,1975,0,0,0,0,0,0,0,144.906,regulation=195 settling=32
+ldo,miller_pass,core,ihp_sg13g2,2032,156,312,7243,257,1965,0,0,0,0,0,0,0,1193.294,regulation=251 settling=8
+ldo,miller_pass,expansion,freepdk45,2032,156,312,7073,427,2013,0,9,0,0,0,0,0,177.704,regulation=191 settling=284
+ldo,miller_pass,expansion,asap7,2032,156,312,6842,658,1963,0,0,0,0,0,0,0,201.27,regulation=649 settling=15
+ldo,miller_pass,expansion,freepdk3,2032,156,312,6531,969,1891,0,9,0,0,0,0,0,189.831,regulation=922 settling=51
+ldo,lead_feedback,core,sky130,2032,156,312,4150,3350,1125,0,0,0,0,0,0,0,225.667,regulation=2602 settling=1779
+ldo,lead_feedback,core,gf180mcu,2032,156,312,4617,2883,1235,0,0,0,0,0,0,0,162.403,regulation=2451 settling=1208
+ldo,lead_feedback,core,ihp_sg13g2,2032,156,312,5294,2206,1404,0,0,0,0,0,0,0,1351.218,regulation=1617 settling=1265
+ldo,lead_feedback,expansion,freepdk45,2032,156,312,5197,2303,1397,0,9,0,0,0,0,0,191.725,regulation=1662 settling=1472
+ldo,lead_feedback,expansion,asap7,2032,156,312,5334,2166,1438,0,0,0,0,0,0,0,269.095,regulation=1994 settling=736
+ldo,lead_feedback,expansion,freepdk3,2032,156,312,5119,2381,1569,0,9,0,0,0,0,0,223.023,regulation=2280 settling=773
+ldo,buffered_pass,core,sky130,2032,156,312,2095,5405,575,0,0,0,0,0,0,0,255.597,regulation=3095 settling=4204
+ldo,buffered_pass,core,gf180mcu,2032,156,312,3171,4329,834,0,0,0,0,0,0,0,177.267,regulation=2612 settling=2919
+ldo,buffered_pass,core,ihp_sg13g2,2032,156,312,3921,3579,1033,0,0,0,0,0,0,0,1220.874,regulation=2078 settling=2947
+ldo,buffered_pass,expansion,freepdk45,2032,156,312,3834,3666,1053,0,9,0,0,0,0,0,197.569,regulation=2138 settling=3184
+ldo,buffered_pass,expansion,asap7,2032,156,312,4254,3246,1109,0,0,0,0,0,0,0,239.502,regulation=2298 settling=2176
+ldo,buffered_pass,expansion,freepdk3,2032,156,312,4466,3034,1400,0,9,0,0,0,0,0,212.057,regulation=2401 settling=1746
+opamp,nulling_resistor,core,sky130,2032,156,312,2866,4634,771,0,0,0,0,34,0,0,201.978,settling=911 step_gain=4172 tracking=3744
+opamp,nulling_resistor,core,gf180mcu,2032,156,312,3517,3983,945,0,0,0,0,7,0,0,140.152,settling=1681 step_gain=2946 tracking=2523
+opamp,nulling_resistor,core,ihp_sg13g2,2032,156,312,4334,3166,1173,0,0,0,0,0,0,0,1316.677,settling=700 step_gain=2757 tracking=2461
+opamp,nulling_resistor,expansion,freepdk45,2032,156,312,5498,2002,1521,0,12,1,0,4,0,0,235.947,settling=725 step_gain=1632 tracking=1332
+opamp,nulling_resistor,expansion,asap7,2032,156,312,5010,2490,1368,0,0,0,0,4,0,0,194.13,settling=552 step_gain=2187 tracking=1953
+opamp,nulling_resistor,expansion,freepdk3,2032,156,312,4278,3222,1321,0,9,0,0,3,0,0,173.267,settling=672 step_gain=2821 tracking=2630
+opamp,shunt_compensated,core,sky130,2032,156,312,1081,6419,306,0,0,0,0,0,0,0,201.854,settling=3043 step_gain=4644 tracking=3852
+opamp,shunt_compensated,core,gf180mcu,2032,156,312,1097,6403,272,0,0,0,0,0,0,0,149.606,settling=4434 step_gain=3108 tracking=2506
+opamp,shunt_compensated,core,ihp_sg13g2,2032,156,312,1822,5678,473,0,0,0,0,0,0,0,1433.515,settling=3444 step_gain=3057 tracking=2411
+opamp,shunt_compensated,expansion,freepdk45,2032,156,312,2247,5253,565,0,22,9,0,0,0,0,307.979,settling=4260 step_gain=2257 tracking=1596
+opamp,shunt_compensated,expansion,asap7,2032,156,312,3116,4384,815,0,0,0,0,0,0,0,218.412,settling=2766 step_gain=2274 tracking=1752
+opamp,shunt_compensated,expansion,freepdk3,2032,156,312,2812,4688,881,0,9,0,0,0,0,0,188.089,settling=2398 step_gain=2864 tracking=2331
+opamp,split_source,core,sky130,2032,156,312,2502,4998,675,0,0,0,0,51,0,0,197.975,settling=1277 step_gain=4317 tracking=3835
+opamp,split_source,core,gf180mcu,2032,156,312,2471,5029,638,0,0,0,0,50,0,0,147.735,settling=2736 step_gain=3339 tracking=2774
+opamp,split_source,core,ihp_sg13g2,2032,156,312,3790,3710,1017,0,0,0,0,4,0,0,1391.745,settling=1260 step_gain=2940 tracking=2578
+opamp,split_source,expansion,freepdk45,2032,156,312,5013,2487,1382,0,9,0,0,48,0,0,255.562,settling=1226 step_gain=1847 tracking=1495
+opamp,split_source,expansion,asap7,2032,156,312,4594,2906,1257,0,0,0,0,47,0,0,217.699,settling=973 step_gain=2406 tracking=2163
+opamp,split_source,expansion,freepdk3,2032,156,312,3895,3605,1191,0,9,0,0,11,0,0,173.809,settling=1021 step_gain=2986 tracking=2752
+bandgap,emitter_ballast,core,sky130,2032,156,312,5625,1875,1524,0,0,0,0,0,0,0,125.732,reference=1875
+bandgap,emitter_ballast,core,gf180mcu,2032,156,312,6546,954,1776,0,0,0,0,0,0,0,112.127,reference=937 settling=19
+bandgap,emitter_ballast,core,ihp_sg13g2,2032,156,312,4849,2651,1274,0,0,0,0,0,0,0,604.981,reference=2651
+bandgap,emitter_ballast,expansion,freepdk45,2032,156,312,4532,2968,1270,0,9,0,0,0,0,0,108.775,reference=2968
+bandgap,emitter_ballast,expansion,asap7,2032,156,312,3966,3534,1016,0,0,0,0,0,0,0,140.0,reference=3534
+bandgap,emitter_ballast,expansion,freepdk3,2032,156,312,4102,3398,1143,0,9,0,0,0,0,0,123.288,reference=3398
+bandgap,shunt_trim,core,sky130,2032,156,312,4972,2528,1344,0,0,0,0,0,0,0,130.788,delta_vbe=1228 reference=2219 settling=7
+bandgap,shunt_trim,core,gf180mcu,2032,156,312,6555,945,1784,0,0,0,0,0,0,0,120.019,delta_vbe=186 reference=862 settling=26
+bandgap,shunt_trim,core,ihp_sg13g2,2032,156,312,4307,3193,1160,0,0,0,0,0,0,0,619.711,delta_vbe=1329 reference=2899 settling=2
+bandgap,shunt_trim,expansion,freepdk45,2032,156,312,3825,3675,1013,0,9,0,0,0,0,0,115.087,delta_vbe=1710 reference=3376 settling=3
+bandgap,shunt_trim,expansion,asap7,2032,156,312,2721,4779,711,0,0,0,0,0,0,0,160.924,delta_vbe=2886 reference=4341
+bandgap,shunt_trim,expansion,freepdk3,2032,156,312,3337,4163,891,0,9,0,0,0,0,0,150.94,delta_vbe=1916 reference=3817
+bandgap,lowpass_reference,core,sky130,2032,156,312,5624,1876,1524,0,0,0,0,0,0,0,156.066,reference=1876
+bandgap,lowpass_reference,core,gf180mcu,2032,156,312,6559,941,1778,0,0,0,0,0,0,0,141.904,reference=938 settling=3
+bandgap,lowpass_reference,core,ihp_sg13g2,2032,156,312,4848,2652,1275,0,0,0,0,0,0,0,578.288,reference=2652
+bandgap,lowpass_reference,expansion,freepdk45,2032,156,312,4530,2970,1270,0,9,0,0,0,0,0,121.612,reference=2970
+bandgap,lowpass_reference,expansion,asap7,2032,156,312,3953,3547,1016,0,0,0,0,0,0,0,135.687,reference=3547
+bandgap,lowpass_reference,expansion,freepdk3,2032,156,312,4065,3435,1144,0,9,0,0,0,0,0,123.984,reference=3435
+ota,source_degenerated,core,sky130,2032,156,312,4262,3238,1166,0,0,0,0,0,0,0,107.103,low_gm=3238
+ota,source_degenerated,core,gf180mcu,2032,156,312,4657,2843,1251,0,0,0,0,0,0,0,82.916,low_gm=2843
+ota,source_degenerated,core,ihp_sg13g2,2032,156,312,5728,1772,1490,0,0,0,619,0,0,0,503.803,low_gm=1772
+ota,source_degenerated,expansion,freepdk45,2032,156,312,5323,2177,1444,0,9,0,6,0,0,0,77.03,low_gm=2177
+ota,source_degenerated,expansion,asap7,2032,156,312,4835,2665,1305,0,0,0,664,0,0,0,103.551,low_gm=2665
+ota,source_degenerated,expansion,freepdk3,2032,156,312,5955,1545,1755,0,9,0,984,0,0,0,92.973,low_gm=1545
+ota,diode_load,core,sky130,2032,156,312,3839,3661,1037,0,0,0,0,0,0,0,106.52,low_gm=3661
+ota,diode_load,core,gf180mcu,2032,156,312,4306,3194,1160,0,0,0,0,0,0,0,76.068,low_gm=3194
+ota,diode_load,core,ihp_sg13g2,2032,156,312,5354,2146,1385,0,0,0,608,0,0,0,483.123,low_gm=2146
+ota,diode_load,expansion,freepdk45,2032,156,312,4835,2665,1294,0,9,0,13,0,0,0,80.508,low_gm=2665
+ota,diode_load,expansion,asap7,2032,156,312,4314,3186,1153,0,0,0,697,0,0,0,92.438,low_gm=3186
+ota,diode_load,expansion,freepdk3,2032,156,312,4174,3326,1217,0,9,0,2461,0,0,0,87.625,low_gm=3326
+ota,symmetric_mirror,core,sky130,2032,156,312,4219,3281,1147,0,0,0,0,0,0,0,135.036,low_gm=3281
+ota,symmetric_mirror,core,gf180mcu,2032,156,312,4631,2869,1242,0,0,0,0,0,0,0,80.972,low_gm=2869
+ota,symmetric_mirror,core,ihp_sg13g2,2032,156,312,5973,1527,1559,0,0,0,0,0,0,0,631.123,low_gm=1527
+ota,symmetric_mirror,expansion,freepdk45,2032,156,312,5408,2092,1477,0,9,0,0,0,0,0,133.515,low_gm=2092
+ota,symmetric_mirror,expansion,asap7,2032,156,312,5074,2426,1387,0,0,0,57,0,0,0,120.347,low_gm=2426
+ota,symmetric_mirror,expansion,freepdk3,2032,156,312,6308,1192,1846,0,9,0,4,0,0,0,142.032,low_gm=1192

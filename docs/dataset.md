@@ -2,6 +2,8 @@
 
 The [phase1-v1 release](../data/releases/phase1-v1/) contains HSPICE measurements for five circuits on six MOS process families. Each class table has 1,536 designs and 4,608 observations. There are three observations per design. Characterization points, repeated sweeps and independent checks are counted separately. The data describe schematic simulations with ideal elements and specified loads. They do not establish manufactured performance.
 
+See the [per-process audit](phase1-v1-audit.csv) and [numerical sensitivity checks](expansion.md#sensitivity-to-solver-settings). The expanded dataset retains these rows and split assignments. In the original buck graph the clamp control lists omit the second argument to `v(sw,vss)` and `v(sw,vdd)`. The definitions and terminals retain the connections. The expanded graph lists both sensed nets.
+
 ## Read a row
 
 Each observation is keyed by `design_id` and `condition_id`. For example, this code selects nominal OTA training rows using the standard library from the repository root.

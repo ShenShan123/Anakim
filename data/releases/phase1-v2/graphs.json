@@ -1,0 +1,2185 @@
+{
+  "synchronous_pwm": {
+    "topology_id": "9fec32f5a2ac88e449a99c6076bade0255fedd32fc2c690f46355d2908ecf58b",
+    "cluster": "synchronous_pwm",
+    "class": "buck",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Vramp": {
+        "terminals": {
+          "+": "ramp",
+          "-": "vss"
+        },
+        "definition": "Vramp ramp vss PULSE(0 1 0 97n 2.99n 0.01n 100n)"
+      },
+      "Ectrl": {
+        "terminals": {
+          "+": "cmd",
+          "-": "vss"
+        },
+        "definition": "Ectrl cmd vss vol='0.5+gainfb*(0.5-v(out)/vd)'",
+        "control_nets": [
+          "out"
+        ]
+      },
+      "Ehigh": {
+        "terminals": {
+          "+": "gp",
+          "-": "vss"
+        },
+        "definition": "Ehigh gp vss vol='0.5*v(vdd)*(1+tanh(32*(v(ramp)-v(cmd)+0.02)))'",
+        "control_nets": [
+          "cmd",
+          "ramp",
+          "vdd"
+        ]
+      },
+      "Elow": {
+        "terminals": {
+          "+": "gn",
+          "-": "vss"
+        },
+        "definition": "Elow gn vss vol='0.5*v(vdd)*(1+tanh(32*(v(ramp)-v(cmd)-0.02)))'",
+        "control_nets": [
+          "cmd",
+          "ramp",
+          "vdd"
+        ]
+      },
+      "1": {
+        "terminals": {
+          "d": "sw",
+          "g": "gp",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "highw",
+        "multiplicity": 32
+      },
+      "2": {
+        "terminals": {
+          "d": "sw",
+          "g": "gn",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "loww",
+        "multiplicity": 32
+      },
+      "Glow": {
+        "terminals": {
+          "+": "sw",
+          "-": "vss"
+        },
+        "definition": "Glow sw vss cur='min(0,v(sw,vss))/5'",
+        "control_nets": [
+          "sw",
+          "vss"
+        ]
+      },
+      "Ghigh": {
+        "terminals": {
+          "+": "sw",
+          "-": "vdd"
+        },
+        "definition": "Ghigh sw vdd cur='max(0,v(sw,vdd))/5'",
+        "control_nets": [
+          "sw",
+          "vdd"
+        ]
+      },
+      "Csw": {
+        "terminals": {
+          "+": "sw",
+          "-": "vss"
+        },
+        "definition": "Csw sw vss 1p"
+      },
+      "Lfilter": {
+        "terminals": {
+          "+": "sw",
+          "-": "mid"
+        },
+        "definition": "Lfilter sw mid 'luh*1u'"
+      },
+      "Resr": {
+        "terminals": {
+          "+": "mid",
+          "-": "out"
+        },
+        "definition": "Resr mid out 10"
+      },
+      "Cfilter": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cfilter out vss 'cpf*1p'"
+      }
+    },
+    "behavioral": [
+      "Voltage controller, PWM ramp and gate drivers",
+      "External 5 ohm rail clamps"
+    ]
+  },
+  "current_feedback": {
+    "topology_id": "f20dd075372bb261af3b4fe6218c973f0758853f5b1d07a2f46c0fec017f0564",
+    "cluster": "current_feedback",
+    "class": "buck",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Vramp": {
+        "terminals": {
+          "+": "ramp",
+          "-": "vss"
+        },
+        "definition": "Vramp ramp vss PULSE(0 1 0 97n 2.99n 0.01n 100n)"
+      },
+      "Ectrl": {
+        "terminals": {
+          "+": "cmd",
+          "-": "vss"
+        },
+        "definition": "Ectrl cmd vss vol='0.5+gainfb*(0.5-v(out)/vd)-40*v(mid,out)/vd'",
+        "control_nets": [
+          "mid",
+          "out"
+        ]
+      },
+      "Ehigh": {
+        "terminals": {
+          "+": "gp",
+          "-": "vss"
+        },
+        "definition": "Ehigh gp vss vol='0.5*v(vdd)*(1+tanh(32*(v(ramp)-v(cmd)+0.02)))'",
+        "control_nets": [
+          "cmd",
+          "ramp",
+          "vdd"
+        ]
+      },
+      "Elow": {
+        "terminals": {
+          "+": "gn",
+          "-": "vss"
+        },
+        "definition": "Elow gn vss vol='0.5*v(vdd)*(1+tanh(32*(v(ramp)-v(cmd)-0.02)))'",
+        "control_nets": [
+          "cmd",
+          "ramp",
+          "vdd"
+        ]
+      },
+      "1": {
+        "terminals": {
+          "d": "sw",
+          "g": "gp",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "highw",
+        "multiplicity": 32
+      },
+      "2": {
+        "terminals": {
+          "d": "sw",
+          "g": "gn",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "loww",
+        "multiplicity": 32
+      },
+      "Glow": {
+        "terminals": {
+          "+": "sw",
+          "-": "vss"
+        },
+        "definition": "Glow sw vss cur='min(0,v(sw,vss))/5'",
+        "control_nets": [
+          "sw",
+          "vss"
+        ]
+      },
+      "Ghigh": {
+        "terminals": {
+          "+": "sw",
+          "-": "vdd"
+        },
+        "definition": "Ghigh sw vdd cur='max(0,v(sw,vdd))/5'",
+        "control_nets": [
+          "sw",
+          "vdd"
+        ]
+      },
+      "Csw": {
+        "terminals": {
+          "+": "sw",
+          "-": "vss"
+        },
+        "definition": "Csw sw vss 1p"
+      },
+      "Lfilter": {
+        "terminals": {
+          "+": "sw",
+          "-": "mid"
+        },
+        "definition": "Lfilter sw mid 'luh*1u'"
+      },
+      "Resr": {
+        "terminals": {
+          "+": "mid",
+          "-": "out"
+        },
+        "definition": "Resr mid out 10"
+      },
+      "Cfilter": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cfilter out vss 'cpf*1p'"
+      }
+    },
+    "behavioral": [
+      "Voltage controller, PWM ramp and gate drivers",
+      "External 5 ohm rail clamps"
+    ]
+  },
+  "two_section": {
+    "topology_id": "15d458bd478394031a66f71e662b1fffbec42114f94aeff7d1afbd829dc6bbbd",
+    "cluster": "two_section",
+    "class": "buck",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Vramp": {
+        "terminals": {
+          "+": "ramp",
+          "-": "vss"
+        },
+        "definition": "Vramp ramp vss PULSE(0 1 0 97n 2.99n 0.01n 100n)"
+      },
+      "Ectrl": {
+        "terminals": {
+          "+": "cmd",
+          "-": "vss"
+        },
+        "definition": "Ectrl cmd vss vol='0.5+gainfb*(0.5-v(out)/vd)'",
+        "control_nets": [
+          "out"
+        ]
+      },
+      "Ehigh": {
+        "terminals": {
+          "+": "gp",
+          "-": "vss"
+        },
+        "definition": "Ehigh gp vss vol='0.5*v(vdd)*(1+tanh(32*(v(ramp)-v(cmd)+0.02)))'",
+        "control_nets": [
+          "cmd",
+          "ramp",
+          "vdd"
+        ]
+      },
+      "Elow": {
+        "terminals": {
+          "+": "gn",
+          "-": "vss"
+        },
+        "definition": "Elow gn vss vol='0.5*v(vdd)*(1+tanh(32*(v(ramp)-v(cmd)-0.02)))'",
+        "control_nets": [
+          "cmd",
+          "ramp",
+          "vdd"
+        ]
+      },
+      "1": {
+        "terminals": {
+          "d": "sw",
+          "g": "gp",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "highw",
+        "multiplicity": 32
+      },
+      "2": {
+        "terminals": {
+          "d": "sw",
+          "g": "gn",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "loww",
+        "multiplicity": 32
+      },
+      "Glow": {
+        "terminals": {
+          "+": "sw",
+          "-": "vss"
+        },
+        "definition": "Glow sw vss cur='min(0,v(sw,vss))/5'",
+        "control_nets": [
+          "sw",
+          "vss"
+        ]
+      },
+      "Ghigh": {
+        "terminals": {
+          "+": "sw",
+          "-": "vdd"
+        },
+        "definition": "Ghigh sw vdd cur='max(0,v(sw,vdd))/5'",
+        "control_nets": [
+          "sw",
+          "vdd"
+        ]
+      },
+      "Csw": {
+        "terminals": {
+          "+": "sw",
+          "-": "vss"
+        },
+        "definition": "Csw sw vss 1p"
+      },
+      "Lfilter": {
+        "terminals": {
+          "+": "sw",
+          "-": "mid"
+        },
+        "definition": "Lfilter sw mid 'luh*1u'"
+      },
+      "Resr": {
+        "terminals": {
+          "+": "mid",
+          "-": "tap"
+        },
+        "definition": "Resr mid tap 10"
+      },
+      "Cfirst": {
+        "terminals": {
+          "+": "tap",
+          "-": "vss"
+        },
+        "definition": "Cfirst tap vss 100p"
+      },
+      "Lpost": {
+        "terminals": {
+          "+": "tap",
+          "-": "last"
+        },
+        "definition": "Lpost tap last 5u"
+      },
+      "Rpost": {
+        "terminals": {
+          "+": "last",
+          "-": "out"
+        },
+        "definition": "Rpost last out 50"
+      },
+      "Cfilter": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cfilter out vss 'cpf*1p'"
+      }
+    },
+    "behavioral": [
+      "Voltage controller, PWM ramp and gate drivers",
+      "External 5 ohm rail clamps"
+    ]
+  },
+  "snubber_pwm": {
+    "topology_id": "9166bf2ed8e188c8fa3baed45634310e6726f70184de0fd8ce91eed161014f60",
+    "cluster": "snubber_pwm",
+    "class": "buck",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Vramp": {
+        "terminals": {
+          "+": "ramp",
+          "-": "vss"
+        },
+        "definition": "Vramp ramp vss PULSE(0 1 0 97n 2.99n 0.01n 100n)"
+      },
+      "Ectrl": {
+        "terminals": {
+          "+": "cmd",
+          "-": "vss"
+        },
+        "definition": "Ectrl cmd vss vol='0.5+gainfb*(0.5-v(out)/vd)'",
+        "control_nets": [
+          "out"
+        ]
+      },
+      "Ehigh": {
+        "terminals": {
+          "+": "gp",
+          "-": "vss"
+        },
+        "definition": "Ehigh gp vss vol='0.5*v(vdd)*(1+tanh(32*(v(ramp)-v(cmd)+0.02)))'",
+        "control_nets": [
+          "cmd",
+          "ramp",
+          "vdd"
+        ]
+      },
+      "Elow": {
+        "terminals": {
+          "+": "gn",
+          "-": "vss"
+        },
+        "definition": "Elow gn vss vol='0.5*v(vdd)*(1+tanh(32*(v(ramp)-v(cmd)-0.02)))'",
+        "control_nets": [
+          "cmd",
+          "ramp",
+          "vdd"
+        ]
+      },
+      "1": {
+        "terminals": {
+          "d": "sw",
+          "g": "gp",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "highw",
+        "multiplicity": 32
+      },
+      "2": {
+        "terminals": {
+          "d": "sw",
+          "g": "gn",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "loww",
+        "multiplicity": 32
+      },
+      "Glow": {
+        "terminals": {
+          "+": "sw",
+          "-": "vss"
+        },
+        "definition": "Glow sw vss cur='min(0,v(sw,vss))/5'",
+        "control_nets": [
+          "sw",
+          "vss"
+        ]
+      },
+      "Ghigh": {
+        "terminals": {
+          "+": "sw",
+          "-": "vdd"
+        },
+        "definition": "Ghigh sw vdd cur='max(0,v(sw,vdd))/5'",
+        "control_nets": [
+          "sw",
+          "vdd"
+        ]
+      },
+      "Csw": {
+        "terminals": {
+          "+": "sw",
+          "-": "vss"
+        },
+        "definition": "Csw sw vss 1p"
+      },
+      "Rsnub": {
+        "terminals": {
+          "+": "sw",
+          "-": "sn"
+        },
+        "definition": "Rsnub sw sn 100"
+      },
+      "Csnub": {
+        "terminals": {
+          "+": "sn",
+          "-": "vss"
+        },
+        "definition": "Csnub sn vss 4p"
+      },
+      "Lfilter": {
+        "terminals": {
+          "+": "sw",
+          "-": "mid"
+        },
+        "definition": "Lfilter sw mid 'luh*1u'"
+      },
+      "Resr": {
+        "terminals": {
+          "+": "mid",
+          "-": "out"
+        },
+        "definition": "Resr mid out 10"
+      },
+      "Cfilter": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cfilter out vss 'cpf*1p'"
+      }
+    },
+    "behavioral": [
+      "Voltage controller, PWM ramp and gate drivers",
+      "External 5 ohm rail clamps"
+    ]
+  },
+  "pmos_feedback": {
+    "topology_id": "0a60dd2e5416b8ce2cd092060836fc6500c92ea5728d4a72a08d0211036ee731",
+    "cluster": "pmos_feedback",
+    "class": "ldo",
+    "ports": [
+      "vref",
+      "out",
+      "bias",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "ref",
+          "g": "fb",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "gate",
+          "g": "vref",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "ref",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "4": {
+        "terminals": {
+          "d": "gate",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "5": {
+        "terminals": {
+          "d": "src",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "6": {
+        "terminals": {
+          "d": "out",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "drive",
+        "multiplicity": 8
+      },
+      "Rtop": {
+        "terminals": {
+          "+": "out",
+          "-": "fb"
+        },
+        "definition": "Rtop out fb 100k"
+      },
+      "Rbot": {
+        "terminals": {
+          "+": "fb",
+          "-": "vss"
+        },
+        "definition": "Rbot fb vss 400k"
+      },
+      "Cgate": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Cgate gate vss 'ccpf*1p'"
+      }
+    },
+    "behavioral": [
+      "Ideal reference and bias"
+    ]
+  },
+  "miller_pass": {
+    "topology_id": "3651bf7c101592ba2ebfd8fb5ad7d02303fb33a73229588348eedac06bf11df5",
+    "cluster": "miller_pass",
+    "class": "ldo",
+    "ports": [
+      "vref",
+      "out",
+      "bias",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "ref",
+          "g": "fb",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "gate",
+          "g": "vref",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "ref",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "4": {
+        "terminals": {
+          "d": "gate",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "5": {
+        "terminals": {
+          "d": "src",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "6": {
+        "terminals": {
+          "d": "out",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "drive",
+        "multiplicity": 8
+      },
+      "Rtop": {
+        "terminals": {
+          "+": "out",
+          "-": "fb"
+        },
+        "definition": "Rtop out fb 100k"
+      },
+      "Rbot": {
+        "terminals": {
+          "+": "fb",
+          "-": "vss"
+        },
+        "definition": "Rbot fb vss 400k"
+      },
+      "Cgate": {
+        "terminals": {
+          "+": "gate",
+          "-": "out"
+        },
+        "definition": "Cgate gate out 'ccpf*1p'"
+      }
+    },
+    "behavioral": [
+      "Ideal reference and bias"
+    ]
+  },
+  "lead_feedback": {
+    "topology_id": "4c26bb3520c825bf1c1b6773a6fb7a97c5b2491000bdc4af9d56be078394eb69",
+    "cluster": "lead_feedback",
+    "class": "ldo",
+    "ports": [
+      "vref",
+      "out",
+      "bias",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "ref",
+          "g": "fb",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "gate",
+          "g": "vref",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "ref",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "4": {
+        "terminals": {
+          "d": "gate",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "5": {
+        "terminals": {
+          "d": "src",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "6": {
+        "terminals": {
+          "d": "out",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "drive",
+        "multiplicity": 8
+      },
+      "Rtop": {
+        "terminals": {
+          "+": "out",
+          "-": "fb"
+        },
+        "definition": "Rtop out fb 100k"
+      },
+      "Clead": {
+        "terminals": {
+          "+": "out",
+          "-": "fb"
+        },
+        "definition": "Clead out fb 1p"
+      },
+      "Rbot": {
+        "terminals": {
+          "+": "fb",
+          "-": "vss"
+        },
+        "definition": "Rbot fb vss 400k"
+      },
+      "Cgate": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Cgate gate vss 'ccpf*1p'"
+      }
+    },
+    "behavioral": [
+      "Ideal reference and bias"
+    ]
+  },
+  "buffered_pass": {
+    "topology_id": "9a1eb5eda92e5e37be7e520baeddbfae682e77df80495b33d3e1951ee7ddcd24",
+    "cluster": "buffered_pass",
+    "class": "ldo",
+    "ports": [
+      "vref",
+      "out",
+      "bias",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "ref",
+          "g": "fb",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "gate",
+          "g": "vref",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "ref",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "4": {
+        "terminals": {
+          "d": "gate",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "5": {
+        "terminals": {
+          "d": "src",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "6": {
+        "terminals": {
+          "d": "out",
+          "g": "buf",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "drive",
+        "multiplicity": 8
+      },
+      "Ebuf": {
+        "terminals": {
+          "+": "drive_node",
+          "-": "vss"
+        },
+        "definition": "Ebuf drive_node vss vol='v(gate)'",
+        "control_nets": [
+          "gate"
+        ]
+      },
+      "Rbuf": {
+        "terminals": {
+          "+": "drive_node",
+          "-": "buf"
+        },
+        "definition": "Rbuf drive_node buf 2k"
+      },
+      "Rtop": {
+        "terminals": {
+          "+": "out",
+          "-": "fb"
+        },
+        "definition": "Rtop out fb 100k"
+      },
+      "Rbot": {
+        "terminals": {
+          "+": "fb",
+          "-": "vss"
+        },
+        "definition": "Rbot fb vss 400k"
+      },
+      "Cgate": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Cgate gate vss 'ccpf*1p'"
+      }
+    },
+    "behavioral": [
+      "Ideal reference and bias",
+      "Ideal unity gate buffer, 2 kohm output resistance"
+    ]
+  },
+  "miller_2stage": {
+    "topology_id": "34a935d636877577e0262c70882e2cdd9e5c92670d6272edc7319cd36a1a97e6",
+    "cluster": "miller_2stage",
+    "class": "opamp",
+    "ports": [
+      "ip",
+      "im",
+      "out",
+      "bias",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "ref",
+          "g": "im",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "first",
+          "g": "ip",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "ref",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "4": {
+        "terminals": {
+          "d": "first",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "5": {
+        "terminals": {
+          "d": "src",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "6": {
+        "terminals": {
+          "d": "out",
+          "g": "first",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "drive",
+        "multiplicity": 1
+      },
+      "7": {
+        "terminals": {
+          "d": "out",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "sink",
+        "multiplicity": 1
+      },
+      "Cc": {
+        "terminals": {
+          "+": "first",
+          "-": "out"
+        },
+        "definition": "Cc first out 'ccpf*1p'"
+      }
+    },
+    "behavioral": []
+  },
+  "nulling_resistor": {
+    "topology_id": "c95d7b6566ced3eecc9dda3686d857a863d405cc432844d8bedca29f98895d27",
+    "cluster": "nulling_resistor",
+    "class": "opamp",
+    "ports": [
+      "ip",
+      "im",
+      "out",
+      "bias",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "ref",
+          "g": "im",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "first",
+          "g": "ip",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "ref",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "4": {
+        "terminals": {
+          "d": "first",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "5": {
+        "terminals": {
+          "d": "src",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "6": {
+        "terminals": {
+          "d": "out",
+          "g": "first",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "drive",
+        "multiplicity": 1
+      },
+      "7": {
+        "terminals": {
+          "d": "out",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "sink",
+        "multiplicity": 1
+      },
+      "Rzero": {
+        "terminals": {
+          "+": "first",
+          "-": "comp"
+        },
+        "definition": "Rzero first comp 10k"
+      },
+      "Cc": {
+        "terminals": {
+          "+": "comp",
+          "-": "out"
+        },
+        "definition": "Cc comp out 'ccpf*1p'"
+      }
+    },
+    "behavioral": []
+  },
+  "shunt_compensated": {
+    "topology_id": "f13227c4a3980ca3dd13e872f6bbe2a46eed273cd7dcf21463d297796ae9655e",
+    "cluster": "shunt_compensated",
+    "class": "opamp",
+    "ports": [
+      "ip",
+      "im",
+      "out",
+      "bias",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "ref",
+          "g": "im",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "first",
+          "g": "ip",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "ref",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "4": {
+        "terminals": {
+          "d": "first",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "5": {
+        "terminals": {
+          "d": "src",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "6": {
+        "terminals": {
+          "d": "out",
+          "g": "first",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "drive",
+        "multiplicity": 1
+      },
+      "7": {
+        "terminals": {
+          "d": "out",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "sink",
+        "multiplicity": 1
+      },
+      "Cc": {
+        "terminals": {
+          "+": "first",
+          "-": "vss"
+        },
+        "definition": "Cc first vss 'ccpf*1p'"
+      }
+    },
+    "behavioral": []
+  },
+  "split_source": {
+    "topology_id": "6dde70333b9237e830da516a22f54490d58269d5240a56092eb3656e4b12b5f3",
+    "cluster": "split_source",
+    "class": "opamp",
+    "ports": [
+      "ip",
+      "im",
+      "out",
+      "bias",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "ref",
+          "g": "im",
+          "s": "s1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "first",
+          "g": "ip",
+          "s": "s2",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "ref",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "4": {
+        "terminals": {
+          "d": "first",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "5": {
+        "terminals": {
+          "d": "src",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "6": {
+        "terminals": {
+          "d": "out",
+          "g": "first",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "drive",
+        "multiplicity": 1
+      },
+      "7": {
+        "terminals": {
+          "d": "out",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "sink",
+        "multiplicity": 1
+      },
+      "Rs1": {
+        "terminals": {
+          "+": "s1",
+          "-": "src"
+        },
+        "definition": "Rs1 s1 src 2k"
+      },
+      "Rs2": {
+        "terminals": {
+          "+": "s2",
+          "-": "src"
+        },
+        "definition": "Rs2 s2 src 2k"
+      },
+      "Cc": {
+        "terminals": {
+          "+": "first",
+          "-": "out"
+        },
+        "definition": "Cc first out 'ccpf*1p'"
+      }
+    },
+    "behavioral": []
+  },
+  "dual_pnp": {
+    "topology_id": "b1ccd24555f9bd9362faae40acfd7d2b520ddb97d28bdc1df02c8d4a5eaefa98",
+    "cluster": "dual_pnp",
+    "class": "bandgap",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "gate",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "e1",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "e8",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "Rbias": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Rbias gate vss 'rbk*1k'"
+      },
+      "Qsmall": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e1"
+        },
+        "definition": "Qsmall vss vss e1 external_pnp 1"
+      },
+      "Qlarge": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e8"
+        },
+        "definition": "Qlarge vss vss e8 external_pnp 8"
+      },
+      "Esum": {
+        "terminals": {
+          "+": "sum",
+          "-": "vss"
+        },
+        "definition": "Esum sum vss vol='min(v(vdd),max(0,0.40*(v(e1)+kptat*(v(e1)-v(e8)))))'",
+        "control_nets": [
+          "e1",
+          "e8",
+          "vdd"
+        ]
+      },
+      "Rout": {
+        "terminals": {
+          "+": "sum",
+          "-": "out"
+        },
+        "definition": "Rout sum out 10k"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cout out vss 2p"
+      }
+    },
+    "behavioral": [
+      "External generic matched PNP pair, 1:8 area",
+      "Ideal supply-limited weighted summer"
+    ]
+  },
+  "emitter_ballast": {
+    "topology_id": "0a6e7a4378b95ed2b9243f92621cfaeca2e4b4130a621eabcef12c9763693fd9",
+    "cluster": "emitter_ballast",
+    "class": "bandgap",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "gate",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "b1",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "b8",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "Re1": {
+        "terminals": {
+          "+": "b1",
+          "-": "e1"
+        },
+        "definition": "Re1 b1 e1 20k"
+      },
+      "Re8": {
+        "terminals": {
+          "+": "b8",
+          "-": "e8"
+        },
+        "definition": "Re8 b8 e8 20k"
+      },
+      "Rbias": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Rbias gate vss 'rbk*1k'"
+      },
+      "Qsmall": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e1"
+        },
+        "definition": "Qsmall vss vss e1 external_pnp 1"
+      },
+      "Qlarge": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e8"
+        },
+        "definition": "Qlarge vss vss e8 external_pnp 8"
+      },
+      "Esum": {
+        "terminals": {
+          "+": "sum",
+          "-": "vss"
+        },
+        "definition": "Esum sum vss vol='min(v(vdd),max(0,0.40*(v(e1)+kptat*(v(e1)-v(e8)))))'",
+        "control_nets": [
+          "e1",
+          "e8",
+          "vdd"
+        ]
+      },
+      "Rout": {
+        "terminals": {
+          "+": "sum",
+          "-": "out"
+        },
+        "definition": "Rout sum out 10k"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cout out vss 2p"
+      }
+    },
+    "behavioral": [
+      "External generic matched PNP pair, 1:8 area",
+      "Ideal supply-limited weighted summer"
+    ]
+  },
+  "shunt_trim": {
+    "topology_id": "b598c8e2d144f3dd164b8d7e69101caf6ef124c594b0b84554a515bea8a5c7b8",
+    "cluster": "shunt_trim",
+    "class": "bandgap",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "gate",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "e1",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "e8",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "Rtrim": {
+        "terminals": {
+          "+": "e1",
+          "-": "vss"
+        },
+        "definition": "Rtrim e1 vss 500k"
+      },
+      "Rbias": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Rbias gate vss 'rbk*1k'"
+      },
+      "Qsmall": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e1"
+        },
+        "definition": "Qsmall vss vss e1 external_pnp 1"
+      },
+      "Qlarge": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e8"
+        },
+        "definition": "Qlarge vss vss e8 external_pnp 8"
+      },
+      "Esum": {
+        "terminals": {
+          "+": "sum",
+          "-": "vss"
+        },
+        "definition": "Esum sum vss vol='min(v(vdd),max(0,0.40*(v(e1)+kptat*(v(e1)-v(e8)))))'",
+        "control_nets": [
+          "e1",
+          "e8",
+          "vdd"
+        ]
+      },
+      "Rout": {
+        "terminals": {
+          "+": "sum",
+          "-": "out"
+        },
+        "definition": "Rout sum out 10k"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cout out vss 2p"
+      }
+    },
+    "behavioral": [
+      "External generic matched PNP pair, 1:8 area",
+      "Ideal supply-limited weighted summer"
+    ]
+  },
+  "lowpass_reference": {
+    "topology_id": "aeb17c90fe80319bb5affbfb1700822df44c7ff335ce6275b362057b69febc08",
+    "cluster": "lowpass_reference",
+    "class": "bandgap",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "gate",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "e1",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "e8",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "Rbias": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Rbias gate vss 'rbk*1k'"
+      },
+      "Qsmall": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e1"
+        },
+        "definition": "Qsmall vss vss e1 external_pnp 1"
+      },
+      "Qlarge": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e8"
+        },
+        "definition": "Qlarge vss vss e8 external_pnp 8"
+      },
+      "Esum": {
+        "terminals": {
+          "+": "sum",
+          "-": "vss"
+        },
+        "definition": "Esum sum vss vol='min(v(vdd),max(0,0.40*(v(e1)+kptat*(v(e1)-v(e8)))))'",
+        "control_nets": [
+          "e1",
+          "e8",
+          "vdd"
+        ]
+      },
+      "Rfirst": {
+        "terminals": {
+          "+": "sum",
+          "-": "pole"
+        },
+        "definition": "Rfirst sum pole 10k"
+      },
+      "Cfirst": {
+        "terminals": {
+          "+": "pole",
+          "-": "vss"
+        },
+        "definition": "Cfirst pole vss 5p"
+      },
+      "Rout": {
+        "terminals": {
+          "+": "pole",
+          "-": "out"
+        },
+        "definition": "Rout pole out 10k"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cout out vss 2p"
+      }
+    },
+    "behavioral": [
+      "External generic matched PNP pair, 1:8 area",
+      "Ideal supply-limited weighted summer"
+    ]
+  },
+  "ota_5t": {
+    "topology_id": "a9e4890c80f664271b593f2dda8e8cb2764c031a998eb331f54a1b970ae2a395",
+    "cluster": "ota_5t",
+    "class": "ota",
+    "ports": [
+      "ip",
+      "im",
+      "out",
+      "bias",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "ref",
+          "g": "ip",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": "minp"
+      },
+      "2": {
+        "terminals": {
+          "d": "out",
+          "g": "im",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": "minp"
+      },
+      "3": {
+        "terminals": {
+          "d": "ref",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": "mmir"
+      },
+      "4": {
+        "terminals": {
+          "d": "out",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": "mmir"
+      },
+      "5": {
+        "terminals": {
+          "d": "src",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": "mtail"
+      }
+    },
+    "behavioral": []
+  },
+  "source_degenerated": {
+    "topology_id": "affb845f11e8fd802d599b07c313bf7051657f022a319d64e552760451309663",
+    "cluster": "source_degenerated",
+    "class": "ota",
+    "ports": [
+      "ip",
+      "im",
+      "out",
+      "bias",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "ref",
+          "g": "ip",
+          "s": "s1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": "minp"
+      },
+      "2": {
+        "terminals": {
+          "d": "out",
+          "g": "im",
+          "s": "s2",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": "minp"
+      },
+      "3": {
+        "terminals": {
+          "d": "ref",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": "mmir"
+      },
+      "4": {
+        "terminals": {
+          "d": "out",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": "mmir"
+      },
+      "5": {
+        "terminals": {
+          "d": "src",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": "mtail"
+      },
+      "Rs1": {
+        "terminals": {
+          "+": "s1",
+          "-": "src"
+        },
+        "definition": "Rs1 s1 src 5k"
+      },
+      "Rs2": {
+        "terminals": {
+          "+": "s2",
+          "-": "src"
+        },
+        "definition": "Rs2 s2 src 5k"
+      }
+    },
+    "behavioral": []
+  },
+  "diode_load": {
+    "topology_id": "bceb638fbfef1ce0cc5e5dd70b08342327fb0df3dbb4b74a1de5d4e9884304f8",
+    "cluster": "diode_load",
+    "class": "ota",
+    "ports": [
+      "ip",
+      "im",
+      "out",
+      "bias",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "ref",
+          "g": "ip",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": "minp"
+      },
+      "2": {
+        "terminals": {
+          "d": "out",
+          "g": "im",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": "minp"
+      },
+      "3": {
+        "terminals": {
+          "d": "ref",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": "mmir"
+      },
+      "4": {
+        "terminals": {
+          "d": "out",
+          "g": "out",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": "mmir"
+      },
+      "5": {
+        "terminals": {
+          "d": "src",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": "mtail"
+      }
+    },
+    "behavioral": []
+  },
+  "symmetric_mirror": {
+    "topology_id": "0d1857939cf3ee3715e35de7d24f09609e81010e562792bedc465c2637ef5d05",
+    "cluster": "symmetric_mirror",
+    "class": "ota",
+    "ports": [
+      "ip",
+      "im",
+      "out",
+      "bias",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "ref",
+          "g": "ip",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": "minp"
+      },
+      "2": {
+        "terminals": {
+          "d": "right",
+          "g": "im",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": "minp"
+      },
+      "3": {
+        "terminals": {
+          "d": "ref",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": "mmir"
+      },
+      "4": {
+        "terminals": {
+          "d": "right",
+          "g": "right",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": "mmir"
+      },
+      "5": {
+        "terminals": {
+          "d": "src",
+          "g": "bias",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": "mtail"
+      },
+      "6": {
+        "terminals": {
+          "d": "out",
+          "g": "ref",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": "mmir"
+      },
+      "7": {
+        "terminals": {
+          "d": "copy",
+          "g": "right",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": "mmir"
+      },
+      "8": {
+        "terminals": {
+          "d": "copy",
+          "g": "copy",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": "minp"
+      },
+      "9": {
+        "terminals": {
+          "d": "out",
+          "g": "copy",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "inp",
+        "multiplicity": "minp"
+      }
+    },
+    "behavioral": []
+  }
+}

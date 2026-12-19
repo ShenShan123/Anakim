@@ -112,6 +112,17 @@ def audit_point(work: Path, version: str, point: dict, designs: dict, payload: d
     for o in observations:
         checks = evidence[o["design_id"]]
         accepted = [raw for artifact, rid, raw in checks if (artifact, rid) == (o["artifact"], o["row_id"])]
+        if not dc and o["row_id"] in payload.get("rejected_row_ids", []):
+            # Discard an order-dependent pair only with a matching isolated pair and standalone run.
+            rid = o["row_id"]
+            prefix = o["artifact"].removesuffix("-isolated-batch")
+            raw_by_role = {path.removeprefix(prefix + "-"): values for path, i, values in checks if i == rid}
+            roles = {"batch", "reverse", "isolated-batch", "isolated-reverse", f"isolated-single-{rid}"}
+            if (len(checks) != 5 or set(raw_by_role) != roles or len(accepted) != 1
+                    or transient.agrees(kind, vd, raw_by_role["batch"], raw_by_role["reverse"])
+                    or not any(transient.agrees(kind, vd, accepted[0], raw_by_role[k]) for k in ("batch", "reverse"))):
+                raise ValueError(f"invalid isolation evidence at {cid} row {rid}")
+            checks = [(path, i, raw) for path, i, raw in checks if path.startswith(prefix + "-isolated-")]
         if (o["condition_id"] != cid or o["status"] != "completed" or len(accepted) != 1
                 or len({a for a, _, _ in checks}) < 2
                 or not all(compare_ota(raw, accepted[0]) if dc else transient.agrees(kind, vd, raw, accepted[0])

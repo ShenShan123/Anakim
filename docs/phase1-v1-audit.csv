@@ -1,0 +1,31 @@
+circuit,topology,pool,pdk,train,validation,test,functional,nonfunctional,nominal_train_functional,failed_attempts,warning_attempts,recovered_rows,negative_gm,rail_excursion,ratio_undefined,ratio_above_one,job_seconds,failures
+ota,ota_5t,core,sky130,208,16,32,365,403,96,0,0,0,0,0,0,0,68.918,low_gm=403
+ota,ota_5t,core,gf180mcu,208,16,32,410,358,107,0,0,0,0,0,0,0,61.239,low_gm=358
+ota,ota_5t,expansion,freepdk45,208,16,32,463,305,123,0,12,0,0,0,0,0,60.718,low_gm=305
+ota,ota_5t,expansion,asap7,208,16,32,401,367,104,0,0,0,57,0,0,0,61.748,low_gm=367
+ota,ota_5t,core,ihp_sg13g2,208,16,32,459,309,110,0,0,0,80,0,0,0,100.814,low_gm=309
+ota,ota_5t,expansion,freepdk3,208,16,32,345,423,100,0,12,0,303,0,0,0,60.386,low_gm=423
+opamp,miller_2stage,core,sky130,208,16,32,232,536,59,0,0,0,0,7,0,0,59.146,settling=144 step_gain=468 tracking=407
+opamp,miller_2stage,core,gf180mcu,208,16,32,222,546,59,0,0,0,0,10,0,0,54.056,settling=301 step_gain=362 tracking=310
+opamp,miller_2stage,expansion,freepdk45,208,16,32,454,314,125,0,9,0,0,14,0,0,61.953,settling=188 step_gain=216 tracking=171
+opamp,miller_2stage,expansion,asap7,208,16,32,451,317,125,0,0,0,0,10,0,0,61.684,settling=127 step_gain=250 tracking=214
+opamp,miller_2stage,core,ihp_sg13g2,208,16,32,362,406,93,0,1,0,0,2,0,0,338.262,settling=159 step_gain=305 tracking=274
+opamp,miller_2stage,expansion,freepdk3,208,16,32,369,399,112,0,9,0,0,5,0,0,59.432,settling=144 step_gain=313 tracking=286
+bandgap,dual_pnp,core,sky130,208,16,32,768,0,208,0,0,0,0,0,0,0,51.76,
+bandgap,dual_pnp,core,gf180mcu,208,16,32,768,0,208,0,0,0,0,0,0,0,47.816,
+bandgap,dual_pnp,expansion,freepdk45,208,16,32,768,0,208,0,9,0,0,0,0,0,47.65,
+bandgap,dual_pnp,expansion,asap7,208,16,32,767,1,208,0,0,0,0,0,0,0,49.932,reference=1
+bandgap,dual_pnp,core,ihp_sg13g2,208,16,32,768,0,208,0,0,0,0,0,0,0,90.103,
+bandgap,dual_pnp,expansion,freepdk3,208,16,32,768,0,208,0,9,0,0,0,0,0,49.951,
+ldo,pmos_feedback,core,sky130,208,16,32,227,541,55,0,0,0,0,0,0,0,61.935,regulation=314 settling=416
+ldo,pmos_feedback,core,gf180mcu,208,16,32,346,422,86,0,0,0,0,0,0,0,53.553,regulation=264 settling=282
+ldo,pmos_feedback,expansion,freepdk45,208,16,32,398,370,108,0,9,0,0,0,0,0,54.11,regulation=214 settling=324
+ldo,pmos_feedback,expansion,asap7,208,16,32,432,336,113,0,0,0,0,0,0,0,59.16,regulation=232 settling=223
+ldo,pmos_feedback,core,ihp_sg13g2,208,16,32,407,361,112,0,0,0,0,0,0,0,136.897,regulation=230 settling=282
+ldo,pmos_feedback,expansion,freepdk3,208,16,32,457,311,143,0,9,0,0,0,0,0,56.663,regulation=254 settling=170
+buck,synchronous_pwm,core,sky130,208,16,32,328,440,89,0,0,0,0,0,0,31,154.729,cycle_mean=438 ripple=24
+buck,synchronous_pwm,core,gf180mcu,208,16,32,500,268,140,0,0,0,0,0,0,51,146.776,cycle_mean=265 ripple=30
+buck,synchronous_pwm,expansion,freepdk45,208,16,32,539,229,146,0,9,0,0,0,0,72,156.892,cycle_mean=226 ripple=28
+buck,synchronous_pwm,expansion,asap7,208,16,32,408,360,113,0,0,0,0,0,1,103,168.885,cycle_mean=354 input_power=1 ripple=133
+buck,synchronous_pwm,core,ihp_sg13g2,208,16,32,402,366,117,0,0,0,0,0,0,70,415.899,cycle_mean=363 ripple=68
+buck,synchronous_pwm,expansion,freepdk3,208,16,32,483,285,151,0,9,0,0,0,0,86,185.287,cycle_mean=283 ripple=36

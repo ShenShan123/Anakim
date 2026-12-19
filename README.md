@@ -9,14 +9,17 @@ Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim
 
 The [proposed regressor](docs/plan.md#shared-predictor) uses a graph neural network (GNN) to encode circuit topology. A shared Transformer combines the graph features with numerical inputs and simulated examples. A linear layer predicts each metric directly, with no language modeling or text generation. Circuit functionality is an auxiliary classification task.
 
-**Phase 1 pilot.** The [published dataset](data/releases/phase1-v1/) covers all 30 combinations of five circuit topologies and six processes. It contains 7,680 distinct designs and 23,040 HSPICE observations. The [research plan](docs/plan.md) records measurement definitions and limitations.
+**Phase 1 expansion.** [phase1-v2](data/releases/phase1-v2/) covers 20 circuit topologies and six processes. It contains 300,000 distinct designs and 900,000 HSPICE observations, including the [original pilot](data/releases/phase1-v1/) once. The [research plan](docs/plan.md) records the experiment and the [expansion guide](docs/expansion.md) explains how to read the data.
+
+**Transient accuracy is provisional.** Replays at fixed settings passed after recovery. Smaller timesteps changed 188 of 2,880 sampled labels across the five classes, including 132 of 576 buck observations. Read the [numerical sensitivity audit](docs/expansion.md#sensitivity-to-solver-settings) before using these results.
 
 ## Use the dataset
 
-Start with the [OTA](data/releases/phase1-v1/ota.csv), [op-amp](data/releases/phase1-v1/opamp.csv), [bandgap](data/releases/phase1-v1/bandgap.csv), [LDO](data/releases/phase1-v1/ldo.csv) or [buck](data/releases/phase1-v1/buck.csv) table. Each has one row per design and condition. The [data guide](docs/dataset.md) describes the columns and joins. The files are ready to read from a checkout without a PDK or simulator. Verify the release from the repository root with Python 3.10+.
+Start with the compressed [OTA](data/releases/phase1-v2/ota.csv.gz), [op-amp](data/releases/phase1-v2/opamp.csv.gz), [bandgap](data/releases/phase1-v2/bandgap.csv.gz), [LDO](data/releases/phase1-v2/ldo.csv.gz) or [buck](data/releases/phase1-v2/buck.csv.gz) table. Each has one row per design and condition. The [data guide](docs/dataset.md) describes the measurements and [coverage.csv](data/releases/phase1-v2/coverage.csv) reports failures and costs by topology and process. The pilot remains available as plain CSV. Verify both releases from the repository root with Python 3.10+ and no PDK or simulator.
 
 ```sh
-python3 scripts/release_phase1.py --release phase1-v1 --verify
+python3 scripts/audit_phase1.py --release phase1-v2 --portable
+python3 scripts/audit_phase1.py --release phase1-v1 --portable
 ```
 
 ## Repository layout
@@ -28,10 +31,12 @@ Anakim/
 ├── README.md                 Project entry point and directory conventions
 ├── AGENTS.md                 Instructions for contributors using agents
 ├── pyproject.toml            Python package metadata
-├── data/releases/phase1-v1/  Published data and manifest
+├── data/releases/            Pilot and expanded data, manifests and split assignments
 ├── docs/
 │   ├── assets/               README cover and Anakim logo
 │   ├── plan.md               Current research plan
+│   ├── dataset.md            Pilot data guide and measurement definitions
+│   ├── expansion.md          Expansion audit, sizing decisions and reproduction
 │   ├── simulation-sources.md Simulator capabilities and sources for the pilot
 │   └── original_plan.md      Archived discussion in Chinese
 ├── configs/
@@ -125,6 +130,8 @@ Choose a fresh run ID for each invocation. Without `--pdk`, a named run checks o
 For a qualification run, open `runs/experiments/<run_id>/manifest.json`. The run ID versions each table. Look up a condition in `data/performance/<run_id>/conditions.json`, then open `<condition_id>.json` beside it. Each observation points to its independent HSPICE attempt. Device checks live under `data/pdk/<run_id>/`, the graph under `data/topology/<run_id>/`, and sizing and model bindings under `data/design/<run_id>/`. The runner snapshots the source inputs in `data/sources/<run_id>/`. Qualification produces no training release or split.
 
 ### Reproduce the five-class pilot
+
+For the 20-topology run, follow the [expanded release instructions](docs/expansion.md#reproduction) after preparing the pilot.
 
 The published data used HSPICE V-2023.12-SP1, Python 3.11, SciPy 1.17.1 and NumPy 2.4.6. Run the [qualification checks](#phase-1-qualification) for the installed PDKs first. FreePDK3 supplies only TT. Use the default TT check on that kit. The collectors use the [sampling and split rules](docs/plan.md#13-prune-the-design-space-with-an-llm-agent-and-sample-adaptively) and require HSPICE. Both release commands run offline. Choose fresh IDs for a replay.
 

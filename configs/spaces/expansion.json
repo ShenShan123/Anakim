@@ -1,0 +1,16 @@
+{
+  "base": "phase1-v1",
+  "designs_per_topology_pdk": 2500,
+  "seed": 20261221,
+  "new_test": 312,
+  "new_validation": 156,
+  "additional_kptat": [24, 32, 44, 60, 82, 110, 150, 200],
+  "ota_max_size_multipliers": [2, 3, 4, 5, 6, 8],
+  "topologies": {
+    "buck": ["synchronous_pwm", "current_feedback", "two_section", "snubber_pwm"],
+    "ldo": ["pmos_feedback", "miller_pass", "lead_feedback", "buffered_pass"],
+    "opamp": ["miller_2stage", "nulling_resistor", "shunt_compensated", "split_source"],
+    "bandgap": ["dual_pnp", "emitter_ballast", "shunt_trim", "lowpass_reference"],
+    "ota": ["ota_5t", "source_degenerated", "diode_load", "symmetric_mirror"]
+  }
+}

@@ -1,10 +1,10 @@
-# Anakim project plan v0.13
+# Anakim project plan v0.14
 
 **A large pretrained foundation model for analog circuit performance regression**
 
 Anakim aims to predict continuous quantities such as gain, bandwidth and power from a circuit graph, design parameters, device characteristics and operating conditions. Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), the model will use a few simulated examples to predict new designs with its weights fixed.
 
-The first milestone is a reproducible multi-process dataset. The [pilot configuration](../configs/pilot.json) gives starting values. Sampling, simulation and training strategies can change as evidence accumulates. Record what changed, why and how it affected coverage, accuracy or cost. Section 1.7 distinguishes the measured pilot from the expansion estimate.
+The first milestone is a reproducible multi-process dataset. The [pilot configuration](../configs/pilot.json) gives starting values. Sampling, simulation and training strategies can change as evidence accumulates. Record what changed, why and how it affected coverage, accuracy or cost. Section 1.7 tracks the measured pilot and the expansion.
 
 [Repository layout](../README.md#repository-layout) · [Original discussion](https://chatgpt.com/share/6b25f0fe-2534-83ea-a845-ec5ec1a6ec3d) · [Archived notes](original_plan.md)
 
@@ -22,7 +22,7 @@ The first milestone is a reproducible multi-process dataset. The [pilot configur
 
 ## Part II. Phase 1 — Dataset construction
 
-**Current checkpoint.** The [Phase 1 pilot](../data/releases/phase1-v1/manifest.json) covers all 30 topology–process combinations with HSPICE. It contains the five-transistor OTA and four transient benches. The [data guide](dataset.md) defines the measurements and the limits of the models. Qualification fixtures, device checks, replays and diagnostic variants are separate from the reported design count.
+**Current checkpoint.** The [expanded release](../data/releases/phase1-v2/manifest.json) covers all 120 topology–process combinations with HSPICE. It includes the [Phase 1 pilot](../data/releases/phase1-v1/manifest.json). The [data guide](dataset.md) defines the measurements. The [sensitivity audit](expansion.md#sensitivity-to-solver-settings) found substantial timestep dependence in transient simulations. Qualification fixtures, device checks, replays and diagnostic variants are separate from the reported design count.
 
 ### 1.1 Validate processes before allocating the simulation budget
 
@@ -56,6 +56,8 @@ The [synchronous buck converter](../circuits/buck/synchronous_pwm/dut.sp) uses a
 
 Deduplicate device–net graphs using device types, terminal roles and external connections. Keep distinct sizings and source mappings. Group near duplicates before splitting. Limit dense clusters while preserving extremes, rare failures and both sides of the functional boundary.
 
+The [expansion schematics](expansion.md#topology-and-sizing-choices) add three in-repository variants per class. They retain the pilot's nominal voltages, three process conditions and measurement windows. Their connectivity differs, but they share substantial circuit structure. Hold out the corresponding family of related schematics together for conservative transfer comparisons.
+
 ### 1.3 Prune the design space with an LLM agent and sample adaptively
 
 Use an LLM agent during dataset preparation to propose parameter bounds and matching relationships. Validate units, geometry, integer constraints and voltage limits against each PDK. Keep the full legal range, evidence for changes, configuration version and seed.
@@ -80,6 +82,8 @@ For the OTA, use the [configured seed](../configs/pilot.json) plus process index
 3. Retain every design at all three conditions. Supply the split, geometry group and sampling decision for auditing. Never use them as predictor features.
 
 For the [four transient classes](../configs/spaces/transient.json), freeze 256 scrambled Sobol designs per class and process before the first circuit run. Reserve 32 test and 16 validation designs in each cell and use 208 for training. Each group contains the discrete geometry and passive or gain settings within a process and cluster. Varying only the gate bias cannot create a second group. These benches use broad coverage because the OTA’s one-dimensional bias threshold has no established counterpart for settling, regulation or switching. Their observed functional balance is a result of this distribution.
+
+The [expanded grid](../configs/spaces/expansion.json) preserves the original candidates. Only new topology–process cells receive new holdouts. The OTA adds integer multiplicities at the largest characterized size to reach enough distinct effective geometries. The new reference variants explore higher ideal PTAT weights because every original nominal training reference passed. See the [ranges, sampling decisions and split counts](expansion.md#topology-and-sizing-choices).
 
 ### 1.4 Accelerate simulation without changing the benchmark
 
@@ -167,14 +171,26 @@ All 23,040 circuit observations completed and matched their reversed replays. Th
 
 Only one hybrid bandgap observation failed the functional check, leaving too little variation to assess failure classification reliably. One buck power ratio is undefined because input power was nonpositive. The validity mask excludes that value. Another 413 ratios exceed one. Do not treat these finite-window ratios as steady-state efficiency. Keep the [model and solver limitations](simulation-sources.md#six-process-hspice-collection) with downstream comparisons.
 
-The table below compares the measured pilot with a possible expansion.
+The [pilot audit by class and process](phase1-v1-audit.csv) reproduces the measurements and records nominal training balance, failure reasons, warnings and cost. All 19 additional single runs at the original settings matched. Smaller internal timesteps changed two of three deliberately selected buck labels. See the [sensitivity audit](expansion.md#sensitivity-to-solver-settings) before interpreting the transient targets.
 
 | Stage | Topologies | Designs per topology × PDK | Distinct designs | Design–PVT pairs |
 |---|---:|---:|---:|---:|
 | Five-class pilot (measured) | 5 | 256 | 7,680 | 23,040 |
-| Possible expansion (estimate) | 20 | 2,500 | 300,000 | 900,000 |
+| Expanded release (measured) | 20 | 2,500 | 300,000 | 900,000 |
 
-The expansion estimate includes the pilot topologies. Additional analyses, loads and retries affect cost without creating new designs. Before expanding, review traceability, duplicate rates, functional balance, metric coverage, failure reasons and cost by class and process.
+**Measured expansion `phase1-v2`.** The [expanded release](expansion.md) adds 292,320 designs and 876,960 observations. All original rows and holdouts are retained once. The combined split has 256,440 training, 14,520 validation and 29,040 test designs. Below, each process column reports functional observations out of 30,000. The [120-cell report](../data/releases/phase1-v2/coverage.csv) gives failures, metric coverage, nominal training balance, warnings and costs for each topology and process.
+
+| Class | SKY130A | GF180MCU | IHP | FreePDK45 | ASAP7 | FreePDK3 | Functional / 180,000 | Job seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| OTA | 16,542 | 18,159 | 22,624 | 20,907 | 19,025 | 20,903 | 118,160 | 4,446.9 |
+| Op-amp | 8,794 | 9,158 | 13,520 | 17,193 | 17,065 | 14,588 | 80,318 | 10,473.3 |
+| Hybrid bandgap | 23,721 | 27,160 | 21,504 | 20,387 | 18,128 | 19,004 | 129,904 | 5,238.5 |
+| LDO | 14,069 | 18,306 | 20,455 | 20,022 | 20,730 | 20,578 | 114,160 | 9,295.8 |
+| Buck | 10,378 | 14,937 | 12,863 | 15,556 | 13,281 | 13,763 | 80,778 | 48,875.4 |
+
+Real processes had 252,190 functional and 197,810 nonfunctional observations. Predictive processes had 271,130 functional and 178,870 nonfunctional observations. All 900,000 rows have resolved execution and functionality labels. Six buck ratios are undefined and masked. Another 9,371 exceed one. The 78,329.9 circuit job seconds include overlapping jobs, 612 standalone checks and [60 recovered FreePDK45 op-amp observations](expansion.md#order-dependent-measurements). Exclude diagnostics and device characterization from circuit counts.
+
+**Numerical qualification remains open.** In a separate [2,880-row training sample](phase1-v2-sensitivity.csv), tighter settings changed 188 labels, including 132 of 576 buck labels. Reproduction at the recorded settings establishes repeatability only. Qualify transient accuracy before relying on these values for physical design decisions.
 
 Keep each design, its near duplicates and all their PVT observations in one split. Fit preprocessing on training data only. For joint transfer, independently exclude the target topology cluster and target process family from pretraining. Evaluate on their intersection. Keep support and query designs disjoint.
 
@@ -223,6 +239,6 @@ Explore precision sensor interfaces, fully differential signal chains, baseband 
 
 ## Part IV. Immediate priorities
 
-1. Review model warnings and switching energy windows. Add independent supply and temperature variation and qualify AC and noise benches before drawing broader process conclusions.
+1. Resolve timestep sensitivity in switching, regulation and settling measurements. Review model warnings and switching energy windows. Add independent supply and temperature variation and qualify AC and noise benches before drawing broader process conclusions.
 2. Improve coverage of bandgap failures and validate native bipolar devices where available. Keep the existing holdouts fixed. Check numerical sensitivity to startup, transient timestep and integration method.
 3. Run matched Phase 2 baselines on the frozen splits. For joint transfer, regenerate task-specific partitions excluding the target topology cluster and process independently. Report the three real and three predictive processes separately.
