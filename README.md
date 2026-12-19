@@ -3,9 +3,13 @@
 </p>
 <h1 align="center"><img src="docs/assets/anakim-initial.svg" alt="A" height="23">nakim</h1>
 
-Anakim studies how well an analog circuit performance model can transfer to a new topology and a new fabrication process with a small simulation budget.
+Anakim aims to build a **large pretrained foundation model for analog circuit performance regression**. Given a circuit’s topology, design parameters, fabrication process and operating conditions, the model will predict quantities such as gain in dB, bandwidth in Hz and power in watts.
 
-**Current milestone** — build a reproducible dataset for OTAs, voltage-output op-amps, bandgap references, and LDOs. The repository currently contains the [research plan](docs/plan.md), a [pilot configuration](configs/pilot.json), a [standalone RC sweep](circuits/smoke/rc_sweep.sp), and a Python package skeleton. The dataset pipeline and model training are planned work.
+Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim will use simulated designs as examples at prediction time. Our central experiment asks how far a few examples can take us when both the topology and the process are new. For instance, can ten simulated amplifier designs help predict the performance of an eleventh **without updating the model’s weights**?
+
+The [proposed regressor](docs/plan.md#shared-predictor) uses a graph neural network (GNN) to encode circuit topology. A shared Transformer combines the graph features with numerical inputs and simulated examples. A linear layer predicts each metric directly, with no language modeling or text generation. Circuit functionality is an auxiliary classification task.
+
+**Current milestone** — build a reproducible dataset for OTAs, voltage-output op-amps, bandgap references, and LDOs. The repository contains the [research plan](docs/plan.md), a [pilot configuration](configs/pilot.json), a [standalone RC sweep](circuits/smoke/rc_sweep.sp), and a Python package skeleton. The dataset pipeline and model training are planned work.
 
 ## Repository layout
 
@@ -63,7 +67,7 @@ Save local process files under [pdks/](pdks/README.md). Git tracks the directory
 | `simulation/` | Render batches for qualified simulators, run them, and reconcile rows and retries. |
 | `performance/` | Extract metrics and distinguish simulation status, basic function, and specification compliance. |
 | `dataset/` | Validate joins, freeze splits, assemble releases, and batch variable-length inputs. |
-| `models/`, `training/`, `evaluation/` | Define predictors, fit or adapt them, and measure transfer accuracy and cost. |
+| `models/`, `training/`, `evaluation/` | Pretrain the circuit regressor and measure how prediction error changes with the number of simulated examples. |
 
 ## Workspace setup
 

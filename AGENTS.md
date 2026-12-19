@@ -1,6 +1,6 @@
 # Anakim project guidance
 
-Anakim is a foundation model for predicting analog circuit performance from a topology graph, design parameters, process information, and PVT conditions. The central experiment measures how many target simulations a model needs to reach a given accuracy when both the topology and the process are new.
+Anakim aims to build a **large pretrained foundation model for analog circuit performance regression**. The primary experiment uses TabPFN-style in-context learning. Given a few simulated target designs, the pretrained regressor predicts continuous metrics for new designs with its weights fixed. Measure how many target simulations it needs to reach a given error when both the topology and the process are new.
 
 ## Where to start
 
@@ -34,17 +34,19 @@ Use the [repository layout](README.md#repository-layout) for path conventions an
 - For joint transfer, exclude the target topology cluster and the target process family independently from pretraining. Evaluate on their intersection. Keep support and query designs disjoint. Report results for real and predictive PDKs separately.
 - The PVT grid includes SS, FF, TT, SF, and FS, 90%, 100%, and 110% of nominal VDD, and −40, 0, 25, 75, and 125 °C. Record the supported subset selected for each PDK.
 
-## Backbone Model Preference
+## Predictor design
 
-Three principle when designing architecture of the foundation model:
+Rank design choices by simplicity first, predictable scaling with model and data size second, and transferability third. Follow the [shared predictor](docs/plan.md#shared-predictor) and [in-context regression protocol](docs/plan.md#in-context-regression).
 
-- Simplicity first, then scaling-law, the last transferability.
+- Keep the GNN for topology. Bind sizing and independent device characteristics to the correct instances. Use one shared Transformer and one linear readout across metrics.
+- Train on numerical regression targets and report errors in the original units. Treat functionality classification as auxiliary. Keep language modeling and text generation outside the predictor. The LLM agent in Phase 1 assists with design-space pruning during data preparation.
+- During in-context evaluation, supply measured values only for support designs. Keep query outcomes hidden and model weights fixed. Report fine-tuning separately.
 
 ## Verify the work
 
 - **Simulation changes.** Check the RC example, then compare representative single runs with batched and reordered sweeps for each engine. Match every result by run, batch and row ID. Compare FineSim SPICE against HSPICE before accepting accelerated labels in the main dataset. Keep screening results separate. Investigate missing rows, changed labels, and values outside the agreed metric tolerances before scaling up.
 - **Dataset changes.** Check units, graph-to-parameter mappings, missing-value masks, duplicate groups, and split overlap. Report coverage and failure counts by circuit class and process. Keep the fixed test distribution intact when balancing training data.
-- **Model changes.** Compare against a baseline using the same splits, query designs, and target simulation budget. Account separately for device characterization, pilot runs, and adaptation.
+- **Model changes.** Compare against zero-shot prediction and applicable baselines, including TabPFN for fixed topologies. Match support and query designs across methods at each budget. Verify that changing hidden query labels leaves predictions unchanged. Account separately for device characterization, pilot runs, and adaptation.
 - **Documentation changes.** Keep project guidance and the English plan consistent. Recalculate affected sample counts and check links, examples, and section references.
 
 In the handoff, distinguish measured results from estimates. State what ran, what passed, and which checks remain unverified. If HSPICE or a required model is unavailable, run the applicable offline checks and identify the missing dependency.

@@ -1,6 +1,8 @@
-# Anakim project plan v0.8
+# Anakim project plan v0.9
 
-**A foundation model for analog circuit performance prediction**
+**A large pretrained foundation model for analog circuit performance regression**
+
+Anakim will pretrain one multi-output regressor across circuit topologies, fabrication processes and operating conditions. The goal is to predict continuous performance metrics for new designs using a small set of simulated examples and a fixed set of pretrained weights.
 
 The current milestone is a reproducible, high-quality dataset for evaluation across fabrication processes. First, validate multiple open process design kits (PDKs) using the same benchmark circuits. Then allocate simulation resources to the combinations that pass validation.
 
@@ -10,14 +12,16 @@ See the [repository layout](../README.md#repository-layout) for the working dire
 
 ## Part I. Research objective and roadmap
 
-Predict whether a circuit functions and how it performs given its topology graph, design parameters, fabrication process, process corner, supply voltage, temperature (PVT), and test conditions. The central experiment asks how many simulations we can save at a fixed accuracy when **both the topology and the process are unseen**. The goal is to adapt using simulation results from 10–100 target designs.
+**How many simulated examples does a pretrained regressor need to reach a target error when both the circuit topology and the process are new?** The working target is 10–100 distinct designs. Count every additional process corner, supply voltage and temperature (PVT) observation in the simulation cost.
+
+The model takes its cue from [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), which uses labeled examples as context for predictions on new rows. For Anakim, each example describes a circuit design and its test conditions. A graph neural network (GNN) captures circuit connectivity. A shared Transformer uses the examples to estimate the requested physical quantities for a new design. This is **in-context regression**. The predictor operates on structured numerical features and graphs. Language modeling and text generation are outside its scope.
 
 | Phase | Work | Deliverables and decisions |
 |---|---|---|
 | 1. Dataset construction | Validate PDKs, curate topologies, prune design spaces with an LLM agent, benchmark HSPICE and FineSim, and standardize labels | A versioned dataset, reproducible netlists, a quality report, and fixed evaluation splits. Part II details this phase. |
 | 2. Baselines and representations | Compare tabular and graph models and build device characterization lookup tables (LUTs) | Select topology and process representations and establish baseline errors for each metric. |
-| 3. Joint pretraining | Use a small graph neural network (GNN) for topology, one shared decoder-only Transformer and one scalar output per query | Predict function and performance. Measure how transfer error changes with model size and the number of distinct training designs. |
-| 4. Few-shot transfer | Compare in-context learning (ICL), parameter-efficient fine-tuning, and training from scratch | Plot accuracy against cost across topologies, processes, and PVT conditions. |
+| 3. Joint pretraining | Sample regression tasks across topologies and processes. Train the GNN and shared Transformer to predict held-out designs from simulated examples. | Measure how regression error changes with model size, pretraining data and context size. |
+| 4. Few-shot transfer | Evaluate in-context learning (ICL) with fixed weights. Compare with zero-shot prediction, tabular baselines, fine-tuning and training from scratch. | Plot per-metric error against target simulation cost across topologies, processes and PVT conditions. |
 | 5. Extended validation | Build complex analog and mixed-signal collections for sensing, filtering, power conversion, and data conversion. Validate on licensed commercial processes where available. | Assess generalization across circuit classes and the value of the model for design optimization. |
 
 ### Proposed schedule
@@ -74,6 +78,8 @@ Keep the circuit under test and its testbenches in [one topology directory](../R
 **Budget.** Initially allocate about 25% of distinct designs to each class — OTAs, voltage-output op-amps, bandgap references, and LDOs. Within each class, divide the budget among process families and topology clusters. Use shared topologies for fair comparisons across processes and retain process-specific circuits for broader coverage. Document gaps and address them by adding topologies or sampling new designs. Avoid duplicating scarce examples.
 
 ### 1.3 Prune the design space with an LLM agent and sample adaptively
+
+The LLM agent assists with dataset preparation. Its proposed ranges guide sampling. The circuit regressor learns from the resulting designs and verified simulation measurements.
 
 Create a reviewable parameter configuration for each topology × PDK pair. Record independent variables, derived relationships, units, bounds, steps, sampling scales, and the rationale for each choice. The agent identifies differential pairs, current mirrors, bias networks, and compensation networks, then proposes shared variables and ratios. Scripts enforce the PDK's geometry rules, device types, integer multiplicities, and voltage limits. Treat approximate matching and preferred operating regions as soft constraints.
 
@@ -198,11 +204,11 @@ The PDK catalog lists **available models**. The topology lists **instantiated de
 2. **Select models per design.** Gather the distinct models used by the circuit. An unused but available model contributes no instance token. If a required model or terminal mapping is unavailable, mark the combination unsupported and retain the source topology. A missing characterization point on a supported device gets a feature mask and reason. Flag out-of-domain LUT queries.
 3. **Bind fields to devices.** Store each independent parameter once as `(owner, parameter_id, value, unit, status)`. Map it to every affected instance, including matched groups. Use a versioned feature schema to place each normalized value and validity bit in its own slot. Sample independent device LUTs at a fixed set of physical reference coordinates per device class. Mask unsupported points and retain their coordinates and reasons. Never use the target circuit's measured bias to select a point.
 4. **Keep topology independent of sizing.** Batch device–net graphs as a disjoint union with node offsets and a graph index. The GNN reads device classes, net roles and terminal connections. Join each output to its parameter and bound model features by instance key. Retain the mapping for audit and scoped queries.
-5. **Build one sequence.** Use a stable template order independent of raw instance names. Project the joined features into one token per device. Put circuit-wide parameters, PVT, load and testbench settings in the context. Choose metric queries from the test specification before inspecting results. Exclude query labels, measured operating points, measurement statuses and simulation outcomes from inputs.
+5. **Build one sequence.** Use a stable template order independent of raw instance names. Project the joined features into one token per device. Put circuit-wide parameters, PVT, load and testbench settings in the context. Choose metric queries from the test specification before inspecting results. Only support designs may include measured values and their validity masks. Exclude the query design's labels, measured operating points, measurement statuses and simulation outcomes from inputs.
 
 #### 1.6.3 Pad within a batch and mask by purpose
 
-Keep source tables and examples variable in length. Bucket designs by token count. For each intermediate dense stream, use `[batch_size, batch_max_length, embedding_width]` and a mask. Terminate serialized parameter and metric sequences with `[EOS]` and pad with `[PAD]` for collation. Gather only valid fields into device tokens. The Transformer receives the context, devices and requested queries, right-padded once per batch. Record context overflows and evaluate larger circuits separately. Preserve every instance mapping.
+Keep source tables and examples variable in length. Bucket designs by token count. For each intermediate dense stream, use `[batch_size, batch_max_length, embedding_width]` and a mask. Terminate serialized parameter and metric sequences with `[EOS]` and pad with `[PAD]` for collation. Both markers control batching. Each device token is a numerical feature vector. Prepend any support examples to the query design and requested metrics, then right-pad once per batch. Record context overflows and evaluate larger circuits separately. Preserve every instance mapping.
 
 | Mask | Meaning | Example |
 |---|---|---|
@@ -279,13 +285,26 @@ At 64 rows per deck, Step B still solves 18,432 cases. The savings come from few
 
 ### Phase 2. Establish comparable baselines
 
-Use identical designs, splits, and simulation budgets. Build model inputs from the same four versioned datasets and instance mappings defined in Section 1.6. For single-topology tasks, start with Gaussian processes, tree-based models, multilayer perceptrons, and TabPFN. For cross-topology tasks, compare GCNs, GATs, and heterogeneous GNNs. Compare three representations — process ID alone, device LUTs, and topology combined with LUTs. Account separately for the simulations required to build the target process LUTs.
+Use identical designs, splits and simulation budgets. Build model inputs from the four versioned datasets and instance mappings in Section 1.6. For a fixed topology, give [TabPFN](https://github.com/PriorLabs/TabPFN), Gaussian processes, tree-based models and multilayer perceptrons the same parameter and condition columns. Compare each metric on the same cases and report how many support designs have a valid value for it. For cross-topology tasks, compare GCNs, GATs and heterogeneous GNNs. Compare three representations — process ID alone, device LUTs, and topology combined with LUTs. Account separately for target process characterization.
 
 ### Phase 3. Joint pretraining
 
+#### In-context regression
+
+Define a task by topology, PDK revision and testbench. Each design input $x$ contains its graph, parameters, independently characterized process features and test conditions. The vector $y$ contains simulated metrics and $m$ marks which measurements are valid. For a query design, request a set of metrics $Q$ and predict their values in one forward pass.
+
+```math
+\hat{\mathbf{y}}_{*,Q}
+= f_\theta\!\left(\{(x_i,\mathbf{y}_i,m_i)\}_{i=1}^{K},\ x_*,\ Q\right)
+```
+
+1. **Pretrain across tasks.** Draw a task from the training split. Select $K$ support designs and a disjoint query design, keeping near duplicates together. Vary the support size, including zero. Shuffle support order and include each observation's PVT settings. Keep all observations of the query design outside the support set.
+2. **Learn from the query error.** Provide the support inputs, available measurements and masks. Provide only the query inputs and requested metric identities. Compute loss on valid query targets and update the shared weights during pretraining. Test for leakage by changing hidden query values and masks and checking that predictions stay fixed.
+3. **Transfer with fixed weights.** At evaluation, supply examples from the new task and reuse the same pretrained checkpoint. With ten simulated OTA designs as context, predict gain, bandwidth and power for an eleventh design. Only then reveal its reference measurements for scoring.
+
 #### Shared predictor
 
-Use **one topology GNN, one decoder-only Transformer and one shared linear readout** across circuit classes, processes and metrics. Keep the GNN small while scaling Transformer depth and width. Use topology, sizing, device characterization and test conditions as inputs. The performance table supplies training targets.
+Use **one topology GNN, one decoder-only Transformer and one shared linear readout** across circuit classes, processes and metrics. Keep the GNN small while scaling Transformer depth and width. The Transformer processes numerical vectors. Its training objective is regression on circuit measurements.
 
 ```mermaid
 flowchart TD
@@ -293,25 +312,29 @@ flowchart TD
     E --> J["One token per device"]
     X["Sizing and device LUTs"] --> J
     J --> D["Shared decoder-only Transformer"]
-    C["Global context"] --> D
-    Q["Metric and function queries"] --> D
+    C["PVT and testbench"] --> D
+    S["Simulated support designs"] --> D
+    Q["Metric queries"] --> D
     D --> R["Shared linear readout"]
     R --> Y["One scalar per query"]
 ```
 
 1. **Encode the topology.** Begin with two device → net → device rounds at width 128. Use a shared message function with learned terminal-role embeddings, sum aggregation and residual updates. Preserve distinct gate, drain, source and bulk edges. Return a vector per device. With fixed weights in evaluation mode, cache these vectors by graph revision, feature schema and checkpoint for reuse across sizing and PVT sweeps. During training, reuse the graph structure and recompute learned states after updates.
 2. **Bind sizing and process features.** Concatenate each device vector with its masked sizing and LUT fields and apply one shared linear projection. A matched pair has two topology vectors and shares the same sizing fields. Use one projected token for global parameters, PVT and testbench settings.
-3. **Predict in one pass.** Append one learned token per requested metric and one for functionality. Give all queries the same position index after the last device. Each query attends to the input and itself, with attention to other queries masked. Apply the same linear map to each query state. Interpret its scalar as a normalized value or a binary logit according to the query type. Changing the order or subset of queries must preserve common outputs.
+3. **Encode the examples.** Use the same device and condition projections for every design. For each support design, append the metric embeddings with their normalized measurements and validity bits. Place the query design last, with its measurement values and validity bits withheld.
+4. **Predict in one pass.** Append one learned vector per requested metric. Give all queries the same position index after the last device. Each query attends to the inputs and itself, with attention to other queries masked. Apply the same linear map to each query state and invert the metric transform to recover the value in physical units. Changing the order or subset of queries must preserve common outputs.
 
-For a five-transistor OTA, the decoder processes ten tokens to answer four queries, regardless of how many other models the PDK offers.
+For a five-transistor OTA, the query design below uses ten tokens after any support examples. Three request continuous values and the fourth requests the auxiliary functionality decision.
 
 ```text
 [context] [M1] [M2] [M3] [M4] [M5] [gain?] [UGF?] [PM?] [functional?]
 ```
 
-Train end to end with masked regression and binary cross-entropy, averaging each task over its valid labels. Keep valid metrics from failed designs. Add a measured metric by specifying its definition, units, transform, mask and query embedding. A new PDK needs model bindings and independent characterization. Neither extension requires a dedicated network.
+**Primary objective.** Minimize masked regression error on normalized metrics. Average over valid values for each metric and retain valid measurements from nonfunctional designs. A new metric needs a definition, units, transform, mask and query embedding. A new PDK needs model bindings and independent characterization.
 
-**Controlled extensions.** First compare against a GNN with a pooled readout. Ablate graph messages and LUT inputs separately. Keep auxiliary DC targets, unlabeled graph pretraining, Kirchhoff constraints and ICL as separate experiments. For a device-level DC target, bind its query to that device's representation. For ICL, prepend support designs with their observed values to the same sequence. Keep the query design's values hidden. Charge any measured DC inputs to a separate assisted-prediction budget. Apply the strict joint holdout to every pretraining stage.
+**Auxiliary objective.** Interpret the shared readout for a functionality query as a binary logit. Compute binary cross-entropy only for known labels. Report this loss separately and compare regression accuracy with and without the auxiliary task.
+
+**Controlled extensions.** Compare against a GNN with a pooled readout. Ablate graph messages and LUT inputs separately. Test auxiliary DC targets, unlabeled graph pretraining and Kirchhoff constraints separately. For a device-level DC target, bind its query to that device's representation. Charge measured DC inputs to a separate assisted-prediction budget. Apply the strict joint holdout to every pretraining stage.
 
 #### Scaling experiment
 
@@ -325,7 +348,7 @@ Start with the smallest model. Hold the topology GNN, feature schema, attention 
 
 Use nested 25%, 50% and 100% subsets of **distinct training designs**. Keep duplicate groups and PVT records together. Match class, process and outcome proportions as closely as possible. Track unique designs, non-padding tokens processed, training FLOPs and elapsed time separately. Compare learning curves at equal compute and repeat with multiple seeds. Hold out validation topology clusters and process families independently. Select models on their intersection and reserve a separate joint test for reporting.
 
-Test whether validation loss follows a power law in total parameters $N$ and distinct designs $D$. This adapts the fitting approach of [Hoffmann et al., Section 3.3](https://arxiv.org/pdf/2203.15556#page=6) to circuits. Estimate the coefficients from Anakim runs.
+At a fixed support budget, test whether validation regression loss follows a power law in total parameters $N$ and distinct training designs $D$. This adapts the fitting approach of [Hoffmann et al., Section 3.3](https://arxiv.org/pdf/2203.15556#page=6) to circuits. Estimate the coefficients from Anakim runs.
 
 ```math
 L(N,D) = L_\infty + A N^{-\alpha} + B D^{-\beta}
@@ -337,11 +360,11 @@ Relevant task and architecture references include [GNN pretraining for few-shot 
 
 ### Phase 4. Few-shot adaptation and evaluation
 
-Define each task by topology × PDK × testbench. Assign distinct designs to disjoint support and query sets. Establish a zero-shot baseline, then compare ICL, linear probing, LoRA, full fine-tuning, and training from scratch with 5, 10, 20, 50, and 100 target designs. Keep the query set fixed and resample the support set across trials. See [Exploiting Function-Family Structure in Analog Circuit Optimization](https://arxiv.org/abs/2512.00712).
+The primary experiment evaluates the same frozen checkpoint with 0, 5, 10, 20, 50 and 100 simulated target designs in context. Keep the query set fixed and resample support designs across trials. Use nested support sets within each trial. Compare with TabPFN where a fixed feature table applies. At each positive budget, evaluate linear probing, LoRA, full fine-tuning and training from scratch separately on the same support designs. See [Exploiting Function-Family Structure in Analog Circuit Optimization](https://arxiv.org/abs/2512.00712).
 
-For each circuit class and process family, report F1 for functional classification, specification pass/fail accuracy, mean absolute error (MAE) or relative error for each metric, rank correlation, and worst-case error across PVT conditions. Report both equally weighted group averages and sample-weighted averages.
+For each circuit class and process family, report mean absolute error (MAE) in the original units or relative error for each metric, rank correlation and worst-case error across PVT conditions. Report functionality F1 and specification pass/fail accuracy separately. Include both equally weighted group averages and sample-weighted averages.
 
-The primary outcomes are the number of target simulations and wall time required to reach the same error level. Itemize the costs of target process characterization, pilot sampling, and adaptation.
+The primary outcomes are the number of target simulations and wall time required to reach the same regression error. Itemize the costs of target process characterization, pilot sampling, inference and any weight updates.
 
 The original discussion proposed initial targets for applicable circuits — gain MAE below 2 dB, phase margin MAE below 5°, median relative error in unity-gain frequency below 10%, and functional classification F1 above 0.95. Report seen and unseen processes separately so that aggregate scores reveal how performance changes under transfer.
 
