@@ -1,0 +1,277 @@
+# Anakim project plan v0.5
+
+**A foundation model for analog circuit performance prediction**
+
+The current milestone is a reproducible, high-quality dataset for evaluation across fabrication processes. First, validate multiple open process design kits (PDKs) using the same benchmark circuits. Then allocate simulation resources to the combinations that pass validation.
+
+This plan combines the [original discussion on analog circuit pretraining](https://chatgpt.com/share/6b25f0fe-2534-83ea-a845-ec5ec1a6ec3d) with subsequent dataset requirements. All sample counts, sampling ratios, and acceptance thresholds are proposals. No experimental results are available yet.
+
+See the [repository layout](../README.md#repository-layout) for the working directories and the [archived research notes](original_plan.md) for the earlier proposal. The [pilot configuration](../configs/pilot.json) records the initial candidate pools, sampling budget, and PVT grid.
+
+## Part I. Research objective and roadmap
+
+Predict whether a circuit functions and how it performs given its topology graph, design parameters, fabrication process, process corner, supply voltage, temperature (PVT), and test conditions. The central experiment asks how many simulations we can save at a fixed accuracy when **both the topology and the process are unseen**. The goal is to adapt using simulation results from 10–100 target designs.
+
+| Phase | Work | Deliverables and decisions |
+|---|---|---|
+| 1. Dataset construction | Validate PDKs, curate topologies, use an LLM agent to prune design spaces, run HSPICE sweeps, and standardize labels | A versioned dataset, reproducible netlists, a quality report, and fixed evaluation splits. Part II details this phase. |
+| 2. Baselines and representations | Compare tabular and graph models and build device characterization lookup tables (LUTs) | Select topology and process representations and establish baseline errors for each metric. |
+| 3. Joint pretraining | Encode circuits with a heterogeneous graph neural network (GNN) and combine graph and process representations in a decoder-only Transformer | Predict functionality, operating points, and performance jointly. Measure the contribution of each component. |
+| 4. Few-shot transfer | Compare in-context learning (ICL), parameter-efficient fine-tuning, and training from scratch | Plot accuracy against cost across topologies, processes, and PVT conditions. |
+| 5. Extended validation | Build complex analog and mixed-signal collections for sensing, filtering, power conversion, and data conversion. Validate on licensed commercial processes where available. | Assess generalization across circuit classes and the value of the model for design optimization. |
+
+### Proposed schedule
+
+The original estimate assumes a team of three to five people.
+
+| Period | Milestone |
+|---|---|
+| Weeks 1–2 | Define the data specification, select benchmark circuits, and validate processes. |
+| Weeks 3–5 | Complete the pilot and the first data quality review. |
+| Weeks 6–8 | Establish baselines on the validated subset while expanding the dataset. |
+| Weeks 9–16 | Complete joint pretraining and process representation experiments. |
+| Weeks 17–24 | Run few-shot evaluations, ablations, and experiments for the first paper. |
+| Months 7–12 | Expand from individual blocks to complex analog and mixed-signal systems. |
+
+Revise the schedule after the pilot. The main uncertainties are the effort required to adapt PDKs and the measured simulation throughput.
+
+## Part II. Phase 1 — Dataset construction
+
+### 1.1 Validate processes before allocating the simulation budget
+
+Check HSPICE compatibility for **six PDKs** in parallel. The core pool covers three real fabrication processes. The expansion pool contains three predictive PDKs. Apply the same validation procedure to both pools and report coverage, sample counts, and transfer performance separately.
+
+| Pool | PDK | Process node | Initial validation |
+|---|---|---|---|
+| Core | [SKY130](https://github.com/google/skywater-pdk-libs-sky130_fd_pr/blob/main/models/sky130.lib.spice) | 130 nm | Check model references, device subcircuits, and geometry units. Reproduce reference results from existing amplifier netlists. |
+| Core | [GF180MCU](https://github.com/google/globalfoundries-pdk-libs-gf180mcu_fd_pr/blob/main/models/ngspice/sm141064.ngspice) | 180 nm | Check ngspice model syntax, design parameter files, and device voltage ratings. |
+| Core | [IHP SG13G2](https://github.com/IHP-GmbH/IHP-Open-PDK) | 130 nm SiGe BiCMOS | Validate MOS, HBT, and passive models separately. Compare with SKY130 to study transfer between platforms at the same nominal node. |
+| Expansion | [FreePDK45](https://eda.ncsu.edu/freepdk/freepdk45/) | 45 nm | Compare single runs and HSPICE sweeps at nominal, fast, and slow corners. |
+| Expansion | [ASAP7](https://asap.asu.edu/) | 7 nm FinFET | Check the BSIM-CMG version, allowed integer fin counts, and parallel device multiplicities. Verify the device mapping. |
+| Expansion | [FreePDK3](https://github.com/ncsu-eda/FreePDK3) | 3 nm | Inspect `hspice/models` for available devices, geometry parameters, and bias ranges. Start with the common OTA benchmark. |
+
+To assess cross-node transfer, train once on the core pool alone and once with the expansion pool added. Evaluate both models on the same held-out real processes. Report how predictive PDKs affect generalization to real processes.
+
+#### Validation procedure for each PDK
+
+1. Pin the source, version, and model file checksums. Record the license, redistribution terms, device mappings, pin order, geometry units, rated voltages, temperature range, available corners, and simulator version.
+2. Sweep NMOS and PMOS current–voltage curves. Test resistors, capacitors, and any required bipolar devices. Then simulate a common differential pair or five-transistor operational transconductance amplifier (OTA). Check current magnitude and polarity, transconductance, gain, and temperature trends against reference simulations or device curves from the source. Save device sweeps for later LUTs, including gm/Id.
+3. Validate the testbench and sweep consistency for each of the four circuit classes. Record status, supported conditions, and blockers for every PDK × topology × analysis combination. If a PDK lacks a required BJT, skip the bandgap circuits that depend on it and retain validated MOS circuits.
+4. Use HSPICE for the main dataset. Document any model syntax changes and repeat the reference checks. Keep combinations that run only in ngspice or Xyce in a separate reference dataset. Apply the same acceptance criteria to each new process.
+
+### 1.2 Curate topologies and balance the dataset
+
+**Sources and classification.** Extract op-amp topologies, sizing constraints, and annotations from [LOADBench](https://zenodo.org/records/21759759). Select amplifier, voltage reference, and low-dropout regulator (LDO) netlists and testbenches from [AnalogGym](https://github.com/CODA-Team/AnalogGym). Keep circuits without a reproducible testbench in the structural library for now. Distinguish OTAs from voltage-output op-amps by output type and test configuration. Map aliases from different sources to one primary class.
+
+**Exact duplicates.** Separate the circuit under test from its testbench. Build a bipartite graph of devices and nets. Preserve device types, terminal roles, external port roles, and supply connections. Ignore names, ordering, and continuous sizing values. Use graph hashes to find candidates and labeled graph isomorphism to confirm duplicates. Merge identical templates while retaining distinct parameter sets, provenance, and device mappings for each PDK.
+
+**Near duplicates.** Cluster circuits by input stage, load, gain stages, and compensation network. Limit the number of topologies per cluster and favor structural diversity. After simulation, downsample dense groups only when both parameters and performance are similar and the topology, process, test conditions, and functional status match. Preserve extremes, rare failure modes, and samples on both sides of the functional boundary.
+
+**Budget.** Initially allocate about 25% of distinct designs to each class — OTAs, voltage-output op-amps, bandgap references, and LDOs. Within each class, divide the budget among process families and topology clusters. Use shared topologies for fair comparisons across processes and retain process-specific circuits for broader coverage. Document gaps and address them by adding topologies or sampling new designs. Avoid duplicating scarce examples.
+
+### 1.3 Prune the design space with an LLM agent and sample adaptively
+
+Create a reviewable parameter configuration for each topology × PDK pair. Record independent variables, derived relationships, units, bounds, steps, sampling scales, and the rationale for each choice. The agent identifies differential pairs, current mirrors, bias networks, and compensation networks, then proposes shared variables and ratios. Scripts enforce the PDK's geometry rules, device types, integer multiplicities, and voltage limits. Treat approximate matching and preferred operating regions as soft constraints.
+
+Start with a small global sample across the legal range. Refine bounds using operating points, failure modes, and parameter sensitivity. Version the bounds and measure coverage before and after pruning. If exploration repeatedly uncovers new operating regions, performance extremes, or rare failures in excluded regions, restore or widen the relevant ranges.
+
+| Sampling method | Initial budget | Selection rule |
+|---|---:|---|
+| Scrambled Sobol | 50% | Cover the pruned space. Sample positive parameters spanning wide ranges on a logarithmic scale. |
+| Adaptive sampling | 25% | Prioritize sparse regions, high prediction disagreement, and underrepresented functional outcomes. |
+| Boundary sampling | 15% | Interpolate and perturb nearby designs with opposite functional outcomes. Retain samples on both sides. |
+| Full-range exploration | 10% | Sample the original legal range to detect gaps introduced by pruning. |
+
+Start with Sobol sampling and full-range exploration while feedback is unavailable. Use the results to select subsequent batches. Snap sampled values to legal increments, recompute derived parameters, recheck constraints, and remove duplicates. Save each batch's random seed, sampling method, and bounds version. Freeze an independent test candidate pool before adaptive sampling and exclude it from tuning.
+
+### 1.4 Batch design parameter sweeps in HSPICE
+
+**Run multiple parameter sets with one netlist.** Within each batch, keep the topology, model version, process corner, VDD, temperature, load, stimulus, and analysis settings fixed. Define defaults and derived relationships with `.PARAM`. Each row of the `.DATA … .ENDDATA` block supplies one complete candidate to the analysis command. This preserves the intended combinations and avoids a Cartesian product of the columns.
+
+Run independent batches in parallel as CPU capacity and license availability permit. Batching can reduce repeated simulator startup, netlist loading, and file I/O. Measure the speedup during the pilot.
+
+Use the [PDK-independent RC netlist](../testbenches/smoke/rc_sweep.sp) to verify parameter substitution, row ID reporting, and measurement parsing. For syntax, see the [Synopsys HSPICE Quick Reference](https://www.synopsys.com/content/dam/synopsys/verification/hspice-quickrefcard-M-2017-03.pdf) and the [.DATA examples in the HSPICE command reference](https://cseweb.ucsd.edu/classes/wi10/cse241a/assign/hspice_cmdref.pdf#page=82).
+
+At 100 MHz, `|H| = 1 / sqrt(1 + (2πfRC)²)` gives theoretical magnitudes of **0.846733, 0.622677, and 0.369698** in row order. Compare the sweep results with these values and with three independent single-point netlists.
+
+In circuit netlists, replace the example parameter columns with independent design variables such as `W/L`, finger width and count, device multiplicity, bias current, resistance, and capacitance. Share variables within matched groups. Use `.DC DATA=candidates`, `.AC … SWEEP DATA=candidates`, or `.TRAN … SWEEP DATA=candidates` as appropriate. Specify a separate sweep variable for an inner input sweep. Validate noise and other analyses separately.
+
+#### Verify sweeps and recover failed runs
+
+1. **Benchmark batch sizes.** Compare independent runs with batches of 16, 64, and 256 rows on the same candidates. Hold the total design count, numerical accuracy, parallel resources, and analysis settings fixed. Measure wall time, designs with a determinate functional outcome per hour, memory use, license usage, and retry cost. Select batch sizes separately for DC, AC, and transient analyses.
+2. **Match results to designs.** Within a run, look up `batch_id + row_id` in the candidate manifest to recover `design_id + condition_id + analysis_id`. Check row counts, uniqueness, echoed parameters, and measurement status. Isolate missing or misaligned results. Never infer identity from output order.
+3. **Check for order dependence.** For each template, select functional, nonfunctional, and boundary cases. Compare independent runs, batched results, and sweeps with shuffled rows. Require identical functional labels and apply predefined absolute and relative tolerances to each metric. If startup, hysteresis, or multiple stable states create dependence on the preceding row, initialize each run independently or use single-point runs.
+4. **Recover incomplete results.** Preserve logs after timeouts, interruptions, and convergence failures. Retry only unresolved rows in smaller batches, falling back to single runs if needed. Mark failures per measurement and retain other reliable results for that design. Store scalars and operating points by default. Save waveforms separately for representative designs, boundary cases, and anomalies.
+
+### 1.5 Determine functionality and collect metrics
+
+Before sampling, fix the stimuli, loads, observation windows, functional thresholds, and specification version for each circuit class. Validate the criteria using known working designs and controlled failures. Run the essential functional tests on every candidate. Allocate noise, high-resolution transient, and mismatch analyses according to cost. Include nonfunctional and boundary cases in the expensive analyses.
+
+| Circuit class | Example functional criterion | Priority metrics |
+|---|---|---|
+| OTA | At the specified common-mode voltage and load, a differential input changes the output current in the expected direction. | Transconductance, output resistance, gain, bandwidth, noise, input common-mode range |
+| Voltage-output op-amp | In the specified closed-loop configuration, the output tracks a small signal without staying at a supply rail. | DC gain, unity-gain frequency, phase margin, CMRR, PSRR, slew rate, settling time, output swing |
+| Bandgap reference | After power-up, the circuit leaves the zero-current state and establishes a stable reference within the observation window. | Reference voltage, temperature drift, line regulation, startup time, PSRR, noise |
+| LDO | The regulator starts and reaches regulation at the specified input voltage and load. | Dropout voltage, quiescent current, line and load regulation, overshoot, undershoot, recovery time, stability |
+
+Collect node voltages, branch currents, power consumption, device operating regions, Id, gm, gds, Vth, and Vdsat across classes. Link aggregate metrics such as temperature drift, regulation, and worst-corner performance to the full sweep. Retain the raw points and calculation method.
+
+#### Keep three labels independent
+
+- `sim_status` records success, timeout, nonconvergence, or configuration error for each analysis. When evidence is insufficient, set functionality to `unknown` and exclude the design from positive and negative counts for that condition.
+- `functional` records basic functionality under each condition and the reason for any failure. Count distinct training designs at nominal conditions. Initially target a **1:1 ratio of functional to nonfunctional designs** within each circuit class × process family. Sample additional designs first and adjust training weights if needed. Report observed ratios at each PVT condition and failures across conditions.
+- `spec_pass` records pass, fail, or indeterminate for each specification and for the full set. An LDO that regulates but exceeds its quiescent current limit functions correctly and fails its specification. Preserve the predefined sampling distribution in the test set.
+
+### 1.6 Separate the four data domains and align variable-length inputs
+
+#### 1.6.1 Keep four independently verifiable datasets
+
+Store each domain as versioned Parquet tables in its own directory. Preserve source values and units alongside any canonical conversions. Keep raw waveforms and logs in separate files referenced by the tables. Generate model tensors from a pinned snapshot of all four domains at training time. The four directories below sit under `data/`. Each version lives in `data/<domain>/<version>/`. The release manifest in `data/releases/<release_id>/manifest.json` pins a compatible set of versions and the split assignments.
+
+| Domain | Record identity and content | Independent verification |
+|---|---|---|
+| Circuit topology — `topology/` | `topology_id` identifies a versioned template. Within it, `instance_id` and `net_id` identify device and net nodes. Store circuit class, cluster, hierarchy, abstract device requirements, terminal-to-net edges, external port roles, matching groups, and source netlist. | Compare the graph with the source circuit after removing the testbench. Verify device counts, pin roles, connectivity, group membership, and isomorphism under renaming. |
+| Design parameters — `design/` | `design_id` identifies one concrete implementation of a `topology_id` on a `pdk_rev`. Bind each instance to a `model_id` and pin map. Store parameter rows keyed by design, owner kind, owner ID, and parameter ID. Owners may be instances, matched groups, or the whole circuit. Keep sampled values, derivations, expanded device values, bounds version, and seed. | Resolve every owner. Recompute derived values, enforce units and discrete steps, expand groups, and compare with the instantiated HSPICE netlist and sweep row. |
+| PDK characteristics — `pdk/` | `(pdk_rev, model_id)` identifies a model in a pinned PDK release. Store process family, real or predictive origin, device class, variant, terminals, parameter schema, legal ranges, and supported corners. Index device characterization by model, geometry, bias, corner, temperature, and characterization recipe. | Check model checksums, units, legal domains, and LUT coverage. Reproduce selected device curves independently of any target circuit. |
+| Circuit performance — `performance/` | `(design_id, condition_id)` identifies a condition record. Store PVT, testbench revision, stimulus, and load in the condition catalog. Keep analysis attempts, the three labels from Section 1.5, failure reasons, and measured values with metric ID, scope, unit, status, extraction version, and raw artifact references. | Re-extract selected measurements from raw evidence. Check units, labels, and measurement windows. For aggregate metrics, replay the full referenced sweep group. |
+
+A design may have many condition records. Keep all retries under distinct `attempt_id` values. For each design, condition, and analysis, select at most one accepted attempt per dataset release. Retain unresolved failures with their status. A retry, another analysis, or a derived metric never creates another design. Use a versioned metric dictionary to define each metric, its applicable circuits, scope, unit, measurement method, and transformation.
+
+The proposed joins use scoped keys. A local name such as `M1` can recur across designs.
+
+```text
+performance.attempt (design_id, condition_id, analysis_id, attempt_id)
+  -> design.header (design_id) -> topology.template (topology_id)
+  -> design.binding (design_id, instance_id)
+       -> topology.instance (topology_id, instance_id)
+       -> pdk.model (pdk_rev, model_id)
+```
+
+Resolve `topology_id` and `pdk_rev` from the design header. Get the member instances of a matched group from the topology. Resolve PVT, stimulus, load, and testbench revision from `condition_id` in the performance catalog.
+
+**Trace a suspect result.** Start from the metric and its scope (circuit, node, or instance). Locate the accepted analysis attempt, then follow its `run_id` and `batch_id` to `runs/hspice/<run_id>/<batch_id>/`. Look up `row_id` in `rows.csv` to identify the candidate in the generated deck, log, and raw measurement. Use `design_id` to recover the parameter values and join the topology and PDK through the instance bindings. Reproduce the row as a single run at the recorded condition. Compare the deck, raw output, and extracted value in that order to isolate rendering, simulation, and extraction errors.
+
+**Integrity checks.** Pin table versions, checksums, and split assignments in a release manifest. Require unique keys, zero dangling references, and exactly one valid model binding per required instance in each supported design. Joining a multi-point LUT or expanding a matching group must preserve the number of distinct design–condition pairs. Keep missing or ambiguous bindings in the compatibility report until resolved.
+
+#### 1.6.2 Align by meaning and identity
+
+The PDK catalog lists **available models**. The topology lists **instantiated devices**. The design binds each instance to its chosen model and parameters. Many instances can share one model while retaining different dimensions and connections. Use identifiers for joins and debugging. Derive model features from device semantics, topology, and characterization so that a new PDK can be evaluated without learning its local names.
+
+1. **Normalize device descriptions.** Map local names to a shared device class, polarity, device structure, voltage or threshold variant, and terminal roles. Keep the native model name and geometry schema. For example, a planar NMOS and an n-type FinFET can share a polarity feature while retaining distinct width and fin-count fields. Keep finger count, fin count, and parallel multiplicity separate. Require an explicit validated pin map.
+2. **Select models per design.** Gather the distinct models used by the circuit. An unused but available model contributes no instance token. If a required model or terminal mapping is unavailable, mark the combination unsupported and retain the source topology. A missing characterization point on a supported device gets a feature mask and reason. Flag out-of-domain LUT queries.
+3. **Encode variable features per instance.** Represent each field as `(owner, parameter_id, value, unit, status)`. Use the field ID and unit to interpret values. Encode the feature set for each device with a shared encoder and masked pooling into a fixed-width vector. For LUTs with different grid sizes, encode each valid point with its physical coordinates and measured characteristics, then pool by model and corner. Attach the resulting model embedding to each bound instance. Reuse matching-group values at all member nodes while emitting the independent parameter only once in the parameter sequence. Preserve an incidence map from each parameter row to its affected nodes.
+4. **Keep the graph variable in size.** Batch graphs as a disjoint union with node offsets and a graph index. Run the heterogeneous GNN on device and net nodes. Gather the resulting device embeddings per graph for the decoder. Retain a local lookup from each token to its source instance.
+5. **Assemble the decoder inputs.** Use a deterministic order for instances, independent parameter owners and fields, and requested metrics. Resolve all associations by key before sorting. Combine graph tokens, the used-model representations, PVT and testbench context, parameter tokens, and metric queries. Choose queries from the test specification before inspecting the results. Keep target values, measurement statuses, functional outcomes, and circuit operating points out of direct-prediction inputs. Device LUTs used at inference must be accessible without simulating the target circuit.
+
+#### 1.6.3 Pad within a batch and mask by purpose
+
+Keep the source tables and individual examples variable in length. Bucket designs by token count. For each dense stream, create a tensor of shape `[batch_size, batch_max_length, embedding_width]` and a validity mask. Each stream has its own maximum. Terminate parameter and metric sequences with `[EOS]`, then right-pad with `[PAD]`. For a single decoder sequence, concatenate the unpadded segments with segment markers, then pad once. Use smaller batches for large examples. If a single circuit exceeds the context window, encode its subcircuits hierarchically and preserve the mapping to the original instances.
+
+| Mask | Meaning | Example |
+|---|---|---|
+| Attention mask | Which tokens are present, subject to the decoder's causal rule | Preserve `[EOS]` and ignore `[PAD]`. |
+| Feature mask | Which device fields or LUT entries have valid values | Fin count is inapplicable to a planar device. Missing LUT data carry a separate reason. |
+| Numerical loss mask | Which target values are valid for regression | Include a measured zero. Exclude `undefined`, `not_run`, `not_applicable`, `failed`, end tokens, and padding. |
+| Classification mask | Which label decisions have enough evidence | Exclude `unknown` from functional classification. Keep measured metrics for nonfunctional designs. |
+
+Fit numerical transforms on the training split only. Normalize each loss over its valid entries and skip a term when its valid count is zero.
+
+**Worked example.** These illustrative fragments show binding and padding only. A has two matched planar NMOS instances and a resistor. B has two matched n-type FinFETs, one p-type FinFET, a resistor, and a capacitor. In both fragments, `pair` owns the first two transistors' shared geometry. Each parenthesized parameter is one token with its value and unit omitted for readability. The metric targets are synthetic examples for testing masks.
+
+```text
+                         A                                      B
+Available PDK models     8                                      12
+Used models              [n, r]                                 [nfet, pfet, r, c]
+Device instances         [M1, M2, R1]                           [M1, M2, M3, R1, C1]
+Instance -> model index  [0, 0, 1]                              [0, 0, 1, 2, 3]
+Parameter tokens
+A  (pair,W) (pair,L) (R1,R)   [EOS]  [PAD]  [PAD]  [PAD]
+B  (pair,NFIN) (pair,L) (M3,NFIN) (M3,L) (R1,R) (C1,C) [EOS]
+A  parameter mask = [1, 1, 1, 1, 0, 0, 0]
+B  parameter mask = [1, 1, 1, 1, 1, 1, 1]
+
+Metric targets in dictionary order, with units supplied by the dictionary
+A  (gain,72,ok) (pm,null,undefined) [EOS] [PAD]   regression mask = [1, 0, 0, 0]
+B  (gain,65,ok) (pm,58,ok) (offset,0,ok) [EOS]    regression mask = [1, 1, 1, 0]
+```
+
+With separate dense streams and embedding width `d`, this batch uses `[2, 4, d]` for used models, `[2, 5, d]` for device embeddings, `[2, 7, d]` for parameter tokens, and `[2, 4, d]` for metric tokens. Model index zero is local to each example. Offset indices when pooling multiple catalogs into one buffer.
+
+**Acceptance tests.** Shuffle source rows, rename instances while preserving their mapping, and add an unused PDK model. Verify equivalent graph connectivity, bindings, and values. In evaluation mode, compare valid predictions for each design alone and in a padded mixed batch within numerical tolerance. Check that changing a padded value leaves predictions and loss unchanged. Test an unsupported required device, a missing LUT entry, a failed measurement, and a measured zero separately.
+
+### 1.7 Pilot size and criteria for scaling up
+
+| Step | Design budget | Deliverables |
+|---|---|---|
+| A. PDK validation | Check devices and common circuits for every candidate process. Run a few independent and batched simulations for each supported combination. | Compatibility matrix, single-run comparisons, failure causes, and recommended batch sizes |
+| B. Four-class pilot | Select one representative topology per class and sample 256 designs per supported topology × PDK pair. Prioritize nominal conditions and two additional PVT points. | Coverage and balance report, metric dictionary, and a small reproducible dataset |
+| C. Dataset expansion | Start with about 20 distinct topologies and budget 2,500 designs per supported pair. Adjust for measured cost and additional coverage. | Frozen dataset, generation configurations, split manifests, and quality report |
+
+Select pilot points from the project PVT grid — SS, FF, TT, SF, and FS corners, nominal VDD and ±10% variations, and −40, 0, 25, 75, and 125 °C. Check each combination against the PDK and device ratings. Log the exact subset used.
+
+The estimates assume that every PDK supports all four pilot topologies and all 20 expansion topologies, with three PVT conditions per design. Compute actual totals by summing validated combinations. Record combinations with missing devices or unsupported analyses separately.
+
+| Pool | B. Distinct designs | B. Condition records | C. Distinct designs | C. Condition records |
+|---|---:|---:|---:|---:|
+| Core (3 PDKs) | 3,072 | 9,216 | 150,000 | 450,000 |
+| Expansion (3 PDKs) | 3,072 | 9,216 | 150,000 | 450,000 |
+| **Total** | **6,144** | **18,432** | **300,000** | **900,000** |
+
+When only the typical process corner is available, vary voltage and temperature within their allowed ranges and record the actual conditions. Derived metrics, retries, and repeated analyses leave the distinct design count unchanged.
+
+#### Checks before scaling up
+
+- **Traceability.** Trace each record to its netlist, candidate parameters, and test conditions. Resolve mismatched rows and account for every missing row. Verify agreement with single runs and document the causes of failures and missing metrics.
+- **Coverage.** For each group, report distinct topology and design counts, near-duplicate rate, functional class balance, unknown rate, valid measurement rate, and simulation cost. If a group lacks positive or negative examples, check its testbench and parameter ranges before sampling more designs or documenting a coverage gap.
+- **Split integrity.** Keep all PVT observations for a design and its near duplicates in a single split. Build separate tests for unseen PVT conditions, topology clusters, process families, and jointly unseen topologies and processes. For the joint holdout, exclude every design in the target topology cluster or the target process family from pretraining. Test on their intersection. Keep target test results out of sampling decisions, normalization, and threshold selection.
+
+## Part III. Phases 2–5 — Modeling, transfer, and validation
+
+### Phase 2. Establish comparable baselines
+
+Use identical designs, splits, and simulation budgets. Build model inputs from the same four versioned datasets and instance mappings defined in Section 1.6. For single-topology tasks, start with Gaussian processes, tree-based models, multilayer perceptrons, and TabPFN. For cross-topology tasks, compare GCNs, GATs, and heterogeneous GNNs. Compare three representations — process ID alone, device LUTs, and topology combined with LUTs. Account separately for the simulations required to build the target process LUTs.
+
+### Phase 3. Joint pretraining
+
+1. Learn representations of device types, connectivity, and subcircuits from labeled and unlabeled netlists. In strict holdout experiments, exclude the target topology and closely related structures.
+2. Use low-cost DC simulation data to learn node voltages, branch currents, device operating regions, and small-signal parameters. Standardize current directions before testing the benefit of Kirchhoff's current law (KCL) constraints.
+3. Assemble the variable-length inputs and metric queries from Section 1.6 for a decoder-only Transformer. Train jointly on functional classification and regression for valid metrics. Evaluate direct prediction separately from prediction using measured low-cost metrics. Include the extra simulations in the cost of the latter.
+4. Start at the lower end of the proposed 10–50 million parameter range. Remove one component at a time to measure the contributions of process LUTs, auxiliary operating-point tasks, nonfunctional examples, boundary sampling, and ICL. Use the cross-process results to decide whether to scale the model or the dataset.
+
+Relevant task and architecture references include [GNN pretraining for few-shot analog circuit modeling](https://arxiv.org/abs/2203.15913), [INSIGHT](https://arxiv.org/abs/2407.07346), and [ACCFormer](https://www.ijcai.org/proceedings/2026/720).
+
+### Phase 4. Few-shot adaptation and evaluation
+
+Define each task by topology × PDK × testbench. Assign distinct designs to disjoint support and query sets. Establish a zero-shot baseline, then compare ICL, linear probing, LoRA, full fine-tuning, and training from scratch with 5, 10, 20, 50, and 100 target designs. Keep the query set fixed and resample the support set across trials. See [Exploiting Function-Family Structure in Analog Circuit Optimization](https://arxiv.org/abs/2512.00712).
+
+For each circuit class and process family, report F1 for functional classification, specification pass/fail accuracy, mean absolute error (MAE) or relative error for each metric, rank correlation, and worst-case error across PVT conditions. Report both equally weighted group averages and sample-weighted averages.
+
+The primary outcomes are the number of target simulations and wall time required to reach the same error level. Itemize the costs of target process characterization, pilot sampling, and adaptation.
+
+The original discussion proposed initial targets for applicable circuits — gain MAE below 2 dB, phase margin MAE below 5°, median relative error in unity-gain frequency below 10%, and functional classification F1 above 0.95. Report seen and unseen processes separately so that aggregate scores reveal how performance changes under transfer.
+
+### Phase 5. Build complex analog and mixed-signal design collections
+
+Focus on precision analog, baseband signal processing, power management, and data conversion. RF topologies are outside the current scope. Keep the four Phase 1 classes and their pilot budgets unchanged. Start each collection with independently testable blocks, then add complete circuits with explicit interfaces, loads, and operating modes.
+
+| Design collection | Candidate topologies | Functional check | Priority measurements |
+|---|---|---|---|
+| Precision sensor interfaces | Instrumentation amplifiers, chopper-stabilized amplifiers, auto-zero amplifiers, bridge sensor readouts | Recover a known differential input across the specified common-mode range | Input-referred offset and noise, drift, CMRR, residual ripple, settling time |
+| Fully differential signal chains | Gain-boosted amplifiers with common-mode feedback, programmable-gain stages, differential ADC drivers | Settle both the differential output and output common mode at each gain setting | Gain error, common-mode error, loop margins, distortion, settling time |
+| Baseband filters and sampled analog blocks | Active-RC and gm-C biquads, switched-capacitor integrators and filter cascades | Verify the intended response or charge transfer under the specified clock phases | Cutoff frequency, Q, passband ripple, stopband rejection, integrated noise, linearity |
+| Data converters | SAR, pipeline, and delta-sigma ADCs, resistor-string, capacitive, and current-steering DACs | Verify conversion completion and input-to-code or code-to-output behavior with known stimuli | INL, DNL, missing codes, SNDR, ENOB, DAC settling and glitch energy as applicable |
+| Power conversion and regulation | Switched-capacitor DC–DC converters, synchronous buck and boost converters, multi-loop regulators | Start under load, regulate, and recover after line and load steps | Efficiency versus load, ripple, line and load regulation, transient excursions, recovery time |
+| Integrated sensor and acquisition systems | Sensor front end → programmable gain → filter → ADC, with reference and bias distribution | Recover a known sensor input at the digital output across operating modes | End-to-end gain and offset, dynamic range, latency, energy per conversion, error by block |
+
+**Candidate sources.** Screen [AnalogGym](https://github.com/CODA-Team/AnalogGym) for sensor interfaces, [AMS-SizingBench](https://github.com/yuxi120407/AutoSizer) for advanced amplifiers, filters, and switched-capacitor blocks, and [sky130_cw_ip](https://github.com/efabless/sky130_cw_ip) for a SAR ADC and its component testbenches. Use [SGAnalog](https://github.com/Li-Yueting/SGAnalog) to identify additional designs with traceable source revisions. These are leads for curation. Check circuit scope, licensing, hierarchy, testbench availability, and HSPICE reproducibility for each design before inclusion. Record coverage gaps and build missing testbenches where feasible.
+
+**Evaluation.** Store a hierarchy path for each instance and link block and system measurements to their respective scopes. Record clock phases, sample windows, digital control settings, and any behavioral replacements. Compare transistor-level and mixed-fidelity results separately. Group related block and system variants when defining strict holdouts to prevent leakage through reused subcircuits.
+
+Verify model-selected candidates in HSPICE and compare specification pass rates under equal simulation budgets. Validate independently on authorized commercial processes where available. Prepare the eligible data, benchmarks, reproduction scripts, and results for publication.
+
+## Part IV. Immediate priorities
+
+1. Finalize representative netlists for the four circuit classes, functional criteria, and the metric dictionary. Define the keys, units, and checks for the four datasets in Section 1.6. Prepare a checklist covering all six PDKs in the core and expansion pools.
+2. Compare the RC sweep against independent runs. Start with SKY130 to reproduce a reference circuit in the core pool and FreePDK45 to validate HSPICE sweeps in the expansion pool. In parallel, check the model entry points and common OTA for the other four PDKs.
+3. Freeze the independent test candidate pool. Complete the first round of agent-assisted pruning and sampling, then run the four-class pilot on validated combinations.
+4. Trace one measured metric back to its HSPICE input and replay it. Test the variable-length batch example and its masks. Review sample distributions, measurement validity, sweep speedup, and data leakage checks. Use the results to set the first dataset size and model training budget.

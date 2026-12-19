@@ -1,2 +1,96 @@
 # Anakim
-Foundation Performance Model for Analog ICs
+
+Anakim studies how well an analog circuit performance model can transfer to a new topology and a new fabrication process with a small simulation budget.
+
+**Current milestone** — build a reproducible dataset for OTAs, voltage-output op-amps, bandgap references, and LDOs. The repository currently contains the [research plan](docs/plan.md), a [pilot configuration](configs/pilot.json), a [standalone RC sweep](testbenches/smoke/rc_sweep.sp), and a Python package skeleton. The dataset pipeline and model training are planned work.
+
+## Repository layout
+
+Keep reusable inputs and code in the repository. Keep large generated files in the [workspace](#workspace-setup). The directory names below are relative to the repository root.
+
+```text
+Anakim/
+├── README.md                 Project entry point and directory conventions
+├── AGENTS.md                 Instructions for contributors using agents
+├── pyproject.toml            Python package metadata
+├── docs/
+│   ├── plan.md               Current research plan
+│   └── original_plan.md      Archived discussion in Chinese
+├── configs/
+│   ├── pilot.json            Circuit classes, PDK pools, PVT grid, sampling budgets
+│   ├── pdks/                 Device mappings, model sections, and corner aliases
+│   └── spaces/               Bounds and constraints for each topology and PDK
+├── circuits/                 Reusable circuits under test, grouped by class
+├── testbenches/              Stimuli, loads, analyses, and measurement definitions
+├── src/anakim/               Python modules
+├── scripts/                  Entry points for repeatable tasks
+└── tests/                    Offline tests and small reproducible fixtures
+```
+
+### Where a new circuit goes
+
+Use the same class key in both trees — `ota`, `opamp`, `bandgap`, or `ldo`. Keep the device connections in one template and bind PDK models and parameter ranges separately. This lets several processes share a topology and several topologies share a testbench.
+
+For example, the planned five-transistor OTA on SKY130 would use these files.
+
+| Proposed path | Contents |
+|---|---|
+| `circuits/ota/ota_5t/dut.sp` | Parameterized circuit with an explicit port order |
+| `circuits/ota/ota_5t/topology.json` | Source revision, terminal roles, and matched groups |
+| `testbenches/ota/open_loop_ac/bench.sp` | Bias, load, AC stimulus, and measurement commands |
+| `configs/pdks/sky130.json` | Model aliases, pin mapping, units, and supported corners |
+| `configs/spaces/ota_5t/sky130.json` | Legal bounds, sampling ranges, steps, and parameter relationships |
+
+Keep installed PDK libraries outside the repository. Use the ignored `configs/local/` directory for machine-specific paths when needed. The six PDKs in the pilot are candidates for compatibility checks. The candidate PVT grid is broader than the three points budgeted per design.
+
+### Python modules
+
+| Under `src/anakim/` | Responsibility |
+|---|---|
+| `topology/` | Parse netlists, identify duplicates, and produce canonical graphs. |
+| `pdk/` | Resolve device and corner mappings and build characterization tables. |
+| `design/` | Validate sizing constraints, bind instances, prune ranges, and sample designs. |
+| `simulation/` | Generate HSPICE batches, run them, and reconcile rows and retries. |
+| `performance/` | Extract metrics and distinguish simulation status, basic function, and specification compliance. |
+| `dataset/` | Validate joins, freeze splits, assemble releases, and batch variable-length inputs. |
+| `models/`, `training/`, `evaluation/` | Define predictors, fit or adapt them, and measure transfer accuracy and cost. |
+
+## Workspace setup
+
+Run these commands from the repository root with Python 3. They use the standard library and require no simulator.
+
+```sh
+python3 scripts/init_workspace.py
+python3 -m unittest discover -s tests
+```
+
+The initializer creates missing directories and preserves existing files. By default it creates `data/` and `runs/` in the repository. To keep large runs outside a synced folder, set an absolute workspace path in your shell before initialization.
+
+```sh
+export ANAKIM_WORKDIR="$HOME/Anakim-work"
+python3 scripts/init_workspace.py
+```
+
+This selects a separate storage location. Existing files stay where they are. Git ignore rules do not control iCloud synchronization.
+
+```text
+<workspace>/
+├── data/
+│   ├── sources/              Original inputs by source and revision
+│   ├── topology/             Versioned templates, instances, nets, and edges
+│   ├── design/               Candidate designs, bindings, and parameter values
+│   ├── pdk/                  Device catalog and independent characterization
+│   ├── performance/          Conditions, attempts, labels, and metric values
+│   └── releases/             Manifests, split assignments, and quality reports
+└── runs/
+    ├── hspice/               Rendered decks, row maps, measurements, logs, waveforms
+    └── experiments/          Config snapshots, checkpoints, predictions, and scores
+```
+
+### Trace a result
+
+The [data model](docs/plan.md#161-keep-four-independently-verifiable-datasets) defines the keys. Use these paths as the pipeline is implemented.
+
+1. Open `data/releases/<release_id>/manifest.json` to identify the four domain versions, their checksums, and the split assignments. Each version lives under `data/<domain>/<version>/`.
+2. Find the metric's accepted attempt in `performance/` by design, condition, and analysis. Follow `run_id` and `batch_id` to `runs/hspice/<run_id>/<batch_id>/`. Match `row_id` in `rows.csv` to the deck and raw output.
+3. Use the design's instance bindings to check its topology and PDK model. Keep the release ID and split ID with each training or evaluation run under `runs/experiments/<experiment_id>/`.

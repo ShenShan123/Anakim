@@ -1,0 +1,24 @@
+{
+  "circuit_classes": ["ota", "opamp", "bandgap", "ldo"],
+  "pdk_pools": {
+    "core": ["sky130", "gf180mcu", "ihp_sg13g2"],
+    "expansion": ["freepdk45", "asap7", "freepdk3"]
+  },
+  "pilot": {
+    "topologies_per_class": 1,
+    "designs_per_topology_pdk": 256,
+    "pvt_points_per_design": 3
+  },
+  "candidate_grid": {
+    "corners": ["SS", "FF", "TT", "SF", "FS"],
+    "vdd_ratios": [0.9, 1.0, 1.1],
+    "temperatures_c": [-40, 0, 25, 75, 125]
+  },
+  "sampling_fractions": {
+    "scrambled_sobol": 0.50,
+    "adaptive": 0.25,
+    "boundary": 0.15,
+    "full_range": 0.10
+  },
+  "batch_sizes_to_benchmark": [1, 16, 64, 256]
+}
