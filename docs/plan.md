@@ -1,4 +1,4 @@
-# Anakim project plan v0.6
+# Anakim project plan v0.7
 
 **A foundation model for analog circuit performance prediction**
 
@@ -14,7 +14,7 @@ Predict whether a circuit functions and how it performs given its topology graph
 
 | Phase | Work | Deliverables and decisions |
 |---|---|---|
-| 1. Dataset construction | Validate PDKs, curate topologies, use an LLM agent to prune design spaces, run HSPICE sweeps, and standardize labels | A versioned dataset, reproducible netlists, a quality report, and fixed evaluation splits. Part II details this phase. |
+| 1. Dataset construction | Validate PDKs, curate topologies, prune design spaces with an LLM agent, benchmark HSPICE and FineSim, and standardize labels | A versioned dataset, reproducible netlists, a quality report, and fixed evaluation splits. Part II details this phase. |
 | 2. Baselines and representations | Compare tabular and graph models and build device characterization lookup tables (LUTs) | Select topology and process representations and establish baseline errors for each metric. |
 | 3. Joint pretraining | Encode circuits with a heterogeneous graph neural network (GNN) and combine graph and process representations in a decoder-only Transformer | Predict functionality, operating points, and performance jointly. Measure the contribution of each component. |
 | 4. Few-shot transfer | Compare in-context learning (ICL), parameter-efficient fine-tuning, and training from scratch | Plot accuracy against cost across topologies, processes, and PVT conditions. |
@@ -59,7 +59,7 @@ To assess cross-node transfer, train once on the core pool alone and once with t
 1. Pin the source, version, and model file checksums. Record the license, redistribution terms, device mappings, pin order, geometry units, rated voltages, temperature range, available corners, and simulator version.
 2. Sweep NMOS and PMOS current–voltage curves. Test resistors, capacitors, and any required bipolar devices. Then simulate a common differential pair or five-transistor operational transconductance amplifier (OTA). Check current magnitude and polarity, transconductance, gain, and temperature trends against reference simulations or device curves from the source. Save device sweeps for later LUTs, including gm/Id.
 3. Validate the testbench and sweep consistency for each of the four circuit classes. Record status, supported conditions, and blockers for every PDK × topology × analysis combination. If a PDK lacks a required BJT, skip the bandgap circuits that depend on it and retain validated MOS circuits.
-4. Use HSPICE for the main dataset. Document any model syntax changes and repeat the reference checks. Keep combinations that run only in ngspice or Xyce in a separate reference dataset. Apply the same acceptance criteria to each new process.
+4. Keep HSPICE as the reference for the main benchmark. Qualify FineSim separately for each PDK revision, device set, topology, testbench, analysis and supported PVT range using Section 1.4. Document model syntax changes and repeat the device checks. Where HSPICE is unavailable, start with independent FineSim SPICE runs and publish coverage separately pending comparison. Keep ngspice-only and Xyce-only combinations in separate reference datasets.
 
 ### 1.2 Curate topologies and balance the dataset
 
@@ -88,28 +88,54 @@ Start with a small global sample across the legal range. Refine bounds using ope
 
 Start with Sobol sampling and full-range exploration while feedback is unavailable. Use the results to select subsequent batches. Snap sampled values to legal increments, recompute derived parameters, recheck constraints, and remove duplicates. Save each batch's random seed, sampling method, and bounds version. Freeze an independent test candidate pool before adaptive sampling and exclude it from tuning.
 
-### 1.4 Batch design parameter sweeps in HSPICE
+### 1.4 Accelerate simulation without changing the benchmark
+
+Optimize **validated design–PVT records per wall-clock hour**. Count a pair once when its required tests are complete and functionality is known, including confirmed failures. Report the unknown rate and valid coverage of each requested metric alongside throughput. Compare the same candidates and measurement requirements. Report savings from requesting fewer optional measurements separately.
+
+#### 1.4.1 Choose a simulator for each workload
+
+FineSim is installed on the server. First record the installed builds, available modes, license costs per job and thread count, CPU and memory allocation, and local scratch space. Verify model support, sweep syntax, measurement output and initialization on that installation. The [simulator references](simulation-sources.md) describe available techniques. They do not establish which features are licensed or how fast Anakim will run.
+
+| Workload | First experiment | Use of results |
+|---|---|---|
+| Small OTA and op-amp DC/AC sweeps | Start with independent single-threaded batches. Compare HSPICE and FineSim **full SPICE** on identical rows. | Choose a qualified configuration per analysis for training. Keep a fixed HSPICE reference evaluation set. |
+| Bandgap and LDO startup, settling and load steps | Compare full SPICE engines with identical ramps, initial states, loads and observation windows. Test more threads if solving dominates. | Require agreement on startup, stability and threshold crossings. Retain independent cold starts where the preceding row affects the outcome. |
+| Optional screening | If available, compare FineSim **FastSPICE** and a native [ngspice control loop](https://ngspice.sourceforge.io/ngspice-control-language-tutorial.html) on compatible models. Check loop results against fresh processes. | Rank training proposals or debug testbenches. Keep screening values separate. Confirm selected designs with the qualified full SPICE flow. |
+| Large extracted or hierarchical circuits in Phase 5 | If licenses and hardware permit, benchmark [PrimeSim SPICE GPU acceleration](https://www.synopsys.com/content/dam/synopsys/implementation%26signoff/datasheets/primesim-spice-ds.pdf) on a representative large netlist. | Treat this as a separate experiment. The FineSim installation alone establishes no GPU capability. |
+
+#### 1.4.2 Batch compatible rows and verify their identity
 
 **Run multiple parameter sets with one netlist.** Within each batch, keep the topology, model version, process corner, VDD, temperature, load, stimulus, and analysis settings fixed. Define defaults and derived relationships with `.PARAM`. Each row of the `.DATA … .ENDDATA` block supplies one complete candidate to the analysis command. This preserves the intended combinations and avoids a Cartesian product of the columns.
 
-Run independent batches in parallel as CPU capacity and license availability permit. Batching can reduce repeated simulator startup, netlist loading, and file I/O. Measure the speedup during the pilot.
-
-Use the [PDK-independent RC netlist](../circuits/smoke/rc_sweep.sp) to verify parameter substitution, row ID reporting, and measurement parsing. For syntax, see the [Synopsys HSPICE Quick Reference](https://www.synopsys.com/content/dam/synopsys/verification/hspice-quickrefcard-M-2017-03.pdf) and the [.DATA examples in the HSPICE command reference](https://cseweb.ucsd.edu/classes/wi10/cse241a/assign/hspice_cmdref.pdf#page=82).
+Use the [PDK-independent RC netlist](../circuits/smoke/rc_sweep.sp) to verify parameter substitution, row ID reporting, and measurement parsing. For HSPICE syntax, see the [Synopsys quick reference](https://www.synopsys.com/content/dam/synopsys/verification/hspice-quickrefcard-M-2017-03.pdf) and the [.DATA examples in the command reference](https://cseweb.ucsd.edu/classes/wi10/cse241a/assign/hspice_cmdref.pdf#page=82).
 
 At 100 MHz, `|H| = 1 / sqrt(1 + (2πfRC)²)` gives theoretical magnitudes of **0.846733, 0.622677, and 0.369698** in row order. Compare the sweep results with these values and with three independent single-point netlists.
 
-In circuit netlists, replace the example parameter columns with independent design variables such as `W/L`, finger width and count, device multiplicity, bias current, resistance, and capacitance. Share variables within matched groups. Use `.DC DATA=candidates`, `.AC … SWEEP DATA=candidates`, or `.TRAN … SWEEP DATA=candidates` as appropriate. Specify a separate sweep variable for an inner input sweep. Validate noise and other analyses separately.
+In HSPICE, replace the example parameter columns with independent variables such as width, length, finger count, multiplicity, bias current, resistance and capacitance. Share variables within matched groups. Use `.DC DATA=candidates`, `.AC … SWEEP DATA=candidates`, or `.TRAN … SWEEP DATA=candidates` as appropriate. Specify a separate sweep variable for an inner input sweep. Validate noise separately. Render the same manifest using each engine's verified syntax. Fall back to independent decks when a sweep cannot reliably echo row IDs.
 
-#### Verify sweeps and recover failed runs
+Match `run_id + batch_id + row_id` to `design_id + condition_id + analysis_id` through the manifest. Check row counts, uniqueness, echoed parameters and measurement status. Never infer identity from output order. Preserve partial results and logs. Split batches with unresolved rows, retry only those rows, then isolate persistent failures in single runs with a bounded retry count. Record queue and license failures separately from numerical failures.
 
-1. **Benchmark batch sizes.** Compare independent runs with batches of 16, 64, and 256 rows on the same candidates. Hold the total design count, numerical accuracy, parallel resources, and analysis settings fixed. Measure wall time, designs with a determinate functional outcome per hour, memory use, license usage, and retry cost. Select batch sizes separately for DC, AC, and transient analyses.
-2. **Match results to designs.** Within a run, look up `batch_id + row_id` in the candidate manifest to recover `design_id + condition_id + analysis_id`. Check row counts, uniqueness, echoed parameters, and measurement status. Isolate missing or misaligned results. Never infer identity from output order.
-3. **Check for order dependence.** For each template, select functional, nonfunctional, and boundary cases. Compare independent runs, batched results, and sweeps with shuffled rows. Require identical functional labels and apply predefined absolute and relative tolerances to each metric. If startup, hysteresis, or multiple stable states create dependence on the preceding row, initialize each run independently or use single-point runs.
-4. **Recover incomplete results.** Preserve logs after timeouts, interruptions, and convergence failures. Retry only unresolved rows in smaller batches, falling back to single runs if needed. Mark failures per measurement and retain other reliable results for that design. Store scalars and operating points by default. Save waveforms separately for representative designs, boundary cases, and anomalies.
+#### 1.4.3 Benchmark the server before scaling
+
+1. **Freeze the workload.** Start with one validated OTA and then one startup-sensitive circuit, each with 256 fixed calibration designs. Include working, failing and boundary cases. Use nominal and two supported stress conditions. Keep calibration outside evaluation. Charge these runs to the validation budget and reuse exact matches in training only where the split permits.
+2. **Isolate batching.** On one worker and one thread per engine, compare single runs with 16, 64 and 256 rows per deck. Keep numerical settings fixed within each engine. Repeat with shuffled row order and check against independent runs. Disable result reuse during timing.
+3. **Test concurrency.** For the best two passing batch sizes, increase concurrent workers from 1 to 2, 4 and 8 while resources permit. One circuit at three PVT points offers only three jobs per analysis at 256 rows per deck, versus twelve at 64. Queue enough independent groups to compare 8 workers × 1 thread, 4 × 2 and 2 × 4 under equal CPU and license limits. Count native simulator threads and processes against the same allocation.
+4. **Measure end to end.** Repeat finalists three times in alternating order. Measure elapsed time from submission through verified storage. Track queue and license waits, startup and model load, solve, extraction, bytes written, peak memory, CPU-hours, license-hours by feature, retries and p95 batch duration. Report median throughput and range. Also test a mixed queue of qualified HSPICE and FineSim jobs if both can run concurrently.
+5. **Choose by evidence.** Keep the fastest passing configuration for each workload at the available resource budget. Divide the desired number of validated records by the measured aggregate rate for the same workload mix, including audit and retry time. Report distinct designs completed across all requested PVT points separately.
+
+**Acceptance.** Compare singles, ordered sweeps and shuffled sweeps within each engine first, then compare matched full SPICE results against HSPICE. Require unambiguous rows, matching measurement validity and identical functional and specification decisions on the qualification set. Investigate every unknown transition. Apply `|value − reference| ≤ atol + rtol × |reference|` to valid values using tolerances fixed per metric before timing. Use absolute differences for dB and wrapped phase differences for angles. Compare startup crossings and waveform shape on selected traces. Reject configurations that lose coverage or depend on row order.
+
+**Production audit.** Pin one engine and mode per qualified workload. For a proposed 5% random sample of accelerated training rows, stratified by class, PDK and outcome, replay in HSPICE. Also replay threshold-adjacent cases and anomalies. On discrepancies, quarantine the affected group, diagnose the cause and repeat qualification or revert to HSPICE. Track paired residuals by process to detect simulator bias. Requalify after changes to the simulator, numerical options, model files, deck or extraction code.
+
+#### 1.4.4 Keep workers busy and avoid repeated work
+
+- Dispatch short DC/AC and long transient jobs to separate queues. Start with a bounded local process pool. On a Slurm cluster, use [throttled job arrays](https://slurm.schedmd.com/job_array.html) and [scheduler-managed licenses](https://slurm.schedmd.com/licenses.html) where configured. Bound each pool by available cores divided by threads per job, memory divided by measured peak usage with headroom, and available licenses. Account for shared limits across pools.
+- Use a private scratch directory per batch. Save scalar measurements and requested operating points by default, plus waveforms for a fixed audit sample, boundaries and anomalies. Parse locally, validate, then publish checksummed files and a completion manifest atomically. Keep logs and row maps. Resume from verified completions after interruption.
+- Deduplicate exact inputs after legal rounding. Key reusable results by resolved circuit and parameter values, all model and include checksums, testbench, PVT, stimuli, analysis, initialization, random seed, simulator build, mode and settings. Reuse only complete, qualified results. Re-extract from sufficient raw evidence when a metric definition changes. Retain the source attempt and charge no new solve for a cache hit.
 
 ### 1.5 Determine functionality and collect metrics
 
-Before sampling, fix the stimuli, loads, observation windows, functional thresholds, and specification version for each circuit class. Validate the criteria using known working designs and controlled failures. Run the essential functional tests on every candidate. Allocate noise, high-resolution transient, and mismatch analyses according to cost. Include nonfunctional and boundary cases in the expensive analyses.
+Before sampling, fix the stimuli, loads, observation windows, functional thresholds, required metrics and specification version for each circuit class. Validate them using known working designs and controlled failures.
 
 | Circuit class | Example functional criterion | Priority metrics |
 |---|---|---|
@@ -119,6 +145,13 @@ Before sampling, fix the stimuli, loads, observation windows, functional thresho
 | LDO | The regulator starts and reaches regulation at the specified input voltage and load. | Dropout voltage, quiescent current, line and load regulation, overshoot, undershoot, recovery time, stability |
 
 Collect node voltages, branch currents, power consumption, device operating regions, Id, gm, gds, Vth, and Vdsat across classes. Link aggregate metrics such as temperature drift, regulation, and worst-corner performance to the full sweep. Retain the raw points and calculation method.
+
+#### Spend simulation time where it adds measurements
+
+1. **Before dispatch**, reject illegal geometries and exact duplicates. Use device LUTs, previous training results or a cheap surrogate to prioritize new proposals. Preserve full-range exploration and check a random sample of low-ranked proposals with full SPICE. Count missed working designs and rare failures. Compare total cost at equivalent coverage. If every proposal still needs a full solve, skip a separate screening simulation unless it saves time elsewhere.
+2. **For every selected design and PVT point**, collect bias and power plus the functional tests above. Check OTA response and closed-loop op-amp tracking under the specified drive. Run the full power-up window for bandgaps and LDOs even when DC looks unpromising. A failed screen alone cannot establish a negative label.
+3. **Reuse compatible measurements.** For example, extract gain and bandwidth from one AC response. Measure unity-gain frequency and phase margin together on a valid loop-gain bench. Keep incompatible stimuli or feedback configurations separate. Compare any coarser frequency grid or larger transient time step against a fine reference, including crossings and narrow peaks.
+4. **Sample optional tests.** For each costly optional analysis such as integrated noise, detailed load transients or mismatch, first try a seeded 25% sample of eligible training designs stratified by class, PDK and nominal outcome, including unknowns. Add boundary and rare cases explicitly. Run all conditions needed for each selected aggregate. Record selection rule, probability, seed and realized coverage. Mark omissions `not_run` and mask them. Freeze the evaluation measurement schedule independently and run every required evaluation metric.
 
 #### Keep three labels independent
 
@@ -135,11 +168,11 @@ Store each domain as versioned Parquet tables in its own directory. Preserve sou
 | Domain | Record identity and content | Independent verification |
 |---|---|---|
 | Circuit topology — `topology/` | `topology_id` identifies a versioned template. Within it, `instance_id` and `net_id` identify device and net nodes. Store circuit class, cluster, hierarchy, abstract device requirements, terminal-to-net edges, external port roles, matching groups, and source netlist. | Compare the graph with the source circuit after removing the testbench. Verify device counts, pin roles, connectivity, group membership, and isomorphism under renaming. |
-| Design parameters — `design/` | `design_id` identifies one concrete implementation of a `topology_id` on a `pdk_rev`. Bind each instance to a `model_id` and pin map. Store parameter rows keyed by design, owner kind, owner ID, and parameter ID. Owners may be instances, matched groups, or the whole circuit. Keep sampled values, derivations, expanded device values, bounds version, and seed. | Resolve every owner. Recompute derived values, enforce units and discrete steps, expand groups, and compare with the instantiated HSPICE netlist and sweep row. |
+| Design parameters — `design/` | `design_id` identifies one concrete implementation of a `topology_id` on a `pdk_rev`. Bind each instance to a `model_id` and pin map. Store parameter rows keyed by design, owner kind, owner ID, and parameter ID. Owners may be instances, matched groups, or the whole circuit. Keep sampled values, derivations, expanded device values, bounds version, and seed. | Resolve every owner. Recompute derived values, enforce units and discrete steps, expand groups, and compare with each simulator's instantiated netlist and sweep row. |
 | PDK characteristics — `pdk/` | `(pdk_rev, model_id)` identifies a model in a pinned PDK release. Store process family, real or predictive origin, device class, variant, terminals, parameter schema, legal ranges, and supported corners. Index device characterization by model, geometry, bias, corner, temperature, and characterization recipe. | Check model checksums, units, legal domains, and LUT coverage. Reproduce selected device curves independently of any target circuit. |
 | Circuit performance — `performance/` | `(design_id, condition_id)` identifies a condition record. Store PVT, testbench revision, stimulus, and load in the condition catalog. Keep analysis attempts, the three labels from Section 1.5, failure reasons, and measured values with metric ID, scope, unit, status, extraction version, and raw artifact references. | Re-extract selected measurements from raw evidence. Check units, labels, and measurement windows. For aggregate metrics, replay the full referenced sweep group. |
 
-A design may have many condition records. Keep all retries under distinct `attempt_id` values. For each design, condition, and analysis, select at most one accepted attempt per dataset release. Retain unresolved failures with their status. A retry, another analysis, or a derived metric never creates another design. Use a versioned metric dictionary to define each metric, its applicable circuits, scope, unit, measurement method, and transformation.
+A design may have many condition records. Keep retries, screening runs and paired solver checks under distinct `attempt_id` values. Record purpose, simulator, build, solver mode, options, seed, manifest checksum, timing and artifact path per attempt. For each design, condition and analysis, select at most one accepted attempt per release. Preserve unresolved failures and valid measurements from partial runs. A retry, another analysis, or a derived metric never creates another design. Define scope, units, measurement method, transformation and comparison tolerances in the metric dictionary.
 
 The proposed joins use scoped keys. A local name such as `M1` can recur across designs.
 
@@ -153,7 +186,7 @@ performance.attempt (design_id, condition_id, analysis_id, attempt_id)
 
 Resolve `topology_id` and `pdk_rev` from the design header. Get the member instances of a matched group from the topology. Resolve PVT, stimulus, load, and testbench revision from `condition_id` in the performance catalog.
 
-**Trace a suspect result.** Start from the metric and its scope (circuit, node, or instance). Locate the accepted analysis attempt, then follow its `run_id` and `batch_id` to `runs/hspice/<run_id>/<batch_id>/`. Look up `row_id` in `rows.csv` to identify the candidate in the generated deck, log, and raw measurement. Use `design_id` to recover the parameter values and join the topology and PDK through the instance bindings. Reproduce the row as a single run at the recorded condition. Compare the deck, raw output, and extracted value in that order to isolate rendering, simulation, and extraction errors.
+**Trace a suspect result.** Start from the metric and its scope (circuit, node, or instance). Follow the accepted attempt to `runs/<simulator>/<run_id>/<batch_id>/`, for example under `runs/hspice/` or `runs/finesim/`. Look up `row_id` in `rows.csv` to identify the candidate in the generated deck, log, and raw measurement. Use `design_id` to recover the parameter values and join the topology and PDK through the instance bindings. Reproduce the row as a single run at the recorded condition. Compare the deck, raw output, and extracted value in that order to isolate rendering, simulation, and extraction errors.
 
 **Integrity checks.** Pin table versions, checksums, and split assignments in a release manifest. Require unique keys, zero dangling references, and exactly one valid model binding per required instance in each supported design. Joining a multi-point LUT or expanding a matching group must preserve the number of distinct design–condition pairs. Keep missing or ambiguous bindings in the compatibility report until resolved.
 
@@ -207,7 +240,7 @@ With separate dense streams and embedding width `d`, this batch uses `[2, 4, d]`
 
 | Step | Design budget | Deliverables |
 |---|---|---|
-| A. PDK validation | Check devices and common circuits for every candidate process. Run a few independent and batched simulations for each supported combination. | Compatibility matrix, single-run comparisons, failure causes, and recommended batch sizes |
+| A. PDK and simulator validation | Check devices and common circuits for every candidate process. Run the throughput experiment in Section 1.4.3 on the first qualified circuits, then verify the chosen settings on each supported workload. | Compatibility matrix, paired errors, failure causes, throughput, and recommended engine, batch size and worker allocation |
 | B. Four-class pilot | Select one representative topology per class and sample 256 designs per supported topology × PDK pair. Prioritize nominal conditions and two additional PVT points. | Coverage and balance report, metric dictionary, and a small reproducible dataset |
 | C. Dataset expansion | Start with about 20 distinct topologies and budget 2,500 designs per supported pair. Adjust for measured cost and additional coverage. | Frozen dataset, generation configurations, split manifests, and quality report |
 
@@ -222,6 +255,19 @@ The estimates assume that every PDK supports all four pilot topologies and all 2
 | **Total** | **6,144** | **18,432** | **300,000** | **900,000** |
 
 When only the typical process corner is available, vary voltage and temperature within their allowed ranges and record the actual conditions. Derived metrics, retries, and repeated analyses leave the distinct design count unchanged.
+
+#### Estimate job count before estimating runtime
+
+For one analysis and one bench per topology, sum `ceil(rows in group / batch size)` across compatible groups. Step B has at most 4 × 6 × 3 = 72 groups of 256 rows under the assumptions above. Step C has 20 × 6 × 3 = 360 groups of 2,500 rows. These estimates assume one simulator invocation per deck, full eligibility and no audits or retries.
+
+| Rows per deck | B. Simulator invocations | C. Simulator invocations |
+|---:|---:|---:|
+| 1 | 18,432 | 900,000 |
+| 16 | 1,152 | 56,520 |
+| 64 | 288 | 14,400 |
+| 256 | 72 | 3,600 |
+
+At 64 rows per deck, Step B still solves 18,432 cases. The savings come from fewer launches and repeated setup operations. Estimate each additional bench from its own eligible groups. Budget device characterization, calibration, paired audits and recovery separately.
 
 #### Checks before scaling up
 
@@ -276,6 +322,6 @@ Verify model-selected candidates in HSPICE and compare specification pass rates 
 ## Part IV. Immediate priorities
 
 1. Finalize representative netlists for the four circuit classes, functional criteria, and the metric dictionary. Define the keys, units, and checks for the four datasets in Section 1.6. Prepare a checklist covering all six PDKs in the core and expansion pools.
-2. Compare the RC sweep against independent runs. Start with SKY130 to reproduce a reference circuit in the core pool and FreePDK45 to validate HSPICE sweeps in the expansion pool. In parallel, check the model entry points and common OTA for the other four PDKs.
-3. Freeze the independent test candidate pool. Complete the first round of agent-assisted pruning and sampling, then run the four-class pilot on validated combinations.
-4. Trace one measured metric back to its HSPICE input and replay it. Test the variable-length batch example and its masks. Review sample distributions, measurement validity, sweep speedup, and data leakage checks. Use the results to set the first dataset size and model training budget.
+2. Inventory server resources and run the RC check in each available engine. Start with a SKY130 OTA and a bandgap or LDO startup bench. Check FreePDK45 sweeps and the other four PDKs in parallel.
+3. Freeze evaluation candidates and measurement schedules before tuning. Use separate calibration designs to benchmark batches, workers and threads. Record a qualified simulator configuration and fallback for each workload. Complete the first round of agent-assisted pruning and sampling, then run the four-class pilot.
+4. Trace an accepted metric and its paired audit back to their decks and replay them. Test the variable-length example and its masks. Review coverage, solver agreement, throughput, license cost and split leakage. Use measured rates to budget expansion and model training.

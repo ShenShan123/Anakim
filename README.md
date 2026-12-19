@@ -19,6 +19,7 @@ Anakim/
 ├── docs/
 │   ├── assets/               README cover and Anakim logo
 │   ├── plan.md               Current research plan
+│   ├── simulation-sources.md Simulator capabilities and sources for the pilot
 │   └── original_plan.md      Archived discussion in Chinese
 ├── configs/
 │   ├── pilot.json            Circuit classes, PDK pools, PVT grid, sampling budgets
@@ -59,7 +60,7 @@ Save local process files under [pdks/](pdks/README.md). Git tracks the directory
 | `topology/` | Parse netlists, identify duplicates, and produce canonical graphs. |
 | `pdk/` | Resolve device and corner mappings and build characterization tables. |
 | `design/` | Validate sizing constraints, bind instances, prune ranges, and sample designs. |
-| `simulation/` | Generate HSPICE batches, run them, and reconcile rows and retries. |
+| `simulation/` | Render batches for qualified simulators, run them, and reconcile rows and retries. |
 | `performance/` | Extract metrics and distinguish simulation status, basic function, and specification compliance. |
 | `dataset/` | Validate joins, freeze splits, assemble releases, and batch variable-length inputs. |
 | `models/`, `training/`, `evaluation/` | Define predictors, fit or adapt them, and measure transfer accuracy and cost. |
@@ -96,10 +97,12 @@ This selects a separate storage location. Existing files stay where they are. Gi
     └── experiments/          Config snapshots, checkpoints, predictions, and scores
 ```
 
+The [simulation plan](docs/plan.md#14-accelerate-simulation-without-changing-the-benchmark) uses HSPICE as the reference and proposes testing FineSim on the same candidates. The initializer creates `runs/hspice/`. Future runners will create sibling directories such as `runs/finesim/` on demand.
+
 ### Trace a result
 
 The [data model](docs/plan.md#161-keep-four-independently-verifiable-datasets) defines the keys. Use these paths as the pipeline is implemented.
 
 1. Open `data/releases/<release_id>/manifest.json` to identify the four domain versions, their checksums, and the split assignments. Each version lives under `data/<domain>/<version>/`.
-2. Find the metric's accepted attempt in `performance/` by design, condition, and analysis. Follow `run_id` and `batch_id` to `runs/hspice/<run_id>/<batch_id>/`. Match `row_id` in `rows.csv` to the deck and raw output.
+2. Find the metric's accepted attempt in `performance/` by design, condition, and analysis. Follow its artifact path to `runs/<simulator>/<run_id>/<batch_id>/`. Match `row_id` in `rows.csv` to the deck and raw output.
 3. Use the design's instance bindings to check its topology and PDK model. Keep the release ID and split ID with each training or evaluation run under `runs/experiments/<experiment_id>/`.

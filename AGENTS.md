@@ -10,7 +10,7 @@ Maintain the [project plan](docs/plan.md) as the record of current research deci
 | -------------------------------------------------------------------- | ----------------------------------------------- |
 | Choose a milestone or update the roadmap                             | Parts I and IV                                  |
 | Add a process, circuit, or parameter range                           | Sections 1.1–1.3 under Phase 1                 |
-| Generate HSPICE sweeps, recover failed runs, or extract measurements | Sections 1.4–1.5                               |
+| Qualify simulators, benchmark sweeps, recover rows, or extract metrics | Sections 1.4–1.5                              |
 | Change the data schema, sampling budget, or evaluation splits        | Sections 1.6–1.7 and the sampling rules in 1.3 |
 | Trace a measurement or audit a device binding                        | Section 1.6.1                                  |
 | Align device models, batch graphs, or mask variable-length sequences | Sections 1.6.2–1.6.3                           |
@@ -36,7 +36,7 @@ Use the [repository layout](README.md#repository-layout) for path conventions an
 
 ## Verify the work
 
-- **Simulation changes.** Check the RC example, then compare representative single runs with batched and reordered sweeps. Match every result by batch and row ID. Investigate missing rows, changed labels, and values outside the agreed metric tolerances before scaling up.
+- **Simulation changes.** Check the RC example, then compare representative single runs with batched and reordered sweeps for each engine. Match every result by run, batch and row ID. Compare FineSim SPICE against HSPICE before accepting accelerated labels in the main dataset. Keep screening results separate. Investigate missing rows, changed labels, and values outside the agreed metric tolerances before scaling up.
 - **Dataset changes.** Check units, graph-to-parameter mappings, missing-value masks, duplicate groups, and split overlap. Report coverage and failure counts by circuit class and process. Keep the fixed test distribution intact when balancing training data.
 - **Model changes.** Compare against a baseline using the same splits, query designs, and target simulation budget. Account separately for device characterization, pilot runs, and adaptation.
 - **Documentation changes.** Keep project guidance and the English plan consistent. Recalculate affected sample counts and check links, examples, and section references.
