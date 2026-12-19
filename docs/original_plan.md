@@ -59,7 +59,7 @@ P(\mathbf{y}\mid\mathbf{x})
 | 遮蔽器件类型 | 极低 | 器件与连接关系 |
 | 直流工作点 | 低 | 节点电压、支路电流 |
 | MOS 工作区 | 低 | 截止区、线性区、饱和区 |
-| 小信号参数 | 低 | $g_m$、$g_{ds}$、$g_{mb}$ |
+| 小信号参数 | 低 | $g_m,\,g_{ds},\,g_{mb}$ |
 | 交流分析 | 中 | 增益、带宽、相位 |
 | 瞬态分析 | 高 | 压摆率、建立时间 |
 | 噪声分析 | 中高 | 输入参考噪声 |
@@ -303,7 +303,7 @@ z_{\mathrm{PDK}} = E_{\mathrm{process}}\!\left(
 
 新工艺完成一次单器件表征后，多个电路可以共用这些特性。实验要检验这种表示能否支持零样本或少样本迁移，并单独核算器件扫描成本。
 
-> **防止信息泄漏**　直接预测时，输入可以包含独立器件 LUT 或模型预测的工作点。目标电路实测的 $g_m$、$g_{ds}$ 和节点电压只能用于明确允许低成本 DC 仿真的辅助实验，并计入仿真预算。
+> **防止信息泄漏**　直接预测时，输入可以包含独立器件 LUT 或模型预测的工作点。目标电路实测的跨导 $g_m$、输出电导 $g_{ds}$ 和节点电压只能用于明确允许低成本 DC 仿真的辅助实验，并计入仿真预算。
 
 ### 4.4 连续数值与指标解码
 
@@ -361,7 +361,7 @@ e_i=E_{\mathrm{type}}(i)+\mathrm{MLP}(\mathrm{Normalize}(x_i))
 | Bandgap | Vref、TC、Line Sensitivity、PSRR、Startup Time、Power |
 | LDO | Vout、Dropout、Load Regulation、Line Regulation、PSRR、PM、IQ、Transient |
 | Comparator | Delay、Offset、Power、Kickback Noise |
-| VCO | Frequency、Tuning Range、$K_{VCO}$、Phase Noise、Power |
+| VCO | 振荡频率、调谐范围、调谐增益 $K_{VCO}$、相位噪声、功耗 |
 | PLL | Lock Time、Loop BW、Jitter、Phase Noise、Power |
 | ADC | ENOB、SNDR、SFDR、DNL、INL、Power |
 | LNA | Gain、NF、S11、IIP3、Power |
@@ -445,7 +445,7 @@ e_i=E_{\mathrm{type}}(i)+\mathrm{MLP}(\mathrm{Normalize}(x_i))
 V_{\mathrm{node}},\ I_D,\ g_m,\ g_{ds},\ V_{th},\ V_{DSAT}
 ```
 
-若模型同时预测支路电流，可加入基尔霍夫电流定律（KCL）约束。设 $N$ 为参与约束的节点数，$\mathcal{E}(n)$ 为连接节点 $n$ 的支路集合，$s_{ne}$ 按统一的电流参考方向取正负号。
+若模型同时预测支路电流，可加入基尔霍夫电流定律（KCL）约束。设 $N$ 为参与约束的节点数，用 $\mathcal{E}(n)$ 表示连接节点 $n$ 的支路集合。方向系数 $s_{ne}$ 按统一的电流参考方向取正负号。
 
 ```math
 \mathcal{L}_{\mathrm{KCL}} =
