@@ -1,7 +1,10 @@
 <p align="center">
-  <img src="docs/assets/anakim.svg" alt="Anakim logo" width="144" height="144">
+  <img src="docs/assets/anakim-cover.jpg" width="100%" alt="An Anakim giant touches a golden contact on a vast circuit, sending a turquoise sine wave across the valley.">
 </p>
-<h1 align="center">Anakim</h1>
+<h1 align="center">
+  <img src="docs/assets/anakim.svg" alt="" width="42" height="42" align="middle">
+  Anakim
+</h1>
 
 Anakim studies how well an analog circuit performance model can transfer to a new topology and a new fabrication process with a small simulation budget.
 
@@ -17,7 +20,7 @@ Anakim/
 ├── AGENTS.md                 Instructions for contributors using agents
 ├── pyproject.toml            Python package metadata
 ├── docs/
-│   ├── assets/               Anakim logo in SVG and transparent PNG
+│   ├── assets/               README cover and Anakim logo
 │   ├── plan.md               Current research plan
 │   └── original_plan.md      Archived discussion in Chinese
 ├── configs/
