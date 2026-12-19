@@ -6,15 +6,15 @@ Anakim is a foundation model for predicting analog circuit performance from a to
 
 Maintain the [project plan](docs/plan.md) as the record of current research decisions. The first milestone is a reproducible multi-process dataset. Consult the [original discussion](docs/original_plan.md) for historical context when tracing a research choice. It contains earlier proposals that the plan has since revised.
 
-| Task                                                                 | Read in the plan                                |
-| -------------------------------------------------------------------- | ----------------------------------------------- |
-| Choose a milestone or update the roadmap                             | Parts I and IV                                  |
-| Add a process, circuit, or parameter range                           | Sections 1.1–1.3 under Phase 1                 |
-| Qualify simulators, benchmark sweeps, recover rows, or extract metrics | Sections 1.4–1.5                              |
-| Change the data schema, sampling budget, or evaluation splits        | Sections 1.6–1.7 and the sampling rules in 1.3 |
-| Trace a measurement or audit a device binding                        | Section 1.6.1                                  |
-| Align device models, batch graphs, or mask variable-length sequences | Sections 1.6.2–1.6.3                           |
-| Train models, compare transfer methods, or extend the benchmark      | Part III                                        |
+| Task                                                                   | Read in the plan                                |
+| ---------------------------------------------------------------------- | ----------------------------------------------- |
+| Choose a milestone or update the roadmap                               | Parts I and IV                                  |
+| Add a process, circuit, or parameter range                             | Sections 1.1–1.3 under Phase 1                 |
+| Qualify simulators, benchmark sweeps, recover rows, or extract metrics | Sections 1.4–1.5                               |
+| Change the data schema, sampling budget, or evaluation splits          | Sections 1.6–1.7 and the sampling rules in 1.3 |
+| Trace a measurement or audit a device binding                          | Section 1.6.1                                   |
+| Align device models, batch graphs, or mask variable-length sequences   | Sections 1.6.2–1.6.3                           |
+| Train models, compare transfer methods, or extend the benchmark        | Part III                                        |
 
 ## Repo Structure
 
@@ -33,6 +33,12 @@ Use the [repository layout](README.md#repository-layout) for path conventions an
 - Count distinct designs separately from PVT observations. Keep a design, its near duplicates, and all their PVT observations in one split. Freeze evaluation candidates before adaptive sampling and fit preprocessing on training data only.
 - For joint transfer, exclude the target topology cluster and the target process family independently from pretraining. Evaluate on their intersection. Keep support and query designs disjoint. Report results for real and predictive PDKs separately.
 - The PVT grid includes SS, FF, TT, SF, and FS, 90%, 100%, and 110% of nominal VDD, and −40, 0, 25, 75, and 125 °C. Record the supported subset selected for each PDK.
+
+## Backbone Model Preference
+
+Three principle when designing architecture of the foundation model:
+
+- Simplicity first, then scaling-law, the last transferability.
 
 ## Verify the work
 
