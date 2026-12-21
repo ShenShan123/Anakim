@@ -1,4 +1,4 @@
-# Anakim project plan v0.18
+# Anakim project plan v0.19
 
 **A large pretrained foundation model for analog circuit performance regression**
 
@@ -207,6 +207,8 @@ Keep each design, its near duplicates and all their PVT observations in one spli
 
 **Current scope.** Keep all five classes in pretraining. Hold out a process, the ten schematics added after v2, or both independently. The [revised pretraining benchmark](pretraining.md) uses support-only normalization, task augmentation and supply-normalized regression. At ten examples on unseen processes, average current error fell from 14.46 to 6.71 µA on real PDKs and from 7.54 to 3.74 µA on predictive PDKs. With both schematic and process unseen, errors fell from 29.05 to 10.20 µA and 12.52 to 7.89 µA respectively. All-source interpolation and whole-class exclusions answer separate questions.
 
+**New output stages.** The [parallel-load comparison](shunt.md) averages two training seeds and three support draws. At ten examples with both schematic and process unseen, adding a synthetic shunt during op-amp pretraining reduced current MAE from 10.49 to 10.07 µA on real PDKs and from 6.53 to 4.95 µA on predictive PDKs. All six push-pull cells improved. Results on the other nine schematics were mixed. Keep this option separate from the previous recipe, especially for zero support or a familiar schematic.
+
 **First measured benchmark, 2026-12-21.** The [Phase 1 transfer report](transfer.md) covers all 59,760 frozen test designs. A 696,996-parameter GNN and Transformer used one training seed, three regression outputs and an auxiliary functionality prediction. Train separate models for each excluded class, process and class–process combination. Use the common supply current as the primary comparison across classes. Report bench-specific metrics separately, since holding out a class also holds out its testbench.
 
 At ten support designs, the new-process current MAE was 14.46 µA on real processes and 7.54 µA on predictive processes. TabPFN v2 scored 15.09 and 9.65 µA. Excluding both the class and process reduced the benefit of pretraining. Joint errors fell from 82.57 and 42.40 µA at zero support to 57.17 and 27.60 µA at ten designs, above the local baselines. Removing device curves helped at ten designs and hurt at zero. [New variants in familiar classes](phase1-transfer-variants.csv) transferred more accurately than entire classes on the same queries. Treat the results as provisional until repeated across seeds and support draws.
@@ -266,4 +268,4 @@ These schematic experiments test system collection and replay. Transfer performa
 
 1. Resolve timestep sensitivity in switching, regulation and settling measurements. Review model warnings and switching energy windows. Add independent supply and temperature variation and qualify AC and noise benches before drawing broader process conclusions.
 2. Improve coverage of bandgap failures and validate native bipolar devices where available. Keep the existing holdouts fixed. Check numerical sensitivity to startup, transient timestep and integration method.
-3. Expand schematic diversity within the five classes. Prioritize push-pull op-amps and switching measurements. Repeat the [scaling controls](scaling.md) across more compute budgets and independently collected schematics. Preserve independent schematic and process exclusions. Compare fine-tuning and target-only neural training separately.
+3. Test [parallel-load augmentation](shunt.md) on independently collected push-pull op-amps and check for regressions on other output stages. Expand switching measurements. Repeat the [scaling controls](scaling.md) across more compute budgets and independent schematics. Preserve independent schematic and process exclusions. Compare fine-tuning and target-only neural training separately.

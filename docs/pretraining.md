@@ -2,6 +2,8 @@
 
 On unseen technologies, **ten simulated designs cut the previous model's supply-current MAE by 54% on real PDKs and 50% on predictive PDKs**. Most of that gain was already present with the original width, depth and update count. More support now generally helps through 100 examples.
 
+The [parallel-load experiment](shunt.md) uses both large-model seeds below as controls and tests how well the model handles a new output stage.
+
 ## Matched results
 
 Each entry gives **real / predictive** current MAE in **µA**. Lower is better. Each topology–process cell contributes equally. The transfer rows use ten support designs (30 simulated observations per cell), all three operating points, frozen weights and identical test IDs across models. All five classes occur in every training fold.
