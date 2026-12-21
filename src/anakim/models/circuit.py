@@ -1,0 +1,97 @@
+"""Permutation-invariant graph encoding and a prefix-masked numerical decoder."""
+
+import torch
+from torch import Tensor, nn
+from torch.nn import functional as F
+
+from anakim.dataset.transfer import PARAMS, PINS, PORTS, SIZES, TYPES
+
+
+class CircuitEncoder(nn.Module):
+    """Pass device messages to nets and back through separate terminal roles."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.net = nn.Linear(len(PINS) * len(TYPES) + len(PORTS), 16)
+        self.device = nn.Linear(16 * len(PINS) + len(TYPES), 32)
+        self.binding = nn.Linear(8, 32)
+        self.pool = nn.Sequential(nn.SiLU(), nn.Linear(32, 32), nn.SiLU())
+
+    def forward(self, graph: tuple[Tensor, ...], devices: Tensor) -> Tensor:
+        # Static graph per task. Bind independent device features per design afterwards.
+        types, pins, ports = graph
+        b, d, r, n = pins.shape
+        messages = pins.transpose(1, 3).reshape(b, n * r, d) @ types
+        nets = F.silu(self.net(torch.cat((messages.reshape(b, n, -1), ports), -1)))
+        neighbors = (pins.reshape(b, d * r, n) @ nets).reshape(b, d, -1)
+        static = self.device(torch.cat((types, neighbors), -1))
+        tokens = self.pool(static[:, None] + self.binding(devices))
+        valid = types.sum(-1)[:, None, :, None]
+        return (tokens * valid).sum(2) / valid.sum(2).sqrt()
+
+
+class DecoderBlock(nn.Module):
+    def __init__(self, width: int) -> None:
+        super().__init__()
+        self.qkv = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, width * 3))
+        self.out = nn.Linear(width, width)
+        self.ff = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 3 * width),
+                                nn.GELU(), nn.Linear(3 * width, width))
+
+    def forward(self, x: Tensor, allowed: Tensor) -> Tensor:
+        b, n, w = x.shape
+        q, k, v = self.qkv(x).view(b, n, 3, 4, w // 4).permute(2, 0, 3, 1, 4)
+        update = F.scaled_dot_product_attention(q, k, v, attn_mask=allowed)
+        x = x + self.out(update.transpose(1, 2).reshape(b, n, w))
+        return x + self.ff(x)
+
+
+class CircuitRegressor(nn.Module):
+    """Each query attends to the measured prefix and itself. No query labels enter."""
+
+    def __init__(self, features: int, width: int = 128, layers: int = 4, relative: bool = False) -> None:
+        super().__init__()
+        self.relative = relative
+        self.graph = CircuitEncoder()
+        self.design = nn.Sequential(nn.Linear(features + 32, width), nn.SiLU(), nn.Linear(width, width))
+        self.example = nn.Linear(13 if relative else 9, width)
+        self.blocks = nn.ModuleList(DecoderBlock(width) for _ in range(layers))
+        self.readout = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 4))
+
+    def coordinates(self, inputs: Tensor, k: int) -> Tensor:
+        """Apply one coordinate change to the whole episode, including its queries."""
+        split = len(PARAMS) + len(SIZES)
+        a, context = inputs[..., :split], inputs[..., split:]
+        if self.training:
+            draw = torch.rand((len(a), 1, 1), device=a.device)
+            scale = 1 + torch.randn_like(a[:, :1]) * .2 * (draw < .75)
+            shift = torch.randn_like(a[:, :1]) * .35 * (draw < .8)
+            a = a * scale + shift
+            # Make support useful even when topology and device signatures identify a source task.
+            context = context * (draw > .65)
+        return torch.cat((a - .75 * a[:, :k].mean(1, keepdim=True), context), -1)
+
+    def forward(self, graph: tuple[Tensor, ...], x: Tensor, devices: Tensor, support: Tensor) -> Tensor:
+        # x and devices contain support followed by one or more independent queries.
+        b, n, _ = x.shape
+        k = support.size(1)
+        inputs = torch.cat((x, self.graph(graph, devices)), -1)
+        design = self.design(self.coordinates(inputs, k) if self.relative and k else inputs)
+        visible = torch.isfinite(support)
+        labels = torch.where(visible, support, 0.)
+        count = visible.sum(1, keepdim=True).clamp_min(1)
+        mean = labels.sum(1, keepdim=True) / count
+        scale = torch.ones_like(mean)
+        if self.relative and k:
+            centered = (labels - mean) * visible
+            scale = (centered.square().sum(1, keepdim=True) / count + .15**2).sqrt()
+        values = torch.cat((labels, (labels - mean) * visible / scale), -1) if self.relative else labels
+        context = torch.cat((values, visible.float(), x.new_ones(b, k, 1)), -1)
+        tokens = design + self.example(F.pad(context, (0, 0, 0, n - k)))
+        allowed = torch.eye(n, dtype=torch.bool, device=x.device)
+        allowed[:, :k] = True
+        for block in self.blocks:
+            tokens = block(tokens, allowed)
+        # Regress deviations from the measured support mean in transformed units.
+        z = self.readout(tokens[:, k:]).float()
+        return torch.cat((z[..., :3] * scale[..., :3] + mean[..., :3], z[..., 3:]), -1)

@@ -5,9 +5,11 @@
 
 Anakim aims to build a **large pretrained foundation model for analog circuit performance regression**. Given a circuit’s topology, design parameters, fabrication process and operating conditions, the model will predict quantities such as gain in dB, bandwidth in Hz and power in watts.
 
-Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim will use simulated designs as examples at prediction time. Our central experiment asks how far a few examples can take us when both the topology and the process are new. For instance, can ten simulated amplifier designs help predict the performance of an eleventh **without updating the model’s weights**?
+Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim uses simulated designs as examples at prediction time. Our central experiment asks how far a few examples can take us when both the topology and the process are new. For instance, can ten simulated amplifier designs help predict the performance of an eleventh **without updating the model’s weights**?
 
-The [proposed regressor](docs/plan.md#shared-predictor) uses a graph neural network (GNN) to encode circuit topology. A shared Transformer combines the graph features with numerical inputs and simulated examples. A linear layer predicts each metric directly, with no language modeling or text generation. Circuit functionality is an auxiliary classification task.
+The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) to encode circuit topology. A shared Transformer combines the graph features with numerical inputs and simulated examples. A linear layer predicts numerical outputs. Circuit functionality is an auxiliary classification task.
+
+**Transfer within familiar circuit classes.** With ten simulated designs on an unseen process, the [revised pretrained model](docs/pretraining.md) achieved supply-current MAE of 6.71 µA on real PDKs and 3.74 µA on predictive PDKs. When the schematic was also new, errors were 10.20 and 7.89 µA. See the [scaling study](docs/scaling.md) for the effects of data and model size and the [first benchmark](docs/transfer.md) for earlier results.
 
 **Phase 1.** The [completed candidate grid](docs/collections.md#phase-1-candidates) spans 30 topologies and six processes. Each topology has 4,096 designs per process. Use [phase1-v2](data/releases/phase1-v2/), [phase1-v3](data/releases/phase1-v3/) and [phase1-v4](data/releases/phase1-v4/) together for 737,280 distinct designs and 2,211,840 HSPICE observations. The pilot is already in v2.
 

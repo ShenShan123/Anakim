@@ -1,4 +1,4 @@
-# Anakim project plan v0.16
+# Anakim project plan v0.18
 
 **A large pretrained foundation model for analog circuit performance regression**
 
@@ -48,7 +48,7 @@ The [independent device check](../circuits/smoke/mos_dc.sp) samples drain curren
 
 ### 1.2 Curate topologies and balance the dataset
 
-The pilot has one original schematic per [circuit class](#15-determine-functionality-and-collect-metrics), with 20% of distinct designs per class. It tests breadth across processes. Within-class topology transfer remains unmeasured.
+The pilot has one original schematic per [circuit class](#15-determine-functionality-and-collect-metrics), with 20% of distinct designs per class. It tests breadth across processes. The complete grid also supports a [within-class topology diagnostic](transfer.md#results).
 
 Use [LOADBench](https://zenodo.org/records/21759759) and [AnalogGym](https://github.com/CODA-Team/AnalogGym) as sources of candidate netlists, constraints and testbenches. Keep each circuit [with its testbenches](../README.md#where-a-new-circuit-goes). Check provenance, reuse rights and measurement definitions.
 
@@ -205,6 +205,12 @@ Keep each design, its near duplicates and all their PVT observations in one spli
 
 ## Part III. Phases 2–5 — Modeling, transfer, and validation
 
+**Current scope.** Keep all five classes in pretraining. Hold out a process, the ten schematics added after v2, or both independently. The [revised pretraining benchmark](pretraining.md) uses support-only normalization, task augmentation and supply-normalized regression. At ten examples on unseen processes, average current error fell from 14.46 to 6.71 µA on real PDKs and from 7.54 to 3.74 µA on predictive PDKs. With both schematic and process unseen, errors fell from 29.05 to 10.20 µA and 12.52 to 7.89 µA respectively. All-source interpolation and whole-class exclusions answer separate questions.
+
+**First measured benchmark, 2026-12-21.** The [Phase 1 transfer report](transfer.md) covers all 59,760 frozen test designs. A 696,996-parameter GNN and Transformer used one training seed, three regression outputs and an auxiliary functionality prediction. Train separate models for each excluded class, process and class–process combination. Use the common supply current as the primary comparison across classes. Report bench-specific metrics separately, since holding out a class also holds out its testbench.
+
+At ten support designs, the new-process current MAE was 14.46 µA on real processes and 7.54 µA on predictive processes. TabPFN v2 scored 15.09 and 9.65 µA. Excluding both the class and process reduced the benefit of pretraining. Joint errors fell from 82.57 and 42.40 µA at zero support to 57.17 and 27.60 µA at ten designs, above the local baselines. Removing device curves helped at ten designs and hurt at zero. [New variants in familiar classes](phase1-transfer-variants.csv) transferred more accurately than entire classes on the same queries. Treat the results as provisional until repeated across seeds and support draws.
+
 ### Phase 2. Establish comparable baselines
 
 Compare [TabPFN](https://github.com/PriorLabs/TabPFN), Gaussian processes and tree models on fixed topologies. Use graph baselines across topologies. Match support designs, queries and simulation budgets. Test how much independent device characterization improves transfer.
@@ -238,6 +244,8 @@ Bind sizing and independent LUT features to each device after graph encoding. In
 
 Keep the GNN small while varying Transformer size and the number of distinct training designs. Compare validation error at matched compute and support budgets. Test whether a scaling law fits the measured curves before extrapolating. Let the results guide investment in additional simulations or model capacity.
 
+**Measured within-class study.** The [114 fits](scaling.md) varied training designs from 11,520 to 298,640, parameters from 184,996 to 4,250,276, and source coverage from five to 20 schematics. At ten examples, fixed-update current MAE on new processes followed local parameter exponents of 0.0467 on real and 0.0822 on predictive PDKs. The largest-scale forecast errors were 0.19% and 0.59%. With fixed estimated compute the exponents were negative. Sampling more schematics at the same design count helped new-schematic transfer more than increasing density on the existing set. Do not extrapolate these curves to larger models or new circuit families.
+
 ### Phase 4. Few-shot adaptation and evaluation
 
 Compare frozen-weight predictions at 0, 5, 10, 20, 50 and 100 support designs on fixed queries. Evaluate fine-tuning and training from scratch separately. Report per-metric errors, worst-corner error and auxiliary functionality F1. Account for device characterization, simulations, inference and adaptation when comparing cost at a target error.
@@ -258,4 +266,4 @@ These schematic experiments test system collection and replay. Transfer performa
 
 1. Resolve timestep sensitivity in switching, regulation and settling measurements. Review model warnings and switching energy windows. Add independent supply and temperature variation and qualify AC and noise benches before drawing broader process conclusions.
 2. Improve coverage of bandgap failures and validate native bipolar devices where available. Keep the existing holdouts fixed. Check numerical sensitivity to startup, transient timestep and integration method.
-3. Run matched Phase 2 baselines on the frozen splits. For joint transfer, regenerate task-specific partitions excluding the target topology cluster and process independently. Report the three real and three predictive processes separately.
+3. Expand schematic diversity within the five classes. Prioritize push-pull op-amps and switching measurements. Repeat the [scaling controls](scaling.md) across more compute budgets and independently collected schematics. Preserve independent schematic and process exclusions. Compare fine-tuning and target-only neural training separately.

@@ -1,0 +1,191 @@
+"""Fit independent source models and evaluate on disjoint held-out cells."""
+
+from dataclasses import dataclass
+import time
+
+import numpy as np
+import torch
+from torch import Tensor
+from torch.nn import functional as F
+
+from anakim.dataset.transfer import BUDGETS, Cell, METRIC, encode, relative_inputs
+from anakim.models.circuit import CircuitRegressor
+
+
+@dataclass(frozen=True)
+class Fold:
+    kind: str
+    pdk: str
+    variants: bool = False
+    paired_pdk: str = ""
+
+    @property
+    def regime(self) -> str:
+        if self.variants:
+            return "variants_technology" if self.pdk else "variants"
+        if not self.kind and not self.pdk:
+            return "all"
+        return "joint" if self.kind and self.pdk else "topology" if self.kind else "technology"
+
+    @property
+    def name(self) -> str:
+        if self.regime == "all":
+            return "all"
+        processes = "+".join(filter(None, (self.pdk, self.paired_pdk)))
+        return f"{self.regime}-{self.kind or 'all'}-{processes or 'all'}"
+
+    def source(self, cell: Cell) -> bool:
+        return (cell.kind != self.kind and cell.pdk not in (self.pdk, self.paired_pdk)
+                and not (self.variants and cell.new_topology))
+
+    def target(self, cell: Cell) -> bool:
+        return ((not self.variants or cell.new_topology) and (not self.kind or cell.kind == self.kind)
+                and (not self.pdk or cell.pdk in (self.pdk, self.paired_pdk)))
+
+
+def folds(cells: list[Cell], regime: str | None = None) -> list[Fold]:
+    if regime == "all":
+        return [Fold("", "")]
+    processes = sorted({c.pdk for c in cells})
+    if regime in ("variants", "variants_technology", "familiar"):
+        jobs = [Fold("", pdk, variants=True) for pdk in ["", *processes]]
+        if regime == "familiar":
+            return jobs + [Fold("", pdk) for pdk in processes]
+    else:
+        jobs = [Fold(kind, pdk) for kind in ["", *METRIC] for pdk in ["", *processes] if kind or pdk]
+    return [f for f in jobs if not regime or f.regime == regime]
+
+
+def pad_stack(arrays: list[np.ndarray]) -> np.ndarray:
+    shape = np.max([a.shape for a in arrays], axis=0)
+    result = np.zeros((len(arrays), *shape), dtype=np.float32)
+    for out, a in zip(result, arrays):
+        out[tuple(slice(n) for n in a.shape)] = a
+    return result
+
+
+class Grid:
+    """Keep the grid resident. Each episode samples one cell and one PVT per task."""
+
+    def __init__(self, cells: list[Cell], device: str, lut: bool = True, relative: bool = False) -> None:
+        self.cells = cells
+        self.device = device
+        self.relative = relative
+        self.x = torch.as_tensor(np.stack([relative_inputs(c.x) if relative else c.x for c in cells]), device=device)
+        self.devices = torch.as_tensor(pad_stack([c.devices for c in cells]), device=device)
+        if not lut:
+            self.devices[..., 3:] = 0
+        self.graph = tuple(torch.as_tensor(pad_stack(items), device=device)
+                           for items in zip(*(c.graph for c in cells)))
+        self.y = torch.as_tensor(np.stack([encode(c.y, c.kind, c.conditions[0]["vdd_v"], relative) for c in cells]),
+                                 device=device)
+        ids = [torch.as_tensor(c.indices("train")) for c in cells]
+        self.train = torch.nn.utils.rnn.pad_sequence(ids, batch_first=True).to(device)
+        self.count = torch.tensor([len(i) for i in ids], device=device)
+
+    def predict(self, model: CircuitRegressor, cell: Tensor, pvt: Tensor, indices: Tensor, k: int) -> Tensor:
+        x = self.x[cell[:, None], pvt[:, None], indices]
+        devices = self.devices[cell[:, None], pvt[:, None], indices]
+        support = self.y[cell[:, None], pvt[:, None], indices[:, :k]]
+        return model(tuple(a[cell] for a in self.graph), x, devices, support)
+
+    def sample(self, source: Tensor, batch: int, n: int) -> tuple[Tensor, Tensor, Tensor]:
+        cell = source[torch.randint(len(source), (batch,), device=self.device)]
+        pvt = torch.randint(3, (batch,), device=self.device)
+        # Random keys give distinct train designs without replacement, including all PVT siblings.
+        keys = torch.rand(batch, self.train.size(1), device=self.device)
+        invalid = torch.arange(keys.size(1), device=self.device) >= self.count[cell, None]
+        order = keys.masked_fill(invalid, 2.).topk(n, largest=False).indices
+        return cell, pvt, self.train[cell[:, None], order]
+
+    @torch.no_grad()
+    def evaluate(self, model: CircuitRegressor, i: int, k: int, split: str,
+                 support_seed: int | None = None) -> np.ndarray:
+        model.eval()
+        c = self.cells[i]
+        support = c.support(support_seed)[:k]
+        queries = c.indices(split)
+        if len(support) != k or not len(queries) or np.intersect1d(support, queries).size:
+            raise ValueError("invalid support/query partition")
+        cell = torch.full((3,), i, device=self.device)
+        pvt = torch.arange(3, device=self.device)
+        ids = torch.as_tensor(np.r_[support, queries], device=self.device).expand(3, -1)
+        return self.predict(model, cell, pvt, ids, k).cpu().numpy()
+
+
+def loss(pred: Tensor, truth: Tensor, relative: bool = False) -> Tensor:
+    mask = torch.isfinite(truth)
+    y = torch.where(mask, truth, 0.)
+    reg = F.smooth_l1_loss(pred[..., :3], y[..., :3], beta=.04 if relative else .1, reduction="none")
+    aux = F.binary_cross_entropy_with_logits(pred[..., 3], y[..., 3], reduction="none")
+    if relative:
+        # Counteract compression of high currents, keeping isolated extremes bounded in weight.
+        weights = 1 + (.05 * torch.sinh(3 * y[..., :2]).abs()).sqrt().clamp(max=3.)
+        supply = (reg[..., :2] * weights * mask[..., :2]).sum() / mask[..., :2].sum().clamp_min(1)
+        bench = (reg[..., 2] * mask[..., 2]).sum() / mask[..., 2].sum().clamp_min(1)
+        return .4 * supply + .45 * bench + .12 * (aux * mask[..., 3]).sum() / mask[..., 3].sum().clamp_min(1)
+    return ((reg * mask[..., :3]).sum() / mask[..., :3].sum().clamp_min(1)
+            + .1 * (aux * mask[..., 3]).sum() / mask[..., 3].sum().clamp_min(1))
+
+
+def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
+        batch: int, queries: int, episode_seed: int | None = None,
+        topologies: list[str] | None = None) -> tuple[CircuitRegressor, dict]:
+    torch.manual_seed(seed)
+    source = torch.tensor([i for i, c in enumerate(grid.cells)
+                           if fold.source(c) and (topologies is None or c.topology in topologies)], device=grid.device)
+    if not len(source) or max(BUDGETS) + queries > grid.count[source].min().item():
+        raise ValueError("insufficient training designs")
+    model = CircuitRegressor(grid.x.size(-1), width, layers, grid.relative).to(grid.device)
+    if episode_seed is not None:
+        # Model initialization consumes different numbers of draws as width changes.
+        torch.manual_seed(episode_seed)
+    cuda = grid.x.is_cuda
+    lr = torch.tensor(8e-4, device=grid.device) if cuda else 8e-4
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, fused=cuda, capturable=cuda)
+    schedule = torch.optim.lr_scheduler.OneCycleLR(optimizer, 8e-4, steps, pct_start=.1)
+    stats = dict(parameters=sum(p.numel() for p in model.parameters()),
+                 source_cells=len(source), train_designs=grid.count[source].sum().item(), history=[])
+    start = time.monotonic()
+    running = torch.zeros((), device=grid.device)
+    seen = torch.zeros(grid.x.shape[0], grid.x.shape[2], dtype=torch.bool, device=grid.device)
+    since = 0
+
+    def update(k: int) -> None:
+        cell, pvt, ids = grid.sample(source, batch, k + queries)
+        seen[cell[:, None], ids] = True
+        optimizer.zero_grad(set_to_none=False)
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=cuda):
+            pred = grid.predict(model, cell, pvt, ids, k)
+        value = loss(pred, grid.y[cell[:, None], pvt[:, None], ids[:, k:]], grid.relative)
+        value.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
+        optimizer.step()
+        running.add_(value.detach())
+
+    # Warm up each support length once. Captured steps share gradient buffers and
+    # the tensor learning rate. The random draws are refreshed on every replay.
+    graphs: dict[int, torch.cuda.CUDAGraph] = {}
+    for step in range(steps):
+        k = BUDGETS[step % len(BUDGETS)]
+        if cuda and step >= len(BUDGETS):
+            if k not in graphs:
+                graphs[k] = torch.cuda.CUDAGraph()
+                with torch.cuda.graph(graphs[k]):
+                    update(k)
+            graphs[k].replay()
+        else:
+            update(k)
+        schedule.step()
+        if (step + 1) % 300 == 0 or step + 1 == steps:
+            error = running.item() / (step + 1 - since)
+            if not np.isfinite(error):
+                raise ValueError("nonfinite training loss")
+            stats["history"].append(dict(step=step + 1, loss=error, seconds=time.monotonic() - start))
+            print(fold.name, stats["history"][-1], flush=True)
+            running.zero_()
+            since = step + 1
+    stats["train_seconds"] = time.monotonic() - start
+    stats["sampled_designs"] = seen.sum().item()
+    model.eval().requires_grad_(False)
+    return model, stats
