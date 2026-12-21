@@ -20,7 +20,10 @@ def main() -> None:
     parser.add_argument("--release")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--resume", action="store_true")
-    parser.add_argument("--expand", action="store_true", help="Extend the frozen Phase 5 pilot")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--expand", action="store_true", help="Extend the frozen Phase 5 pilot")
+    mode.add_argument("--collection", action="store_true", help="Freeze the 30-topology grid and measure new systems")
+    mode.add_argument("--remaining", action="store_true", help="Measure only the unselected phase5-v3 candidates")
     args = parser.parse_args()
     work = Path(os.environ.get("ANAKIM_WORKDIR") or REPO).expanduser()
     if (not work.is_absolute() or args.jobs < 1 or any(not re.fullmatch(r"[A-Za-z0-9_-]+", s)
@@ -34,9 +37,13 @@ def main() -> None:
         systems.publish(work, args.run_id, args.release)
     else:
         if not args.resume:
-            systems.freeze(REPO, work, args.run_id, args.jobs, args.expand)
+            systems.freeze(REPO, work, args.run_id, args.jobs, args.expand, args.collection, args.remaining)
         if not (work / "data/sources" / args.run_id / "configs/spaces/phase5.json").exists():
             parser.error("expected a Phase 5 run")
+        if args.resume and args.remaining:
+            from anakim.dataset.release import read
+            if read(work / "runs/experiments" / args.run_id / "frozen.json")["base"] != "phase5-v3":
+                parser.error("expected a Phase 5 remaining-design run")
         run_tasks(REPO, work, args.run_id, args.jobs, args.resume)
 
 

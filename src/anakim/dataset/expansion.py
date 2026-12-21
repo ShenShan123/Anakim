@@ -15,13 +15,14 @@ from anakim.dataset.quality import connectivity, table
 from anakim.dataset.qualification import snapshot
 from anakim.dataset.release import read
 from anakim.design.expansion import additions, candidates, circuit, operating_point
-from anakim.design.systems import configuration, system
+from anakim.design.systems import frozen_configuration, system
 from anakim.design.transient import render_dut
 from anakim.pdk.catalog import digest, inventory, model_lines
 from anakim.simulation.multiplicity import check_multipliers
 from anakim.simulation.pilot import measure
 from anakim.simulation.qualification import check_rc, passed, write_json
 from anakim.simulation.recovery import recover_transient
+from anakim.simulation.refinement import refine
 
 
 def baseline(work: Path, manifest: dict) -> dict:
@@ -204,12 +205,13 @@ def run_tasks(repo: Path, work: Path, version: str, jobs: int, resume: bool) -> 
     sources = data / "sources" / version
     systems = (sources / "configs/spaces/phase5.json").exists()
     perf = data / "performance" / version
-    check_files(work, read(report / "frozen.json"))
+    frozen = read(report / "frozen.json")
+    check_files(work, frozen)
     if not passed(read(report / "rc.json")):
         raise RuntimeError("missing successful RC check")
     if not systems:
         check_multipliers(work, version, jobs, verify=resume)
-    config = (configuration(sources, (sources / "configs/spaces/phase5-v2.json").exists())
+    config = (frozen_configuration(sources)
               if systems else read(sources / "configs/spaces/transient.json"))
     headers = read(sources / "headers.json")
     points = read(perf / "conditions.json")
@@ -231,7 +233,10 @@ def run_tasks(repo: Path, work: Path, version: str, jobs: int, resume: bool) -> 
         graph, dut, bench = system(sources, kind, config, top) if systems else circuit(sources, kind, top, config)
         template = headers[point_label(point)] + render_dut(dut, graph, model) + bench
         if resume and kind != "ota" and (folder / f"{label}-reverse/attempt.json").exists():
-            payload = recover_transient(folder, label, template, rows, point, kind)
+            if systems and frozen["base"] == "phase5-v3":
+                payload = refine(folder, label, template, bench, rows, point, kind)
+            else:
+                payload = recover_transient(folder, label, template, rows, point, kind)
         else:
             attempt = label
             retry = 0

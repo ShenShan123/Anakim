@@ -67,7 +67,7 @@ The [collector](../src/anakim/dataset/expansion.py) limits batch size using the 
 | Op-amp | 1,024 | 1,024 on FreePDK45, otherwise 4,096 |
 | Bandgap, LDO or OTA | 1,024 | 4,096 |
 
-The [Phase 5 collector](../src/anakim/dataset/systems.py) groups IHP additions in batches of 32. Each other process uses one batch of 96 or 128 additions per variant and condition. The shared benches limit the maximum internal timestep with `DELMAX` at 0.5 ns for sensor, differential, ADC and DAC tests, 1 ns for the filters and 0.2 ns for the converters. The [numerical checks](collections.md#numerical-checks) compare a training sample with smaller steps. Keep these diagnostics separate from accepted measurements. The original gm-C filter relies on HSPICE's automatic DC paths. Its two new variants have explicit DC paths.
+For v2 and v3, the [Phase 5 collector](../src/anakim/dataset/systems.py) groups IHP additions in batches of 32. Each other process uses one batch of 96 or 128 additions per variant and condition. The shared benches limit the maximum internal timestep with `DELMAX` at 0.5 ns for sensor, differential, ADC and DAC tests, 1 ns for the filters and 0.2 ns for the converters. The [v3 systems](collections.md#phase-5-interface-circuits) use 0.1 ns for sampling and multiplexing and 0.05 ns for comparator and delay tests. The [numerical checks](collections.md#numerical-checks) compare a training sample with smaller steps. Keep these diagnostics separate from accepted measurements. The original gm-C filter relies on HSPICE's automatic DC paths. Its two new variants have explicit DC paths.
 
 ### Order-sensitive rows
 
@@ -83,3 +83,6 @@ The FreePDK45 op-amp sweeps had 1,014 disputed rows in 20 batches. They comprise
 Two nested Miller observations matched neither original direction. In `nested_miller-freepdk45-SS-125C-2`, rows 318 and 340 agreed in the reduced sweep, its reversal, a second control pair in both orders and two standalone runs. Both remained nonfunctional. The sole label disagreement between the original sweeps occurred in `shunt_compensated-freepdk45-TT-25C-1`, row 349. The late span was 20.028 mV forward and 19.127 mV in reverse against a 20 mV limit. Both reduced sweeps and the standalone result reproduced 19.127 mV.
 
 The [Phase 5 DAC recovery](collections.md#phase-5-variants) also used the second control. Original and replayed results remain dependent on solver settings. Keep these cases identifiable in downstream sensitivity analyses.
+
+
+The [Phase 5 completion](collections.md#phase-5-completion) used batches of up to 32 IHP converter, 64 IHP filter or ADC, 128 IHP DAC and 256 other IHP designs. The other five processes used up to 128 converter, 256 filter, 512 ADC and 1,024 other designs. The four time-refined training rows have explicit comparison and replacement condition IDs. Their accepted maximum steps are 0.78125 ps for the mux, 3.90625 ps for the DAC and 0.390625 ps for the two comparator cases. The original times and loads still define the measurement windows.

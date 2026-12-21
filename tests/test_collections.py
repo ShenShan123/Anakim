@@ -44,6 +44,9 @@ class CollectionTests(unittest.TestCase):
         with (ROOT / "docs/circuit-sources.csv").open() as stream:
             sources = list(csv.DictReader(stream))
         new = (graphs.keys()-old.keys()) | {s["topology"] for s in PHASE5["classes"].values()}
+        interfaces = read(ROOT / "configs/spaces/phase5-v3.json")
+        for kind, spec in interfaces["classes"].items():
+            new.update([spec["topology"], *interfaces["variants"][kind]])
         self.assertEqual({r["topology"] for r in sources}, new)
         for r in sources:
             self.assertRegex(r["source"], r"/blob/[0-9a-f]{40}/|zenodo.org/records/21759759/")

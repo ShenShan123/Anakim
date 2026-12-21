@@ -1,10 +1,10 @@
 # Expanded candidates and hierarchical systems
 
-Phase 1 spans three disjoint measurement sets, [v2](../data/releases/phase1-v2/), [v3](../data/releases/phase1-v3/) and [v4](../data/releases/phase1-v4/). For Phase 5, [v2](../data/releases/phase5-v2/) already includes [v1](../data/releases/phase5-v1/). See the [reading example](dataset.md#read-the-complete-collections). Both collections use the same six model revisions and three [PVT conditions per process](plan.md#161-keep-four-independently-verifiable-datasets). All supply voltages are nominal. Results describe schematic simulations with ideal components. Functionality is specific to each bench. Specification compliance is `not_run`.
+Phase 1 spans three disjoint measurement sets, [v2](../data/releases/phase1-v2/), [v3](../data/releases/phase1-v3/) and [v4](../data/releases/phase1-v4/). For Phase 5, [v4](../data/releases/phase5-v4/) includes all earlier measurements once. See the [reading example](dataset.md#read-the-complete-collections). Both collections use the same six model revisions and three [PVT conditions per process](plan.md#161-keep-four-independently-verifiable-datasets). All supply voltages are nominal. Results describe schematic simulations with ideal components. Functionality is specific to each bench. Specification compliance is `not_run`.
 
 ## Source selection
 
-The [source register](circuit-sources.csv) maps the Phase 1 additions and the six original system designs to upstream files, fixed revisions, SHA-256 values and licenses. The [Phase 5 variants](#phase-5-variants) link the twelve derived DUTs to those six designs. The circuits are original Anakim implementations of architectural ideas. No upstream netlists, PDK files, optimized sizes, code, labels or task text are included. The upstream licenses apply to the referenced material. In particular, AMPICBench and Analog Design Bench content have noncommercial terms.
+The [source register](circuit-sources.csv) maps the Phase 1 additions, the six original system designs and the twelve [interface circuits](#phase-5-interface-circuits) to upstream files, fixed revisions, SHA-256 values and licenses. The [Phase 5 variants](#phase-5-variants) link the twelve derived DUTs to those six designs. The circuits are original Anakim implementations of architectural ideas. No upstream netlists, PDK files, optimized sizes, code, labels or task text are included. The upstream licenses apply to the referenced material. In particular, AMPICBench and Analog Design Bench content have noncommercial terms.
 
 - [AMPICBench](https://github.com/AMPICLab/AMPICBench/tree/4ba5fc7a9b082df144225672e33d58a8e162af96/Opamps) provides examples of folded and telescopic cascodes and differential stages.
 - [AnalogGym](https://github.com/CODA-Team/AnalogGym/tree/0a9d1390ade361e2b4a2d33181e22367edbb8afc/AnalogGym) supplied examples of nested compensation, PMOS regulator inputs, bias feedback and sensor front ends. Its voltage references are distinct from the PNP hybrids here.
@@ -95,6 +95,84 @@ The original 36 cells add 96 training designs each. The other 72 cells each cont
 
 The [attempt table](../data/releases/phase5-v2/attempts.csv) includes 324 original and 1,412 new circuit jobs. The 57,965.53 summed job seconds include overlapping jobs, checks and license waits. A total of 1,255 circuit attempts logged warnings, including low free memory on the shared host, model warnings and automatic DC paths. All accepted rows passed the replay checks after recovery. One R–2R DAC row on FreePDK3 at TT/−40 °C differed in supply current on reversal, while the eight output codes agreed. Changing the training control gave −51.2704 µA in both orders, matching two standalone results and the original reverse sweep. This supersedes the disputed measurements for that row only.
 
+### Phase 5 interface circuits
+
+The [v3 collection](../data/releases/phase5-v3/manifest.json) adds 12 hierarchical schematics. The [source register](circuit-sources.csv) pins the Apache-2.0 references for each variant. The portable implementations use the six existing device mappings, with independent sizing grids and test stimuli. The measurements belong to these schematics and loads.
+
+| Category and reference | Variants and changes |
+|---|---|
+| Sample and hold · [Tim Edwards’ buffered sampler](https://github.com/RTimothyEdwards/sky130_ef_ip__samplehold/tree/82a5d19bf10bd2a6209515a05104c6a0e7a6d81f/xschem) | A [transmission gate](../circuits/sampler/tg_hold/dut.sp), [half-size dummy switches](../circuits/sampler/dummy_hold/dut.sp) or [two series gates](../circuits/sampler/series_hold/dut.sp) drive a leaky hold capacitor. The output follower is ideal with 200 Ω series resistance. |
+| Analog multiplexer · [Caravel selector and switch](https://github.com/H-S-S-11/caravel_user_project_analog/tree/b823cf3bcaee46764ca9bb4da041be4a2fdfebb0/xschem/analog_mux) | Two channels share a resistive and capacitive termination. Use [complementary gates](../circuits/mux/tg_mux/dut.sp), [NMOS pass devices](../circuits/mux/nmos_mux/dut.sp) or [T switches](../circuits/mux/t_switch_mux/dut.sp) that ground the idle branch midpoint. A CMOS inverter provides the select complement. |
+| Clocked comparator · [Sky130 Leo comparator](https://github.com/mole99/sky130_leo_ip__comparator/blob/da5778dfb03e8bd489eeb3445be45447a82d1389/netlist/schematic/sky130_leo_ip__comparator.spice) | A [PMOS input pair](../circuits/comparator/p_latch/dut.sp) drives cross-coupled NMOS devices. The [dual circuit](../circuits/comparator/n_latch/dut.sp) swaps polarities and uses an ideal reset complement. The [equalized version](../circuits/comparator/equalized_latch/dut.sp) shorts the two PMOS-pair outputs during reset. The bench reads the regenerative nodes directly, before any digital memory. |
+| Delay buffer · [SkyWater cell library](https://github.com/google/skywater-pdk-libs-sky130_fd_sc_hd/tree/ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1/cells) | [Two](../circuits/delay/delay_pair/dut.sp), [four](../circuits/delay/delay_four/dut.sp) or [six](../circuits/delay/delay_six/dut.sp) cascaded inverters have an explicit RC section before the last stage. The six-stage path uses the full chain without the library cell’s metal tap. |
+
+**Frozen population.** The [configuration](../configs/spaces/phase5-v3.json) keeps the eight characterized widths or fin counts and fixed lengths. Sensor and filter grids interpolate the original levels to eight choices on each of three axes. For differential, ADC, DAC and converter circuits, the two four-level axes previously allowed only 128 designs with those eight sizes. Each axis now has 25 levels, extending down to half the previous minimum and retaining every previous setting. This gives 5,000 possible combinations. Each new interface uses three eight-level axes, giving exactly 4,096 combinations. These ranges exercise RC loading, switch resistance, leakage and regeneration across different time scales. The levels are schematic choices without a claim of layout feasibility.
+
+The collector keeps the 128 measured designs in each of 108 parent cells. It rejects their geometry groups when drawing the remaining 3,968 training candidates per cell. Each of 72 new cells has 3,328 training, 256 validation and 512 test candidates assigned by scrambled Sobol order. The lowest design hashes within split select 104 training, eight validation and 16 test designs for measurement in each new cell. All 30 `*_candidates.csv.gz` tables were frozen before collection. Filter `selected=1` to recover the measured subset including v2. The [data guide](dataset.md#read-the-complete-collections) shows the join.
+
+| Population | Train | Validation | Test | Designs |
+|---|---:|---:|---:|---:|
+| All frozen | 680,040 | 19,080 | 38,160 | 737,280 |
+| Measured in v2 | 11,880 | 648 | 1,296 | 13,824 |
+| Newly measured | 7,488 | 576 | 1,152 | 9,216 |
+| Measured in v3 including v2 | 19,368 | 1,224 | 2,448 | 23,040 |
+| Measured subsequently in v4 | 660,672 | 17,856 | 35,712 | 714,240 |
+
+**Measurements.** The [interface checks](../src/anakim/performance/interfaces.py) retain raw voltages, signed supply current in A and supply power in W, even for nonfunctional designs. Power is −VDD times mean current through the supply source. This excludes ideal sources, including the analog inputs and ideal follower. The readings for multiplexers and samplers largely reflect the control inverter and switch terminals. They omit power delivered through the signal ports.
+
+| Test and load | Measurements and provisional functionality |
+|---|---|
+| [Sample and hold](../circuits/sampler/tg_hold/tb_tran.sp), 100 fF | Track 0.25 and 0.75 VDD and reverse the input during each hold. Measure the output at 18–19 ns and 38–39 ns. Require both hold errors and the internal acquisition error at 29–30 ns to be within 0.05 VDD. Signed droop is the 31–32 ns mean minus the 38–39 ns mean, limited in magnitude to 0.02 VDD. |
+| [Two-channel mux](../circuits/mux/tg_mux/tb_tran.sp), 50 fF | Select 0.2, 0.8 and 0.2 VDD. Each one-nanosecond mean ending at 2, 12 or 22 ns must be within 0.08 VDD of its target. The high channel after its series resistor must exceed half supply during the high window. Step gain is the high mean minus the final low mean, divided by 0.6 VDD. |
+| [Comparator](../circuits/comparator/p_latch/tb_tran.sp), 10 fF per side | Apply −0.1 and +0.1 VDD differential at half supply. Measure differential outputs at 9–10 and 21–22 ns. Require the smaller signed decision margin to reach 0.2 VDD and residual differential at 13.5–14 ns to stay within ±0.05 VDD. Record the tail voltage during the second decision. Offset, metastability and mismatch remain untested. |
+| [Delay buffer](../circuits/delay/delay_pair/tb_tran.sp), 20 fF | Drive a full-swing pulse with 200 ps edges. The final 1 ns of each 10 ns window must average at least 0.9 VDD high or at most 0.1 VDD low. The internal tap must fall to at most 0.1 VDD during the high window. `rise_deficit_s` and `fall_excess_s` integrate the normalized deviation from the requested rail, including the input edge. They remain defined for missed transitions. They do not measure 50% crossing delay. |
+
+For strict topology transfer, group the comparators with the sensor and differential input pairs. Group samplers and multiplexers with the switch-based filter and converter families and with the ADC, DAC and delay buffers through shared inverter stages. Exclude the target process independently. Preserve separate per-variant results for within-family comparisons.
+
+**Measured results.** The [180-cell coverage report](../data/releases/phase5-v3/coverage.csv) includes 43,964 functional and 25,156 nonfunctional observations. Real processes account for 20,109 functional and 14,451 nonfunctional observations. Predictive processes account for 23,855 and 10,705. All 27,648 new observations passed both sweep orders, with one independent training replay per batch. The [attempts](../data/releases/phase5-v3/attempts.csv) include 972 new circuit jobs across 324 batches. None failed. Of these jobs, 217 logged warnings about IHP Verilog-A compilation, FreePDK45 ACDE or the ignored FreePDK3 PRWG parameter. Summed job time was 8,495.941 seconds, including overlapping jobs and license waits.
+
+Each process column below gives the functional count out of 1,152 observations. The last column counts nonfunctional observations across all six processes. All finite measurements remain available.
+
+| New category | SKY130 | GF180MCU | IHP | FreePDK45 | ASAP7 | FreePDK3 | Nonfunctional |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Sampler](../data/releases/phase5-v3/sampler.csv) | 117 | 233 | 204 | 313 | 346 | 430 | 5,269 |
+| [Mux](../data/releases/phase5-v3/mux.csv) | 132 | 246 | 246 | 349 | 436 | 617 | 4,886 |
+| [Comparator](../data/releases/phase5-v3/comparator.csv) | 384 | 876 | 774 | 860 | 897 | 899 | 2,222 |
+| [Delay](../data/releases/phase5-v3/delay.csv) | 830 | 871 | 864 | 848 | 914 | 889 | 1,696 |
+
+The NMOS-only mux fell below 0.72 VDD during the high window on all 2,112 of its nonfunctional observations. Only 192 passed. The delay metrics preserve small rail excursions in the signed areas. The rise deficit exceeded 10 ns on 153 observations and the fall excess was negative on two. All these observations failed functionality.
+
+### Phase 5 completion
+
+Use [phase5-v4](../data/releases/phase5-v4/manifest.json) alone. It includes all v3 observations once plus 2,142,720 observations from the 714,240 previously unmeasured designs. The 737,280 designs comprise 680,040 training, 19,080 validation and 38,160 test assignments. Every topology–process cell has 4,096 designs measured at three PVT points. The [data guide](dataset.md#read-the-complete-collections) shows how to stream the compressed category tables and design records.
+
+**Coverage.** The [180-cell report](../data/releases/phase5-v4/coverage.csv) records 1,361,347 functional and 850,493 nonfunctional observations. The [attempt table](../data/releases/phase5-v4/attempts.csv) distinguishes simulator status from these provisional functionality checks. All 21,356 new circuit jobs completed in 1,474,597.847 summed job seconds, including concurrent runs, replays and license waits. Of those jobs, 5,557 logged warnings, including ignored PRWG, ACDE, IHP Verilog-A compilation, automatic filter DC paths and low free memory. The five analytic RC checks are separate.
+
+| Category | Real functional | Real nonfunctional | Predictive functional | Predictive nonfunctional |
+|---|---:|---:|---:|---:|
+| Sensor | 92,735 | 17,857 | 96,611 | 13,981 |
+| Differential chain | 54,872 | 55,720 | 60,967 | 49,625 |
+| Filter | 82,397 | 28,195 | 82,328 | 28,264 |
+| ADC | 71,146 | 39,446 | 98,925 | 11,667 |
+| DAC | 62,858 | 47,734 | 88,947 | 21,645 |
+| Converter | 66,782 | 43,810 | 69,836 | 40,756 |
+| Sampler | 17,663 | 92,929 | 32,953 | 77,639 |
+| Mux | 20,635 | 89,957 | 41,721 | 68,871 |
+| Comparator | 66,165 | 44,427 | 85,636 | 24,956 |
+| Delay | 81,733 | 28,859 | 86,437 | 24,155 |
+| Total | 616,986 | 488,934 | 744,361 | 361,559 |
+
+**Four measurement corrections.** Of 7,110 new batches, four failed their first replay. Two FreePDK3 rows disagreed on sweep reversal. Two IHP rows reproduced in both orders but differed from their standalone runs. The latter differences persisted with two different training controls. All four disputed designs were in the training split. The [recovery procedure](../src/anakim/simulation/refinement.py) preserved the circuit connections, models, input waveforms, loads, measurement windows, thresholds and original split assignments. Only the maximum internal timestep changed. The remaining 2,300 observations in those batches retain their original readings.
+
+| Circuit and condition | Signal | Original | Disputed check | Step ÷ 64 | Accepted at step ÷ 128 |
+|---|---|---:|---:|---:|---:|
+| TG mux, FreePDK3 TT 25 °C | Supply current (µA) | −0.350606 | −0.358540 | −0.350946 | −0.350828 |
+| NMOS latch, IHP TT 25 °C | Supply current (µA) | −49.532407 | −49.437615 | −49.375016 | −49.374629 |
+| R–2R DAC, FreePDK3 TT −40 °C | Supply current (µA) | −51.033238 | −51.174713 | −51.240780 | −51.240774 |
+| NMOS latch, IHP SS 125 °C | Differential reset voltage (µV) | 462.892566 | 464.010469 | 463.844034 | 463.830746 |
+
+For each disputed row the collector reran a two-design batch with another training design, its reversal and a standalone run at each finer timestep. When the original training control itself was disputed, an alternate control also ran alone at the original settings. Both refined results had to agree across all raw signals and functionality under the [existing tolerances](plan.md#14-accelerate-simulation-without-changing-the-benchmark). All four remained functional. The category tables use the entire finer observation, including recomputed derived metrics. The [correction register](../data/releases/phase5-v4/corrections.csv) links the original, comparison and accepted condition IDs with unrounded readings in A or V. Each new bench revision retains its original device condition. Exclude superseded rows and diagnostic attempts when counting outcomes.
+
 ## Numerical checks
 
 The diagnostic runs select the eight lowest training design hashes per cell without consulting outcomes. Each comparison uses all three conditions, so batch composition also changes. The original rows stay fixed. A row exceeds tolerance when any signal or its label fails the [replay criteria](plan.md#14-accelerate-simulation-without-changing-the-benchmark).
@@ -115,6 +193,34 @@ The diagnostic runs select the eight lowest training design hashes per cell with
 
 **Phase 5 v2.** The [2,592-row comparison](phase5-v2-sensitivity.csv) took eight new training designs in each of 108 cells and halved the maximum timestep. All functionality labels stayed fixed. At least one raw signal moved beyond tolerance on 562 rows. Of 432 comparisons per category, this affected 305 filter, 171 converter, 48 ADC and 38 DAC observations. Both sensor and differential samples stayed within tolerance.
 
+**Phase 5 v3.** The [half-step comparison](phase5-v3-sensitivity.csv) covers eight training designs from each of the 72 new cells at three conditions. The [batch control](phase5-v3-control.csv) repeats the same 216 reduced batches at the original timestep. All 1,728 control observations agreed with the main collection. Halving the maximum timestep preserved all functionality labels but moved 1,370 rows outside tolerance, including 941 on supply current alone. The paired runs used identical designs, order and decks except for `DELMAX`. Treat power estimates and pulse areas as provisional pending convergence tests.
+
+| Category | Comparisons | Current only outside tolerance | Any voltage outside tolerance | Total outside tolerance |
+|---|---:|---:|---:|---:|
+| Sampler | 432 | 352 | 71 | 423 |
+| Mux | 432 | 413 | 6 | 419 |
+| Comparator | 432 | 120 | 79 | 199 |
+| Delay | 432 | 56 | 273 | 329 |
+| Total | 1,728 | 941 | 429 | 1,370 |
+
+**Phase 5 v4.** The [half-step check](phase5-v4-sensitivity.csv) covers 4,320 observations on eight newly measured training designs in each of the 180 cells. None of the four corrections was selected. Of 1,958 observations outside tolerance, 1,182 differed only in supply current and 776 differed on at least one voltage. Preserve the nominal measurement settings when comparing results. These numbers describe the diagnostic sample and do not estimate the error of every unsampled row.
+
+| Category | Comparisons | Current only outside tolerance | Any voltage outside tolerance | Changed functionality |
+|---|---:|---:|---:|---:|
+| Sensor | 432 | 0 | 0 | 0 |
+| Differential chain | 432 | 0 | 0 | 0 |
+| Filter | 432 | 0 | 347 | 0 |
+| ADC | 432 | 23 | 0 | 0 |
+| DAC | 432 | 26 | 0 | 0 |
+| Converter | 432 | 160 | 3 | 0 |
+| Sampler | 432 | 348 | 80 | 1 |
+| Mux | 432 | 424 | 1 | 0 |
+| Comparator | 432 | 130 | 77 | 0 |
+| Delay | 432 | 71 | 268 | 0 |
+| Total | 4,320 | 1,182 | 776 | 1 |
+
+A GF180MCU series sampler at SS, 3.3 V and 125 °C crossed the 165 mV hold-error threshold. [Standalone checks](phase5-v4-boundary.csv) reproduced 172.056 mV at 100 ps and 164.198 mV at 50 ps. Each further halving from 25 ps to 0.78125 ps gave an error above the threshold, ending at 166.982 mV. The published nonfunctional label agrees with the original replay and these six finer runs. The diagnostic label at 50 ps stays outside the release.
+
 **Filter DC paths.** HSPICE adds DC paths at both band-pass and both low-pass nodes. A separate [144-row test](phase5-v1-leakage.csv) shunted each integrating capacitor with 1 GΩ to the common-mode reference. This removed the path warning. All raw signals and labels stayed within the replay limits.
 
 ## Reproduction
@@ -126,6 +232,8 @@ python3 scripts/audit_phase1.py --release phase1-v3 --portable
 python3 scripts/audit_phase1.py --release phase1-v4 --portable
 python3 scripts/phase5.py --release phase5-v1 --verify
 python3 scripts/phase5.py --release phase5-v2 --verify
+python3 scripts/phase5.py --release phase5-v3 --verify
+python3 scripts/phase5.py --release phase5-v4 --verify
 ```
 
 The following commands need the six pinned PDKs, the HSPICE license environment and new IDs. The diagnostic comparisons for the additions used `grid-02-check` and `systems-02-check`. The original runs used `grid-01` with 32 workers and `systems-01` with 12 workers. The follow-ups used `grid-02` with 48 workers and `systems-02` with 44 workers. All use HSPICE V-2023.12-SP1 with independent starts, analytic RC qualification, reversed batches and a standalone training row per batch. The exporter checks raw files and row IDs. Artifacts remain under `runs/hspice/<run_id>/<batch_id>/`. The [attempts](../data/releases/phase5-v1/attempts.csv) pin deck, row-map and raw hashes.
@@ -154,3 +262,30 @@ python3 scripts/phase5.py --run-id variants-replay --release variants-replay
 python3 scripts/phase5.py --release variants-replay --verify
 python3 scripts/check_sensitivity.py --expansion variants-replay --run-id variants-check --jobs 4
 ```
+
+For the 30-topology Phase 5 grid, keep `phase5-v2` as the parent. Run `systems-03` used 40 workers. Its timestep check used eight workers and the ID `systems-03-check`. The batch control used 24 workers and `systems-03-control`. Pick unused IDs for reproduction. The first command freezes all assignments, checks the RC circuit and measures the 12 new variants. The export checks the simulator evidence and retains the six original category tables verbatim.
+
+```sh
+python3 scripts/phase5.py --collection --run-id interfaces-replay --jobs 4
+python3 scripts/phase5.py --run-id interfaces-replay --release interfaces-replay
+python3 scripts/phase5.py --release interfaces-replay --verify
+python3 scripts/check_sensitivity.py --expansion interfaces-replay --run-id interfaces-check --jobs 4
+python3 scripts/check_sensitivity.py --expansion interfaces-replay --run-id interfaces-control --batch-control --jobs 4
+```
+
+To simulate the remaining Phase 5 designs, keep both `phase5-v2` and `phase5-v3` in the workspace. The collector checks regenerated candidates against v3, excludes all 23,040 measured designs and schedules three conditions for each of 714,240 remaining designs. This yields 2,142,720 planned observations. Ordering by design ID distributes the holdouts across batches without changing their splits. The [batch limits](../src/anakim/dataset/systems.py) reflect the longer IHP, filter and switching transients. The first pass uses the v3 timestep settings. The [four corrections](#phase-5-completion) use narrower steps with separate condition IDs.
+
+```sh
+python3 scripts/phase5.py --remaining --run-id systems-remaining-replay --jobs 4
+```
+
+Run `systems-04` used 24 workers. Check `runs/experiments/<run_id>/tasks.json` for the queue, `data/performance/<run_id>/` for replay-checked batches and `runs/hspice/<run_id>/` for raw evidence. The collector writes `collection.json` after all batches pass. For the four disputed batches in this run, the following resume command used four workers after inspection. It skips accepted batches. Skip the resume command on a clean first pass.
+
+```sh
+python3 scripts/phase5.py --remaining --resume --run-id systems-remaining-replay --jobs 4
+python3 scripts/phase5.py --run-id systems-remaining-replay --release complete-replay
+python3 scripts/phase5.py --release complete-replay --verify
+python3 scripts/check_sensitivity.py --expansion systems-remaining-replay --run-id complete-check --jobs 4
+```
+
+The [exporter](../src/anakim/dataset/system_completion.py) checks the raw decks, logs, row maps, measurements and independent replays, then verifies the portable tables before publication. Keep v3 alongside v4 for the offline parent and candidate checks. The final diagnostic uses newly measured training designs. The diagnostic run ID was `systems-04-check` with 16 workers.

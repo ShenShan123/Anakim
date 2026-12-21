@@ -11,9 +11,9 @@ The [proposed regressor](docs/plan.md#shared-predictor) uses a graph neural netw
 
 **Phase 1.** The [completed candidate grid](docs/collections.md#phase-1-candidates) spans 30 topologies and six processes. Each topology has 4,096 designs per process. Use [phase1-v2](data/releases/phase1-v2/), [phase1-v3](data/releases/phase1-v3/) and [phase1-v4](data/releases/phase1-v4/) together for 737,280 distinct designs and 2,211,840 HSPICE observations. The pilot is already in v2.
 
-**Phase 5.** The [expanded system release](data/releases/phase5-v2/) includes three variants in each of six categories. Each variant has 128 designs per process. The release contains 13,824 designs and 41,472 HSPICE observations, including the original 1,152 designs once. See the [system variants](docs/collections.md#phase-5-variants) and [research plan](docs/plan.md).
+**Phase 5.** The [complete system release](data/releases/phase5-v4/) matches Phase 1 with 30 topologies, six processes and 4,096 designs per cell. The ten categories have three variants each. Use **v4 alone** for 737,280 designs and 2,211,840 HSPICE observations. It includes all earlier system measurements once. See the [coverage and four corrected measurements](docs/collections.md#phase-5-completion) and [research plan](docs/plan.md).
 
-**Transient accuracy is provisional.** Replays at fixed settings passed after recovery. Tighter settings changed 188 of 2,880 sampled labels in [Phase 1 v2](docs/expansion.md#sensitivity-to-solver-settings), 237 of 4,320 in [v3](docs/phase1-v3-sensitivity.csv) and 274 of 4,320 in [v4](docs/phase1-v4-sensitivity.csv). Buck converters showed the largest shifts. In [Phase 5 v2](docs/phase5-v2-sensitivity.csv), all 2,592 sampled labels stayed fixed and 562 observations exceeded at least one measurement tolerance.
+**Transient accuracy is provisional.** Replays at fixed settings passed after recovery. Tighter settings changed 188 of 2,880 sampled labels in [Phase 1 v2](docs/expansion.md#sensitivity-to-solver-settings), 237 of 4,320 in [v3](docs/phase1-v3-sensitivity.csv) and 274 of 4,320 in [v4](docs/phase1-v4-sensitivity.csv). Buck converters showed the largest shifts. In [Phase 5 v2](docs/phase5-v2-sensitivity.csv), all 2,592 sampled labels stayed fixed and 562 observations exceeded at least one measurement tolerance. In the [Phase 5 v3 additions](docs/collections.md#numerical-checks), halving the maximum timestep preserved 1,728 sampled labels but moved 1,370 observations outside tolerance, including 941 on supply current alone. In the [v4 additions](docs/phase5-v4-sensitivity.csv), 1,958 of 4,320 sampled rows exceeded tolerance and one sampler label changed. [Further halving](docs/phase5-v4-boundary.csv) reproduced its original label.
 
 ## Use the dataset
 
@@ -22,7 +22,7 @@ The [proposed regressor](docs/plan.md#shared-predictor) uses a graph neural netw
 | [Phase 1 v2](data/releases/phase1-v2/coverage.csv) | Original 20 topologies, including v1 | 300,000 | 900,000 |
 | [Phase 1 v3](data/releases/phase1-v3/coverage.csv) | First 128 additions in each of 180 cells | 23,040 | 69,120 |
 | [Phase 1 v4](data/releases/phase1-v4/coverage.csv) | Remaining designs from the v3 candidate files | 414,240 | 1,242,720 |
-| [Phase 5 v2](data/releases/phase5-v2/coverage.csv) | Complete hierarchical system collection, including Phase 5 v1 | 13,824 | 41,472 |
+| [Phase 5 v4](data/releases/phase5-v4/coverage.csv) | Complete system grid, including v1 through v3 | 737,280 | 2,211,840 |
 
 Read the [data guide](docs/dataset.md#read-the-complete-collections) for a Python example and [collection notes](docs/collections.md#reproduction) for reproduction. These checks run without a PDK or simulator. Phase 1 needs Python 3.10+ and Phase 5 also needs the [pinned sampling dependencies](pyproject.toml).
 
@@ -30,7 +30,7 @@ Read the [data guide](docs/dataset.md#read-the-complete-collections) for a Pytho
 python3 scripts/audit_phase1.py --release phase1-v2 --portable
 python3 scripts/audit_phase1.py --release phase1-v3 --portable
 python3 scripts/audit_phase1.py --release phase1-v4 --portable
-python3 scripts/phase5.py --release phase5-v2 --verify
+python3 scripts/phase5.py --release phase5-v4 --verify
 ```
 
 ## Repository layout
@@ -63,6 +63,7 @@ Anakim/
 │   ├── buck/                 Synchronous buck converters
 │   ├── sensor/, differential/, filter/  Analog chains and baseband systems
 │   ├── adc/, dac/, converter/           Mixed-signal and power converters
+│   ├── sampler/, mux/, comparator/, delay/  Sampling, routing, decision and timing circuits
 │   └── smoke/                Standalone simulator checks
 ├── pdks/                     Local PDK files by process and revision
 ├── src/anakim/               Python modules

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from anakim.dataset.ota import device_template, rows_for
 from anakim.design.transient import measure_names
-from anakim.performance import benches
+from anakim.performance.interfaces import agrees, metrics
 from anakim.performance.ota import compare_ota, ota_metrics
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import Row, render_sweep, simulate
@@ -83,9 +83,9 @@ def measure(directory: Path, label: str, template: str, designs: list[dict], poi
             checks.append(single[rid])
         for other in checks:
             replay = other["results"][rid]
-            if not (compare_ota(values, replay) if is_dc else benches.agrees(kind, vd, values, replay)):
+            if not (compare_ota(values, replay) if is_dc else agrees(kind, vd, values, replay)):
                 raise ValueError(f"measurement disagreement {attempt['artifact']} {other['artifact']} row {rid}")
-        result = ota_metrics(values, vd) if is_dc else benches.metrics(kind, values, vd)
+        result = ota_metrics(values, vd) if is_dc else metrics(kind, values, vd)
         observations.append(dict(ids[rid], row_id=rid, artifact=attempt["artifact"], status="completed",
                                  **result))
     return {"attempts": attempts, "observations": observations}

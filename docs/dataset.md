@@ -2,7 +2,7 @@
 
 ## Read the complete collections
 
-Phase 1 uses five compressed class tables per release. Append matching tables in v2, v3 and v4. Phase 5 v2 contains its parent rows and has one plain CSV per category. Each observation joins by `design_id` and `condition_id`. Look up `run_id` and `batch_id` together in that release’s `attempts.csv` before using `row_id`. The same batch name can occur in different runs. Keep conditions and graph catalogs keyed by ID to avoid doubling rows shared across releases.
+Phase 1 uses five compressed class tables per release. Append matching tables in v2, v3 and v4. Phase 5 v4 includes all earlier system measurements. Read its ten compressed category CSVs once, without appending v1, v2 or v3. Each observation joins by `design_id` and `condition_id`. Look up `run_id` and `batch_id` together in that release’s `attempts.csv` before using `row_id`. The same batch name can occur in different runs. Keep conditions and graph catalogs keyed by ID to avoid doubling rows shared across releases.
 
 This example checks one Phase 1 class and one Phase 5 category from the repository root.
 
@@ -10,6 +10,7 @@ This example checks one Phase 1 class and one Phase 5 category from the reposito
 from collections import Counter
 import csv
 import gzip
+import json
 from pathlib import Path
 
 releases = Path("data/releases")
@@ -19,14 +20,24 @@ for version in ("phase1-v2", "phase1-v3", "phase1-v4"):
         ota.update(row["design_id"] for row in csv.DictReader(stream))
 assert len(ota) == 6 * 6 * 4096 and set(ota.values()) == {3}
 
-with (releases / "phase5-v2/adc.csv").open(newline="") as stream:
-    adc = Counter(row["topology"] for row in csv.DictReader(stream))
-assert len(adc) == 3 and set(adc.values()) == {6 * 128 * 3}
+systems = releases / "phase5-v4"
+with gzip.open(systems / "sampler.csv.gz", "rt", newline="") as stream:
+    held = Counter(r["design_id"] for r in csv.DictReader(stream) if r["topology"] == "tg_hold")
+assert len(held) == 6 * 4096 and set(held.values()) == {3}
+
+with gzip.open(systems / "sampler_designs.jsonl.gz", "rt") as stream:
+    records = (json.loads(line) for line in stream)
+    test = [d for d in records if d["design_id"] in held and d["split"] == "test"]
+assert len(test) == 6 * 512
 ```
 
 For Phase 1, each `splits.csv.gz` covers only that release's measurements. The [v3 candidate files](../data/releases/phase1-v3/) record the earlier selection decision. Rows with `selected=1` have results in v3 and those with `selected=0` have results in [v4](../data/releases/phase1-v4/). New OTA widths are per device. Apply the row multiplicities when grouping by effective size. Keep all rows from a design in its frozen partition.
 
-For Phase 5, read [designs.json](../data/releases/phase5-v2/designs.json) for splits, parameters, units, and hierarchical instance bindings. Look up the topology's blocks and expanded nets in [graphs.json](../data/releases/phase5-v2/graphs.json). Join each measurement to [conditions.json](../data/releases/phase5-v2/conditions.json) and use its `device_condition_id` to select a device curve. The [system guide](collections.md#phase-5-variants) explains internal probes and idealizations.
+For Phase 5, each `<category>_designs.jsonl.gz` contains one JSON object per design, including the split, parameters, units, seed and hierarchical instance bindings. Join to `<category>.csv.gz` by `design_id`. Look up the blocks and expanded nets in [graphs.json](../data/releases/phase5-v4/graphs.json). Join observations to [conditions.json](../data/releases/phase5-v4/conditions.json) by `condition_id` and use `device_condition_id` to select a device curve. The [system guide](collections.md#phase-5-interface-circuits) explains the probes and idealizations.
+
+Four training observations have [corrected measurements](../data/releases/phase5-v4/corrections.csv). Use the released values in their category tables. The correction register links each original row to the comparison and accepted bench revisions. They share the same physical PVT and device characterization. There are 540 original condition IDs, four diagnostic IDs and four replacement IDs. Only 544 appear in the category tables. Group by design and device condition when counting PVT coverage. Each design has three observations.
+
+The [v3 candidate tables](../data/releases/phase5-v3/) preserve the selection history. `selected=1` identifies v3 designs and `selected=0` identifies the 714,240 measured for v4. The [grid configuration](../configs/spaces/phase5-v3.json) and [original units](../configs/spaces/phase5.json) define the passive and gain columns. Read the width unit and fixed length from [models.json](../data/releases/phase5-v4/models.json) by `pdk`. Each MOS in a graph shares that design's `width` before applying the instance multiplicity. Exclude IDs, selection flags, sampling fields, splits and execution metadata from predictor features.
 
 ## Phase 1 schematic pilot
 

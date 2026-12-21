@@ -90,7 +90,9 @@ def main() -> None:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--expansion", help="Check a training sample from an expansion or system run")
-    parser.add_argument("--filter-leakage", action="store_true", help="Probe 1 Gohm paths in the Phase 5 filter")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--filter-leakage", action="store_true", help="Probe 1 Gohm paths in the Phase 5 filter")
+    mode.add_argument("--batch-control", action="store_true", help="Repeat the reduced sample at original settings")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", args.run_id) or args.jobs < 1:
         parser.error("invalid run ID or job count")
@@ -98,11 +100,11 @@ def main() -> None:
     if args.expansion:
         if not re.fullmatch(r"[a-zA-Z0-9_-]+", args.expansion):
             parser.error("invalid expansion run ID")
-        probe(work, args.expansion, args.run_id, args.jobs, args.filter_leakage)
+        probe(work, args.expansion, args.run_id, args.jobs, args.filter_leakage, args.batch_control)
         compare(work, args.expansion, args.run_id, args.filter_leakage)
         return
-    if args.filter_leakage:
-        parser.error("--filter-leakage requires --expansion with a Phase 5 run")
+    if args.filter_leakage or args.batch_control:
+        parser.error("--filter-leakage and --batch-control require --expansion")
     report = work / "runs/experiments" / args.run_id
     report.mkdir(parents=True)
     cases = select(work / "data/releases/phase1-v1")

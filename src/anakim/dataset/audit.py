@@ -63,7 +63,8 @@ def audit_rc(work: Path, run: str) -> list[dict]:
     return attempts
 
 
-def check_replays(work: Path, payload: dict, designs: dict, point: dict, template: str) -> None:
+def check_replays(work: Path, payload: dict, designs: dict, point: dict, template: str,
+                  discard: int | None = None) -> None:
     """Require a real reversed sweep and an independent training row for each batch."""
     groups = defaultdict(lambda: defaultdict(list))
     for attempt in payload["attempts"]:
@@ -113,7 +114,12 @@ def check_replays(work: Path, payload: dict, designs: dict, point: dict, templat
                 raise ValueError(f"incorrect paired control or row at {name}")
         if isolated and ([i for i, _ in order[1:]] != rejected or variants["single"] != order[1:]):
             raise ValueError(f"incomplete independent recovery at {name}")
-        if not pair and not isolated and variants["single"] != [reference]:
+        references = [reference]
+        if reference[0] == discard:
+            if len(training) < 2:
+                raise ValueError("missing alternate training control")
+            references.append(training[1])
+        if not pair and not isolated and variants["single"] != references:
             raise ValueError(f"wrong independent check at {name}")
         for i, did in order:
             obs = accepted[did]

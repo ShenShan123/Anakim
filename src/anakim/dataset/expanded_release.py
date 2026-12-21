@@ -35,17 +35,21 @@ def compressed(path: Path, fields: list[str]) -> Iterator[csv.DictWriter]:
 
 
 def checked_batch(work: Path, run: str, task: dict, point: dict, kind: str, template: str,
-                  rows: list[dict], model: dict, attempts: list[dict]) -> Iterator[dict]:
-    payload = read(work / "data/performance" / run / f"{task['label']}.json")
+                  rows: list[dict], model: dict, attempts: list[dict], payload: dict | None = None,
+                  discard: int | None = None) -> Iterator[dict]:
+    if payload is None:
+        payload = read(work / "data/performance" / run / f"{task['label']}.json")
     local = {d["design_id"]: d for d in rows[task["start"]:task["stop"]]}
-    observations = audit_point(work, run, point, local, payload, {}, kind, measure_names(template))
-    check_replays(work, payload, local, point, template)
+    observations = audit_point(work, run, point, local, payload, {}, kind, measure_names(template), discard)
+    check_replays(work, payload, local, point, template, discard)
     warnings = {}
     for a in payload["attempts"]:
         if not Path(a["artifact"]).name.startswith(task["label"] + "-"):
             raise ValueError(f"misassigned batch at {task['label']}")
         attempt = attempt_record(work, run, kind, point["condition_id"], a)
-        if attempt["batch_id"] in (task["label"] + "-batch", task["label"] + "-reverse"):
+        if discard is not None and discard in a["row_ids"]:
+            attempt["superseded_row_ids"] = str(discard)
+        elif attempt["batch_id"] in (task["label"] + "-batch", task["label"] + "-reverse"):
             attempt["superseded_row_ids"] = " ".join(map(str, payload.get("rejected_row_ids", [])))
         elif attempt["batch_id"] in (task["label"] + "-isolated-batch", task["label"] + "-isolated-reverse"):
             replaced = set(payload.get("paired_row_ids", [])) | set(payload.get("confirmed_row_ids", []))
@@ -54,9 +58,11 @@ def checked_batch(work: Path, run: str, task: dict, point: dict, kind: str, temp
             rid = int(attempt["batch_id"].split("-")[-2])
             if rid in payload.get("confirmed_row_ids", []):
                 attempt["superseded_row_ids"] = str(rid)
+        attempt.setdefault("superseded_row_ids", "")
         attempts.append(dict(attempt, topology=task["top"]))
         warnings[a["artifact"]] = attempt["warnings"]
     for obs in observations:
+        obs = obs.copy()
         d = local[obs["design_id"]]
         artifact = obs.pop("artifact")
         if kind == "buck":

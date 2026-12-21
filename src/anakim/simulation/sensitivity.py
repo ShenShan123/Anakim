@@ -7,10 +7,10 @@ import re
 from anakim.dataset.ota import point_label, rows_for
 from anakim.dataset.release import read, write_table
 from anakim.design.expansion import circuit
-from anakim.design.systems import configuration, system
+from anakim.design.systems import frozen_configuration, system
 from anakim.design.transient import measure_names, render_dut
 from anakim.performance.ota import compare_ota, ota_metrics
-from anakim.performance.benches import agrees, metrics
+from anakim.performance.interfaces import agrees, metrics
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import render_sweep, simulate
 
@@ -22,12 +22,13 @@ def diagnostic_option(kind: str) -> str:
     return f"delmax={step}"
 
 
-def probe(work: Path, version: str, run: str, jobs: int, filter_leakage: bool = False) -> None:
+def probe(work: Path, version: str, run: str, jobs: int, filter_leakage: bool = False,
+          batch_control: bool = False) -> None:
     """Select the same eight training designs by ID at all conditions without reading outcomes."""
     data = work / "data"
     sources = data / "sources" / version
     systems = (sources / "configs/spaces/phase5.json").exists()
-    config = (configuration(sources, (sources / "configs/spaces/phase5-v2.json").exists())
+    config = (frozen_configuration(sources)
               if systems else read(sources / "configs/spaces/transient.json"))
     models = read(data / "pdk" / version / "catalog.json")
     graphs = read(data / "topology" / version / "graphs.json")
@@ -61,12 +62,13 @@ def probe(work: Path, version: str, run: str, jobs: int, filter_leakage: bool = 
             graph, dut, bench = system(sources, kind, config, top)
             if filter_leakage:
                 dut = dut.replace(".ends section", "Rbp_leak bp cm 1g\nRlp_leak lp cm 1g\n.ends section")
-            else:
+            elif not batch_control:
                 step, = re.findall(r"delmax=([\d.]+)n", bench)
                 bench = bench.replace(f"delmax={step}n", f"delmax={float(step)/2:g}n")
         else:
             graph, dut, bench = circuit(sources, kind, top, config)
-            header = header.replace(".option icsweep", f".option {diagnostic_option(kind)}\n.option icsweep")
+            if not batch_control:
+                header = header.replace(".option icsweep", f".option {diagnostic_option(kind)}\n.option icsweep")
         template = header + render_dut(dut, graph, models[pdk]) + bench
         fields = ["i_lo", "i_hi", "i_vdd"] if kind == "ota" else measure_names(bench)
         params = rows_for(rows)

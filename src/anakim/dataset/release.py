@@ -11,7 +11,7 @@ from anakim.dataset.ota import nominal_point, pilot_conditions, point_label, top
 from anakim.dataset.qualification import CIRCUIT
 from anakim.design.ota import geometry, sample
 from anakim.pdk.catalog import digest
-from anakim.performance import benches
+from anakim.performance.interfaces import agrees, metrics
 from anakim.performance.ota import compare_ota, ota_metrics
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import measurements
@@ -81,15 +81,15 @@ def isolation_evidence(kind: str, vd: float, obs: dict, checks: list[tuple], pay
         roles.update((f"{pair}-batch", f"{pair}-reverse"))
     if confirmed:
         roles.update((f"{confirm}-batch", f"{confirm}-reverse", f"{confirm}-single-{rid}"))
-    if len(checks) != len(roles) or set(raw) != roles or benches.agrees(kind, vd, raw["batch"], raw["reverse"]):
+    if len(checks) != len(roles) or set(raw) != roles or agrees(kind, vd, raw["batch"], raw["reverse"]):
         raise ValueError(f"invalid isolation evidence at row {rid}")
 
     def stable(group: str) -> bool:
-        return all(benches.agrees(kind, vd, raw[f"{group}-batch"], raw[k])
+        return all(agrees(kind, vd, raw[f"{group}-batch"], raw[k])
                    for k in (f"{group}-reverse", single))
 
     previous = pair if paired else "isolated"
-    agrees_original = any(benches.agrees(kind, vd, raw[f"{previous}-batch"], raw[k]) for k in ("batch", "reverse"))
+    agrees_original = any(agrees(kind, vd, raw[f"{previous}-batch"], raw[k]) for k in ("batch", "reverse"))
     needs_pair = not stable("isolated")
     needs_confirmation = not stable(previous) or not agrees_original
     if paired != needs_pair or confirmed != needs_confirmation:
@@ -98,13 +98,14 @@ def isolation_evidence(kind: str, vd: float, obs: dict, checks: list[tuple], pay
     if confirmed:
         accepted.append(f"{confirm}-single-{rid}")
         earlier = roles.difference(accepted)
-        if not any(benches.agrees(kind, vd, raw[accepted[0]], raw[k]) for k in earlier):
+        if not any(agrees(kind, vd, raw[accepted[0]], raw[k]) for k in earlier):
             raise ValueError(f"no earlier sweep corroborates confirmation at row {rid}")
     return [(k, rid, raw[k]) for k in accepted]
 
 
 def audit_point(work: Path, version: str, point: dict, designs: dict, payload: dict,
-                hashes: dict, kind: str = "ota", fields: list[str] | None = None) -> list[dict]:
+                hashes: dict, kind: str = "ota", fields: list[str] | None = None,
+                discard: int | None = None) -> list[dict]:
     """Join original solver rows to the accepted attempt by batch and row, never position."""
     cid = point["condition_id"]
     dc = kind == "ota"
@@ -150,17 +151,22 @@ def audit_point(work: Path, version: str, point: dict, designs: dict, payload: d
     for o in observations:
         checks = evidence[o["design_id"]]
         accepted = [raw for artifact, rid, raw in checks if (artifact, rid) == (o["artifact"], o["row_id"])]
+        if discard is not None and o["row_id"] == discard:
+            if (dc or len(accepted) != 1 or any(i != discard for _, i, _ in checks)
+                    or all(agrees(kind, vd, raw, accepted[0]) for _, _, raw in checks)):
+                raise ValueError("cannot discard an undisputed or unidentified row")
+            continue
         if not dc and o["row_id"] in payload.get("rejected_row_ids", []):
             checks = isolation_evidence(kind, vd, o, checks, payload)
         if (o["condition_id"] != cid or o["status"] != "completed" or len(accepted) != 1
                 or len({a for a, _, _ in checks}) < 2
-                or not all(compare_ota(raw, accepted[0]) if dc else benches.agrees(kind, vd, raw, accepted[0])
+                or not all(compare_ota(raw, accepted[0]) if dc else agrees(kind, vd, raw, accepted[0])
                            for _, _, raw in checks)):
             raise ValueError(f"missing or inconsistent replay at {cid}")
-        derived = ota_metrics(accepted[0], vd) if dc else benches.metrics(kind, accepted[0], vd)
+        derived = ota_metrics(accepted[0], vd) if dc else metrics(kind, accepted[0], vd)
         if any(o[k] != v for k, v in derived.items()):
             raise ValueError(f"derived metric or label changed at {cid}")
-    return observations
+    return [o for o in observations if o["row_id"] != discard]
 
 
 def release(work: Path, version: str) -> Path:

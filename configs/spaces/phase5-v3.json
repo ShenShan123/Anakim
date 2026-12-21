@@ -1,0 +1,89 @@
+{
+  "base": "phase5-v2",
+  "seed": 20261224,
+  "designs_per_cell": 4096,
+  "measure_per_cell": 128,
+  "test": 512,
+  "validation": 256,
+  "units": {"rsk": "kohm", "leakmeg": "Mohm", "cff": "fF", "outff": "fF"},
+  "grids": {
+    "sensor": {
+      "rtk": [5, 7, 10, 14, 20, 25, 32, 40],
+      "rlk": [5, 7, 10, 14, 20, 25, 32, 40],
+      "av": [4, 6, 8, 11, 16, 20, 25, 32]
+    },
+    "differential": {
+      "rtk": [2.5, 2.8, 3.15, 3.55, 4, 4.5, 5, 5.6, 6.3, 7.1, 8, 9, 10, 11.2, 12.6, 14.2, 16, 18, 20, 22.4, 25.2, 28.4, 32, 36, 40],
+      "rlk": [2.5, 2.8, 3.15, 3.55, 4, 4.5, 5, 5.6, 6.3, 7.1, 8, 9, 10, 11.2, 12.6, 14.2, 16, 18, 20, 22.4, 25.2, 28.4, 32, 36, 40]
+    },
+    "filter": {
+      "gmu": [10, 14, 20, 28, 40, 50, 63, 80],
+      "cpf": [0.5, 0.7, 1, 1.4, 2, 2.5, 3.2, 4],
+      "damp": [0.7, 0.79, 0.89, 1, 1.18, 1.4, 1.67, 2]
+    },
+    "adc": {
+      "rk": [1, 1.12, 1.26, 1.42, 1.6, 1.8, 2, 2.33, 2.7, 3.15, 3.67, 4.28, 5, 5.6, 6.3, 7.1, 8, 9, 10, 11.2, 12.6, 14.2, 16, 18, 20],
+      "slope": [1, 1.12, 1.26, 1.42, 1.6, 1.8, 2, 2.24, 2.52, 2.84, 3.2, 3.6, 4, 4.48, 5.04, 5.68, 6.4, 7.2, 8, 8.96, 10.08, 11.36, 12.8, 14.4, 16]
+    },
+    "dac": {
+      "rk": [1, 1.12, 1.26, 1.42, 1.6, 1.8, 2, 2.33, 2.7, 3.15, 3.67, 4.28, 5, 5.6, 6.3, 7.1, 8, 9, 10, 11.2, 12.6, 14.2, 16, 18, 20],
+      "cpf": [0.25, 0.28, 0.315, 0.355, 0.4, 0.45, 0.5, 0.56, 0.63, 0.71, 0.8, 0.9, 1, 1.12, 1.26, 1.42, 1.6, 1.8, 2, 2.24, 2.52, 2.84, 3.2, 3.6, 4]
+    },
+    "converter": {
+      "flypf": [2.5, 2.8, 3.15, 3.55, 4, 4.5, 5, 5.6, 6.3, 7.1, 8, 9, 10, 11.2, 12.6, 14.2, 16, 18, 20, 22.4, 25.2, 28.4, 32, 36, 40],
+      "outpf": [10, 11.2, 12.6, 14.2, 16, 18, 20, 22.4, 25.2, 28.4, 32, 36, 40, 44.8, 50.4, 56.8, 64, 72, 80, 89.6, 100.8, 113.6, 128, 144, 160]
+    }
+  },
+  "classes": {
+    "sampler": {
+      "topology": "tg_hold",
+      "grid": {
+        "rsk": [0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 6.4, 12.8],
+        "cpf": [0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 6.4],
+        "leakmeg": [0.1, 0.2, 0.5, 1, 2, 5, 10, 20]
+      },
+      "stimulus": "Track 0.25 then 0.75 VDD for 10 ns each, reverse input during both holds",
+      "load": "100 fF through a 200 ohm follower output",
+      "behavioral": ["Ideal unity-gain readout"]
+    },
+    "mux": {
+      "topology": "tg_mux",
+      "grid": {
+        "rsk": [0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 6.4, 12.8],
+        "rlk": [10, 20, 40, 80, 160, 320, 640, 1280],
+        "cpf": [0.025, 0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2]
+      },
+      "stimulus": "Select 0.2, 0.8 then 0.2 VDD with transitions at 2 and 12 ns",
+      "load": "50 fF in parallel with on-chip termination",
+      "behavioral": []
+    },
+    "comparator": {
+      "topology": "p_latch",
+      "grid": {
+        "rtk": [0.25, 0.5, 1, 2, 4, 8, 16, 32],
+        "rlk": [10, 20, 40, 80, 160, 320, 640, 1280],
+        "cff": [2, 4, 8, 16, 32, 64, 128, 256]
+      },
+      "stimulus": "Evaluate -0.1 then +0.1 VDD differential at half supply with intervening reset",
+      "load": "10 fF per side",
+      "behavioral": []
+    },
+    "delay": {
+      "topology": "delay_pair",
+      "grid": {
+        "rk": [0.5, 1, 2, 4, 8, 16, 32, 64],
+        "cff": [5, 10, 20, 40, 80, 160, 320, 640],
+        "outff": [5, 10, 20, 40, 80, 160, 320, 640]
+      },
+      "stimulus": "Full-swing 10 ns pulse with 200 ps edges",
+      "load": "20 fF in parallel with output capacitance",
+      "behavioral": []
+    }
+  },
+  "variants": {
+    "sampler": {"dummy_hold": ["Ideal unity-gain readout"], "series_hold": ["Ideal unity-gain readout"]},
+    "mux": {"nmos_mux": [], "t_switch_mux": []},
+    "comparator": {"n_latch": ["Ideal reset complement"], "equalized_latch": []},
+    "delay": {"delay_four": [], "delay_six": []}
+  }
+}

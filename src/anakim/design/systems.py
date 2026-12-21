@@ -49,14 +49,29 @@ def hierarchy(kind: str, spec: dict, dut: str) -> dict:
             "blocks": blocks, "behavioral": spec["behavioral"]}
 
 
-def configuration(root: Path, expanded: bool) -> dict:
+def configuration(root: Path, expanded: bool, collection: bool = False) -> dict:
     spaces = root / "configs/spaces"
     config = read(spaces / "phase5.json")
-    if expanded:
+    if expanded or collection:
         config.update(read(spaces / "phase5-v2.json"))
+        if collection:
+            extra = read(spaces / "phase5-v3.json")
+            for kind, grid in extra.pop("grids").items():
+                previous = config["classes"][kind]["grid"]
+                if list(previous) != list(grid) or any(not set(v) <= set(grid[k]) for k, v in previous.items()):
+                    raise ValueError(f"lost parent parameter or level in {kind}")
+                config["classes"][kind]["grid"] = grid
+            for field in ("classes", "variants", "units"):
+                config[field].update(extra.pop(field))
+            config.update(extra)
         if config["variants"].keys() != config["classes"].keys():
             raise ValueError("incomplete Phase 5 variant list")
     return config
+
+
+def frozen_configuration(source: Path) -> dict:
+    spaces = source / "configs/spaces"
+    return configuration(source, (spaces / "phase5-v2.json").exists(), (spaces / "phase5-v3.json").exists())
 
 
 def topologies(config: dict) -> dict[str, tuple[str, int]]:
@@ -88,7 +103,8 @@ def system(root: Path, kind: str, config: dict, top: str | None = None) -> tuple
     return graph, dut, bench
 
 
-def designs(kind: str, config: dict, graph: dict, pdk: str, model: dict, space: dict, seed: int) -> list[dict]:
+def designs(kind: str, config: dict, graph: dict, pdk: str, model: dict, space: dict, seed: int,
+            original: list[dict] | None = None) -> list[dict]:
     from scipy.stats import qmc
 
     grid = {"width": space["pilot_sizes"], **config["classes"][kind]["grid"]}
@@ -104,23 +120,40 @@ def designs(kind: str, config: dict, graph: dict, pdk: str, model: dict, space: 
                 model=model["models"][inst["model"]], size=inst["size"], multiplicity=inst["multiplicity"])
     if not bindings or {b["size"] for b in bindings.values()} != {"width"}:
         raise ValueError("unbound MOS sizing")
-    rows, groups = [], set()
+    rows = list(original or [])
+    groups = {d["group_id"] for d in rows}
     total, test, val = (config[k] for k in ("designs_per_cell", "test", "validation"))
-    if graph["cluster"] != config["classes"][kind]["topology"]:
+    measured = config.get("measure_per_cell")
+    if not measured and graph["cluster"] != config["classes"][kind]["topology"]:
         test, val = config["new_test"], config["new_validation"]
     if min(test, val, total-test-val) < 1:
         raise ValueError("invalid system split")
-    for point in qmc.Sobol(len(grid), scramble=True, seed=seed).random_base2(10):
+    if measured and (measured % 16 or not 16 <= measured <= total or len(rows) not in (0, measured)):
+        raise ValueError("invalid measured system prefix")
+    space_id = key(grid)
+    for point in qmc.Sobol(len(grid), scramble=True, seed=seed).random_base2(16 if measured else 10):
         params = {f: v[int(x*len(v))] for (f, v), x in zip(grid.items(), point)}
         group = key([pdk, graph["cluster"], params])
         if group in groups:
             continue
         groups.add(group)
-        split = "test" if len(rows) < test else "validation" if len(rows) < test+val else "train"
+        split = "train"
+        if not original and len(rows) < test+val:
+            split = "test" if len(rows) < test else "validation"
         record = dict(pdk=pdk, revision=model["revision"], topology_id=graph["topology_id"],
                       length_nm=model["length_nm"], bindings=bindings, units=units, parameters=params)
         rows.append(dict(record, group_id=group, design_id=key(record), split=split, seed=seed,
-                         space_id=key(grid), stage="scrambled_sobol"))
+                         space_id=space_id, stage="scrambled_sobol"))
         if len(rows) == total:
-            return rows
+            if not measured or original:
+                return rows
+            # Select before simulation, keeping training controls in each IHP batch.
+            selected, remaining = [], []
+            for split, quota in (("train", 13*measured//16), ("validation", measured//16), ("test", measured//8)):
+                local = sorted((r for r in rows if r["split"] == split), key=lambda r: r["design_id"])
+                if len(local) < quota:
+                    raise ValueError("insufficient system candidates per split")
+                selected.extend(local[:quota])
+                remaining.extend(local[quota:])
+            return selected + remaining
     raise ValueError("insufficient distinct system geometries")
