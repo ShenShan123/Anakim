@@ -8,7 +8,7 @@ import torch
 from torch import Tensor
 from torch.nn import functional as F
 
-from anakim.dataset.transfer import BUDGETS, Cell, METRIC, encode, relative_inputs
+from anakim.dataset.transfer import BUDGETS, Cell, METRIC, PARAMS, SIZES, encode, relative_inputs
 from anakim.models.circuit import CircuitRegressor
 
 
@@ -83,11 +83,14 @@ class Grid:
         self.train = torch.nn.utils.rnn.pad_sequence(ids, batch_first=True).to(device)
         self.count = torch.tensor([len(i) for i in ids], device=device)
 
-    def predict(self, model: CircuitRegressor, cell: Tensor, pvt: Tensor, indices: Tensor, k: int) -> Tensor:
+    def inputs(self, cell: Tensor, pvt: Tensor, indices: Tensor) -> tuple[tuple[Tensor, ...], Tensor, Tensor]:
         x = self.x[cell[:, None], pvt[:, None], indices]
         devices = self.devices[cell[:, None], pvt[:, None], indices]
+        return tuple(a[cell] for a in self.graph), x, devices
+
+    def predict(self, model: CircuitRegressor, cell: Tensor, pvt: Tensor, indices: Tensor, k: int) -> Tensor:
         support = self.y[cell[:, None], pvt[:, None], indices[:, :k]]
-        return model(tuple(a[cell] for a in self.graph), x, devices, support)
+        return model(*self.inputs(cell, pvt, indices), support)
 
     def sample(self, source: Tensor, batch: int, n: int) -> tuple[Tensor, Tensor, Tensor]:
         cell = source[torch.randint(len(source), (batch,), device=self.device)]
@@ -113,6 +116,21 @@ class Grid:
         return self.predict(model, cell, pvt, ids, k).cpu().numpy()
 
 
+def shunt_targets(x: Tensor, y: Tensor, eligible: Tensor) -> Tensor:
+    """Add a synthetic parallel load to some training tasks with measured support."""
+    # One conductance law per episode, evaluated independently at every design.
+    drive = x[..., len(PARAMS) + SIZES.index("drive")]
+    sink = x[..., len(PARAMS) + SIZES.index("sink")]
+    mix = torch.rand_like(drive[:, :1])
+    log_scale = 5 * torch.rand_like(mix) - 1
+    conductance = (log_scale + mix * drive + (1 - mix) * sink).exp()  # µS
+    active = eligible[:, None] & (torch.rand_like(mix) < .35)
+    # Relative targets encode I/V in µS and P/V² in units of 10 µS.
+    delta = torch.stack((conductance, .1 * conductance), dim=-1)
+    supply = torch.asinh(torch.sinh(3 * y[..., :2]) + delta) / 3
+    return torch.cat((torch.where(active[..., None], supply, y[..., :2]), y[..., 2:]), dim=-1)
+
+
 def loss(pred: Tensor, truth: Tensor, relative: bool = False) -> Tensor:
     mask = torch.isfinite(truth)
     y = torch.where(mask, truth, 0.)
@@ -130,7 +148,10 @@ def loss(pred: Tensor, truth: Tensor, relative: bool = False) -> Tensor:
 
 def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
         batch: int, queries: int, episode_seed: int | None = None,
-        topologies: list[str] | None = None) -> tuple[CircuitRegressor, dict]:
+        topologies: list[str] | None = None, shunt: bool = False) -> tuple[CircuitRegressor, dict]:
+    if shunt and not grid.relative:
+        raise ValueError("shunt augmentation requires relative inputs and targets")
+    eligible = torch.tensor([c.kind == "opamp" for c in grid.cells], device=grid.device)
     torch.manual_seed(seed)
     source = torch.tensor([i for i, c in enumerate(grid.cells)
                            if fold.source(c) and (topologies is None or c.topology in topologies)], device=grid.device)
@@ -155,9 +176,13 @@ def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
         cell, pvt, ids = grid.sample(source, batch, k + queries)
         seen[cell[:, None], ids] = True
         optimizer.zero_grad(set_to_none=False)
+        graph, x, devices = grid.inputs(cell, pvt, ids)
+        targets = grid.y[cell[:, None], pvt[:, None], ids]
+        if shunt and k:
+            targets = shunt_targets(x, targets, eligible[cell])
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=cuda):
-            pred = grid.predict(model, cell, pvt, ids, k)
-        value = loss(pred, grid.y[cell[:, None], pvt[:, None], ids[:, k:]], grid.relative)
+            pred = model(graph, x, devices, targets[:, :k])
+        value = loss(pred, targets[:, k:], grid.relative)
         value.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
         optimizer.step()

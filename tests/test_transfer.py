@@ -19,7 +19,7 @@ if AVAILABLE:
     from anakim.dataset.transfer import Cell, connectivity, decode, device_inputs, encode, features, relative_inputs
     from anakim.evaluation.transfer import score
     from anakim.models.circuit import CircuitRegressor
-    from anakim.training.transfer import Grid, fit, folds, loss
+    from anakim.training.transfer import Grid, fit, folds, loss, shunt_targets
 
 RELEASE = ROOT / "data/releases/phase1-v4"
 
@@ -116,6 +116,52 @@ class TransferTests(unittest.TestCase):
             z[:, 1] += .3
             pred = decode(z, "ldo", vdd, relative=True)
             np.testing.assert_array_equal(pred[:, 1], pred[:, 0] * vdd)
+
+    def test_shunt_is_shared_by_support_and_queries_and_preserves_supply_units(self) -> None:
+        model = read(RELEASE / "models.json")["sky130"]
+        point = dict(vdd_v=1.8, corner="TT", temperature_c=25)
+        rows = pd.DataFrame(dict(drive=[600, 600, 1200], sink=[900, 900, 1800], vb=[.2, .5, .2]))
+        x = torch.from_numpy(relative_inputs(features(rows, "opamp", model, point))).repeat(64, 1, 1)
+        amps = np.array([0., 5e-6, 2e-6])
+        raw = np.column_stack((amps, point["vdd_v"] * amps, np.arange(3), [0., 1., 0.]))
+        y = torch.from_numpy(encode(raw, "opamp", point["vdd_v"], relative=True)).repeat(64, 1, 1)
+        original = y.clone()
+        eligible = torch.arange(64) % 2 == 0
+        augmented = shunt_targets(x, y, eligible)
+        torch.testing.assert_close(y, original)
+        torch.testing.assert_close(augmented[~eligible], original[~eligible])
+        torch.testing.assert_close(augmented[..., 2:], original[..., 2:])
+        # Doubling both widths doubles the added conductance regardless of mix or bias.
+        delta = torch.sinh(3 * augmented[..., :2]) - torch.sinh(3 * original[..., :2])
+        current = delta[..., 0] * point["vdd_v"]
+        power = delta[..., 1] * 10 * point["vdd_v"]**2
+        self.assertTrue((current > 0).any())
+        self.assertTrue((current[eligible] == 0).any())
+        torch.testing.assert_close(current[:, 0], current[:, 1])
+        torch.testing.assert_close(current[:, 2], 2 * current[:, 0])
+        torch.testing.assert_close(power, point["vdd_v"] * current)
+
+    def test_shunt_training_keeps_measured_labels_and_zero_shot_tasks_intact(self) -> None:
+        rng = np.random.default_rng(2)
+        cell = replace(self.cell, kind="opamp", ids=np.arange(120), splits=np.array(["train"]*110 + ["test"]*10),
+                       x=rng.random((3, 120, 34), dtype=np.float32),
+                       devices=rng.random((3, 120, 5, 8), dtype=np.float32),
+                       y=rng.random((3, 120, 4)) * [1e-5, 1.8e-5, 1., 1.])
+        fold, = folds([cell], "all")
+        with self.assertRaisesRegex(ValueError, "relative"):
+            fit(self.grid, fold, 1, 71, 16, 1, 8, 8, shunt=True)
+        grid = Grid([cell], "cpu", relative=True)
+        original = grid.y.clone()
+        for steps in (1, 6):
+            base, _ = fit(grid, fold, steps, 71, 16, 1, 8, 8)
+            model, _ = fit(grid, fold, steps, 71, 16, 1, 8, 8, shunt=True)
+            # The first step has no support. Only subsequent steps may use the synthetic task.
+            same = all(torch.equal(a, b) for a, b in zip(base.parameters(), model.parameters()))
+            self.assertEqual(same, steps == 1)
+        torch.testing.assert_close(grid.y, original)
+        before = grid.evaluate(model, 0, 10, "test")
+        grid.y[:, :, 110:] = torch.nan
+        np.testing.assert_array_equal(before, grid.evaluate(model, 0, 10, "test"))
 
     def test_frozen_relative_predictions_ignore_query_features_of_other_rows_and_all_labels(self) -> None:
         rng = np.random.default_rng(17)

@@ -34,9 +34,12 @@ def main() -> None:
     parser.add_argument("--shards", type=int, default=1)
     parser.add_argument("--shard", type=int, default=0)
     parser.add_argument("--relative", action="store_true", help="Pretrain with support normalization and task augmentation")
+    parser.add_argument("--shunt", action="store_true", help="Augment supported op-amp tasks with a parallel load")
     parser.add_argument("--regime", choices=["topology", "technology", "joint", "variants", "variants_technology",
                                            "familiar", "all"], help="familiar runs all three within-class comparisons")
     args = parser.parse_args()
+    if args.shunt and not args.relative:
+        parser.error("--shunt requires --relative")
     if args.width <= 0 or args.width % 4 or args.layers < 0 or min(args.batch, args.queries) < 1:
         parser.error("use a positive width divisible by four, nonnegative layers and positive batch and queries")
     if not 0 <= args.shard < args.shards or args.steps < 1 or args.steps % len(BUDGETS):
@@ -49,7 +52,7 @@ def main() -> None:
     cells = load_cells(work / "data/releases")
     grid = Grid(cells, args.device, not args.no_lut, args.relative)
     jobs = folds(cells, args.regime)
-    config = {k: vars(args)[k] for k in ("steps", "seed", "width", "layers", "batch", "queries")}
+    config = {k: vars(args)[k] for k in ("steps", "seed", "width", "layers", "batch", "queries", "shunt")}
     for fold in jobs[args.shard::args.shards]:
         folder = out / fold.name
         folder.mkdir(parents=True, exist_ok=False)
