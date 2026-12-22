@@ -11,6 +11,7 @@ import shutil
 from anakim.dataset.audit import audit_pilot
 from anakim.dataset.ota import pilot_conditions, point_label
 from anakim.dataset.phase1 import check_files
+from anakim.dataset.phases import CANDIDATES
 from anakim.dataset.quality import connectivity, table
 from anakim.dataset.qualification import snapshot
 from anakim.dataset.release import read
@@ -82,7 +83,7 @@ def freeze(repo: Path, work: Path, version: str, jobs: int, collection: bool = F
         raise ValueError("pilot model pins required")
     groups = prior_groups(base, cfg) if collection else baseline(work, manifest)
     if remaining:
-        prior = base.parent / "phase1-v3"
+        prior = base.parent / CANDIDATES["phase1"]
         grid = read(prior / "manifest.json")
         check_files(prior, grid)
         check_files(repo, {"sha256": grid["inputs_sha256"]})
@@ -193,7 +194,7 @@ def collect(repo: Path, work: Path, version: str, jobs: int, resume: bool, colle
     spaces = work / "data/sources" / version / "configs/spaces"
     frozen = read(work / "runs/experiments" / version / "frozen.json")
     if (not (spaces / ("collection.json" if collection else "expansion.json")).exists()
-            or remaining != (frozen["base"] == "phase1-v3")):
+            or remaining != (frozen["base"] == CANDIDATES["phase1"])):
         raise ValueError("run type differs from frozen configuration")
     run_tasks(repo, work, version, jobs, resume)
 
@@ -233,7 +234,7 @@ def run_tasks(repo: Path, work: Path, version: str, jobs: int, resume: bool) -> 
         graph, dut, bench = system(sources, kind, config, top) if systems else circuit(sources, kind, top, config)
         template = headers[point_label(point)] + render_dut(dut, graph, model) + bench
         if resume and kind != "ota" and (folder / f"{label}-reverse/attempt.json").exists():
-            if systems and frozen["base"] == "phase5-v3":
+            if systems and frozen["base"] == CANDIDATES["phase5"]:
                 payload = refine(folder, label, template, bench, rows, point, kind)
             else:
                 payload = recover_transient(folder, label, template, rows, point, kind)

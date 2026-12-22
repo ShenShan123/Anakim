@@ -14,10 +14,12 @@ from anakim.dataset.expanded_release import checked_batch, compressed
 from anakim.dataset.expansion import pending_rows, prepare_models, seal
 from anakim.dataset.ota import pilot_conditions, point_label
 from anakim.dataset.phase1 import attempt_record, check_files
+from anakim.dataset.phases import CANDIDATES
 from anakim.dataset.quality import connectivity, table
 from anakim.dataset.qualification import snapshot
 from anakim.dataset.release import read, write_table
-from anakim.design.systems import configuration, designs, frozen_configuration, system, topologies
+from anakim.design.systems import (INTERFACE_SPACE, VARIANT_SPACE, configuration, designs,
+                                   frozen_configuration, system, topologies)
 from anakim.design.transient import measure_names, render_dut, tran_condition
 from anakim.pdk.catalog import digest, inventory
 from anakim.performance.interfaces import metrics
@@ -43,7 +45,7 @@ def freeze(repo: Path, work: Path, run: str, jobs: int, expanded: bool = False, 
     collection = collection or remaining
     expanded = expanded or collection
     config = configuration(repo, expanded, collection)
-    base = data / "releases" / config.get("base", "phase1-v2")
+    base = data / "releases" / (config.get("base") or read(repo / "configs/spaces/collection.json")["base"])
     parent = read(base / "manifest.json")
     check_files(base, parent)
     models, roots = inventory(repo, pilot)
@@ -55,7 +57,7 @@ def freeze(repo: Path, work: Path, run: str, jobs: int, expanded: bool = False, 
         for d in read(base / "designs.json"):
             inherited[d["topology_id"], d["pdk"]].append(d)
     if remaining:
-        grid = base.parent / "phase5-v3"
+        grid = base.parent / CANDIDATES["phase5"]
         manifest = read(grid / "manifest.json")
         check_files(grid, manifest)
         check_files(repo, {"sha256": manifest["inputs_sha256"]})
@@ -66,10 +68,10 @@ def freeze(repo: Path, work: Path, run: str, jobs: int, expanded: bool = False, 
     path = Path("configs/spaces/phase5.json")
     shutil.copyfile(repo / path, source / path)
     if expanded:
-        extra = path.with_name("phase5-v2.json")
+        extra = path.with_name(VARIANT_SPACE)
         shutil.copyfile(repo / extra, source / extra)
     if collection:
-        extra = path.with_name("phase5-v3.json")
+        extra = path.with_name(INTERFACE_SPACE)
         shutil.copyfile(repo / extra, source / extra)
         (data / "design" / run).mkdir(parents=True)
     devices = prepare_models(source, data, run, pilot, models, roots)
@@ -185,7 +187,7 @@ def publish(work: Path, run: str, version: str) -> None:
     points = read(data / "performance" / run / "conditions.json")
     attempts = [dict(attempt_record(work, run, "rc", "", a), topology="", superseded_row_ids="")
                 for a in audit_rc(work, run)]
-    if base.name == "phase5-v3":
+    if base.name == CANDIDATES["phase5"]:
         system_completion.publish(work, run, folder, frozen, attempts)
         return
     records, observations = {}, defaultdict(list)
@@ -227,7 +229,7 @@ def publish(work: Path, run: str, version: str) -> None:
                         inputs_sha256=inputs, sampling={k: frozen[k] for k in ("numpy", "scipy", "jobs")},
                         designs=len(rows), splits=Counter(r["split"] for r in rows),
                         observations=sum(map(len, observations.values())), conditions=len(points),
-                        qualification="HSPICE schematic checks with ideal elements. See docs/collections.md.")
+                        qualification="HSPICE schematic checks with ideal elements. See docs/dataset.md.")
         if expanded:
             manifest.update(topologies={k: [spec["topology"], *config["variants"][k]]
                                         for k, spec in config["classes"].items()},
@@ -250,8 +252,8 @@ def publish(work: Path, run: str, version: str) -> None:
 def audit(repo: Path, folder: Path, manifest: dict) -> list[dict]:
     """Recreate every design, block binding, PVT join and functional decision offline."""
     check_files(repo, {"sha256": manifest["inputs_sha256"]})
-    expanded = "configs/spaces/phase5-v2.json" in manifest["inputs_sha256"]
-    collection = "configs/spaces/phase5-v3.json" in manifest["inputs_sha256"]
+    expanded = f"configs/spaces/{VARIANT_SPACE}" in manifest["inputs_sha256"]
+    collection = f"configs/spaces/{INTERFACE_SPACE}" in manifest["inputs_sha256"]
     config = configuration(repo, expanded, collection)
     models = read(folder / "models.json")
     graphs = read(folder / "graphs.json")

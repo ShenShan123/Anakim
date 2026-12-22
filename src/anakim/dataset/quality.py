@@ -305,3 +305,28 @@ def check_completion(folder: Path) -> None:
             raise ValueError(f"missing or repeated candidate measurements for {kind}")
     if next(splits, None) is not None:
         raise ValueError("extra Phase 1 completion assignments")
+
+
+def combined_coverage(folders: tuple[Path, ...]) -> list[dict]:
+    """Aggregate disjoint Phase 1 counts without counting a topology–PDK cell twice."""
+    keys = ("circuit", "topology", "pool", "pdk")
+    totals = defaultdict(Counter)
+    failures = defaultdict(Counter)
+    for folder in folders:
+        for row in coverage(folder):
+            cell = tuple(row.pop(k) for k in keys)
+            for reason in row.pop("failures").split():
+                name, count = reason.split("=")
+                failures[cell][name] += int(count)
+            totals[cell].update(row)
+    report = []
+    for cell, counts in sorted(totals.items()):
+        if (sum(counts[k] for k in ("train", "validation", "test")) != 4096
+                or counts["functional"] + counts["nonfunctional"] != 3 * 4096):
+            raise ValueError(f"incomplete Phase 1 cell {cell}")
+        counts["job_seconds"] = round(counts["job_seconds"], 3)
+        reasons = " ".join(f"{k}={n}" for k, n in sorted(failures[cell].items()))
+        report.append(dict(zip(keys, cell), **counts, failures=reasons))
+    if len(report) != 30 * 6:
+        raise ValueError("incomplete Phase 1 grid")
+    return report

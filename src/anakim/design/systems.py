@@ -7,6 +7,10 @@ from anakim.dataset.ota import key
 from anakim.dataset.release import read
 from anakim.design.transient import graph_for
 
+# These sampling inputs are part of the archived hashes, including their filenames.
+VARIANT_SPACE = "phase5-v2.json"
+INTERFACE_SPACE = "phase5-v3.json"
+
 
 def hierarchy(kind: str, spec: dict, dut: str) -> dict:
     blocks = {}
@@ -53,9 +57,9 @@ def configuration(root: Path, expanded: bool, collection: bool = False) -> dict:
     spaces = root / "configs/spaces"
     config = read(spaces / "phase5.json")
     if expanded or collection:
-        config.update(read(spaces / "phase5-v2.json"))
+        config.update(read(spaces / VARIANT_SPACE))
         if collection:
-            extra = read(spaces / "phase5-v3.json")
+            extra = read(spaces / INTERFACE_SPACE)
             for kind, grid in extra.pop("grids").items():
                 previous = config["classes"][kind]["grid"]
                 if list(previous) != list(grid) or any(not set(v) <= set(grid[k]) for k, v in previous.items()):
@@ -71,7 +75,7 @@ def configuration(root: Path, expanded: bool, collection: bool = False) -> dict:
 
 def frozen_configuration(source: Path) -> dict:
     spaces = source / "configs/spaces"
-    return configuration(source, (spaces / "phase5-v2.json").exists(), (spaces / "phase5-v3.json").exists())
+    return configuration(source, (spaces / VARIANT_SPACE).exists(), (spaces / INTERFACE_SPACE).exists())
 
 
 def topologies(config: dict) -> dict[str, tuple[str, int]]:

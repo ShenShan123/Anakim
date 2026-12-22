@@ -1,4 +1,4 @@
-"""Build PVT-aligned tasks from the complete, disjoint Phase 1 releases."""
+"""Build PVT-aligned tasks from the Phase 1 dataset."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -6,15 +6,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from anakim.dataset.phase1 import check_files
+from anakim.dataset.phases import Dataset, SOURCES
 from anakim.dataset.release import read
-from anakim.pdk.catalog import digest
 
-RELEASES = {
-    "phase1-v2": "09fb0c469f77f44d8eb82f57d18ef763a73195c3fd8a1a8309460eeed9da3e76",
-    "phase1-v3": "14f7937a68d1c03ad33a0191564f7fc8f6fb95cad640556738adaf9d4d483d1b",
-    "phase1-v4": "8677f2e48bc7345b4ec18dda8684ff63ea45efe9070160a6eb4d56e73c61a8fa",
-}
+RELEASES = SOURCES["phase1"]
+# Freeze the historical within-class split independently of how measurements are packaged.
+VARIANT_HOLDOUT = frozenset({
+    "folded_cascode", "telescopic", "nested_miller", "push_pull", "cascode_reference",
+    "ptat_feedback", "nmos_pass", "pmos_input", "interleaved_pwm", "cmos_driver",
+})
 # One bench-specific output alongside the two common supply measurements.
 METRIC = dict(ota="gm_s", opamp="step_gain", bandgap="ref_v", ldo="after_v", buck="avg_v")
 BUDGETS = (0, 5, 10, 20, 50, 100)
@@ -43,6 +43,14 @@ class Cell:
     y: np.ndarray
     new_topology: bool = False
 
+    coordinates = len(PARAMS) + len(SIZES)
+
+    def model_inputs(self, relative: bool) -> np.ndarray:
+        return relative_inputs(self.x) if relative else self.x
+
+    def model_targets(self, relative: bool) -> np.ndarray:
+        return encode(self.y, self.kind, self.conditions[0]["vdd_v"], relative)
+
     @property
     def metrics(self) -> tuple[str, ...]:
         return "idd_a", "supply_power_w", METRIC[self.kind]
@@ -58,22 +66,22 @@ class Cell:
         return ids[:max(BUDGETS)]
 
 
-def connectivity(graph: dict) -> tuple[np.ndarray, ...]:
+def connectivity(graph: dict, port_names: tuple[str, ...] = PORTS) -> tuple[np.ndarray, ...]:
     """Static device type, role-specific device-to-net incidence and external pins."""
     devices = graph["instances"]
     edges = []
     types = np.zeros((len(devices), len(TYPES)), np.float32)
     for i, (name, part) in enumerate(devices.items()):
-        types[i, TYPES.index(part.get("model", name[0]))] = 1
+        types[i, TYPES.index(part.get("model", name.rsplit(".", 1)[-1][0]))] = 1
         edges.extend((i, PINS.index(role), net) for role, net in part["terminals"].items())
         edges.extend((i, PINS.index("control"), net) for net in part.get("control_nets", []))
     nets = sorted({net for _, _, net in edges})
     pins = np.zeros((len(devices), len(PINS), len(nets)), np.float32)
     for i, role, net in edges:
         pins[i, role, nets.index(net)] = 1
-    ports = np.zeros((len(nets), len(PORTS)), np.float32)
+    ports = np.zeros((len(nets), len(port_names)), np.float32)
     for name in graph["ports"]:
-        ports[nets.index(name), PORTS.index(name)] = 1
+        ports[nets.index(name), port_names.index(name)] = 1
     return types, pins, ports
 
 
@@ -160,28 +168,28 @@ def decode(z: np.ndarray, kind: str, vdd: float, relative: bool = False) -> np.n
     return y
 
 
+def phase1_owners(dataset: Dataset) -> pd.DataFrame:
+    columns = ["class", "design_id", "group_id", "topology_id", "pdk", "split"]
+    owners = pd.concat([pd.read_csv(folder / "splits.csv.gz", usecols=columns, index_col="design_id")
+                        for folder in dataset.folders])
+    if owners.group_id.duplicated().any() or owners.index.has_duplicates or len(owners) != dataset.designs:
+        raise ValueError("incomplete or repeated Phase 1 geometry group or design")
+    return owners
+
+
 def load_cells(root: Path) -> list[Cell]:
-    folders = [root / version for version in RELEASES]
-    for folder in folders:
-        if digest(folder / "manifest.json") != RELEASES[folder.name]:
-            raise ValueError(f"changed manifest in {folder}")
-        check_files(folder, read(folder / "manifest.json"))
-    latest = folders[-1]
-    models = read(latest / "models.json")
-    graphs = read(latest / "graphs.json")
-    original = read(folders[0] / "graphs.json")
-    points = {p["condition_id"]: p for p in read(latest / "conditions.json")}
-    curves = pd.read_csv(latest / "device_curves.csv")
+    dataset = Dataset("phase1", root)
+    catalog = dataset.catalog
+    models = read(catalog / "models.json")
+    graphs = read(catalog / "graphs.json")
+    points = {p["condition_id"]: p for p in read(catalog / "conditions.json")}
+    curves = pd.read_csv(catalog / "device_curves.csv")
     curves["gate"] = curves.groupby(["condition_id", "model", "size"]).abs_vgs_v.rank()
     lut = curves.pivot(index=["condition_id", "model", "size"], columns="gate", values="id_a").sort_index()
-    owners = pd.concat([pd.read_csv(f / "splits.csv.gz", usecols=[
-        "design_id", "group_id", "split", "topology_id", "pdk"]) for f in folders])
-    if owners.group_id.duplicated().any() or owners.design_id.duplicated().any():
-        raise ValueError("repeated geometry group or design across releases")
-    owners = owners.set_index("design_id")
+    owners = phase1_owners(dataset)
     cells = []
     for kind, metric in METRIC.items():
-        frames = [pd.read_csv(f / f"{kind}.csv.gz") for f in folders]
+        frames = [pd.read_csv(path) for path in dataset.files(kind)]
         for (top, pdk), frame in pd.concat(frames).groupby(["topology", "pdk"]):
             graph, model = graphs[top], models[pdk]
             frame = frame.sort_values(["temperature_c", "design_id"])
@@ -213,7 +221,7 @@ def load_cells(root: Path) -> list[Cell]:
                 raise ValueError(f"missing required targets for {top}/{pdk}")
             cells.append(Cell(kind, top, pdk, model["pool"], ids.copy(), splits, conditions,
                               connectivity(graph), np.stack(inputs), np.stack(devices),
-                              y.to_numpy().reshape(3, len(ids), 4), top not in original))
+                              y.to_numpy().reshape(3, len(ids), 4), top in VARIANT_HOLDOUT))
     if len(cells) != 180 or len(owners) != 180 * 4096:
         raise ValueError("incomplete grid")
     return cells

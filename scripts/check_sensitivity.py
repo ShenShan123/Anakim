@@ -107,7 +107,7 @@ def main() -> None:
         parser.error("--filter-leakage and --batch-control require --expansion")
     report = work / "runs/experiments" / args.run_id
     report.mkdir(parents=True)
-    cases = select(work / "data/releases/phase1-v1")
+    cases = select(work / "data/releases" / read(REPO / "configs/spaces/expansion.json")["base"])
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         futures = [pool.submit(check, work, args.run_id, kind, row) for kind, row in cases]
         records = [r for f in futures for r in f.result()]

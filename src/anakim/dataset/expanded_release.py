@@ -16,6 +16,7 @@ from anakim.dataset.audit import audit_pilot, audit_rc, check_replays
 from anakim.dataset.expansion import baseline, pending_rows, prior_groups
 from anakim.dataset.ota import point_label
 from anakim.dataset.phase1 import attempt_record, check_files
+from anakim.dataset.phases import CANDIDATES, SOURCES
 from anakim.dataset.quality import check_completion, coverage, table
 from anakim.dataset.release import audit_point, read, write_table
 from anakim.design.expansion import additions, candidates, circuit, operating_point
@@ -93,7 +94,7 @@ def audit_class(work: Path, run: str, out: Path, kind: str, fields: list[str]) -
     points = read(data / "performance" / run / "conditions.json")
     tasks = read(work / "runs/experiments" / run / "tasks.json")
     source = read(work / "runs/experiments" / run / "frozen.json")["base"]
-    remaining = source == "phase1-v3"
+    remaining = source == CANDIDATES["phase1"]
     if remaining:
         published = {r["design_id"]: r for r in table(data / "releases" / source, kind + "_candidates")}
     names = cfg["topologies"][kind]
@@ -171,7 +172,7 @@ def build(work: Path, run: str, version: str, out: Path) -> dict:
     supplement = (spaces / "collection.json").exists()
     cfg = read(spaces / ("collection.json" if supplement else "expansion.json"))
     base = data / "releases" / frozen["base"]
-    remaining = frozen["base"] == "phase1-v3"
+    remaining = frozen["base"] == CANDIDATES["phase1"]
     parent = read(base / "manifest.json") if supplement else audit_pilot(work, cfg["base"])
     models = read(base / "models.json")
     if models != read(data / "pdk" / run / "catalog.json"):
@@ -223,12 +224,12 @@ def build(work: Path, run: str, version: str, out: Path) -> dict:
                     sampling={k: frozen[k] for k in ("numpy", "scipy", "jobs")}, inputs_sha256=inputs,
                     ota_adaptation=parent["ota_adaptation"],
                     qualification="HSPICE replay at fixed solver settings. Transient accuracy is provisional.",
-                    limitations="See docs/expansion.md for timestep sensitivity and changed buck labels.")
+                    limitations="See docs/dataset.md for timestep sensitivity and changed buck labels.")
     if remaining:
         manifest.update(purpose="phase1_completion", designs_per_cell=parent["designs_per_cell"],
                         combined_designs=parent["candidates_including_base"],
                         combined_observations=3*parent["candidates_including_base"],
-                        limitations="See docs/collections.md for transient sensitivity and windowed power limits.")
+                        limitations="See docs/dataset.md for transient sensitivity and windowed power limits.")
     elif supplement:
         total = cells * cfg["designs_per_topology_pdk"]
         manifest.update(purpose="phase1_supplement", candidates_including_base=total,
@@ -253,7 +254,11 @@ def publish(work: Path, run: str, version: str, verify: bool = False) -> Path:
         out = Path(tmp)
         manifest = build(work, run, version, out)
         if verify:
-            if manifest != read(dest / "manifest.json"):
+            recorded = read(dest / "manifest.json")
+            if SOURCES["phase1"].get(version) == digest(dest / "manifest.json"):
+                # Pinned manifests retain their original documentation links.
+                manifest["limitations"] = recorded["limitations"]
+            if manifest != recorded:
                 raise ValueError("expanded release differs from source measurements")
             check_files(dest, manifest)
         else:

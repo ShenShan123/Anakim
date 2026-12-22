@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from anakim.dataset.expanded_release import checked_batch, compressed
 from anakim.dataset.ota import key, point_label
 from anakim.dataset.phase1 import check_files
+from anakim.dataset.phases import CANDIDATES
 from anakim.dataset.quality import table
 from anakim.dataset.release import read, write_table
 from anakim.design.systems import configuration, designs, system, topologies
@@ -69,10 +70,10 @@ def checked_refinement(work: Path, run: str, task: dict, point: dict, kind: str,
 
 
 def export_category(work: Path, run: str, out: Path, kind: str, inherited: list[dict]) -> tuple[list, dict, list]:
-    """Require contiguous batches, raw HSPICE evidence and the exact v3 candidate complement."""
+    """Require contiguous batches, raw HSPICE evidence and the exact frozen candidate complement."""
     data = work / "data"
     source = data / "sources" / run
-    base = data / "releases/phase5-v3"
+    base = data / "releases" / CANDIDATES["phase5"]
     config = configuration(source, True, True)
     models = read(base / "models.json")
     points = read(base / "conditions.json")
@@ -118,7 +119,7 @@ def export_category(work: Path, run: str, out: Path, kind: str, inherited: list[
                     if cursor != len(rows):
                         raise ValueError(f"incomplete system batch at {top}/{cid}")
             if pending:
-                raise ValueError(f"omitted v3 candidates at {top}")
+                raise ValueError(f"omitted frozen candidates at {top}")
             print(f"Audited HSPICE evidence for {top}", flush=True)
     return attempts, extra, repairs
 
@@ -134,7 +135,7 @@ def by_class(base: Path, graphs: dict) -> dict[str, list[dict]]:
 def audit_category(repo: Path, out: Path, run: str, kind: str, inherited: list[dict],
                    old_count: int, attempts: dict) -> list[dict]:
     """Recreate the Sobol population and join every raw measurement by design, condition and attempt."""
-    base = out.parent / "phase5-v3"
+    base = out.parent / CANDIDATES["phase5"]
     config = configuration(repo, True, True)
     models = read(out / "models.json")
     graphs = read(out / "graphs.json")
@@ -243,7 +244,7 @@ def audit_category(repo: Path, out: Path, run: str, kind: str, inherited: list[d
 
 def audit(repo: Path, folder: Path, manifest: dict) -> list[dict]:
     """Verify the complete collection without HSPICE or local run files."""
-    base = folder.parent / "phase5-v3"
+    base = folder.parent / CANDIDATES["phase5"]
     parent = read(base / "manifest.json")
     check_files(base, parent)
     check_files(repo, {"sha256": parent["inputs_sha256"]})
@@ -312,7 +313,7 @@ def publish(work: Path, run: str, folder: Path, frozen: dict, attempts: list[dic
     data = work / "data"
     source = data / "sources" / run
     report = work / "runs/experiments" / run
-    base = data / "releases/phase5-v3"
+    base = data / "releases" / CANDIDATES["phase5"]
     parent = read(base / "manifest.json")
     check_files(source, {"sha256": parent["inputs_sha256"]})
     graphs = read(data / "topology" / run / "graphs.json")
@@ -344,7 +345,7 @@ def publish(work: Path, run: str, folder: Path, frozen: dict, attempts: list[dic
                         designs_per_cell=parent["designs_per_cell"], inherited_designs=parent["designs"],
                         designs=parent["candidates"], splits=parent["candidate_splits"],
                         observations=3*parent["candidates"], conditions=len(points), corrections=len(repairs),
-                        qualification="Schematic HSPICE. See docs/collections.md for timestep sensitivity and corrections.")
+                        qualification="Schematic HSPICE. See docs/dataset.md for timestep sensitivity and corrections.")
         write_table(out / "coverage.csv", audit(source, out, manifest))
         manifest["sha256"] = {p.name: digest(p) for p in sorted(out.iterdir())}
         write_json(out / "manifest.json", manifest)

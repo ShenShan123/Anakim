@@ -1,0 +1,16 @@
+{
+  "phase1": {
+    "measurements": {
+      "phase1-v2": "09fb0c469f77f44d8eb82f57d18ef763a73195c3fd8a1a8309460eeed9da3e76",
+      "phase1-v3": "14f7937a68d1c03ad33a0191564f7fc8f6fb95cad640556738adaf9d4d483d1b",
+      "phase1-v4": "8677f2e48bc7345b4ec18dda8684ff63ea45efe9070160a6eb4d56e73c61a8fa"
+    },
+    "candidates": "phase1-v3"
+  },
+  "phase5": {
+    "measurements": {
+      "phase5-v4": "78fda6f9a69793b1508a73a0ba5e63c0bc214612b35870907660c3e0a2444db1"
+    },
+    "candidates": "phase5-v3"
+  }
+}
