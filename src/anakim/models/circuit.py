@@ -10,9 +10,9 @@ from anakim.dataset.transfer import PARAMS, PINS, PORTS, SIZES, TYPES
 class CircuitEncoder(nn.Module):
     """Pass device messages to nets and back through separate terminal roles."""
 
-    def __init__(self) -> None:
+    def __init__(self, ports: int = len(PORTS)) -> None:
         super().__init__()
-        self.net = nn.Linear(len(PINS) * len(TYPES) + len(PORTS), 16)
+        self.net = nn.Linear(len(PINS) * len(TYPES) + ports, 16)
         self.device = nn.Linear(16 * len(PINS) + len(TYPES), 32)
         self.binding = nn.Linear(8, 32)
         self.pool = nn.Sequential(nn.SiLU(), nn.Linear(32, 32), nn.SiLU())
@@ -49,18 +49,21 @@ class DecoderBlock(nn.Module):
 class CircuitRegressor(nn.Module):
     """Each query attends to the measured prefix and itself. No query labels enter."""
 
-    def __init__(self, features: int, width: int = 128, layers: int = 4, relative: bool = False) -> None:
+    def __init__(self, features: int, width: int = 128, layers: int = 4, relative: bool = False,
+                 *, ports: int = len(PORTS), coordinates: int = len(PARAMS) + len(SIZES),
+                 outputs: int = 4) -> None:
         super().__init__()
         self.relative = relative
-        self.graph = CircuitEncoder()
+        self.n_coordinates = coordinates
+        self.graph = CircuitEncoder(ports)
         self.design = nn.Sequential(nn.Linear(features + 32, width), nn.SiLU(), nn.Linear(width, width))
-        self.example = nn.Linear(13 if relative else 9, width)
+        self.example = nn.Linear((3 if relative else 2) * outputs + 1, width)
         self.blocks = nn.ModuleList(DecoderBlock(width) for _ in range(layers))
-        self.readout = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 4))
+        self.readout = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, outputs))
 
     def coordinates(self, inputs: Tensor, k: int) -> Tensor:
         """Apply one coordinate change to the whole episode, including its queries."""
-        split = len(PARAMS) + len(SIZES)
+        split = self.n_coordinates
         a, context = inputs[..., :split], inputs[..., split:]
         if self.training:
             draw = torch.rand((len(a), 1, 1), device=a.device)
@@ -84,7 +87,8 @@ class CircuitRegressor(nn.Module):
         scale = torch.ones_like(mean)
         if self.relative and k:
             centered = (labels - mean) * visible
-            scale = (centered.square().sum(1, keepdim=True) / count + .15**2).sqrt()
+            floor = .001 if support.size(-1) == 1 else .15
+            scale = (centered.square().sum(1, keepdim=True) / count + floor**2).sqrt()
         values = torch.cat((labels, (labels - mean) * visible / scale), -1) if self.relative else labels
         context = torch.cat((values, visible.float(), x.new_ones(b, k, 1)), -1)
         tokens = design + self.example(F.pad(context, (0, 0, 0, n - k)))

@@ -17,17 +17,17 @@ LAYERS, BATCH, QUERIES = 4, 96, 32
 ANCHOR_WIDTH, STEPS = 128, 4800
 
 
-def flops_per_step(width: int) -> float:
+def flops_per_step(width: int, features: int = 34, devices: int = 22, outputs: int = 4) -> float:
     """Approximate training multiply-add FLOPs, including masked dense attention.
 
     Count the design, context and metric projections, decoder and per-device
     binding/pooling projections. Omit small static graph and elementwise ops.
     """
     tokens = np.array(BUDGETS) + QUERIES
-    per_token = (34 + 32 + 13) * width + width**2 + 22 * (8 * 32 + 32**2)
+    per_token = (features + 32 + 3 * outputs + 1) * width + width**2 + devices * (8 * 32 + 32**2)
     per_token += LAYERS * 10 * width**2
     attention = 2 * LAYERS * tokens**2 * width
-    macs = per_token * tokens + attention + QUERIES * width * 4
+    macs = per_token * tokens + attention + QUERIES * width * outputs
     return float(6 * BATCH * macs.mean())
 
 

@@ -8,7 +8,7 @@ import torch
 from torch import Tensor
 from torch.nn import functional as F
 
-from anakim.dataset.transfer import BUDGETS, Cell, METRIC, PARAMS, SIZES, encode, relative_inputs
+from anakim.dataset.transfer import BUDGETS, Cell, METRIC, PARAMS, SIZES
 from anakim.models.circuit import CircuitRegressor
 
 
@@ -71,14 +71,13 @@ class Grid:
         self.cells = cells
         self.device = device
         self.relative = relative
-        self.x = torch.as_tensor(np.stack([relative_inputs(c.x) if relative else c.x for c in cells]), device=device)
+        self.x = torch.as_tensor(np.stack([c.model_inputs(relative) for c in cells]), device=device)
         self.devices = torch.as_tensor(pad_stack([c.devices for c in cells]), device=device)
         if not lut:
             self.devices[..., 3:] = 0
         self.graph = tuple(torch.as_tensor(pad_stack(items), device=device)
                            for items in zip(*(c.graph for c in cells)))
-        self.y = torch.as_tensor(np.stack([encode(c.y, c.kind, c.conditions[0]["vdd_v"], relative) for c in cells]),
-                                 device=device)
+        self.y = torch.as_tensor(np.stack([c.model_targets(relative) for c in cells]), device=device)
         ids = [torch.as_tensor(c.indices("train")) for c in cells]
         self.train = torch.nn.utils.rnn.pad_sequence(ids, batch_first=True).to(device)
         self.count = torch.tensor([len(i) for i in ids], device=device)
@@ -157,7 +156,8 @@ def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
                            if fold.source(c) and (topologies is None or c.topology in topologies)], device=grid.device)
     if not len(source) or max(BUDGETS) + queries > grid.count[source].min().item():
         raise ValueError("insufficient training designs")
-    model = CircuitRegressor(grid.x.size(-1), width, layers, grid.relative).to(grid.device)
+    model = CircuitRegressor(grid.x.size(-1), width, layers, grid.relative, ports=grid.graph[-1].size(-1),
+                             coordinates=grid.cells[0].coordinates, outputs=grid.y.size(-1)).to(grid.device)
     if episode_seed is not None:
         # Model initialization consumes different numbers of draws as width changes.
         torch.manual_seed(episode_seed)
@@ -182,7 +182,12 @@ def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
             targets = shunt_targets(x, targets, eligible[cell])
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=cuda):
             pred = model(graph, x, devices, targets[:, :k])
-        value = loss(pred, targets[:, k:], grid.relative)
+        if targets.size(-1) == 1:
+            # Equalize regression tasks using only the visible examples at this PVT.
+            scale = targets[:, :k].std(1, keepdim=True).clamp_min(.01) if k else 1.
+            value = F.smooth_l1_loss((pred - targets[:, k:]) / scale, torch.zeros_like(pred), beta=.05)
+        else:
+            value = loss(pred, targets[:, k:], grid.relative)
         value.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
         optimizer.step()

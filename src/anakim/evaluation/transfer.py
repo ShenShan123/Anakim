@@ -31,19 +31,28 @@ def tabpfn(path: Path, device: str) -> TabPFNRegressor:
 
 
 def baseline(c: Cell, k: int, method: str, regressor: TabPFNRegressor | None = None,
-             support_seed: int | None = None) -> np.ndarray:
+             support_seed: int | None = None, split: str = "test") -> np.ndarray:
     """Fit solely to the k support designs (all three PVTs). Return physical predictions."""
-    s, q = c.support(support_seed)[:k], c.indices("test")
-    if not k or len(s) != k:
+    s, q = c.support(support_seed)[:k], c.indices(split)
+    if not k or len(s) != k or np.intersect1d(s, q).size:
         raise ValueError("a local model needs measured support")
     if method == "mean":
-        return np.broadcast_to(c.y[:, s].mean(1, keepdims=True), (3, len(q), 4))
+        return np.broadcast_to(c.y[:, s].mean(1, keepdims=True), (3, len(q), c.y.shape[-1]))
     x = c.x[:, s].reshape(3 * k, -1)
     varies = np.ptp(x, axis=0) > 0
     x = x[:, varies]
     query = c.x[:, q].reshape(3 * len(q), -1)[:, varies]
     vdd = c.conditions[0]["vdd_v"]
-    y = encode(c.y[:, s], c.kind, vdd).reshape(3 * k, 4)
+    scalar = c.y.shape[-1] == 1
+    if scalar:
+        # Use support statistics only. Tiny units such as seconds can look constant in float32.
+        values = c.y[:, s].reshape(-1)
+        mean, scale = values.mean(), values.std()
+        if not scale:
+            return np.full((3, len(q), 1), mean)
+        y = (values - mean) / scale
+    else:
+        y = encode(c.y[:, s], c.kind, vdd).reshape(3 * k, 4)
     if method == "trees":
         model = ExtraTreesRegressor(n_estimators=64, random_state=0)
         pred = model.fit(x, y).predict(query)
@@ -54,10 +63,13 @@ def baseline(c: Cell, k: int, method: str, regressor: TabPFNRegressor | None = N
         pred = model.fit(scaler.transform(x), y).predict(scaler.transform(query))
     elif method == "tabpfn" and regressor is not None:
         # Single-output external comparator for the shared primary endpoint.
-        current = regressor.fit(x, y[:, 0]).predict(query)
-        return (np.sinh(3 * current.astype(np.float64)) * 1e-6).reshape(3, len(q), 1)
+        pred = regressor.fit(x, y if scalar else y[:, 0]).predict(query)
+        if not scalar:
+            return (np.sinh(3 * pred.astype(np.float64)) * 1e-6).reshape(3, len(q), 1)
     else:
         raise ValueError(f"unknown baseline or missing model for {method}")
+    if scalar:
+        return (pred.astype(np.float64) * scale + mean).reshape(3, len(q), 1)
     return decode(pred.reshape(3, len(q), 4), c.kind, vdd)
 
 
