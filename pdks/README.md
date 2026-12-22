@@ -11,7 +11,7 @@ Git tracks this guide and the directory placeholders. The installed files stay u
 
 Keep portable corner aliases, pin maps, model entry points, and units in `configs/pdks/<pdk_id>.json`. Record the revision and model file checksums with each simulation. Store generated device curves and lookup tables in the workspace under `data/pdk/<version>/`. Changing `ANAKIM_WORKDIR` relocates workspace outputs and leaves this directory in the repository root.
 
-The [full circuit grid and hierarchical systems](../docs/collections.md) reuse the same six revisions and [characterized sizes](../configs/spaces/ota_5t/). For the released measurements, use `device_condition_id` to resolve the independent curves. The [dataset guide](../docs/dataset.md#read-the-complete-collections) shows the version and instance joins. The public tables omit local model libraries.
+The [full circuit grid and hierarchical systems](../docs/dataset.md) reuse the same six revisions and [characterized sizes](../configs/spaces/ota_5t/). For the released measurements, use `device_condition_id` to resolve the independent curves. The [dataset guide](../docs/dataset.md#read-the-complete-collections) shows the version and instance joins. The public tables omit local model libraries.
 
 ## OTA qualification inputs
 

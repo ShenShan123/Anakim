@@ -7,32 +7,27 @@ Anakim aims to build a **large pretrained foundation model for analog circuit pe
 
 Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim uses simulated designs as examples at prediction time. Our central experiment asks how far a few examples can take us when both the topology and the process are new. For instance, can ten simulated amplifier designs help predict the performance of an eleventh **without updating the model’s weights**?
 
-The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) to encode circuit topology. A shared Transformer combines the graph features with numerical inputs and simulated examples. A linear layer predicts numerical outputs. Circuit functionality is an auxiliary classification task.
+The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) to encode topology, a shared Transformer for in-context prediction and one linear readout. The [plan](docs/plan.md#model-inputs-and-dimensions) defines the inputs and proposed multi-output readout. The [dataset guide](docs/dataset.md#multi-metric-performance-targets) defines the final metrics for all 15 categories.
 
-**Transfer within familiar circuit classes.** With both the schematic and process unseen, [parallel-load augmentation](docs/shunt.md) reduced ten-example supply-current MAE from 10.49 to 10.07 µA on real PDKs and from 6.53 to 4.95 µA on predictive PDKs. These averages cover two training seeds and three support draws. Most of the improvement came from the push-pull op-amp. See the [previous recipe](docs/pretraining.md), [scaling study](docs/scaling.md) and [first benchmark](docs/transfer.md).
-
-**Phase 1.** The [completed candidate grid](docs/collections.md#phase-1-candidates) spans 30 topologies and six processes. Each topology has 4,096 designs per process. Use [phase1-v2](data/releases/phase1-v2/), [phase1-v3](data/releases/phase1-v3/) and [phase1-v4](data/releases/phase1-v4/) together for 737,280 distinct designs and 2,211,840 HSPICE observations. The pilot is already in v2.
-
-**Phase 5.** The [complete system release](data/releases/phase5-v4/) matches Phase 1 with 30 topologies, six processes and 4,096 designs per cell. The ten categories have three variants each. Use **v4 alone** for 737,280 designs and 2,211,840 HSPICE observations. It includes all earlier system measurements once. See the [coverage and four corrected measurements](docs/collections.md#phase-5-completion) and [research plan](docs/plan.md).
-
-**Transient accuracy is provisional.** Replays at fixed settings passed after recovery. Tighter settings changed 188 of 2,880 sampled labels in [Phase 1 v2](docs/expansion.md#sensitivity-to-solver-settings), 237 of 4,320 in [v3](docs/phase1-v3-sensitivity.csv) and 274 of 4,320 in [v4](docs/phase1-v4-sensitivity.csv). Buck converters showed the largest shifts. In [Phase 5 v2](docs/phase5-v2-sensitivity.csv), all 2,592 sampled labels stayed fixed and 562 observations exceeded at least one measurement tolerance. In the [Phase 5 v3 additions](docs/collections.md#numerical-checks), halving the maximum timestep preserved 1,728 sampled labels but moved 1,370 observations outside tolerance, including 941 on supply current alone. In the [v4 additions](docs/phase5-v4-sensitivity.csv), 1,958 of 4,320 sampled rows exceeded tolerance and one sampler label changed. [Further halving](docs/phase5-v4-boundary.csv) reproduced its original label.
+**[Scaling on ASAP7 and FreePDK3](docs/endpoint-scaling.md).** Both PDKs and one schematic per category are excluded independently. At ten support designs the 1.55M-parameter model achieved 0.209 times the support-mean error when related variants were available and 1.018 times when whole families were withheld. Scaling to 10.84M parameters did not improve either result. See the [scaling curves](docs/assets/endpoint-scaling.svg) and [physical errors by category](docs/assets/endpoint-parameters.svg).
 
 ## Use the dataset
 
-| Release | Contents | Distinct designs | Observations |
-|---|---|---:|---:|
-| [Phase 1 v2](data/releases/phase1-v2/coverage.csv) | Original 20 topologies, including v1 | 300,000 | 900,000 |
-| [Phase 1 v3](data/releases/phase1-v3/coverage.csv) | First 128 additions in each of 180 cells | 23,040 | 69,120 |
-| [Phase 1 v4](data/releases/phase1-v4/coverage.csv) | Remaining designs from the v3 candidate files | 414,240 | 1,242,720 |
-| [Phase 5 v4](data/releases/phase5-v4/coverage.csv) | Complete system grid, including v1 through v3 | 737,280 | 2,211,840 |
+The [dataset guide](docs/dataset.md) explains how to [read both datasets](docs/dataset.md#check-the-joins-in-python), interpret [design variables](docs/dataset.md#design-variables) and calculate [performance targets](docs/dataset.md#multi-metric-performance-targets).
 
-Read the [data guide](docs/dataset.md#read-the-complete-collections) for a Python example and [collection notes](docs/collections.md#reproduction) for reproduction. These checks run without a PDK or simulator. Phase 1 needs Python 3.10+ and Phase 5 also needs the [pinned sampling dependencies](pyproject.toml).
+| Dataset | Categories | Topologies | Distinct designs | Observations |
+|---|---:|---:|---:|---:|
+| [Phase 1 schematics](docs/dataset.md#phase-1-schematics) | 5 | 30 | 737,280 | 2,211,840 |
+| [Phase 5 systems](docs/dataset.md#phase-5-systems) | 10 | 30 | 737,280 | 2,211,840 |
+
+**Transient accuracy is provisional.** Smaller timesteps changed some measurements and functionality labels. Review the [numerical limits](docs/dataset.md#numerical-checks) before interpreting results.
+
+Run these checks from the repository root. The Python reader and Phase 1 audit use the standard library. The Phase 5 audit also needs the [sampling dependencies](pyproject.toml). All three run offline without a simulator or PDK.
 
 ```sh
-python3 scripts/audit_phase1.py --release phase1-v2 --portable
-python3 scripts/audit_phase1.py --release phase1-v3 --portable
-python3 scripts/audit_phase1.py --release phase1-v4 --portable
-python3 scripts/phase5.py --release phase5-v4 --verify
+PYTHONPATH=src python3 -c 'from anakim.dataset.phases import observations; print(next(observations("phase1", "ota")))'
+python3 scripts/audit_phase1.py --portable
+python3 scripts/phase5.py --verify
 ```
 
 ## Repository layout
@@ -48,10 +43,7 @@ Anakim/
 ├── docs/
 │   ├── assets/               README cover and Anakim logo
 │   ├── plan.md               Current research plan
-│   ├── dataset.md            Pilot data guide and measurement definitions
-│   ├── collections.md        Phase 1 additions and hierarchical Phase 5 benches
-│   ├── expansion.md          Expansion audit, sizing decisions and reproduction
-│   ├── simulation-sources.md Simulator capabilities and sources for the pilot
+│   ├── dataset.md            Phase readers, design variables and performance metrics
 │   └── original_plan.md      Archived discussion in Chinese
 ├── configs/
 │   ├── pilot.json            Circuit classes, PDK pools, PVT grid, sampling budgets
@@ -148,7 +140,7 @@ For a qualification run, open `runs/experiments/<run_id>/manifest.json`. The run
 
 ### Reproduce the five-class pilot
 
-For the 20-topology run, follow the [expanded release instructions](docs/expansion.md#reproduction) after preparing the pilot. For all 30 topologies and the 18 hierarchical systems, use the [collection commands](docs/collections.md#reproduction).
+For the full grids, the [Phase 1 collector](scripts/expand_phase1.py) extends the pilot and the [Phase 5 collector](scripts/phase5.py) measures the hierarchical systems.
 
 The published data used HSPICE V-2023.12-SP1, Python 3.11, SciPy 1.17.1 and NumPy 2.4.6. Run the [qualification checks](#phase-1-qualification) for the installed PDKs first. FreePDK3 supplies only TT. Use the default TT check on that kit. The collectors use the [sampling and split rules](docs/plan.md#13-prune-the-design-space-with-an-llm-agent-and-sample-adaptively) and require HSPICE. Both release commands run offline. Choose fresh IDs for a replay.
 
@@ -171,7 +163,7 @@ The intermediate OTA release under `data/releases/<run_id>/` contains the follow
 | `splits.json` | One assignment per design with its geometry group. All three observations inherit that split. |
 | `manifest.json` | Domain versions, checksums, sampling environment, coverage and failures by process and condition. |
 
-Use `size_unit` to distinguish nm from fin counts. Multiply `vb` by `vdd_v` to recover tail gate voltage. The [DC bench](circuits/ota/ota_5t/tb_dc.sp) measures supply power as VDD × IDD. Keep query measurements, functionality, status, warnings, sampling stage and artifact metadata out of model inputs. All released DC metrics are present, including those on nonfunctional designs. Specification checks remain `not_run`. Review the [FreePDK45 model sensitivity](docs/simulation-sources.md#freepdk45-dc-sensitivity) before combining predictions across simulators.
+Use `size_unit` to distinguish nm from fin counts. Multiply `vb` by `vdd_v` to recover tail gate voltage. The [DC bench](circuits/ota/ota_5t/tb_dc.sp) measures supply power as VDD × IDD. Keep query measurements, functionality, status, warnings, sampling stage and artifact metadata out of model inputs. All released DC metrics are present, including those on nonfunctional designs. Specification checks remain `not_run`. Review the [FreePDK45 model warning](docs/dataset.md#numerical-checks) before combining predictions across simulators.
 
 ### Trace a result
 

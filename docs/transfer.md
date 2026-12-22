@@ -4,7 +4,7 @@ This page records the first experiment. See [revised pretraining](pretraining.md
 
 **Ten simulated designs helped most when the model had seen the circuit class before.** At that budget, the frozen regressor beat TabPFN on average supply-current error for a new process and for new variants within familiar classes. When the entire class was new, even a support mean gave lower error on average. At 100 designs TabPFN beat the frozen model in every comparison below.
 
-These are measurements from one training seed and one nested support sequence per target. They describe the released HSPICE measurements. The [timestep and model limitations](collections.md#phase-1-candidates) still apply.
+These are measurements from one training seed and one nested support sequence per target. They describe the released HSPICE measurements. The [timestep and model limitations](dataset.md#numerical-checks) still apply.
 
 ## Results
 
@@ -26,7 +26,7 @@ Supply-current mean absolute error (MAE) in **µA**. Each entry gives **real / p
 
 **Cross-technology transfer.** At ten designs the model improved over zero-shot in 83 of 90 real and 88 of 90 predictive cells. It beat TabPFN in 60 and 49 cells respectively. The average advantage over TabPFN disappeared by 20 designs for real processes and 50 for predictive ones. Check the [individual processes](phase1-transfer-process.csv) before choosing a method. For example, at ten designs TabPFN beat the model on GF180MCU and ASAP7.
 
-**Cross-topology transfer.** The main test removes all six related schematics in the target class, following the [family holdout guidance](expansion.md#topology-and-sizing-choices). This also removes the class bench and its unique third target. A separate [within-class diagnostic](phase1-transfer-variants.csv) holds out the ten schematics added after v2 across all six processes. It uses the other 20 schematics across the complete releases. On exactly those 30,720 test designs the comparison is as follows.
+**Cross-topology transfer.** The main test removes all six related schematics in the target class, following the [family holdout guidance](dataset.md#splits-and-holdouts). This also removes the class bench and its unique third target. A separate [within-class diagnostic](phase1-transfer-variants.csv) holds out the ten schematics added after v2 across all six processes. It uses the other 20 schematics across the complete releases. On exactly those 30,720 test designs the comparison is as follows.
 
 | Context at pretraining | Zero-shot MAE (µA) | 10 designs | 100 designs |
 |---|---:|---:|---:|
@@ -42,7 +42,7 @@ The CSVs use original units. `core` denotes real PDKs and `expansion` predictive
 
 ## Protocol
 
-The [loader](../src/anakim/dataset/transfer.py) verifies the pinned [v2, v3 and v4 releases](dataset.md#read-the-complete-collections), unique designs and geometry groups, split assignments and aligned PVT rows. The 180 cells contain 647,640 training, 29,880 validation and 59,760 test designs. Every fit starts from fresh weights. No validation or test design enters training. The schedule is fixed, with no checkpoint selection.
+The [loader](../src/anakim/dataset/transfer.py) verifies the pinned [Phase 1 dataset](dataset.md#read-the-complete-collections), unique designs and geometry groups, split assignments and aligned PVT rows. The 180 cells contain 647,640 training, 29,880 validation and 59,760 test designs. Every fit starts from fresh weights. No validation or test design enters training. The schedule is fixed, with no checkpoint selection.
 
 | Experiment | Fits | Source cells per fit | Distinct training designs per fit | Test cells per fit |
 |---|---:|---:|---:|---:|

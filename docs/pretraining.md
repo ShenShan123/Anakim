@@ -36,7 +36,7 @@ For new processes, all five class-specific mean errors fell. These rows compare 
 | Mean worst-PVT current MAE (µA) | 19.76 / 11.31 | 8.59 / 5.33 |
 | Functionality F1 (higher is better) | 0.878 / 0.866 | 0.927 / 0.933 |
 
-The combined holdout remains harder. Its step-gain error was 0.415 / 0.353, post-step LDO voltage error was 202 / 56 mV and F1 was 0.839 / 0.874. The [simulation limitations](collections.md#phase-1-candidates) apply throughout.
+The combined holdout remains harder. Its step-gain error was 0.415 / 0.353, post-step LDO voltage error was 202 / 56 mV and F1 was 0.839 / 0.874. The [simulation limitations](dataset.md#numerical-checks) apply throughout.
 
 ### One checkpoint for the known grid
 

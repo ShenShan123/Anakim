@@ -1,4 +1,4 @@
-# Anakim project plan v0.19
+# Anakim project plan v0.21
 
 **A large pretrained foundation model for analog circuit performance regression**
 
@@ -22,7 +22,7 @@ The first milestone is a reproducible multi-process dataset. The [pilot configur
 
 ## Part II. Phase 1 — Dataset construction
 
-**Current checkpoint.** The [completed Phase 1 grid](collections.md#phase-1-candidates) spans 30 topologies and six processes. All 737,280 candidates have HSPICE measurements at three conditions each. The [Phase 5 systems](#phase-5-build-complex-analog-and-mixed-signal-design-collections) have a separate release. The [data guide](dataset.md) defines the Phase 1 measurements. The [sensitivity audit](expansion.md#sensitivity-to-solver-settings) found substantial timestep dependence in transient simulations. Qualification fixtures, device checks, replays and diagnostics are outside the design counts.
+**Current checkpoint.** The [completed Phase 1 grid](dataset.md#phase-1-schematics) spans 30 topologies and six processes. All 737,280 candidates have HSPICE measurements at three conditions each. The [Phase 5 systems](#phase-5-build-complex-analog-and-mixed-signal-design-collections) have a separate release. The [dataset guide](dataset.md) defines measurements and release joins for both phases. The [sensitivity audit](dataset.md#numerical-checks) found substantial timestep dependence in transient simulations. Qualification fixtures, device checks, replays and diagnostics are outside the design counts.
 
 ### 1.1 Validate processes before allocating the simulation budget
 
@@ -56,9 +56,9 @@ The [synchronous buck converter](../circuits/buck/synchronous_pwm/dut.sp) uses a
 
 Deduplicate device–net graphs using device types, terminal roles and external connections. Keep distinct sizings and source mappings. Group near duplicates before splitting. Limit dense clusters while preserving extremes, rare failures and both sides of the functional boundary.
 
-The [expansion schematics](expansion.md#topology-and-sizing-choices) add three in-repository variants per class. They retain the pilot's nominal voltages, three process conditions and measurement windows. Their connectivity differs, but they share substantial circuit structure. Hold out the corresponding family of related schematics together for conservative transfer comparisons.
+The [expansion schematics](../configs/spaces/expansion.json) add three in-repository variants per class. They retain the pilot's nominal voltages, three process conditions and measurement windows. Their connectivity differs, but they share substantial circuit structure. Hold out the corresponding family of related schematics together for conservative transfer comparisons.
 
-The [source register](circuit-sources.csv) pins the upstream examples for the next two variants per class. The [new circuits](collections.md#phase-1-candidates) explore telescopic and folded OTAs, nested and complementary-output amplifiers, reference bias networks, regulator polarity and buck power stages. All ten use the original class stimuli and metric definitions. Keep related schematics together for transfer. No upstream performance labels enter the release.
+The [source register](circuit-sources.csv) pins the upstream examples for the next two variants per class. The [new circuits](dataset.md#phase-1-schematics) explore telescopic and folded OTAs, nested and complementary-output amplifiers, reference bias networks, regulator polarity and buck power stages. All ten use the original class stimuli and metric definitions. Keep related schematics together for transfer. No upstream performance labels enter the release.
 
 ### 1.3 Prune the design space with an LLM agent and sample adaptively
 
@@ -85,13 +85,13 @@ For the OTA, use the [configured seed](../configs/pilot.json) plus process index
 
 For the [four transient classes](../configs/spaces/transient.json), freeze 256 scrambled Sobol designs per class and process before the first circuit run. Reserve 32 test and 16 validation designs in each cell and use 208 for training. Each group contains the discrete geometry and passive or gain settings within a process and cluster. Varying only the gate bias cannot create a second group. These benches use broad coverage because the OTA’s one-dimensional bias threshold has no established counterpart for settling, regulation or switching. Their observed functional balance is a result of this distribution.
 
-The [expanded grid](../configs/spaces/expansion.json) preserves the original candidates. Only new topology–process cells receive new holdouts. The OTA adds integer multiplicities at the largest characterized size to reach enough distinct effective geometries. The new reference variants explore higher ideal PTAT weights because every original nominal training reference passed. See the [ranges, sampling decisions and split counts](expansion.md#topology-and-sizing-choices).
+The [expanded grid](../configs/spaces/expansion.json) preserves the original candidates. Only new topology–process cells receive new holdouts. The OTA adds integer multiplicities at the largest characterized size to reach enough distinct effective geometries. The new reference variants explore higher ideal PTAT weights because every original nominal training reference passed. See the [design variables](dataset.md#design-variables) and [split counts](dataset.md#read-the-complete-collections).
 
-The [4,096-candidate grid](../configs/spaces/collection.json) retains every earlier assignment and excludes its geometry from new draws. New OTA multiplicities of 10, 12 and 14 raise the effective grid to 4,913 triples before exclusions. All added bandgap candidates draw from the wider PTAT range. The first HSPICE run used 128 additions per cell selected by design hash within split. In the [candidate files](collections.md#phase-1-candidates), `selected=1` identifies those v3 measurements. The v4 follow-up measures exactly the `selected=0` candidates with unchanged parameters, splits, models and benches.
+The [4,096-candidate grid](../configs/spaces/collection.json) retains every earlier assignment and excludes its geometry from new draws. New OTA multiplicities of 10, 12 and 14 raise the effective grid to 4,913 triples before exclusions. All added bandgap candidates draw from the wider PTAT range. The first HSPICE run used 128 additions per cell selected by design hash within split. In the candidate files, `selected=1` marks the initial sample. The remaining candidates were measured with unchanged parameters, splits, models and benches. Both sets belong to Phase 1.
 
 ### 1.4 Accelerate simulation without changing the benchmark
 
-Use HSPICE as the benchmark reference. Compare FineSim full SPICE on the same designs, conditions and analyses. Keep unverified results and faster screening modes separate. See [simulator options and sources](simulation-sources.md).
+Use HSPICE as the benchmark reference. Compare FineSim full SPICE on the same designs, conditions and analyses. Keep unverified results and faster screening modes separate. See the [execution records](dataset.md#execution-and-provenance).
 
 - Check the [RC sweep](../circuits/smoke/rc_sweep.sp) against independent runs. Use `.PARAM` and `.DATA` for compatible HSPICE rows. Verify each engine's sweep and measurement syntax.
 - Compare single, batched and shuffled runs on working, failing and borderline cases. Require consistent labels, valid measurements and agreement within predefined metric tolerances. Use independent starts for state-sensitive circuits.
@@ -100,9 +100,9 @@ Use HSPICE as the benchmark reference. Compare FineSim full SPICE on the same de
 
 The first check uses independent jobs, a three-row batch and its reversal. Require RC magnitude within 10⁻⁶ of the analytic value at 100 MHz. Compare each OTA current and transconductance against the independent HSPICE row. Allow the larger of 0.1% relative error and an absolute tolerance of 10 pA or 1 nS, respectively. Require identical functionality. A missing, duplicate, misidentified or nonfinite row fails the check. Keep partial evidence for diagnosis.
 
-HSPICE and FineSim SPICE V-2023.12-SP1 passed the RC check. HSPICE reproduced all 36 OTA observations across row orders. FineSim matched all 12 nominal observations with a maximum absolute transconductance difference of 2.6 × 10⁻¹¹ S. Review [model warnings](simulation-sources.md#first-dc-comparison) and extend the comparison before accepting accelerated labels. No throughput gain has been established.
+HSPICE and FineSim SPICE V-2023.12-SP1 passed the RC check. HSPICE reproduced all 36 OTA observations across row orders. FineSim matched all 12 nominal observations with a maximum absolute transconductance difference of 2.6 × 10⁻¹¹ S. Review [model warnings](dataset.md#numerical-checks) and extend the comparison before accepting accelerated labels. No throughput gain has been established.
 
-The five-class pilot uses HSPICE alone with `ICSWEEP=0` for independent starts. The default setting produced 125 out-of-tolerance FreePDK3 rows in a 154-row OTA sweep. Discard that run. Replay every accepted batch in reverse. Independently replay the OTA training row closest to 1 µS in each batch and the first training row in each transient batch. For transient signals require unchanged functionality and agreement within the larger of 0.1% relative error and 1 µV or 10 pA absolute error, as appropriate. Bisect failed batches with bounded retries. Stop on unresolved rows or disagreement. The release audit checks raw measurements, deck hashes, row mappings, sampled designs, split integrity and device curves. [FreePDK45 sensitivity tests](simulation-sources.md#freepdk45-dc-sensitivity) support retaining the original DC labels with their model warning.
+The five-class pilot uses HSPICE alone with `ICSWEEP=0` for independent starts. The default setting produced 125 out-of-tolerance FreePDK3 rows in a 154-row OTA sweep. Discard that run. Replay every accepted batch in reverse. Independently replay the OTA training row closest to 1 µS in each batch and the first training row in each transient batch. For transient signals require unchanged functionality and agreement within the larger of 0.1% relative error and 1 µV or 10 pA absolute error, as appropriate. Bisect failed batches with bounded retries. Stop on unresolved rows or disagreement. The release audit checks raw measurements, deck hashes, row mappings, sampled designs, split integrity and device curves. Keep the [FreePDK45 warning](dataset.md#numerical-checks) with the DC labels.
 
 ### 1.5 Determine functionality and collect metrics
 
@@ -120,7 +120,7 @@ Keep three independent labels. **Simulation status** describes execution. **Func
 
 The first [OTA](../circuits/ota/ota_5t/dut.sp) uses an NMOS differential pair, PMOS mirror and voltage-biased NMOS tail. The [DC bench](../circuits/ota/ota_5t/tb_dc.sp) drives the inputs symmetrically about 0.65 VDD and clamps the output at 0.5 VDD. Measure current into the clamp at −1 and +1 mV differential input. Divide the signed change by 2 mV to get transconductance in S. Use ≥1 µS as a provisional functionality threshold to reject leakage-only responses. At zero differential input record current drawn from VDD in A and supply power in W, excluding the clamp and ideal bias sources. Specification compliance remains `not_run`.
 
-The [Miller op-amp](../circuits/opamp/miller_2stage/tb_tran.sp) measures follower tracking and late settling. The [PMOS LDO](../circuits/ldo/pmos_feedback/tb_tran.sp) starts into a load and sees a conductance step. The [bandgap](../circuits/bandgap/dual_pnp/tb_tran.sp) measures startup and the settled reference. The [buck](../circuits/buck/synchronous_pwm/tb_tran.sp) checks five complete cycles at 10 MHz. Its windowed power ratio can exceed one and is undefined for nonpositive input power. See the [thresholds and units](dataset.md#bench-definitions). The pilot does not measure open-loop AC, noise or steady-state efficiency.
+The [Miller op-amp](../circuits/opamp/miller_2stage/tb_tran.sp) measures follower tracking and late settling. The [PMOS LDO](../circuits/ldo/pmos_feedback/tb_tran.sp) starts into a load and sees a conductance step. The [bandgap](../circuits/bandgap/dual_pnp/tb_tran.sp) measures startup and the settled reference. The [buck](../circuits/buck/synchronous_pwm/tb_tran.sp) checks five complete cycles at 10 MHz. Its windowed power ratio can exceed one and is undefined for nonpositive input power. See the [bench definitions and units](dataset.md#bench-definitions). The pilot does not measure open-loop AC, noise or steady-state efficiency.
 
 Aim for roughly equal numbers of functional and nonfunctional training designs at nominal conditions within each class and process family. Keep evaluation distributions fixed. Sample expensive optional analyses across outcomes, mark omissions as `not_run` and retain every point needed for aggregate metrics.
 
@@ -159,63 +159,34 @@ Keep variable-length graphs and sequences. Use `[EOS]` to end serialized paramet
 
 ### 1.7 Pilot size and criteria for scaling up
 
-**Measured pilot release `phase1-v1`.** Each class has 1,536 designs and 4,608 observations. The [frozen partitions](../data/releases/phase1-v1/splits.csv) contain 6,240 training, 480 validation and 960 test designs. Each design has all three conditions. The six-process OTA table supersedes the four-process `ota-dc-v1` table and retains the same 3,072 original design–condition keys and functionality labels. Use only the new table when counting designs.
-
-**Measured functionality by class and process.** Each process cell reports the number of functional observations out of 768. The first three columns are real processes and the next three are predictive. The last column sums elapsed HSPICE job seconds, including license waits, reverse sweeps and single checks. Jobs ran concurrently. Device characterization and RC checks are separate.
-
-| Class | SKY130A | GF180MCU | IHP | FreePDK45 | ASAP7 | FreePDK3 | Functional / 4,608 | Job seconds |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| OTA | 365 | 410 | 459 | 463 | 401 | 345 | 2,443 | 413.8 |
-| Op-amp | 232 | 222 | 362 | 454 | 451 | 369 | 2,090 | 634.5 |
-| Hybrid bandgap | 768 | 768 | 768 | 768 | 767 | 768 | 4,607 | 337.2 |
-| LDO | 227 | 346 | 407 | 398 | 432 | 457 | 2,267 | 422.3 |
-| Buck | 328 | 500 | 402 | 539 | 408 | 483 | 2,660 | 1,228.5 |
-
-All 23,040 circuit observations completed and matched their reversed replays. The 96 independent circuit checks also passed. Real processes yielded 6,564 functional and 4,956 nonfunctional observations. Predictive processes yielded 7,503 functional and 4,017 nonfunctional observations. There were no unknown outcomes. Retain the 8,973 nonfunctional observations for regression wherever metrics are defined.
-
-Only one hybrid bandgap observation failed the functional check, leaving too little variation to assess failure classification reliably. One buck power ratio is undefined because input power was nonpositive. The validity mask excludes that value. Another 413 ratios exceed one. Do not treat these finite-window ratios as steady-state efficiency. Keep the [model and solver limitations](simulation-sources.md#six-process-hspice-collection) with downstream comparisons.
-
-The [pilot audit by class and process](phase1-v1-audit.csv) reproduces the measurements and records nominal training balance, failure reasons, warnings and cost. All 19 additional single runs at the original settings matched. Smaller internal timesteps changed two of three deliberately selected buck labels. See the [sensitivity audit](expansion.md#sensitivity-to-solver-settings) before interpreting the transient targets.
+The pilot grew from five to 30 topologies on six processes. The [dataset guide](dataset.md#read-the-complete-collections) records the joins and split totals. Check the [coverage tables](dataset.md#execution-and-provenance) for class balance and unresolved observations.
 
 | Stage | Topologies | Designs per topology × PDK | Distinct designs | Design–PVT pairs |
 |---|---:|---:|---:|---:|
-| Five-class pilot (measured) | 5 | 256 | 7,680 | 23,040 |
-| Expanded release (measured) | 20 | 2,500 | 300,000 | 900,000 |
-| Completed grid (v2 + v3 + v4) | 30 | 4,096 | 737,280 | 2,211,840 |
+| Five-class pilot | 5 | 256 | 7,680 | 23,040 |
+| Expanded release | 20 | 2,500 | 300,000 | 900,000 |
+| Completed grid | 30 | 4,096 | 737,280 | 2,211,840 |
 
-**Measured expansion `phase1-v2`.** The [expanded release](expansion.md) adds 292,320 designs and 876,960 observations. All original rows and holdouts are retained once. The combined split has 256,440 training, 14,520 validation and 29,040 test designs. Below, each process column reports functional observations out of 30,000. The [120-cell report](../data/releases/phase1-v2/coverage.csv) gives failures, metric coverage, nominal training balance, warnings and costs for each topology and process.
-
-| Class | SKY130A | GF180MCU | IHP | FreePDK45 | ASAP7 | FreePDK3 | Functional / 180,000 | Job seconds |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| OTA | 16,542 | 18,159 | 22,624 | 20,907 | 19,025 | 20,903 | 118,160 | 4,446.9 |
-| Op-amp | 8,794 | 9,158 | 13,520 | 17,193 | 17,065 | 14,588 | 80,318 | 10,473.3 |
-| Hybrid bandgap | 23,721 | 27,160 | 21,504 | 20,387 | 18,128 | 19,004 | 129,904 | 5,238.5 |
-| LDO | 14,069 | 18,306 | 20,455 | 20,022 | 20,730 | 20,578 | 114,160 | 9,295.8 |
-| Buck | 10,378 | 14,937 | 12,863 | 15,556 | 13,281 | 13,763 | 80,778 | 48,875.4 |
-
-Real processes had 252,190 functional and 197,810 nonfunctional observations. Predictive processes had 271,130 functional and 178,870 nonfunctional observations. All 900,000 rows have resolved execution and functionality labels. Six buck ratios are undefined and masked. Another 9,371 exceed one. The 78,329.9 circuit job seconds include overlapping jobs, 612 standalone checks and [60 recovered FreePDK45 op-amp observations](expansion.md#order-dependent-measurements). Exclude diagnostics and device characterization from circuit counts.
-
-**Numerical qualification remains open.** In a separate [2,880-row training sample](phase1-v2-sensitivity.csv), tighter settings changed 188 labels, including 132 of 576 buck labels. Reproduction at the recorded settings establishes repeatability only. Qualify transient accuracy before relying on these values for physical design decisions.
-
-**Measured supplement `phase1-v3`.** The [manifest](../data/releases/phase1-v3/manifest.json) covers 23,040 additional designs, split into 21,600 training, 480 validation and 960 test designs. Each of the 180 cells contributes 384 observations. The [coverage report](../data/releases/phase1-v3/coverage.csv) records 38,049 functional and 31,071 nonfunctional observations with no unresolved rows. The 540 reversed batches and 540 single checks agreed at the recorded settings. Combined with the parent, this gives 969,120 observations. The [candidate grid and measured subset](collections.md#phase-1-candidates) have different denominators. Tighter settings changed 237 of 4,320 training labels, including 156 of 864 buck checks. See the [numerical checks](collections.md#numerical-checks).
-
-**Completion supplement `phase1-v4`.** The [manifest](../data/releases/phase1-v4/manifest.json) adds 414,240 designs and 1,242,720 observations. Of the new designs, 369,600 are training, 14,880 validation and 29,760 test. The [180-cell report](../data/releases/phase1-v4/coverage.csv) describes this increment only. Combine v2, v3 and v4 once each to obtain 647,640 training, 29,880 validation and 59,760 test designs. Every topology–process cell has 4,096 designs and 12,288 observations. The [combined coverage](collections.md#phase-1-candidates) is 1,234,202 functional and 977,638 nonfunctional observations with no unknown outcomes. Keep the 14 undefined buck power ratios masked. The [data guide](dataset.md#read-the-complete-collections) shows the joins. Tighter settings changed [274 of 4,320 sampled labels](phase1-v4-sensitivity.csv), including 200 buck labels.
+Before expanding again, verify source hashes, device bindings, physical units, split integrity, coverage and replay agreement. Keep the 14 undefined buck power ratios masked. The [solver checks](dataset.md#numerical-checks) show that fixed-setting replay alone cannot establish numerical convergence. Qualify switching and settling measurements before making physical accuracy claims.
 
 Keep each design, its near duplicates and all their PVT observations in one split. Fit preprocessing on training data only. For joint transfer, independently exclude the target topology cluster and target process family from pretraining. Evaluate on their intersection. Keep support and query designs disjoint.
 
 ## Part III. Phases 2–5 — Modeling, transfer, and validation
 
-**Current scope.** Keep all five classes in pretraining. Hold out a process, the ten schematics added after v2, or both independently. The [revised pretraining benchmark](pretraining.md) uses support-only normalization, task augmentation and supply-normalized regression. At ten examples on unseen processes, average current error fell from 14.46 to 6.71 µA on real PDKs and from 7.54 to 3.74 µA on predictive PDKs. With both schematic and process unseen, errors fell from 29.05 to 10.20 µA and 12.52 to 7.89 µA respectively. All-source interpolation and whole-class exclusions answer separate questions.
+**Next experiment.** Predict two or three final performance metrics jointly for each of the 15 circuit categories using the [complete Phase 1 and Phase 5 collections](dataset.md#read-the-complete-collections). Report mean absolute error (MAE) for every metric in its physical unit. Exclude intermediate probes, supply current, power, simulation status, functionality and training loss from the accuracy comparison. Retain valid measurements from nonfunctional designs.
 
-**New output stages.** The [parallel-load comparison](shunt.md) averages two training seeds and three support draws. At ten examples with both schematic and process unseen, adding a synthetic shunt during op-amp pretraining reduced current MAE from 10.49 to 10.07 µA on real PDKs and from 6.53 to 4.95 µA on predictive PDKs. All six push-pull cells improved. Results on the other nine schematics were mixed. Keep this option separate from the previous recipe, especially for zero support or a familiar schematic.
+**Implementation status.** The [measured benchmark](endpoint-scaling.md) predicts one scalar per category. The multi-output design below is proposed. It has no trained checkpoint or scaling results yet. Keep the [first transfer study](transfer.md), [pretraining changes](pretraining.md), [parallel-load experiment](shunt.md) and [earlier scaling study](scaling.md) as historical baselines.
 
-**First measured benchmark, 2026-12-21.** The [Phase 1 transfer report](transfer.md) covers all 59,760 frozen test designs. A 696,996-parameter GNN and Transformer used one training seed, three regression outputs and an auxiliary functionality prediction. Train separate models for each excluded class, process and class–process combination. Use the common supply current as the primary comparison across classes. Report bench-specific metrics separately, since holding out a class also holds out its testbench.
+### Joint holdout
 
-At ten support designs, the new-process current MAE was 14.46 µA on real processes and 7.54 µA on predictive processes. TabPFN v2 scored 15.09 and 9.65 µA. Excluding both the class and process reduced the benefit of pretraining. Joint errors fell from 82.57 and 42.40 µA at zero support to 57.17 and 27.60 µA at ten designs, above the local baselines. Removing device curves helped at ten designs and hurt at zero. [New variants in familiar classes](phase1-transfer-variants.csv) transferred more accurately than entire classes on the same queries. Treat the results as provisional until repeated across seeds and support draws.
+Reserve ASAP7 and FreePDK3 across all topologies. Within each category select the topology with the most frozen test designs, breaking ties alphabetically, and reserve it on every PDK. Use the same 15 selections on both PDKs. Score only the 30 intersections, with 4,704 distinct validation and 9,408 test designs. Keep each design and its three PVT observations together. Only frozen train designs in a target cell may supply examples at inference.
+
+- **Topology holdout.** One shared model can use 667,584 training designs (2,002,752 observations) on the remaining 45 schematics and four source technologies. Related variants are visible. This measures transfer within familiar categories.
+- **Family holdout.** For stricter transfer, additionally withhold complete categories, including [related system blocks](dataset.md#splits-and-holdouts). Train three independent models per configuration. One excludes OTA, op-amp and LDO. One excludes sensor, differential chain, comparator, bandgap and buck. One excludes filter, ADC, DAC, converter, sampler, mux and delay. Score each model only on the categories it excluded. The groups keep shared input pairs, switches and inverter chains together and leave similar source counts. Use at most 384,000 designs per fit. The same 15 selected schematics and two test technologies stay out of every fit.
 
 ### Phase 2. Establish comparable baselines
 
-Compare [TabPFN](https://github.com/PriorLabs/TabPFN), Gaussian processes and tree models on fixed topologies. Use graph baselines across topologies. Match support designs, queries and simulation budgets. Test how much independent device characterization improves transfer.
+Compare [TabPFN](https://github.com/PriorLabs/TabPFN), Gaussian processes and tree models on fixed topologies. Fit single-output baselines separately for each valid metric using the same support designs, queries and simulation budget. Compare joint training against the existing scalar model on the first metric and against independent scalar fits on the additional metrics. Record total fitting cost separately from the number of simulated designs.
 
 ### Phase 3. Joint pretraining
 
@@ -225,47 +196,103 @@ Sample tasks defined by topology, PDK revision and testbench. Provide the simula
 
 #### Shared predictor
 
-Start with a small graph neural network (GNN) for topology, one decoder-only Transformer and one shared linear readout. The predictor performs numerical regression. Functionality classification is auxiliary.
+Keep the [regressor’s](../src/anakim/models/circuit.py) small device–net GNN and one shared decoder-only Transformer. Extend its shared linear readout to three regression outputs per query in one forward pass. The known bench selects the [ordered metrics](#output-labels) and which slots apply. For example, an LDO query returns load regulation, droop and late output span. A filter query returns passband and stopband gain. Suppress the unused third slot. No classifier occupies a regression slot.
 
 ```mermaid
 flowchart TD
-    G["Device-net graph"] --> E["Topology GNN"]
-    E --> J["One token per device"]
-    X["Sizing and device LUTs"] --> J
-    J --> D["Shared Transformer"]
-    C["PVT and testbench"] --> D
-    S["Simulated examples"] --> D
-    Q["Metric queries"] --> D
-    D --> R["Shared linear readout"]
-    R --> Y["One value per metric"]
+    G["Device types, terminals, nets and ports"] --> E["Topology GNN"]
+    E --> J["Bind devices and pool · 32"]
+    X["Sizing and independent LUT · 8 per device"] --> J
+    J --> D["Design projection · 114 → W"]
+    C["Design, process, PVT and bench · 82"] --> D
+    S["Visible examples · 10 → W"] --> T["Shared Transformer · 4 layers"]
+    D --> T
+    T --> R["Shared linear readout · W → 3"]
+    R --> Y["Two or three named metrics in physical units"]
 ```
 
-Bind sizing and independent LUT features to each device after graph encoding. Include global parameters and test conditions. Predict all requested metrics in one pass and report them in physical units. Keep the query design's measured operating points and simulation statuses out of the inputs.
+#### Model inputs and dimensions
+
+Retain the [joint loader’s](../src/anakim/dataset/endpoints.py) graph and design inputs. Let B be the number of tasks, K the support count, Q the query count and T = K + Q. Use B = 96, Q = 32 and K cycling through 0, 5, 10, 20, 50 and 100. Each task has one topology, one process and one PVT. D and N denote device and net counts. The source grid pads to D = 37 and N = 25. The combined target grid reaches D = 43 and N = 26. Zero device types mask padding before pooling.
+
+| Tensor | Shape | Contents in order |
+|---|---|---|
+| Device types | B × D × 9 | One-hot NMOS, PMOS, R, C, L, Q, V, E, G. Hierarchical instances use the leaf type. |
+| Incidence | B × D × 10 × N | Net connections by drain, gate, source, body, +, −, collector, base, emitter and control. |
+| External ports | B × N × 19 | Flags for `vdd vss out ip im bias vref strain op om vin a b b0 b1 b2 track sel rst`. |
+| Device inputs | B × T × D × 8 | Per MOS, log(width / width unit)/3, log(multiplicity)/3, MOS flag and five independent gate-sweep samples as asinh(ID / 1 pA)/20. Width unit is 100 nm or one fin. Match the single-device curve by PVT, model and drawn width. Other devices have eight zeros. |
+| Global features | B × T × 82 | 30 design coordinates, 30 presence flags, seven process/PVT values and a 15-way one-hot bench in the table order below. |
+| Support context | B × K × 10 | Three scaled values, three standardized values, three measurement-valid flags and one support flag. Append ten zeros per query before projection. |
+| Applicable metrics | B × 3 | Known from the category, slot order and requested PVT. Design spans apply only in the nominal task. |
+| Output | B × Q × 3 | Scaled residuals from one linear layer. Decode only applicable metrics into named, physical values. |
+| Query validity | B × Q × 3 | Valid measured targets for loss and scoring only. Never pass this mask to the predictor. |
+
+The first 20 coordinates use the released units. For `vb`, use 6 × (bias fraction − 0.32). For the next 19, take the natural log of the value divided by its fixed reference, in this order.
+
+| Coordinates | Reference values in the same order |
+|---|---|
+| `ccpf rbk kptat luh cpf gainfb` | 1 pF, 500 kΩ, 20, 100 µH, 400 pF, 1 |
+| `rtk rlk av gmu damp rk slope` | 10 kΩ, 20 kΩ, 10 V/V, 30 µS, 1, 5 kΩ, 4 |
+| `flypf outpf rsk leakmeg cff outff` | 10 pF, 40 pF, 1 kΩ, 2 MΩ, 32 fF, 32 fF |
+
+The last ten coordinates are `inp mir tail drive sink biasw branch highw loww width`. Use log(effective size / length) − 1.3 with length in nm. Include the OTA row multiplicities. Multiply fin counts by 15 for this numerical feature only. Absent coordinates and their flags are zero. The seven process/PVT values are VDD in V divided by 2, temperature in °C divided by 100, length in nm divided by 500, a fin flag and TT, SS, FF indicators. Identifiers, solver metadata and circuit measurements are excluded from these 82 features.
+
+The 8,544-parameter GNN maps 109 net inputs (10 × 9 + 19) to 16 features and 169 device inputs (10 × 16 + 9) to 32. Add the eight-feature device projection, apply the shared device network, sum over valid devices and divide by √D using the unpadded count. Concatenate the resulting 32 values with the 82 global inputs. With support, subtract 0.75 times the support mean from the 30 coordinates. Training also perturbs coordinates and masks context by task. Evaluation uses deterministic inputs.
+
+Project the 114 values to width W and add the projected support context. The four decoder layers use four attention heads and a 3W hidden feed-forward layer. A T × T mask allows each token to attend to the support prefix and itself. Hide all metrics for every query and all its PVT siblings together. Never use one measured query metric to predict another.
+
+#### Output labels
+
+Use these slots in order. The [dataset target definitions](dataset.md#multi-metric-performance-targets) specify the units, measurement windows, sign conventions and source fields. Slot 1 preserves the [single-output benchmark](endpoint-scaling.md). A dash denotes an inapplicable slot. The two across-PVT spans belong to a design. All other metrics belong to one observation. Across the 30 held-out cells this gives 32,368 validation and 64,736 test target values per complete pass, with unchanged design and simulation counts.
+
+| Category | Held-out topology | Slot 1 | Slot 2 | Slot 3 |
+|---|---|---|---|---|
+| OTA | `folded_cascode` | `gm_s` | `gm_span_s` | — |
+| Op-amp | `nested_miller` | `step_gain` | `tracking_error_v` | `late_span_v` |
+| Bandgap | `cascode_reference` | `ref_v` | `ref_span_v` | `late_span_v` |
+| LDO | `nmos_pass` | `load_regulation_v` | `droop_v` | `late_span_v` |
+| Buck | `cmos_driver` | `ripple_v` | `avg_v` | `cycle_span_v` |
+| Sensor | `half_bridge` | `step_gain` | `offset_v` | — |
+| Differential chain | `cascode_chain` | `step_gain` | `common_mode_v` | — |
+| Filter | `gm_c_third_order` | `pass_gain` | `stop_gain` | — |
+| ADC | `interpolating_flash` | `max_error_lsb` | `min_step_lsb` | — |
+| DAC | `segmented_3b` | `max_error_lsb` | `min_step_lsb` | — |
+| Switched-capacitor converter | `interleaved_2to1` | `ratio` | `ripple_v` | `settling_shift_v` |
+| Sampler | `dummy_hold` | `hold_error_v` | `droop_v` | — |
+| Mux | `nmos_mux` | `max_error_v` | `step_gain` | — |
+| Comparator | `equalized_latch` | `decision_margin_v` | `reset_error_v` | — |
+| Delay buffer | `delay_four` | `rise_deficit_s` | `fall_excess_s` | — |
+
+**Scaling and decoding.** Divide each target by its fixed physical reference before constructing support tokens. Use 10⁻⁴ S for transconductance and its span, 10⁻⁸ s for pulse areas, 4 LSB for code errors and steps, and applied VDD for voltages. Use 20 V/V for sensor gain, 10 V/V for differential gain and 1 for other gains and ratios. For a design-level voltage span use nominal VDD. These are starting scales to check on training data.
+
+Compute the mean and population variance of each scaled metric separately over its valid support entries. The standardized value is the deviation from that mean divided by √(variance + 0.001²). With no valid support for a metric, use mean zero and scale one. Fill invalid support values and standardized values with zero and clear their validity flags. Decode each predicted residual with its own scale, mean and physical reference. Preserve signed outputs and measured zeros.
+
+**Training and validation.** Use masked smooth L1 loss on standardized errors. Average over valid queries for each metric, then over applicable metrics with observations in the task, then over tasks. Skip and count tasks with no usable targets. The loss and the score must be invariant to changes in padding. For design-level spreads, use only the nominal task for the direct prediction and loss. Supply spreads only for support designs with three measured conditions. Count each spread once per design. A query needs no simulated values at any condition.
+
+Before training, pin the ordered schema, units, derivations and masks with the release manifests and split. Require a matching schema when loading a checkpoint. On a fixture with nonzero errors, verify that each valid output receives gradients and each masked target contributes zero. Replace all hidden labels and validity masks independently and require identical predictions. Check examples with partially missing support, a valid zero, zero support and nonfunctional designs. Test that the same design cannot appear in both support and query at different PVTs.
 
 #### Scaling experiment
 
 Keep the GNN small while varying Transformer size and the number of distinct training designs. Compare validation error at matched compute and support budgets. Test whether a scaling law fits the measured curves before extrapolating. Let the results guide investment in additional simulations or model capacity.
 
-**Measured within-class study.** The [114 fits](scaling.md) varied training designs from 11,520 to 298,640, parameters from 184,996 to 4,250,276, and source coverage from five to 20 schematics. At ten examples, fixed-update current MAE on new processes followed local parameter exponents of 0.0467 on real and 0.0822 on predictive PDKs. The largest-scale forecast errors were 0.19% and 0.59%. With fixed estimated compute the exponents were negative. Sampling more schematics at the same design count helped new-schematic transfer more than increasing density on the existing set. Do not extrapolate these curves to larger models or new circuit families.
+Repeat the [endpoint scaling protocol](endpoint-scaling.md) with the new targets. Recompute parameter counts and matched-compute budgets for the 10-input support projection and three-output readout. Sweep nested design counts at W = 192 and widths 96, 128, 192, 256, 384 and 512 at the largest data budget. Compare both 4,800 updates and matched estimated arithmetic. Fit a power law to the smaller validation scales and forecast the largest. Report each test curve without using test outcomes for tuning.
+
+**Historical single-output result.** Across 120 fits, all 57,600 hidden-label checks passed. At ten support designs and 4,800 updates the 1.55M model scored 0.209 times the ten-example support-mean MAE on the topology holdout and 1.018 times on the family holdout, using a geometric mean across cells. At 10.84M parameters the scores rose to 0.231 and 1.089. The [validation forecasts](endpoint-scaling.md#does-a-power-law-predict-the-next-scale) give little support for extrapolating a decreasing power law. Prioritize more independent schematics and larger test partitions.
 
 ### Phase 4. Few-shot adaptation and evaluation
 
-Compare frozen-weight predictions at 0, 5, 10, 20, 50 and 100 support designs on fixed queries. Evaluate fine-tuning and training from scratch separately. Report per-metric errors, worst-corner error and auxiliary functionality F1. Account for device characterization, simulations, inference and adaptation when comparing cost at a target error.
+Compare frozen-weight predictions at 0, 5, 10, 20, 50 and 100 support designs on fixed queries. Evaluate fine-tuning and training from scratch separately. Report MAE, valid counts and missing counts by category, PDK and named metric. For per-condition metrics include worst-PVT MAE. Keep the first-slot comparison separate to detect regressions on prior tasks.
+
+For a summary curve, divide each metric’s MAE by its own ten-support mean-predictor MAE on the same split. Average log ratios within each category–PDK cell, then across cells, and exponentiate. This gives equal weight to categories with two or three metrics. Report any zero or undefined reference error separately in physical units and disclose the resulting coverage. Keep the comparison set fixed across scales. Account for device characterization, simulations, inference and adaptation when comparing cost at a target error.
 
 ### Phase 5. Build complex analog and mixed-signal design collections
 
-The [first system release](../data/releases/phase5-v1/manifest.json) covers a bridge sensor readout, a fully differential chain, a baseband biquad, a flash ADC, an R–2R DAC and a flying-capacitor converter. Each has [hierarchical blocks, internal probes and a dedicated transient bench](collections.md#phase-5-systems). The six processes contribute 32 designs per system and three observations per design. The resulting 1,152 designs and 3,456 HSPICE observations remain separate from Phase 1. The [36-cell audit](../data/releases/phase5-v1/coverage.csv) counted 2,577 functional and 879 nonfunctional observations. All 108 batches agreed on reversal and independent replay. Halving the maximum timestep preserved all [864 sampled labels](phase5-v1-sensitivity.csv), but 184 rows had at least one out-of-tolerance measurement.
+The [Phase 5 dataset](dataset.md#phase-5-systems) covers ten categories with three topologies each, 737,280 designs and 2,211,840 observations. Preserve the four [corrected training observations](dataset.md#execution-and-provenance) and their accepted condition IDs.
 
-The [second system release](../data/releases/phase5-v2/manifest.json) expands each category to [three variants](collections.md#phase-5-variants) with 128 designs per variant and process. The 18 graphs and six processes yield 13,824 designs and 41,472 HSPICE observations. This includes the first release once. Each original cell retains its four test and two validation designs. Its 96 additions are training designs. Each new cell freezes 16 test, eight validation and 104 training designs. The overall split is 11,880 training, 648 validation and 1,296 test designs. The [108-cell report](../data/releases/phase5-v2/coverage.csv) records 30,389 functional and 11,083 nonfunctional observations. The [system guide](collections.md#phase-5-variants) documents the recovered DAC row. In the [v2 sensitivity check](phase5-v2-sensitivity.csv), halving the maximum timestep changed no labels but moved 562 of 2,592 sampled rows outside the measurement tolerance.
-
-The [third system release](../data/releases/phase5-v3/manifest.json) adds three [variants](collections.md#phase-5-interface-circuits) each of sample-and-hold circuits, analog multiplexers, clocked comparators and delay buffers. The [sizing grid](../configs/spaces/phase5-v3.json) freezes 4,096 designs per topology and process, matching the Phase 1 population of 737,280. The first 128 measured designs per cell include every earlier measurement once and 9,216 new designs. The [180-cell report](../data/releases/phase5-v3/coverage.csv) covers 23,040 designs and 69,120 HSPICE observations. Only the 72 new cells received new holdouts. [Half-step replays](collections.md#numerical-checks) preserved all 1,728 sampled labels but moved 1,370 observations outside tolerance.
-
-The [fourth system release](../data/releases/phase5-v4/manifest.json) measures the remaining 714,240 designs and includes all prior assignments once. Use its 737,280 designs and 2,211,840 observations across 180 topology–process cells. The [recovery audit](collections.md#phase-5-completion) retained the original stimuli, circuits and thresholds. Four training rows use finer maximum timesteps after replay disagreements. Track their revised condition IDs and preserve the 680,040 training, 19,080 validation and 38,160 test assignments. A [half-step check](collections.md#numerical-checks) moved 1,958 of 4,320 sampled observations outside tolerance and changed one sampler label. Six finer steps reproduced its original label. Review switching-current integration and delay pulse areas before treating the transient targets as numerically converged.
-
-These schematic experiments test system collection and replay. Transfer performance, precision, noise, mismatch and dynamic converter accuracy remain open. Hold out shared block families and processes independently. Keep RF outside scope and restrict commercial-process experiments to authorized environments.
+Hold out [shared block families](dataset.md#splits-and-holdouts) and target processes independently. Review [timestep sensitivity](dataset.md#numerical-checks) before extending the benchmark. Precision, noise, mismatch and dynamic converter accuracy remain open. Keep RF outside scope and restrict commercial-process experiments to authorized environments.
 
 ## Part IV. Immediate priorities
 
 1. Resolve timestep sensitivity in switching, regulation and settling measurements. Review model warnings and switching energy windows. Add independent supply and temperature variation and qualify AC and noise benches before drawing broader process conclusions.
 2. Improve coverage of bandgap failures and validate native bipolar devices where available. Keep the existing holdouts fixed. Check numerical sensitivity to startup, transient timestep and integration method.
-3. Test [parallel-load augmentation](shunt.md) on independently collected push-pull op-amps and check for regressions on other output stages. Expand switching measurements. Repeat the [scaling controls](scaling.md) across more compute budgets and independent schematics. Preserve independent schematic and process exclusions. Compare fine-tuning and target-only neural training separately.
+3. Implement and verify the [multi-output protocol](#output-labels) before repeating [endpoint scaling](endpoint-scaling.md) with more independent schematics, test designs and compute budgets. Preserve independent schematic and process exclusions. Compare fine-tuning and target-only neural training separately.
