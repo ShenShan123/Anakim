@@ -10,7 +10,7 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def inventory(repo: Path, pilot: dict) -> tuple[dict, dict[str, Path]]:
+def inventory(repo: Path, pilot: dict, *, spice_only: bool = False) -> tuple[dict, dict[str, Path]]:
     local = repo / "configs/local/pdks.json"
     paths = json.loads(local.read_text()) if local.exists() else {}
     catalog, roots = {}, {}
@@ -29,7 +29,13 @@ def inventory(repo: Path, pilot: dict) -> tuple[dict, dict[str, Path]]:
             inputs = pdk["files"] + pdk.get("reference_files", [])
             files = {f.format(corner=c) for f in inputs for c in pdk["corners"].values()}
             hashes = {f: digest(root / f) if (root / f).is_file() else None for f in sorted(files)}
-            if None in hashes.values():
+            # An open_pdks source build can supply just the pinned SPICE library,
+            # without the full installation's digital, layout and tool inventory.
+            if (spice_only and name == "sky130" and hashes.get(".config/nodeinfo.json") is None
+                    and hashes == {**pins[name], ".config/nodeinfo.json": None}):
+                pdk["spice_only"] = True
+                status = "ready"
+            elif None in hashes.values():
                 status = "missing"
             elif hashes != pins[name]:
                 status = "changed"

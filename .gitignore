@@ -234,6 +234,7 @@ __marimo__/
 !/data/releases/phase5-v2/
 !/data/releases/phase5-v3/
 !/data/releases/phase5-v4/
+!/data/releases/performance-v1/
 /runs/
 /configs/local/
 .env.*

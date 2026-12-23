@@ -46,14 +46,25 @@ class DecoderBlock(nn.Module):
         return x + self.ff(x)
 
 
+def support_stats(support: Tensor) -> tuple[Tensor, Tensor]:
+    """Per-slot support statistics with a unit fallback where no labels are visible."""
+    mask = torch.isfinite(support)
+    labels = torch.where(mask, support, 0.)
+    count = mask.sum(1, keepdim=True).clamp_min(1)
+    mean = labels.sum(1, keepdim=True) / count
+    variance = ((labels - mean) * mask).square().sum(1, keepdim=True) / count
+    return mean, torch.where(mask.any(1, keepdim=True), (variance + 1e-6).sqrt(), 1.)
+
+
 class CircuitRegressor(nn.Module):
     """Each query attends to the measured prefix and itself. No query labels enter."""
 
     def __init__(self, features: int, width: int = 128, layers: int = 4, relative: bool = False,
                  *, ports: int = len(PORTS), coordinates: int = len(PARAMS) + len(SIZES),
-                 outputs: int = 4) -> None:
+                 outputs: int = 4, numeric_only: bool = False) -> None:
         super().__init__()
         self.relative = relative
+        self.numeric_only = numeric_only
         self.n_coordinates = coordinates
         self.graph = CircuitEncoder(ports)
         self.design = nn.Sequential(nn.Linear(features + 32, width), nn.SiLU(), nn.Linear(width, width))
@@ -85,7 +96,9 @@ class CircuitRegressor(nn.Module):
         count = visible.sum(1, keepdim=True).clamp_min(1)
         mean = labels.sum(1, keepdim=True) / count
         scale = torch.ones_like(mean)
-        if self.relative and k:
+        if self.numeric_only:
+            mean, scale = support_stats(support)
+        elif self.relative and k:
             centered = (labels - mean) * visible
             floor = .001 if support.size(-1) == 1 else .15
             scale = (centered.square().sum(1, keepdim=True) / count + floor**2).sqrt()
@@ -98,4 +111,6 @@ class CircuitRegressor(nn.Module):
             tokens = block(tokens, allowed)
         # Regress deviations from the measured support mean in transformed units.
         z = self.readout(tokens[:, k:]).float()
+        if self.numeric_only:
+            return z * scale + mean
         return torch.cat((z[..., :3] * scale[..., :3] + mean[..., :3], z[..., 3:]), -1)

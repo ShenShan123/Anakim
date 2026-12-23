@@ -1,4 +1,4 @@
-"""One physical performance target per bench across both complete collections."""
+"""Joint holdout loader for historical endpoints and multi-metric performance."""
 
 import gzip
 import json
@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from anakim.dataset.phases import Dataset, SOURCES
+from anakim.dataset.performance import RELEASE, TARGETS, SLOTS, performance
 from anakim.dataset.quality import connectivity as signature
 from anakim.dataset.release import read
 from anakim.dataset.transfer import (PARAMS, PORTS, SIZES, Cell, connectivity,
@@ -60,6 +61,28 @@ class EndpointCell(Cell):
         return (self.y / self.unit).astype(np.float32)
 
 
+class PerformanceCell(EndpointCell):
+    """Slot names are category specific. Pad missing and inapplicable labels with NaN."""
+    numeric_only = True
+
+    @property
+    def metrics(self) -> tuple[str, ...]:
+        return TARGETS[self.kind]
+
+    @property
+    def unit(self) -> np.ndarray:
+        units = np.ones(SLOTS)
+        references = {"_db": 40., "_hz": 1e8, "_w": 1e-4, "_lsb": 4., "_v": self.conditions[0]["vdd_v"]}
+        for i, metric in enumerate(self.metrics):
+            if metric.startswith("gm_"):
+                units[i] = 1e-4
+            elif metric.endswith("_s"):
+                units[i] = 1e-9
+            else:
+                units[i] = references.get(metric[metric.rfind("_"):], 1.)
+        return units
+
+
 def coordinates(rows: pd.DataFrame, model: dict, point: dict, kind: str) -> np.ndarray:
     """Physical coordinates and presence flags, followed by process, PVT and bench."""
     x = np.zeros((len(rows), FEATURES), dtype=np.float32)
@@ -91,8 +114,12 @@ def system_owners(root: Path, kind: str) -> pd.DataFrame:
         return pd.DataFrame.from_records(records).set_index("design_id")
 
 
-def load_endpoints(root: Path) -> list[EndpointCell]:
+def load_endpoints(root: Path, *, multi: bool = False) -> list[EndpointCell]:
     """Validate identities across releases. Keep only source cells or joint targets."""
+    if multi:
+        info = read(root / RELEASE / "manifest.json")
+        if info["holdouts"] != {k: v[0] for k, v in ENDPOINTS.items()} or info["test_pdks"] != list(TEST_PDKS):
+            raise ValueError("performance holdout changed")
     phase1, phase5 = Dataset("phase1", root), Dataset("phase5", root)
     first, systems = phase1.catalog, phase5.catalog
     graphs = {**read(first / "graphs.json"), **read(systems / "graphs.json")}
@@ -119,7 +146,10 @@ def load_endpoints(root: Path) -> list[EndpointCell]:
             raise ValueError(f"duplicate design or geometry in {kind}")
         fields = {"topology", "pdk", "design_id", "split", "condition_id", "temperature_c", metric,
                   *PARAMETERS, *WIDTHS, "minp", "mmir", "mtail"}
-        data = pd.concat([pd.read_csv(path, usecols=fields.__contains__) for path in dataset.files(kind)])
+        if multi:
+            data = performance(dataset, kind, features=(*PARAMETERS, *WIDTHS, "minp", "mmir", "mtail"))
+        else:
+            data = pd.concat([pd.read_csv(path, usecols=fields.__contains__) for path in dataset.files(kind)])
         for (top, pdk), frame in data.groupby(["topology", "pdk"]):
             if (top == held) != (pdk in TEST_PDKS):
                 continue
@@ -145,10 +175,15 @@ def load_endpoints(root: Path) -> list[EndpointCell]:
                 conditions.append({k: pt[k] for k in ("corner", "temperature_c", "vdd_v", "device_condition_id")})
                 inputs.append(coordinates(rows, model, pt, kind))
                 devices.append(device_inputs(rows, graph, model, lut.loc[pt["device_condition_id"]]))
-            y = frame[metric].to_numpy().reshape(3, len(ids), 1)
-            if not np.isfinite(y).all() or len({p["vdd_v"] for p in conditions}) != 1:
+            if multi:
+                y = np.full((3, len(ids), SLOTS), np.nan)
+                y[..., :len(TARGETS[kind])] = frame[list(TARGETS[kind])].to_numpy().reshape(3, len(ids), -1)
+            else:
+                y = frame[metric].to_numpy().reshape(3, len(ids), 1)
+            if not np.isfinite(y).any(-1).all() or len({p["vdd_v"] for p in conditions}) != 1:
                 raise ValueError(f"incomplete endpoint or inconsistent supply in {top}/{pdk}")
-            cells.append(EndpointCell(kind, top, pdk, model["pool"], ids, splits, conditions,
+            cls = PerformanceCell if multi else EndpointCell
+            cells.append(cls(kind, top, pdk, model["pool"], ids, splits, conditions,
                                       connectivity(graph, ALL_PORTS), np.stack(inputs), np.stack(devices), y, top == held))
     if len(designs) != 360 * 4096 or len(groups) != len(designs) or len(cells) != 210:
         raise ValueError("incomplete or duplicate collection")

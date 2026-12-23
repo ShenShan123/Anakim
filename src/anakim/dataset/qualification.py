@@ -47,6 +47,11 @@ def check_point(root: Path, sources: Path, name: str, pdk: dict, path: Path,
         native = cards
         if name == "sky130":
             native = f".lib '{path}/libs.tech/ngspice/sky130.lib.spice' {pdk['corners'][corner]}"
+            if pdk.get("spice_only"):
+                # Same two unadapted 1.8 V devices, without unrelated cell includes.
+                paths = [path / f.format(corner=pdk["corners"][corner]) for f in pdk["files"]]
+                native = ".option scale=1u\n.param mc_mm_switch=0 mc_pr_switch=0\n"
+                native += "\n".join(f".include '{f}'" for f in paths[:-1])
         decks["ngspice"] = f"{title}{native}\n{probe}"
     if "finesim" in engines:
         decks["finesim"] = header + probe

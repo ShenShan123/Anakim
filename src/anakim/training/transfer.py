@@ -9,7 +9,7 @@ from torch import Tensor
 from torch.nn import functional as F
 
 from anakim.dataset.transfer import BUDGETS, Cell, METRIC, PARAMS, SIZES
-from anakim.models.circuit import CircuitRegressor
+from anakim.models.circuit import CircuitRegressor, support_stats
 
 
 @dataclass(frozen=True)
@@ -145,9 +145,24 @@ def loss(pred: Tensor, truth: Tensor, relative: bool = False) -> Tensor:
             + .1 * (aux * mask[..., 3]).sum() / mask[..., 3].sum().clamp_min(1))
 
 
+def performance_loss(pred: Tensor, truth: Tensor, support: Tensor) -> Tensor:
+    """Give each observed metric equal weight per episode, regardless of missing crossings."""
+    mask = torch.isfinite(truth)
+    _, scale = support_stats(support)
+    delta = (pred - torch.where(mask, truth, 0.)) / scale
+    costs = F.smooth_l1_loss(delta, torch.zeros_like(delta), reduction="none", beta=.05)
+    count = mask.sum(1)
+    metrics = (costs * mask).sum(1) / count.clamp_min(1)
+    active = (count > 0).sum(1)
+    return (metrics.sum(1) / active.clamp_min(1)).sum() / (active > 0).sum().clamp_min(1)
+
+
 def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
         batch: int, queries: int, episode_seed: int | None = None,
         topologies: list[str] | None = None, shunt: bool = False) -> tuple[CircuitRegressor, dict]:
+    numeric = getattr(grid.cells[0], "numeric_only", False)
+    if numeric and (shunt or not grid.relative):
+        raise ValueError("performance labels require relative mode without shunt augmentation")
     if shunt and not grid.relative:
         raise ValueError("shunt augmentation requires relative inputs and targets")
     eligible = torch.tensor([c.kind == "opamp" for c in grid.cells], device=grid.device)
@@ -157,7 +172,8 @@ def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
     if not len(source) or max(BUDGETS) + queries > grid.count[source].min().item():
         raise ValueError("insufficient training designs")
     model = CircuitRegressor(grid.x.size(-1), width, layers, grid.relative, ports=grid.graph[-1].size(-1),
-                             coordinates=grid.cells[0].coordinates, outputs=grid.y.size(-1)).to(grid.device)
+                             coordinates=grid.cells[0].coordinates, outputs=grid.y.size(-1),
+                             numeric_only=numeric).to(grid.device)
     if episode_seed is not None:
         # Model initialization consumes different numbers of draws as width changes.
         torch.manual_seed(episode_seed)
@@ -182,7 +198,9 @@ def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
             targets = shunt_targets(x, targets, eligible[cell])
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=cuda):
             pred = model(graph, x, devices, targets[:, :k])
-        if targets.size(-1) == 1:
+        if numeric:
+            value = performance_loss(pred, targets[:, k:], targets[:, :k])
+        elif targets.size(-1) == 1:
             # Equalize regression tasks using only the visible examples at this PVT.
             scale = targets[:, :k].std(1, keepdim=True).clamp_min(.01) if k else 1.
             value = F.smooth_l1_loss((pred - targets[:, k:]) / scale, torch.zeros_like(pred), beta=.05)

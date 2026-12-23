@@ -1,0 +1,49 @@
+"""Per-metric accuracy on identical frozen queries at every support budget."""
+
+from dataclasses import replace
+
+import numpy as np
+
+from anakim.dataset.performance import TARGETS
+
+
+def support_mean(cell, k, seed):
+    ids = cell.support(seed)[:k]
+    if not k or len(ids) != k or np.intersect1d(ids, cell.indices("test")).size:
+        raise ValueError("invalid measured support")
+    examples = cell.y[:, ids]
+    count = np.isfinite(examples).sum(1, keepdims=True)
+    mean = np.divide(np.nansum(examples, axis=1, keepdims=True), count,
+                     out=np.full(count.shape, np.nan), where=count > 0)
+    return np.broadcast_to(mean, cell.y[:, cell.indices("test")].shape)
+
+
+def fixed_topology(cell, k, seed, method, regressor=None):
+    """Fit each metric to the same support IDs, dropping only missing observations."""
+    from anakim.evaluation.transfer import baseline
+
+    pred = np.full((3, len(cell.indices("test")), cell.y.shape[-1]), np.nan)
+    for j in range(len(cell.metrics)):
+        scalar = replace(cell, y=cell.y[..., j:j+1])
+        pred[..., j:j+1] = baseline(scalar, k, method, regressor, seed)
+    return pred
+
+
+def performance_scores(cell, pred, method, k):
+    truth = cell.y[:, cell.indices("test")]
+    if cell.metrics != TARGETS[cell.kind] or pred.shape != truth.shape:
+        raise ValueError("unexpected performance schema")
+    for i, point in enumerate(cell.conditions):
+        for j, metric in enumerate(cell.metrics):
+            if metric in ("gm_span_s", "ref_span_v") and point["temperature_c"] != 25:
+                continue
+            mask = np.isfinite(truth[i, :, j])
+            estimates = pred[i, mask, j]
+            available = np.isfinite(estimates).all()
+            if not available and not (method in ("mean", "gp", "trees", "tabpfn") and np.isnan(estimates).all()):
+                raise ValueError("incomplete performance predictions")
+            diff = estimates - truth[i, mask, j]
+            yield dict(method=method, category=cell.kind, topology=cell.topology, pdk=cell.pdk,
+                       support=k, metric=metric, queries=len(mask), measured=int(mask.sum()),
+                       missing=int((~mask).sum()), scored=len(diff) if available else 0,
+                       mae=float(np.abs(diff).mean()) if available and len(diff) else None, **point)

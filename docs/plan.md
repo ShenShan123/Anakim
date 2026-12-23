@@ -173,9 +173,19 @@ Keep each design, its near duplicates and all their PVT observations in one spli
 
 ## Part III. Phases 2–5 — Modeling, transfer, and validation
 
-**Next experiment.** Predict two or three final performance metrics jointly for each of the 15 circuit categories using the [complete Phase 1 and Phase 5 collections](dataset.md#read-the-complete-collections). Report mean absolute error (MAE) for every metric in its physical unit. Exclude intermediate probes, supply current, power, simulation status, functionality and training loss from the accuracy comparison. Retain valid measurements from nonfunctional designs.
+**Multi-metric experiment.** Predict three to ten final performance metrics jointly for each of the 15 circuit categories using the [complete Phase 1 and Phase 5 collections](dataset.md#read-the-complete-collections). Report mean absolute error (MAE) for every metric in its physical unit. Include measured supply power where modeled. Exclude intermediate probes, supply current, simulation status, functionality and training loss from the accuracy comparison. Retain valid measurements from nonfunctional designs.
 
-**Implementation status.** The [measured benchmark](endpoint-scaling.md) predicts one scalar per category. The multi-output design below is proposed. It has no trained checkpoint or scaling results yet. Keep the [first transfer study](transfer.md), [pretraining changes](pretraining.md), [parallel-load experiment](shunt.md) and [earlier scaling study](scaling.md) as historical baselines.
+**Implementation status.** The [measured benchmark](endpoint-scaling.md) predicts one scalar per category. The [multi-metric runner](../scripts/benchmark_performance.py) uses the performance supplement. The historical scores do not establish multi-output accuracy. Keep the [first transfer study](transfer.md), [pretraining changes](pretraining.md), [parallel-load experiment](shunt.md) and [earlier scaling study](scaling.md) as historical baselines.
+
+**Verification on performance-v1.** A six-update smoke test checked the full data path on 30 held-out intersections. All 60 checks at zero and ten examples gave identical predictions after changing hidden query outcomes. At each budget the model scored all 169,208 available test values. The ten-example mean, Gaussian process, Extra Trees and pinned TabPFN v2 baselines scored the same measurements. TabPFN emitted overflow warnings in its power transform. All scored errors were finite. This short run verifies coverage and masking only.
+
+```sh
+python3 scripts/benchmark_performance.py --run-id verify-performance --device cuda \
+  --width 16 --steps 6 --batch 4 --budgets 0 10 --local gp trees tabpfn \
+  --tabpfn-checkpoint "$HOME/.cache/tabpfn/tabpfn-v2-regressor.ckpt"
+```
+
+The [training and TabPFN dependencies](../pyproject.toml) and a [checksum-matched checkpoint](../src/anakim/evaluation/transfer.py) are required for this comparison. The runner writes a manifest, model and per-metric `scores.csv` under `runs/experiments/<run-id>/`.
 
 ### Joint holdout
 
@@ -196,7 +206,7 @@ Sample tasks defined by topology, PDK revision and testbench. Provide the simula
 
 #### Shared predictor
 
-Keep the [regressor’s](../src/anakim/models/circuit.py) small device–net GNN and one shared decoder-only Transformer. Extend its shared linear readout to three regression outputs per query in one forward pass. The known bench selects the [ordered metrics](#output-labels) and which slots apply. For example, an LDO query returns load regulation, droop and late output span. A filter query returns passband and stopband gain. Suppress the unused third slot. No classifier occupies a regression slot.
+Keep the [regressor’s](../src/anakim/models/circuit.py) small device–net GNN and one shared decoder-only Transformer. Use one shared linear readout with ten regression slots per query. The category selects the [ordered metrics](#output-labels). Mask unassigned slots and measurements without a defined crossing. Keep the classifier outside this benchmark.
 
 ```mermaid
 flowchart TD
@@ -205,10 +215,10 @@ flowchart TD
     X["Sizing and independent LUT · 8 per device"] --> J
     J --> D["Design projection · 114 → W"]
     C["Design, process, PVT and bench · 82"] --> D
-    S["Visible examples · 10 → W"] --> T["Shared Transformer · 4 layers"]
+    S["Visible examples · 31 → W"] --> T["Shared Transformer · 4 layers"]
     D --> T
-    T --> R["Shared linear readout · W → 3"]
-    R --> Y["Two or three named metrics in physical units"]
+    T --> R["Shared linear readout · W → 10"]
+    R --> Y["Three to ten named metrics in physical units"]
 ```
 
 #### Model inputs and dimensions
@@ -222,10 +232,10 @@ Retain the [joint loader’s](../src/anakim/dataset/endpoints.py) graph and desi
 | External ports | B × N × 19 | Flags for `vdd vss out ip im bias vref strain op om vin a b b0 b1 b2 track sel rst`. |
 | Device inputs | B × T × D × 8 | Per MOS, log(width / width unit)/3, log(multiplicity)/3, MOS flag and five independent gate-sweep samples as asinh(ID / 1 pA)/20. Width unit is 100 nm or one fin. Match the single-device curve by PVT, model and drawn width. Other devices have eight zeros. |
 | Global features | B × T × 82 | 30 design coordinates, 30 presence flags, seven process/PVT values and a 15-way one-hot bench in the table order below. |
-| Support context | B × K × 10 | Three scaled values, three standardized values, three measurement-valid flags and one support flag. Append ten zeros per query before projection. |
-| Applicable metrics | B × 3 | Known from the category, slot order and requested PVT. Design spans apply only in the nominal task. |
-| Output | B × Q × 3 | Scaled residuals from one linear layer. Decode only applicable metrics into named, physical values. |
-| Query validity | B × Q × 3 | Valid measured targets for loss and scoring only. Never pass this mask to the predictor. |
+| Support context | B × K × 31 | Ten scaled values, ten standardized values, ten measurement-valid flags and one support flag. Append 31 zeros per query before projection. |
+| Applicable metrics | B × 10 | Known from the category, slot order and requested PVT. Design spans apply only in the nominal task. |
+| Output | B × Q × 10 | Scaled residuals from one linear layer. Decode only applicable metrics into named, physical values. |
+| Query validity | B × Q × 10 | Valid measured targets for loss and scoring only. Never pass this mask to the predictor. |
 
 The first 20 coordinates use the released units. For `vb`, use 6 × (bias fraction − 0.32). For the next 19, take the natural log of the value divided by its fixed reference, in this order.
 
@@ -243,27 +253,27 @@ Project the 114 values to width W and add the projected support context. The fou
 
 #### Output labels
 
-Use these slots in order. The [dataset target definitions](dataset.md#multi-metric-performance-targets) specify the units, measurement windows, sign conventions and source fields. Slot 1 preserves the [single-output benchmark](endpoint-scaling.md). A dash denotes an inapplicable slot. The two across-PVT spans belong to a design. All other metrics belong to one observation. Across the 30 held-out cells this gives 32,368 validation and 64,736 test target values per complete pass, with unchanged design and simulation counts.
+Use the slots below in order. The [dataset guide](dataset.md#multi-metric-performance-targets) specifies stimuli and units for 86 category–metric pairs. The two PVT spans count only at nominal conditions. Before crossing masks, there are 26,836,992 possible targets, including 85,408 validation and 170,816 test values at the 30 intersections. Preserve the original [single-output results](endpoint-scaling.md) separately. The delay task now measures propagation time.
 
-| Category | Held-out topology | Slot 1 | Slot 2 | Slot 3 |
-|---|---|---|---|---|
-| OTA | `folded_cascode` | `gm_s` | `gm_span_s` | — |
-| Op-amp | `nested_miller` | `step_gain` | `tracking_error_v` | `late_span_v` |
-| Bandgap | `cascode_reference` | `ref_v` | `ref_span_v` | `late_span_v` |
-| LDO | `nmos_pass` | `load_regulation_v` | `droop_v` | `late_span_v` |
-| Buck | `cmos_driver` | `ripple_v` | `avg_v` | `cycle_span_v` |
-| Sensor | `half_bridge` | `step_gain` | `offset_v` | — |
-| Differential chain | `cascode_chain` | `step_gain` | `common_mode_v` | — |
-| Filter | `gm_c_third_order` | `pass_gain` | `stop_gain` | — |
-| ADC | `interpolating_flash` | `max_error_lsb` | `min_step_lsb` | — |
-| DAC | `segmented_3b` | `max_error_lsb` | `min_step_lsb` | — |
-| Switched-capacitor converter | `interleaved_2to1` | `ratio` | `ripple_v` | `settling_shift_v` |
-| Sampler | `dummy_hold` | `hold_error_v` | `droop_v` | — |
-| Mux | `nmos_mux` | `max_error_v` | `step_gain` | — |
-| Comparator | `equalized_latch` | `decision_margin_v` | `reset_error_v` | — |
-| Delay buffer | `delay_four` | `rise_deficit_s` | `fall_excess_s` | — |
+| Category | Held-out topology | Final labels in slot order |
+|---|---|---|
+| ota | `folded_cascode` | `gm_s`, `gm_span_s`, `pulse_swing_v`, `gain_db`, `bw_hz`, `gbw_hz`, `unity_hz`, `psrr_1khz_db`, `supply_power_w` |
+| opamp | `nested_miller` | `step_gain`, `tracking_error_v`, `late_span_v`, `dc_error_v`, `gain_db`, `bw_hz`, `gbw_hz`, `unity_hz`, `psrr_1khz_db`, `supply_power_w` |
+| bandgap | `cascode_reference` | `ref_v`, `ref_span_v`, `late_span_v`, `line_regulation`, `psrr_1khz_db`, `psrr_1mhz_db`, `supply_power_w` |
+| ldo | `nmos_pass` | `load_regulation_v`, `droop_v`, `late_span_v`, `line_regulation`, `psrr_1khz_db`, `psrr_1mhz_db`, `supply_power_w` |
+| buck | `cmos_driver` | `ripple_v`, `avg_v`, `cycle_span_v`, `load_power_w`, `supply_power_w` |
+| sensor | `half_bridge` | `step_gain`, `offset_v`, `dc_sensitivity_v`, `gain_1mhz`, `gain_100mhz`, `supply_power_w` |
+| differential | `cascode_chain` | `step_gain`, `common_mode_v`, `dc_gain`, `gain_db`, `bw_hz`, `supply_power_w` |
+| filter | `gm_c_third_order` | `pass_gain`, `stop_gain`, `dc_gain`, `gain_db`, `bw_hz` |
+| adc | `interpolating_flash` | `max_error_lsb`, `min_step_lsb`, `dc_max_error_lsb`, `supply_power_w` |
+| dac | `segmented_3b` | `max_error_lsb`, `min_step_lsb`, `dc_max_error_lsb`, `dc_max_dnl_lsb`, `supply_power_w` |
+| converter | `interleaved_2to1` | `ratio`, `ripple_v`, `settling_shift_v`, `supply_power_w` |
+| sampler | `dummy_hold` | `hold_error_v`, `droop_v`, `track_error_v`, `gain_1mhz`, `gain_100mhz`, `supply_power_w` |
+| mux | `nmos_mux` | `max_error_v`, `step_gain`, `track_error_v`, `gain_1mhz`, `gain_100mhz`, `supply_power_w` |
+| comparator | `equalized_latch` | `decision_margin_v`, `reset_error_v`, `supply_power_w` |
+| delay | `delay_four` | `tplh_s`, `tphl_s`, `supply_power_w` |
 
-**Scaling and decoding.** Divide each target by its fixed physical reference before constructing support tokens. Use 10⁻⁴ S for transconductance and its span, 10⁻⁸ s for pulse areas, 4 LSB for code errors and steps, and applied VDD for voltages. Use 20 V/V for sensor gain, 10 V/V for differential gain and 1 for other gains and ratios. For a design-level voltage span use nominal VDD. These are starting scales to check on training data.
+**Scaling and decoding.** Use fixed references of 10⁻⁴ S for transconductance and its span, 1 ns for delay, 10⁻⁴ W for power, 40 dB for logarithmic gains and rejection, 100 MHz for frequencies, 4 LSB for code metrics, applied VDD for voltage quantities and 1 for dimensionless ratios.
 
 Compute the mean and population variance of each scaled metric separately over its valid support entries. The standardized value is the deviation from that mean divided by √(variance + 0.001²). With no valid support for a metric, use mean zero and scale one. Fill invalid support values and standardized values with zero and clear their validity flags. Decode each predicted residual with its own scale, mean and physical reference. Preserve signed outputs and measured zeros.
 
@@ -275,7 +285,7 @@ Before training, pin the ordered schema, units, derivations and masks with the r
 
 Keep the GNN small while varying Transformer size and the number of distinct training designs. Compare validation error at matched compute and support budgets. Test whether a scaling law fits the measured curves before extrapolating. Let the results guide investment in additional simulations or model capacity.
 
-Repeat the [endpoint scaling protocol](endpoint-scaling.md) with the new targets. Recompute parameter counts and matched-compute budgets for the 10-input support projection and three-output readout. Sweep nested design counts at W = 192 and widths 96, 128, 192, 256, 384 and 512 at the largest data budget. Compare both 4,800 updates and matched estimated arithmetic. Fit a power law to the smaller validation scales and forecast the largest. Report each test curve without using test outcomes for tuning.
+Repeat the [endpoint scaling protocol](endpoint-scaling.md) with the new targets. Recompute parameter counts and matched-compute budgets for the 31-input support projection and ten-output readout. Sweep nested design counts at W = 192 and widths 96, 128, 192, 256, 384 and 512 at the largest data budget. Compare both 4,800 updates and matched estimated arithmetic. Fit a power law to the smaller validation scales and forecast the largest. Report each test curve without using test outcomes for tuning.
 
 **Historical single-output result.** Across 120 fits, all 57,600 hidden-label checks passed. At ten support designs and 4,800 updates the 1.55M model scored 0.209 times the ten-example support-mean MAE on the topology holdout and 1.018 times on the family holdout, using a geometric mean across cells. At 10.84M parameters the scores rose to 0.231 and 1.089. The [validation forecasts](endpoint-scaling.md#does-a-power-law-predict-the-next-scale) give little support for extrapolating a decreasing power law. Prioritize more independent schematics and larger test partitions.
 
@@ -283,7 +293,7 @@ Repeat the [endpoint scaling protocol](endpoint-scaling.md) with the new targets
 
 Compare frozen-weight predictions at 0, 5, 10, 20, 50 and 100 support designs on fixed queries. Evaluate fine-tuning and training from scratch separately. Report MAE, valid counts and missing counts by category, PDK and named metric. For per-condition metrics include worst-PVT MAE. Keep the first-slot comparison separate to detect regressions on prior tasks.
 
-For a summary curve, divide each metric’s MAE by its own ten-support mean-predictor MAE on the same split. Average log ratios within each category–PDK cell, then across cells, and exponentiate. This gives equal weight to categories with two or three metrics. Report any zero or undefined reference error separately in physical units and disclose the resulting coverage. Keep the comparison set fixed across scales. Account for device characterization, simulations, inference and adaptation when comparing cost at a target error.
+For a summary curve, divide each metric’s MAE by its own ten-support mean-predictor MAE on the same split. Average log ratios within each category–PDK cell, then across cells, and exponentiate. This gives equal weight to categories with different metric counts. Report any zero or undefined reference error separately in physical units and disclose the resulting coverage. Keep the comparison set fixed across scales. Account for device characterization, simulations, inference and adaptation when comparing cost at a target error.
 
 ### Phase 5. Build complex analog and mixed-signal design collections
 
@@ -295,4 +305,4 @@ Hold out [shared block families](dataset.md#splits-and-holdouts) and target proc
 
 1. Resolve timestep sensitivity in switching, regulation and settling measurements. Review model warnings and switching energy windows. Add independent supply and temperature variation and qualify AC and noise benches before drawing broader process conclusions.
 2. Improve coverage of bandgap failures and validate native bipolar devices where available. Keep the existing holdouts fixed. Check numerical sensitivity to startup, transient timestep and integration method.
-3. Implement and verify the [multi-output protocol](#output-labels) before repeating [endpoint scaling](endpoint-scaling.md) with more independent schematics, test designs and compute budgets. Preserve independent schematic and process exclusions. Compare fine-tuning and target-only neural training separately.
+3. Validate the [multi-output protocol](#output-labels) before repeating [endpoint scaling](endpoint-scaling.md) with more independent schematics, test designs and compute budgets. Preserve independent schematic and process exclusions. Compare fine-tuning and target-only neural training separately.

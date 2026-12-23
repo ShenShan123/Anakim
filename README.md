@@ -7,9 +7,9 @@ Anakim aims to build a **large pretrained foundation model for analog circuit pe
 
 Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim uses simulated designs as examples at prediction time. Our central experiment asks how far a few examples can take us when both the topology and the process are new. For instance, can ten simulated amplifier designs help predict the performance of an eleventh **without updating the model’s weights**?
 
-The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) to encode topology, a shared Transformer for in-context prediction and one linear readout. The [plan](docs/plan.md#model-inputs-and-dimensions) defines the inputs and proposed multi-output readout. The [dataset guide](docs/dataset.md#multi-metric-performance-targets) defines the final metrics for all 15 categories.
+The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) to encode topology, a shared Transformer for in-context prediction and one linear readout. The [plan](docs/plan.md#model-inputs-and-dimensions) defines the inputs and multi-output readout. The [dataset guide](docs/dataset.md#multi-metric-performance-targets) defines the final metrics for all 15 categories.
 
-**[Scaling on ASAP7 and FreePDK3](docs/endpoint-scaling.md).** Both PDKs and one schematic per category are excluded independently. At ten support designs the 1.55M-parameter model achieved 0.209 times the support-mean error when related variants were available and 1.018 times when whole families were withheld. Scaling to 10.84M parameters did not improve either result. See the [scaling curves](docs/assets/endpoint-scaling.svg) and [physical errors by category](docs/assets/endpoint-parameters.svg).
+**[Historical single-output scaling on ASAP7 and FreePDK3](docs/endpoint-scaling.md).** Both PDKs and one schematic per category are excluded independently. At ten support designs the 1.55M-parameter model achieved 0.209 times the support-mean error when related variants were available and 1.018 times when whole families were withheld. Scaling to 10.84M parameters did not improve either result. See the [scaling curves](docs/assets/endpoint-scaling.svg) and [physical errors by category](docs/assets/endpoint-parameters.svg).
 
 ## Use the dataset
 
@@ -19,6 +19,16 @@ The [dataset guide](docs/dataset.md) explains how to [read both datasets](docs/d
 |---|---:|---:|---:|---:|
 | [Phase 1 schematics](docs/dataset.md#phase-1-schematics) | 5 | 30 | 737,280 | 2,211,840 |
 | [Phase 5 systems](docs/dataset.md#phase-5-systems) | 10 | 30 | 737,280 | 2,211,840 |
+
+The [performance supplement](data/releases/performance-v1/manifest.json) joins DC, transient and AC outcomes to the same designs. Use the [performance reader](docs/dataset.md#multi-metric-performance-targets) for 86 final category–metric pairs, including measured supply power, amplifier gain, bandwidth, GBW and PSRR. The [coverage audit](docs/dataset.md#measured-coverage) reports 26,554,670 valid targets. Missing crossings and undefined PSRR remain masked. The [joint benchmark](scripts/benchmark_performance.py) excludes ASAP7, FreePDK3 and one [topology per category](docs/plan.md#output-labels) independently from training. It scores only their intersections.
+
+```sh
+PYTHONPATH=src python3 -c 'from anakim.dataset.phases import Dataset; from anakim.dataset.performance import performance; print(performance(Dataset("phase1"), "ota").head())'
+python3 scripts/release_performance.py
+python3 scripts/benchmark_performance.py --run-id joint-performance --device cuda
+```
+
+The first two commands use pandas and NumPy offline. The benchmark also requires PyTorch. See the [simulation and verification instructions](docs/dataset.md#reproduce-the-performance-supplement) before rebuilding the supplement.
 
 **Transient accuracy is provisional.** Smaller timesteps changed some measurements and functionality labels. Review the [numerical limits](docs/dataset.md#numerical-checks) before interpreting results.
 

@@ -47,6 +47,11 @@ def baseline(c: Cell, k: int, method: str, regressor: TabPFNRegressor | None = N
     if scalar:
         # Use support statistics only. Tiny units such as seconds can look constant in float32.
         values = c.y[:, s].reshape(-1)
+        # A crossing may be undefined at just one of the support PVTs.
+        valid = np.isfinite(values)
+        if not valid.any():
+            return np.full((3, len(q), 1), np.nan)
+        x, values = x[valid], values[valid]
         mean, scale = values.mean(), values.std()
         if not scale:
             return np.full((3, len(q), 1), mean)

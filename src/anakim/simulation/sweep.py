@@ -61,7 +61,8 @@ def render_sweep(template: str, rows: dict[int, Row]) -> str:
     return start + "\n".join(table) + "\n.ENDDATA" + end
 
 
-def measurements(raw: str, expected: dict[int, Row], metrics: list[str], temp: int) -> dict[int, Row]:
+def measurements(raw: str, expected: dict[int, Row], metrics: list[str], temp: int,
+                 optional: tuple[str, ...] = ()) -> dict[int, Row]:
     """HSPICE wraps a logical row across lines. FineSim emits one line per row."""
     tokens = " ".join(raw.lower().splitlines()[2:]).split()
     width = tokens.index("alter#") + 1
@@ -72,7 +73,9 @@ def measurements(raw: str, expected: dict[int, Row], metrics: list[str], temp: i
         raise ValueError("truncated measurement file")
     results = {}
     for offset in range(width, len(tokens), width):
-        record = dict(zip(header, map(float, tokens[offset:offset + width])))
+        # Only explicit failed threshold measurements can be absent. Never relax row checks.
+        record = {key: float(value) for key, value in zip(header, tokens[offset:offset + width])
+                  if not (value == "failed" and key in optional and key in metrics)}
         if not all(map(math.isfinite, record.values())):
             raise ValueError(f"non-finite output {record}")
         rid = int(record["row_id"])
@@ -84,14 +87,15 @@ def measurements(raw: str, expected: dict[int, Row], metrics: list[str], temp: i
             for key, value in {"rid": rid, **expected[rid]}.items():
                 if not math.isclose(record[key], value, rel_tol=1e-8):
                     raise ValueError(f"wrong {key} for row {rid}")
-        results[rid] = {key: record[key] for key in metrics}
+        results[rid] = {key: record[key] for key in metrics if key in record}
     if results.keys() != expected.keys():
         raise ValueError(f"missing rows {expected.keys() - results.keys()}")
     return results
 
 
 def simulate(directory: Path, engine: str, deck: str, rows: dict[int, Row],
-             metrics: list[str], temp: int, analysis: str, identities: dict[int, dict]) -> dict:
+             metrics: list[str], temp: int, analysis: str, identities: dict[int, dict],
+             optional: tuple[str, ...] = ()) -> dict:
     """Retain raw evidence even if the simulator fails or the row map is invalid."""
     directory.mkdir(parents=True, exist_ok=False)
     (directory / "deck.sp").write_text(deck)
@@ -144,7 +148,7 @@ def simulate(directory: Path, engine: str, deck: str, rows: dict[int, Row],
             if not build:
                 raise ValueError("missing simulator version")
             attempt["version"] = build[1]
-            attempt["results"] = measurements(raw, rows, metrics, temp)
+            attempt["results"] = measurements(raw, rows, metrics, temp, optional)
         attempt["status"] = "completed"
     except subprocess.TimeoutExpired:
         attempt["status"] = "timeout"

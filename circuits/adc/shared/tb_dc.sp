@@ -1,0 +1,19 @@
+* Code-center static conversion accuracy.
+Vsup vdd 0 'vd'
+Vcode code 0 0
+Einput vin 0 vol='(v(code)+0.5)*vd/8'
+Xdut vin out vdd 0 $top
+Rcode out 0 1meg
+.DATA candidates rid width rk slope
+.ENDDATA
+.dc Vcode 0 7 1 SWEEP DATA=candidates
+.measure dc row_id param='rid'
+.measure dc code0 find v(out) at=0
+.measure dc code1 find v(out) at=1
+.measure dc code2 find v(out) at=2
+.measure dc code3 find v(out) at=3
+.measure dc code4 find v(out) at=4
+.measure dc code5 find v(out) at=5
+.measure dc code6 find v(out) at=6
+.measure dc code7 find v(out) at=7
+.end
