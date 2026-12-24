@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from anakim.dataset.expanded_release import checked_batch, compressed
 from anakim.dataset.ota import key, point_label
 from anakim.dataset.phase1 import check_files
-from anakim.dataset.phases import CANDIDATES
+from anakim.dataset.archive import CANDIDATES
 from anakim.dataset.quality import table
 from anakim.dataset.release import read, write_table
 from anakim.design.systems import configuration, designs, system, topologies

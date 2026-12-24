@@ -13,10 +13,9 @@ if AVAILABLE:
     import pandas as pd
     import torch
 
-    from anakim.dataset.endpoints import (ALL_PORTS, COORDINATES, ENDPOINTS, FEATURES, INPUTS, TEST_PDKS,
+    from anakim.dataset.endpoints import (ALL_PORTS, COORDINATES, ENDPOINTS, FEATURES, TEST_PDKS,
                                           EndpointCell, coordinates)
     from anakim.dataset.phases import Dataset
-    from anakim.dataset.release import read
     from anakim.dataset.transfer import BUDGETS, connectivity
     from anakim.evaluation.endpoints import forecasts, summarize
     from anakim.evaluation.transfer import baseline
@@ -33,11 +32,11 @@ RELEASES = ROOT / "data/releases"
 class EndpointTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.systems = Dataset("phase5", RELEASES).catalog
+        cls.first, cls.systems = Dataset("phase1", RELEASES), Dataset("phase5", RELEASES)
 
     def test_freeze_by_coverage_and_exclude_each_axis_even_in_other_folds(self) -> None:
-        coverage = pd.concat([pd.read_csv(RELEASES / name / "coverage.csv") for name in INPUTS])
-        rows = coverage.groupby(["circuit", "topology", "pdk"])[["train", "validation", "test"]].sum().reset_index()
+        cells = pd.concat([pd.read_csv(ds.folder / "cells.csv") for ds in (self.first, self.systems)])
+        rows = cells.rename(columns={"category": "circuit"}).sort_values(["circuit", "topology", "pdk"], ignore_index=True)
         cells = [EndpointCell(r.circuit, r.topology, r.pdk, "", np.arange(r.train),
                               np.full(r.train, "train"), [], (), np.empty(0), np.empty(0), np.empty(0),
                               r.topology == ENDPOINTS[r.circuit][0]) for r in rows.itertuples()]
@@ -70,7 +69,7 @@ class EndpointTests(unittest.TestCase):
                     self.assertLess(abs(job.steps * compute(job.width) / (STEPS * compute(ANCHOR)) - 1), .005)
 
     def test_global_inputs_ignore_labels_and_execution_metadata(self) -> None:
-        model = read(self.systems / "models.json")["asap7"]
+        model = self.systems.load("models")["asap7"]
         point = dict(vdd_v=.7, corner="FF", temperature_c=-40)
         rows = pd.DataFrame([dict(width=3, rk=5, cff=20, outff=20)])
         x = coordinates(rows, model, point, "delay")
@@ -85,7 +84,7 @@ class EndpointTests(unittest.TestCase):
             self.assertNotIn(metric, ("i_vdd", "idd_a", "supply_power_w", "functionality", "stage_v", "tap_v"))
 
     def test_single_readout_uses_only_the_visible_endpoint_including_for_delay(self) -> None:
-        graph = read(self.systems / "graphs.json")["delay_four"]
+        graph = self.systems.load("graphs")["delay_four"]
         rng = np.random.default_rng(7)
         cell = EndpointCell("delay", "delay_four", "asap7", "expansion",
                             np.array([f"{i:064x}" for i in range(150)]), np.array(["train"] * 140 + ["test"] * 10),
@@ -110,7 +109,7 @@ class EndpointTests(unittest.TestCase):
             baseline(cell, 10, "gp", split="train")
 
     def test_hierarchical_graph_shapes_and_fixed_graph_parameter_count(self) -> None:
-        graphs = read(self.systems / "graphs.json")
+        graphs = self.systems.load("graphs")
         for graph in graphs.values():
             types, incidence, ports = connectivity(graph, ALL_PORTS)
             self.assertEqual((types.shape[1], incidence.shape[1], ports.shape[1]), (9, 10, 19))

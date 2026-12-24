@@ -17,11 +17,11 @@ _compiled: dict[str, Path] = {}
 _compile_lock = Lock()
 
 
-def invoke(command: list[str], directory: Path, deck: str) -> None:
+def invoke(command: list[str], directory: Path, deck: str, timeout: float = 600) -> None:
     def run() -> None:
         with (directory / "console.log").open("w") as console:
             subprocess.run(command, cwd=directory, stdout=console, stderr=subprocess.STDOUT,
-                           timeout=600, check=True)
+                           timeout=timeout, check=True)
 
     hdl = re.search(r"^\.hdl .+$", deck, re.MULTILINE)
     if command[0] == "hspice" and hdl:
@@ -61,13 +61,15 @@ def render_sweep(template: str, rows: dict[int, Row]) -> str:
     return start + "\n".join(table) + "\n.ENDDATA" + end
 
 
-def measurements(raw: str, expected: dict[int, Row], metrics: list[str], temp: int,
+def measurements(raw: str, expected: dict[int, Row], metrics: list[str], temp: int | None,
                  optional: tuple[str, ...] = ()) -> dict[int, Row]:
-    """HSPICE wraps a logical row across lines. FineSim emits one line per row."""
+    """HSPICE wraps a logical row across lines. FineSim emits one line per row.
+
+    Pass temp=None for a bench that sweeps temperature, which leaves no temper column."""
     tokens = " ".join(raw.lower().splitlines()[2:]).split()
     width = tokens.index("alter#") + 1
     header = tokens[:width]
-    if len(set(header)) != width or not {"row_id", "temper", *metrics} <= set(header):
+    if len(set(header)) != width or not {"row_id", *metrics} <= set(header) or ("temper" in header) != (temp is not None):
         raise ValueError(f"invalid measurement header {header}")
     if len(tokens) % width:
         raise ValueError("truncated measurement file")
@@ -81,7 +83,7 @@ def measurements(raw: str, expected: dict[int, Row], metrics: list[str], temp: i
         rid = int(record["row_id"])
         if rid not in expected or rid in results or record["row_id"] != rid:
             raise ValueError(f"unexpected or duplicate row {record['row_id']}")
-        if record["temper"] != temp:
+        if temp is not None and record["temper"] != temp:
             raise ValueError(f"wrong temperature for row {rid}")
         if len(expected) > 1:
             for key, value in {"rid": rid, **expected[rid]}.items():
@@ -94,7 +96,7 @@ def measurements(raw: str, expected: dict[int, Row], metrics: list[str], temp: i
 
 
 def simulate(directory: Path, engine: str, deck: str, rows: dict[int, Row],
-             metrics: list[str], temp: int, analysis: str, identities: dict[int, dict],
+             metrics: list[str], temp: int | None, analysis: str, identities: dict[int, dict],
              optional: tuple[str, ...] = ()) -> dict:
     """Retain raw evidence even if the simulator fails or the row map is invalid."""
     directory.mkdir(parents=True, exist_ok=False)
@@ -117,7 +119,8 @@ def simulate(directory: Path, engine: str, deck: str, rows: dict[int, Row],
                "artifact": "/".join(directory.parts[-4:]), "status": "failed"}
     start = time.monotonic()
     try:
-        invoke(commands[engine], directory, deck)
+        # Oscillating designs can need tens of seconds each at the tightest error control.
+        invoke(commands[engine], directory, deck, 600 + 30 * len(rows))
         if engine == "ngspice":
             raw = (directory / "console.log").read_text()
             version = subprocess.check_output(["ngspice", "--version"], text=True, timeout=10)

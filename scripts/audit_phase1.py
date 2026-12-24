@@ -1,4 +1,4 @@
-"""Audit Phase 1 and print one coverage row per topology and process."""
+"""Audit the archived Phase 1 exports and print one coverage row per topology and process."""
 
 import argparse
 import csv
@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO / "src"))
 from anakim.dataset.audit import audit_pilot
 from anakim.dataset.expanded_release import publish
 from anakim.dataset.phase1 import check_files
-from anakim.dataset.phases import Dataset
+from anakim.dataset.archive import Archive
 from anakim.dataset.quality import check_candidates, check_completion, combined_coverage, coverage
 from anakim.dataset.release import read
 
@@ -20,7 +20,7 @@ from anakim.dataset.release import read
 def audit(work: Path, release: str, portable: bool) -> list[dict]:
     root = work / "data/releases"
     if release == "phase1":
-        dataset = Dataset(release, root)
+        dataset = Archive(release, root)
         if portable:
             check_completion(dataset.catalog)
         else:

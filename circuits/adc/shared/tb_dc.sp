@@ -6,6 +6,8 @@ Xdut vin out vdd 0 $top
 Rcode out 0 1meg
 .DATA candidates rid width rk slope
 .ENDDATA
+* HSPICE's default 1 nA balance tolerance can accept a false operating point.
+.option kcltest=1 itl1=5000 absvdc=1e-10 relvdc=1e-9
 .dc Vcode 0 7 1 SWEEP DATA=candidates
 .measure dc row_id param='rid'
 .measure dc code0 find v(out) at=0

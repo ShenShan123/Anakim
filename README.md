@@ -13,26 +13,29 @@ The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) 
 
 ## Use the dataset
 
-The [dataset guide](docs/dataset.md) explains how to [read both datasets](docs/dataset.md#check-the-joins-in-python), interpret [design variables](docs/dataset.md#design-variables) and calculate [performance targets](docs/dataset.md#multi-metric-performance-targets).
+The [dataset guide](docs/dataset.md) explains how to [load both datasets](docs/dataset.md#load-a-dataset-in-python), interpret [design variables](docs/dataset.md#design-variables) and calculate [performance targets](docs/dataset.md#multi-metric-performance-targets).
 
-| Dataset | Categories | Topologies | Distinct designs | Observations |
-|---|---:|---:|---:|---:|
-| [Phase 1 schematics](docs/dataset.md#phase-1-schematics) | 5 | 30 | 737,280 | 2,211,840 |
-| [Phase 5 systems](docs/dataset.md#phase-5-systems) | 10 | 30 | 737,280 | 2,211,840 |
+| Dataset files | Categories | Topologies | Distinct designs | Observations | Targets | Measured values |
+|---|---:|---:|---:|---:|---:|---:|
+| [Phase 1 schematics](data/releases/phase1/) | 5 | 30 | 737,280 | 2,211,840 | 83 | 34,071,588 |
+| [Phase 5 systems](data/releases/phase5/) | 10 | 30 | 737,280 | 2,211,840 | 104 | 22,700,331 |
+| **Total** | **15** | **60** | **1,474,560** | **4,423,680** | **187** | **56,771,919** |
 
-The [performance supplement](data/releases/performance-v1/manifest.json) joins DC, transient and AC outcomes to the same designs. Use the [performance reader](docs/dataset.md#multi-metric-performance-targets) for 86 final category–metric pairs, including measured supply power, amplifier gain, bandwidth, GBW and PSRR. The [coverage audit](docs/dataset.md#measured-coverage) reports 26,554,670 valid targets. Missing crossings and undefined PSRR remain masked. The [joint benchmark](scripts/benchmark_performance.py) excludes ASAP7, FreePDK3 and one [topology per category](docs/plan.md#output-labels) independently from training. It scores only their intersections.
+Each circuit category is one table with its design variables, PVT and every final performance metric. The 187 [category–metric targets](docs/dataset.md#multi-metric-performance-targets) include phase margin, noise, slew rate, dropout, efficiency, SNDR, SFDR, DNL and INL. The [coverage audit](docs/dataset.md#measured-coverage) found valid values for 96.49% of eligible measurements. Undefined and unconfirmed readings stay masked.
+
+The [joint benchmark](scripts/benchmark_performance.py) excludes ASAP7, FreePDK3 and one [topology per category](docs/plan.md#output-labels) independently from training. It scores only their intersections.
 
 ```sh
-PYTHONPATH=src python3 -c 'from anakim.dataset.phases import Dataset; from anakim.dataset.performance import performance; print(performance(Dataset("phase1"), "ota").head())'
-python3 scripts/release_performance.py
+PYTHONPATH=src python3 -c 'from anakim.dataset.phases import Dataset; print(Dataset("phase1").table("ota").head())'
+python3 scripts/datasets.py
 python3 scripts/benchmark_performance.py --run-id joint-performance --device cuda
 ```
 
-The first two commands use pandas and NumPy offline. The benchmark also requires PyTorch. See the [simulation and verification instructions](docs/dataset.md#reproduce-the-performance-supplement) before rebuilding the supplement.
+The first command uses pandas. The second verifies both datasets offline. The benchmark also requires PyTorch. See the [simulation instructions](docs/dataset.md#add-or-reproduce-metrics) before adding metrics.
 
 **Transient accuracy is provisional.** Smaller timesteps changed some measurements and functionality labels. Review the [numerical limits](docs/dataset.md#numerical-checks) before interpreting results.
 
-Run these checks from the repository root. The Python reader and Phase 1 audit use the standard library. The Phase 5 audit also needs the [sampling dependencies](pyproject.toml). All three run offline without a simulator or PDK.
+Run these checks from the repository root. The row stream and the Phase 1 audit use the standard library. The Phase 5 audit also needs the [sampling dependencies](pyproject.toml). The two audits replay the original collection records. All three run offline without a simulator or PDK.
 
 ```sh
 PYTHONPATH=src python3 -c 'from anakim.dataset.phases import observations; print(next(observations("phase1", "ota")))'
@@ -49,7 +52,7 @@ Anakim/
 ├── README.md                 Project entry point and directory conventions
 ├── AGENTS.md                 Instructions for contributors using agents
 ├── pyproject.toml            Python package metadata
-├── data/releases/            Pilot and expanded data, manifests and split assignments
+├── data/releases/            The Phase 1 and Phase 5 datasets, one folder each
 ├── docs/
 │   ├── assets/               README cover and Anakim logo
 │   ├── plan.md               Current research plan
@@ -99,12 +102,12 @@ Save local process files under [pdks/](pdks/README.md). Git tracks the directory
 | `design/` | Validate sizing constraints, bind instances, prune ranges, and sample designs. |
 | `simulation/` | Render batches for qualified simulators, run them, and reconcile rows and retries. |
 | `performance/` | Extract metrics and distinguish simulation status, basic function, and specification compliance. |
-| `dataset/` | Validate joins, freeze splits, assemble releases, and batch variable-length inputs. |
+| `dataset/` | Validate joins, freeze splits, assemble the two datasets, and batch variable-length inputs. |
 | `models/`, `training/`, `evaluation/` | Pretrain the circuit regressor and measure how prediction error changes with the number of simulated examples. |
 
 ## Workspace setup
 
-Run these commands from the repository root. The initializer and release verification use the standard library. The offline tests require the [pilot dependencies](pyproject.toml) for scrambled Sobol sampling and run without a simulator or PDK.
+Run these commands from the repository root. The initializer and dataset verification use the standard library. The offline tests require the [pilot dependencies](pyproject.toml) for scrambled Sobol sampling and run without a simulator or PDK.
 
 ```sh
 python3 scripts/init_workspace.py
@@ -128,7 +131,7 @@ This selects a separate storage location. Existing files stay where they are. Gi
 │   ├── design/               Candidate designs, bindings, and parameter values
 │   ├── pdk/                  Device catalog and independent characterization
 │   ├── performance/          Conditions, attempts, labels, and metric values
-│   └── releases/             Manifests, split assignments, and quality reports
+│   └── releases/             The Phase 1 and Phase 5 datasets
 └── runs/
     ├── hspice/               Rendered decks, row maps, measurements, logs, waveforms
     └── experiments/          Config snapshots, checkpoints, predictions, and scores
@@ -177,7 +180,7 @@ Use `size_unit` to distinguish nm from fin counts. Multiply `vb` by `vdd_v` to r
 
 ### Trace a result
 
-The [data model](docs/plan.md#161-keep-four-independently-verifiable-datasets) defines the keys. For the current releases, use [the complete collection guide](docs/dataset.md#read-the-complete-collections). The steps below trace the pilot.
+The [data model](docs/plan.md#161-keep-four-independently-verifiable-datasets) defines the keys. For the Phase 1 and Phase 5 datasets, use the [provenance guide](docs/dataset.md#execution-and-provenance). The steps below trace the pilot.
 
 1. Open `data/releases/<release_id>/manifest.json` to identify the OTA and transient run IDs, checksums and coverage. Use `splits.csv` for design assignments. The original workspace retains `data/<domain>/<run_id>/` and the simulator artifacts.
 2. In `performance/`, look up `condition_id` for the actual PVT combination and testbench settings. Find the accepted attempt by design, condition and analysis. Follow its artifact path to `runs/<simulator>/<run_id>/<batch_id>/`. Match `row_id` in `rows.csv` to the deck and raw output.

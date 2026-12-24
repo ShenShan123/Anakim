@@ -56,7 +56,7 @@ Read [Phase 1 and Phase 5](dataset.md#read-the-complete-collections) once each. 
 
 | Partition | Cells | Distinct designs | Design–PVT observations |
 |---|---:|---:|---:|
-| Complete releases | 360 | 1,474,560 | 4,423,680 |
+| Complete datasets | 360 | 1,474,560 | 4,423,680 |
 | Eligible source train, topology holdout | 180 | 667,584 | 2,002,752 |
 | Source train per family fit at full scale | 116, 120 or 124 | 384,000 | 1,152,000 |
 | Target validation | 30 | 4,704 | 14,112 |

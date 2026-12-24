@@ -21,7 +21,7 @@ if AVAILABLE:
     from anakim.models.circuit import CircuitRegressor
     from anakim.training.transfer import Grid, fit, folds, loss, shunt_targets
 
-RELEASE = ROOT / "data/releases/phase1-v4"
+RELEASE = ROOT / "data/releases/phase1"
 
 
 @unittest.skipUnless(AVAILABLE, "install the training dependencies for transfer tests")

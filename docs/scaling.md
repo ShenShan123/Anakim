@@ -90,7 +90,7 @@ Across the 38 pool, task and budget combinations per sweep, the simple power law
 
 ## Reproduction
 
-Use the [training environment](transfer.md#reproduction) and fresh run IDs. Each pair can run on a separate GPU. The [runner](../scripts/scale_transfer.py) loads the three pinned Phase 1 releases and masks validation and test outcomes in the model's data tensors. It saves a checkpoint, training history, SHA-256 hashes and validation scores per fit in `runs/experiments/<run-id>/`. The [reporter](../scripts/report_scaling.py) checks the schedules, file hashes, partition sizes and validation keys.
+Use the [training environment](transfer.md#reproduction) and fresh run IDs. Each pair can run on a separate GPU. The [runner](../scripts/scale_transfer.py) loads the Phase 1 dataset and masks validation and test outcomes in the model's data tensors. It saves a checkpoint, training history, SHA-256 hashes and validation scores per fit in `runs/experiments/<run-id>/`. The [reporter](../scripts/report_scaling.py) checks the schedules, file hashes, partition sizes and validation keys.
 
 ```sh
 for pair in 0 1 2; do

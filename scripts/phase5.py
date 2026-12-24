@@ -11,7 +11,7 @@ sys.path.insert(0, str(REPO / "src"))
 
 from anakim.dataset import systems
 from anakim.dataset.expansion import run_tasks
-from anakim.dataset.phases import CANDIDATES, Dataset
+from anakim.dataset.archive import CANDIDATES, Archive
 
 
 def main() -> None:
@@ -32,7 +32,7 @@ def main() -> None:
         parser.error("invalid workspace, job count or ID")
     if args.verify:
         root = work / "data/releases"
-        folder = Dataset("phase5", root).catalog if args.release in (None, "phase5") else root / args.release
+        folder = Archive("phase5", root).catalog if args.release in (None, "phase5") else root / args.release
         systems.verify(REPO, folder)
     elif not args.run_id:
         parser.error("use --run-id for collection or --verify for offline audit")

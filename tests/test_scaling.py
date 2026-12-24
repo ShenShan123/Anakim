@@ -15,7 +15,6 @@ if AVAILABLE:
     import torch
 
     from anakim.dataset.phases import Dataset
-    from anakim.dataset.release import read
     from anakim.dataset.transfer import BUDGETS, VARIANT_HOLDOUT, Cell, connectivity
     from anakim.evaluation.scaling import curves, forecast
     from anakim.training.scaling import (ANCHOR_WIDTH, LIMITS, PAIRS, STEPS, WIDTHS, flops_per_step,
@@ -29,17 +28,17 @@ RELEASES = ROOT / "data/releases"
 class ScalingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.catalog = Dataset("phase1", RELEASES).catalog
+        cls.dataset = Dataset("phase1", RELEASES)
 
     def setUp(self) -> None:
-        graphs = read(self.catalog / "graphs.json")
+        graphs = self.dataset.load("graphs")
         ids = np.array([f"{i:064x}" for i in range(160)])
         splits = np.array(["train"] * 144 + ["validation"] * 10 + ["test"] * 6)
         self.cell = Cell("ota", "ota_5t", "sky130", "core", ids, splits, [{"vdd_v": 1.8}] * 3,
                          connectivity(graphs["ota_5t"]), np.zeros((3, 160, 34), dtype=np.float32),
                          np.zeros((3, 160, 5, 8), dtype=np.float32), np.zeros((3, 160, 4)))
         self.cells = [replace(self.cell, topology=name, pdk=pdk, kind=g["class"], new_topology=name in VARIANT_HOLDOUT)
-                      for name, g in graphs.items() for pdk in read(self.catalog / "models.json")]
+                      for name, g in graphs.items() for pdk in self.dataset.load("models")]
 
     def test_independent_axes_and_fixed_class_balance(self) -> None:
         for real, predictive in PAIRS:

@@ -1,0 +1,373 @@
+{
+  "dataset": "phase5",
+  "topologies": {
+    "sensor": [
+      "bridge_readout",
+      "half_bridge",
+      "pmos_bridge"
+    ],
+    "differential": [
+      "cascode_chain",
+      "degenerated_chain",
+      "dual_stage"
+    ],
+    "filter": [
+      "gm_c_biquad",
+      "gm_c_third_order",
+      "sallen_key"
+    ],
+    "adc": [
+      "flash_3b",
+      "interpolating_flash",
+      "subranging_3b"
+    ],
+    "dac": [
+      "r2r_3b",
+      "segmented_3b",
+      "weighted_3b"
+    ],
+    "converter": [
+      "flying_cap_2to1",
+      "interleaved_2to1",
+      "rail_switch_2to1"
+    ],
+    "sampler": [
+      "dummy_hold",
+      "series_hold",
+      "tg_hold"
+    ],
+    "mux": [
+      "nmos_mux",
+      "t_switch_mux",
+      "tg_mux"
+    ],
+    "comparator": [
+      "equalized_latch",
+      "n_latch",
+      "p_latch"
+    ],
+    "delay": [
+      "delay_four",
+      "delay_pair",
+      "delay_six"
+    ]
+  },
+  "variables": {
+    "sensor": {
+      "rtk": "kohm",
+      "rlk": "kohm",
+      "av": "V/V",
+      "width": "size_unit"
+    },
+    "differential": {
+      "rtk": "kohm",
+      "rlk": "kohm",
+      "width": "size_unit"
+    },
+    "filter": {
+      "cpf": "pF",
+      "gmu": "uS",
+      "damp": "1",
+      "width": "size_unit"
+    },
+    "adc": {
+      "rk": "kohm",
+      "slope": "1",
+      "width": "size_unit"
+    },
+    "dac": {
+      "cpf": "pF",
+      "rk": "kohm",
+      "width": "size_unit"
+    },
+    "converter": {
+      "flypf": "pF",
+      "outpf": "pF",
+      "width": "size_unit"
+    },
+    "sampler": {
+      "cpf": "pF",
+      "rsk": "kohm",
+      "leakmeg": "Mohm",
+      "width": "size_unit"
+    },
+    "mux": {
+      "cpf": "pF",
+      "rlk": "kohm",
+      "rsk": "kohm",
+      "width": "size_unit"
+    },
+    "comparator": {
+      "rtk": "kohm",
+      "rlk": "kohm",
+      "cff": "fF",
+      "width": "size_unit"
+    },
+    "delay": {
+      "rk": "kohm",
+      "cff": "fF",
+      "outff": "fF",
+      "width": "size_unit"
+    }
+  },
+  "rows_sha256": {
+    "sensor": "ec10dc89dc2456236ccadbda37a4aa7ce242092ef31225036a8a626634f119da",
+    "differential": "b25391e79106b8e09928e52a7beae35c7cc426a7bb8f762d966c6eb6b4adc876",
+    "filter": "7605a3e3e06d5ee7c96a27210fd818a32963a3807c32335b4e5475b5c0c08817",
+    "adc": "2b4b66456ae21179a1f016f3b709758a72aa08af7f5f115ed7feac81fe2d4233",
+    "dac": "f4b4484d6bb467b4c80a1b269b08e44caaf3f0e25de9ed3cd724ae6f5d5d8ba8",
+    "converter": "d592b6c9651e346479aeabed05cb176ea25e40aaf13c9071dc69b2bc3a28b5a9",
+    "sampler": "a1e1d6825362534b353a64edb0f951ffdb15c5d761e5ea86dda733c27113a709",
+    "mux": "2a6f80a6f4e8e4063c7f010ec15425f731f3bb01c61d05c515590cb642505e9b",
+    "comparator": "f2931757ce9b1ad54370a2d1452b7cea74cdb6fb7e614fc04738f5ac9e818045",
+    "delay": "e6744b48bbde74d3799969ad53b3295e63b11d46e34691e15e3675001b21645f"
+  },
+  "benches": {
+    "circuits/filter/gm_c_biquad/dut.sp": "2c40461894b0acda32776fe6e36b06d6e46aaf2b78c87486e34d18219d39efcb",
+    "circuits/filter/shared/tb_ac.sp": "49cc482edeba28ea152f35b7351160eafab4fb84d66dda799258a90943671f57",
+    "circuits/filter/gm_c_third_order/dut.sp": "87d04493749471ccd283e42c9d87c52a2daa33af0d1f20cca3bd9f2b13a7cb18",
+    "circuits/filter/sallen_key/dut.sp": "aa11a124f462c25dc5d25beeb6c4cbc2a60442a4c512e77e1ebd610264bb2663",
+    "circuits/differential/cascode_chain/dut.sp": "7c7f25467eea1ba8e962b5832e7cea908e12da3bbc8fdb1fcf1c009013485ceb",
+    "circuits/differential/shared/tb_ac.sp": "67804f012ee37d7b4cd4fac868e97a423b297681526c1c3e49d4d8221103beee",
+    "circuits/differential/degenerated_chain/dut.sp": "09f95812a0524e7324f0f8bba52911f4045374bbde1501639136241b3ed7e39f",
+    "circuits/differential/dual_stage/dut.sp": "aa4ce960d021d8d537c49770d33f8e581dbfd793c762bb9465210378bb3ad274",
+    "circuits/delay/delay_four/dut.sp": "ed407faa05d7b24674bb5a9c0b40fddde9b3e35d930de068fd53db091e397940",
+    "circuits/delay/shared/tb_timing.sp": "5dee006005c0e30846b513638d7c6eee41b50fccc8ba8ddd7b31abaf41cfe9cd",
+    "circuits/delay/delay_pair/dut.sp": "48ca2a7ba231ace3839a1a8b46afbaf9ae53681f10ceacd64e08af7ded90fa86",
+    "circuits/delay/delay_six/dut.sp": "a23942a142c3f631d4d3881d67f787ce70cf2fa14929558e33d32958a9a62e78",
+    "circuits/sensor/bridge_readout/dut.sp": "21cf8ba16738b962c3b541cb7048785cba02852b83c84901ae344e9592eedd47",
+    "circuits/sensor/shared/tb_ac.sp": "7dccca95ac7e29646539840951335c74b0bfa57c2a92fac3cde0cd4624659659",
+    "circuits/sensor/half_bridge/dut.sp": "dfb910ca1cdde70262e2635ec7099e78ac2fa9bfd2f6422a2862446a9b1ee1f2",
+    "circuits/sensor/pmos_bridge/dut.sp": "53f4f5c081d47f336ee03c3fc1b5b467d90df8a5157fbe445c48fa355678eae1",
+    "circuits/dac/r2r_3b/dut.sp": "5138c2eb41d6bbb45ed01a2ed76ff60b84ff00ef7a27999e61936f0b71866f30",
+    "circuits/dac/shared/tb_dc.sp": "c4b6f2aef34603cc3ec9f24643d22a395dca9b1406b2bbd05a0d85671ddb1b7b",
+    "circuits/dac/segmented_3b/dut.sp": "a95a3b8c3626417cb1f4448f642e3a16c6709540c49378a90ba9c271c4a7a0fd",
+    "circuits/dac/weighted_3b/dut.sp": "9288716535be3ac73db4e3254ace357f434402fd3cf4663b0aee01c9993e97dc",
+    "circuits/sampler/dummy_hold/dut.sp": "d64fc76bce448e798d4ea6f5021c2e7777391a1519189ea25d192eaa07140bd1",
+    "circuits/sampler/shared/tb_ac.sp": "02566361da8e7a8100fce6766c33d52a81a293997f6a12cd42c96a5e55f9a915",
+    "circuits/sampler/series_hold/dut.sp": "17ec9ea1bde2d4ab4bf81c6141408fd290d761896512f2fe92af2c669f1880f4",
+    "circuits/sampler/tg_hold/dut.sp": "bd06b4f0d6cbc8eb3a3f76c1148e4b8ded90e2e0f14cf68b53e39c7cd5cec083",
+    "circuits/mux/nmos_mux/dut.sp": "42fd02ff72750f913894de3f9b5f66eb8a48aafd884e055814d1f4d230e0ca79",
+    "circuits/mux/shared/tb_ac.sp": "dc1e6f38b3da05854256ba2cdf9de1e16abf49b3b78438af26ac07ebb91b1bc8",
+    "circuits/mux/t_switch_mux/dut.sp": "36c391c271ba9d6d8c026d528052778d49305dbb1204db072a2c93414e36ea62",
+    "circuits/mux/tg_mux/dut.sp": "c95f0e7c2cfa1dad4ed1f25ed30312920502dd654c58e51ef0d0b8d44457945a",
+    "circuits/sensor/shared/tb_dc.sp": "eeab13d4ea8b57d7a1dc896487fb6f9043f9d9b6a278a3479d627621780fa875",
+    "circuits/differential/shared/tb_dc.sp": "c1133727fc34370e40e14436771587e387c746af84cf39da4bf9a68b6eba4dfc",
+    "circuits/filter/shared/tb_dc.sp": "0553dde5ab63877f6d211ea170b1f6e4072e0bf392a8caa13d0cb4cc0275c077",
+    "circuits/adc/flash_3b/dut.sp": "eaf130086fbd7a55b64b936b5d9360cf07671c259727c88858f95de262a3c27e",
+    "circuits/adc/shared/tb_dc.sp": "dc47bca30a2b2f973bb4af40ad8e4ca37fb37f4b99f251ccb181579b03a779de",
+    "circuits/adc/interpolating_flash/dut.sp": "1e08dbbf963a306dc21cac473144ac2507cea9fb5d9315ae717148b59f9727cf",
+    "circuits/adc/subranging_3b/dut.sp": "6f64945db1a1fca17e95c488130d024b9ac49d73489b8b74aa4611a753c566c6",
+    "circuits/sampler/shared/tb_dc.sp": "6784ecef45dc04249f0d978ff038160caf80844e0642038f5d22b1352a18b91e",
+    "circuits/mux/shared/tb_dc.sp": "170f9bd1dc496da0bb15ffdb8e76687dd4db1a04c82651f009806aacb6606a20",
+    "circuits/dac/shared/tb_tone.sp": "54e1e530ce76b07dc79575131633ecd0aaeac1d81cd61be44ba6ea03836cb4e0",
+    "circuits/sensor/shared/tb_settle.sp": "739068c4f38bdbe795934bfdfda6954ca2e2ecd8d2bcff22997d49f8e4f6daea",
+    "circuits/differential/shared/tb_tone.sp": "7c1f351661e202823b575493174ce3ec25edc4b724eaddd9f2da669f10d2c37a",
+    "circuits/mux/shared/tb_tone.sp": "c2630ef26b85cf8c2650269d20de98cfd9dae2349d45292e975662fa6cd450a6",
+    "circuits/filter/shared/tb_step.sp": "97d522a5dca050e633887d2832e8298f1967676f15c3b2a33742dc1b6c518a3b",
+    "circuits/delay/shared/tb_edges.sp": "c0198a8c6189f3696ea8f7c868c59b93d9b5168e1c315aa6812ccec119dac6aa",
+    "circuits/comparator/equalized_latch/dut.sp": "81ee122cce7cc9bd9f03bccdbbe655e95bc92900510dbf8267c24d738d316577",
+    "circuits/comparator/shared/tb_edges.sp": "64876054878302a3de34e943187e33ada5669697a870ed7d9b9ebc97ca8aefa6",
+    "circuits/comparator/n_latch/dut.sp": "670eea08429e716cc0fd2c4178330fc0e33029448e569b6aedbee2678184d71d",
+    "circuits/comparator/p_latch/dut.sp": "760da58a680d62044b4ec8a8a2ffe811bfbcbd03bac3e03f67d2896649c0baf7",
+    "circuits/adc/shared/tb_ramp.sp": "f62262025f247105ef5644c7f5a6e9ad005d268983e46ad82ab1b902001497a9",
+    "circuits/sampler/shared/tb_tone.sp": "1c0473c68f169f636887231cce55450cd374e1fca29367ce27be413c77042e1f",
+    "circuits/adc/shared/tb_tone.sp": "4e052b5aa2ba0270be3a3e68a879110c84772232d37a0647dc1cd3a43cca441c",
+    "circuits/converter/flying_cap_2to1/dut.sp": "c1006923389a83fc0e5233691ae386f6228153901b7bd8f27dc7e5f5fffdb5c2",
+    "circuits/converter/shared/tb_load.sp": "c3458f2e7e4574459a1cca43173c64c4fd1c2fdeb68951624cef6bdb2b5764fb",
+    "circuits/converter/interleaved_2to1/dut.sp": "2b70595edbf001e2bc0558bfb7046cd5944ba2c488a4827da3d2142f11a0a4cf",
+    "circuits/converter/rail_switch_2to1/dut.sp": "999ceeba27d720a1f1c0e9e6122d8f4c73c6cd272114d9349f2fe6a2018d685c",
+    "circuits/mux/shared/tb_band.sp": "882fc67cdb08531f75faaf0a73d84bdc6f7e0c24864597fcd96b3ee969681900",
+    "circuits/sampler/shared/tb_band.sp": "f31f04a0e39b92cfce37a44bd4c003a0c62cad9bf120aced2807282eac685aad",
+    "circuits/filter/shared/tb_shape.sp": "22cc0a5dcd535ed3a929929509cc6c0984f9cf8bbd48eb7f4ba7474d6ceca3c1",
+    "circuits/differential/shared/tb_range.sp": "fc906fcb0c10caf980f5bcbff265a13cecf17fdc7668657b854fad2a2f6ebe0c",
+    "circuits/differential/shared/tb_noise.sp": "c7068b04c9ee20d8d9f8370fcf960945cba50a05c056964e6fc2762b2f2217d2",
+    "circuits/sensor/shared/tb_band.sp": "1c9e890d8005e91fe26266d1baf60e031f3ea9cf8dc398c2506f676a768e2d62",
+    "circuits/sensor/shared/tb_line.sp": "c97c5556bf3d8c047e2354a2ba7f8de74217663d9b4efc715149d1208836b21a",
+    "circuits/delay/shared/tb_leak.sp": "57288bac554d4ee4ff6dcfa8365a169bd52b8b13352db3828201b7aec3a704d8",
+    "circuits/mux/shared/tb_switch.sp": "d6439787a1178ddefdb5704ee174e7da742d135cde8ce9ec198702b0e88b1a4f"
+  },
+  "origin": {
+    "phase5-v4": "78fda6f9a69793b1508a73a0ba5e63c0bc214612b35870907660c3e0a2444db1",
+    "performance-v1": "b067e2a2b0aa6180a39f08005d73a68c25daeb2c0f930b12353f08aa5601bec0"
+  },
+  "targets": {
+    "sensor": [
+      "step_gain",
+      "offset_v",
+      "dc_sensitivity_v",
+      "gain_1mhz",
+      "gain_100mhz",
+      "supply_power_w",
+      "bw_hz",
+      "strain_noise_1khz",
+      "strain_noise_1mhz",
+      "nonlinearity_pct",
+      "settling_time_s"
+    ],
+    "differential": [
+      "step_gain",
+      "common_mode_v",
+      "dc_gain",
+      "gain_db",
+      "bw_hz",
+      "supply_power_w",
+      "gbw_hz",
+      "noise_1khz_vrthz",
+      "noise_1mhz_vrthz",
+      "p1db_v",
+      "output_swing_v",
+      "thd_db",
+      "settling_time_s"
+    ],
+    "filter": [
+      "pass_gain",
+      "stop_gain",
+      "dc_gain",
+      "gain_db",
+      "bw_hz",
+      "peaking_db",
+      "stop_hz",
+      "group_delay_s",
+      "settling_time_s",
+      "overshoot_pct"
+    ],
+    "adc": [
+      "max_error_lsb",
+      "min_step_lsb",
+      "dc_max_error_lsb",
+      "supply_power_w",
+      "dnl_lsb",
+      "inl_lsb",
+      "offset_lsb",
+      "gain_error_lsb",
+      "sndr_db",
+      "sfdr_db",
+      "max_rate_hz"
+    ],
+    "dac": [
+      "max_error_lsb",
+      "min_step_lsb",
+      "dc_max_error_lsb",
+      "dc_max_dnl_lsb",
+      "supply_power_w",
+      "inl_lsb",
+      "offset_lsb",
+      "gain_error_lsb",
+      "sndr_db",
+      "sfdr_db",
+      "settling_time_s",
+      "glitch_v"
+    ],
+    "converter": [
+      "ratio",
+      "ripple_v",
+      "settling_shift_v",
+      "supply_power_w",
+      "efficiency",
+      "startup_time_s",
+      "rout_ohm"
+    ],
+    "sampler": [
+      "hold_error_v",
+      "droop_v",
+      "track_error_v",
+      "gain_1mhz",
+      "gain_100mhz",
+      "supply_power_w",
+      "bw_hz",
+      "isolation_1mhz_db",
+      "isolation_100mhz_db",
+      "noise_vrms",
+      "sndr_db",
+      "sfdr_db",
+      "acquisition_time_s",
+      "pedestal_v"
+    ],
+    "mux": [
+      "max_error_v",
+      "step_gain",
+      "track_error_v",
+      "gain_1mhz",
+      "gain_100mhz",
+      "supply_power_w",
+      "bw_hz",
+      "isolation_1mhz_db",
+      "isolation_100mhz_db",
+      "on_resistance_ohm",
+      "thd_db",
+      "switch_time_s"
+    ],
+    "comparator": [
+      "decision_margin_v",
+      "reset_error_v",
+      "supply_power_w",
+      "delay_s",
+      "delay_small_s",
+      "reset_time_s",
+      "kickback_v"
+    ],
+    "delay": [
+      "tplh_s",
+      "tphl_s",
+      "supply_power_w",
+      "rise_time_s",
+      "fall_time_s",
+      "supply_sensitivity_spv",
+      "static_power_w"
+    ]
+  },
+  "splits": {
+    "train": 680040,
+    "validation": 19080,
+    "test": 38160
+  },
+  "designs": 737280,
+  "observations": 2211840,
+  "holdouts": {
+    "sensor": "half_bridge",
+    "differential": "cascode_chain",
+    "filter": "gm_c_third_order",
+    "adc": "interpolating_flash",
+    "dac": "segmented_3b",
+    "converter": "interleaved_2to1",
+    "sampler": "dummy_hold",
+    "mux": "nmos_mux",
+    "comparator": "equalized_latch",
+    "delay": "delay_four"
+  },
+  "test_pdks": [
+    "asap7",
+    "freepdk3"
+  ],
+  "sha256": {
+    "adc.csv.gz": "1e77b73939e94f2ff1dbace8a12300c3a8036addc18d0b46351ba64b1b808846",
+    "adc_audit.csv.gz": "0aa497cd9656726503c4ef37e04aa46ca197287c618d2f91fce1be463128da83",
+    "attempts.csv": "0573f18aa33d1b60f9819d4efbd6a53dcc89bec510fb0f38ff54a457b49d8f31",
+    "cells.csv": "82cd1b73e5b8685881b3bc64462933b95087d7c8bf905bc9a49f2f91b4626172",
+    "comparator.csv.gz": "571d81b7f3498d2fdeac60b71faefbc8c022cf45d1b0e3802f89b5b85c88fb52",
+    "comparator_audit.csv.gz": "bc9353f53458f786115cdf454333e814077431fc159d0b945ceb95a66840b381",
+    "conditions.json": "c692b9ecabe50df5a447c1043f11fb1ea532acefbe82473d950e93aab3e14fc4",
+    "converter.csv.gz": "af11a47c873041ce1c5e1e35942d4f8da7b7eb6ef8e85551532c7c8ccbd87944",
+    "converter_audit.csv.gz": "1225b33f0dec97fbe4179aaa107e865215fde501028a7409bd28a4c35215d58b",
+    "corrections.csv": "7ecd465761b059bf9297d09fb1374f0fc2bf163b00287b9b5ab1e818084aa880",
+    "coverage.csv": "5aa0938deddd7f2e2dd0bd8276354af6fc4f1762fef428d28e79555bd5491f66",
+    "dac.csv.gz": "8a05038eb1fdeb428470813c3c76f54ea3cb2c9567c3e288b602e74d3ec8de1d",
+    "dac_audit.csv.gz": "b039b199267c46a100c4c138c3962162e7654146837f2401460bba4f3f710db3",
+    "delay.csv.gz": "803864c864c86282d41c696d87e0612406d6b2ca6dd62eac5148272db20e5182",
+    "delay_audit.csv.gz": "2f7d06544c04301ba423f65887b6a3e1b41520aa775df8cdbc46f254d3ac57ee",
+    "device_curves.csv": "6e918e7f01a49c58888ea450de96ac68d630342bd62db8e3ba784caa2e89672d",
+    "differential.csv.gz": "7e50537bc108f00abdb2c43213d1d47506696c044384cfb605751576935c7dfb",
+    "differential_audit.csv.gz": "a11cf46d6a0a5a1e48f012f979758066421f5d7074b9f1a31b44dc6f661dd3e6",
+    "filter.csv.gz": "4e248df0b08fdd6a563deb092f728b2bcb8974cc2e2e340f73fd2886eb2dd48f",
+    "filter_audit.csv.gz": "e504d2399da49a712792b086c75822eca55dc77bc66e42b08770c3ce7e4616e5",
+    "graphs.json": "a59f63e59105af3ac97ee0e90cc1347d4f562ea16c77f5629d0ee9ebda34385a",
+    "models.json": "fde995257cb834d5cf3860fa7b1f9815305d0cb67537b9645e30a07fbdf8cc2c",
+    "mux.csv.gz": "89b0bf595b510cde1937df52e557f4b987233dd3f8df43b269ca63265b4982d3",
+    "mux_audit.csv.gz": "145c5bb689b8d819ee5a641b871c5f1df9334579a7e5a07b4068bb5fec3e3aa1",
+    "sampler.csv.gz": "bf815332dc02ae525320f10a8ffec2c62921f03b33d7ceb94976906cc261a3a5",
+    "sampler_audit.csv.gz": "2a4690541570b8778b9ed98023028b03057d8d2d13bcc730f97f8195cb0fb1ec",
+    "sensor.csv.gz": "ef083b8371f80ac5906e666ace4b6b736ccb9a745bf378adc9d098ce01a6b637",
+    "sensor_audit.csv.gz": "2baaeb6bce14013e61914502ffca654f4491c905447bf72ace886a3225f55ca0"
+  }
+}

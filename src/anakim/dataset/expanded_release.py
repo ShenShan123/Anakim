@@ -16,7 +16,7 @@ from anakim.dataset.audit import audit_pilot, audit_rc, check_replays
 from anakim.dataset.expansion import baseline, pending_rows, prior_groups
 from anakim.dataset.ota import point_label
 from anakim.dataset.phase1 import attempt_record, check_files
-from anakim.dataset.phases import CANDIDATES, SOURCES
+from anakim.dataset.archive import CANDIDATES, SOURCES
 from anakim.dataset.quality import check_completion, coverage, table
 from anakim.dataset.release import audit_point, read, write_table
 from anakim.design.expansion import additions, candidates, circuit, operating_point

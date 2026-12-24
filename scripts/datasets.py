@@ -1,0 +1,99 @@
+"""Verify the Phase 1 and Phase 5 datasets offline, or add metrics from completed HSPICE collections."""
+
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+
+import pandas as pd
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+
+from anakim.dataset.consolidate import build, compare
+from anakim.dataset.performance import TARGETS
+from anakim.dataset.phases import PHASES, Dataset
+from anakim.dataset.updates import check_sweeps, summarize, update
+from anakim.pdk.catalog import digest
+from anakim.simulation.performance import SOURCED
+
+
+def verify(root, jobs, *, archive=False):
+    """Recount every table and compare it with the stored manifest and coverage."""
+    datasets = [Dataset(phase, root) for phase in PHASES]
+    with ProcessPoolExecutor(max_workers=jobs) as pool:
+        for ds in datasets:
+            kinds = ds.categories
+            if not archive:
+                if any(ds.targets(k) != TARGETS[k] for k in kinds):
+                    raise ValueError(f"incomplete performance metrics in {ds.phase}")
+                for path, expected in ds.manifest["benches"].items():
+                    if digest(REPO / path) != expected:
+                        raise ValueError(f"changed source {path}")
+                check_sweeps(ds)
+            parts = list(pool.map(summarize, [ds.folder] * len(kinds), [ds.manifest] * len(kinds), kinds))
+            splits = {s: sum(p[1].get(s, 0) for p in parts) for s in ds.splits}
+            if ({k: p[0] for k, p in zip(kinds, parts)} != ds.manifest["targets"] or splits != ds.splits
+                    or sum(p[2] for p in parts) != ds.observation_count or sum(splits.values()) != ds.designs):
+                raise ValueError(f"manifest disagrees with the {ds.phase} tables")
+            stored = pd.read_csv(ds.folder / "coverage.csv")
+            pd.testing.assert_frame_equal(stored, pd.DataFrame([r for p in parts for r in p[3]]))
+            print(f"{ds.phase}: {ds.designs:,} designs, {ds.observation_count:,} observations, "
+                  f"{sum(map(len, ds.manifest['targets'].values()))} metrics, {stored.measured.sum():,} of "
+                  f"{stored.eligible.sum():,} values, {stored.test_measured.sum():,} held-out test values", flush=True)
+
+
+def replace(staged, releases, backup):
+    """Swap complete folders. Keep the previous datasets outside the release tree."""
+    for phase in PHASES:
+        if (releases / phase).exists():
+            backup.mkdir(parents=True, exist_ok=True)
+            (releases / phase).rename(backup / phase)
+        (staged / phase).rename(releases / phase)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--runs", nargs="+", help="Collection IDs whose metrics to add. Omit to verify offline")
+    mode.add_argument("--from-archive", action="store_true",
+                      help="Rebuild and check the original measurements. Install only in an empty workspace")
+    parser.add_argument("--kinds", choices=SOURCED, nargs="+",
+                        help="With --runs, refresh just these benches on all processes")
+    parser.add_argument("--jobs", type=int, default=5, help="Parallel categories")
+    args = parser.parse_args()
+    if args.kinds and (not args.runs or len(set(args.kinds)) != len(args.kinds)):
+        parser.error("--kinds requires --runs and distinct bench names")
+    if args.jobs < 1 or any(not s or Path(s).name != s or s == ".." for s in args.runs or []):
+        parser.error("use a positive job count and plain collection IDs")
+    work = Path(os.getenv("ANAKIM_WORKDIR") or REPO).resolve()
+    releases = work / "data/releases"
+    if args.runs or args.from_archive:
+        name = "-".join(args.runs or ["archive"])
+        backup = work / "runs/replaced" / name
+        if args.runs and backup.exists():
+            parser.error(f"{backup} already holds a previous dataset")
+        with TemporaryDirectory(dir=releases) as tmp:
+            staged = Path(tmp)
+            if args.runs:
+                update(REPO, work, args.runs, staged, args.jobs, args.kinds or SOURCED)
+            else:
+                for phase in PHASES:
+                    build(releases, phase, staged / phase, args.jobs)
+                pairs = [(phase, k) for phase in PHASES for k in Dataset(phase, staged).categories]
+                with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+                    counts = pool.map(compare, *zip(*((releases, p, k, staged / p) for p, k in pairs)))
+                    print(f"{sum(counts):,} archived values unchanged")
+            verify(staged, args.jobs, archive=args.from_archive)
+            if args.from_archive and any((releases / phase).exists() for phase in PHASES):
+                print("Archived source audit passed. Existing datasets retained.")
+                return
+            replace(staged, releases, backup)
+    else:
+        verify(releases, args.jobs)
+
+
+if __name__ == "__main__":
+    main()

@@ -14,7 +14,7 @@ from anakim.dataset.expanded_release import checked_batch, compressed
 from anakim.dataset.expansion import pending_rows, prepare_models, seal
 from anakim.dataset.ota import pilot_conditions, point_label
 from anakim.dataset.phase1 import attempt_record, check_files
-from anakim.dataset.phases import CANDIDATES
+from anakim.dataset.archive import CANDIDATES
 from anakim.dataset.quality import connectivity, table
 from anakim.dataset.qualification import snapshot
 from anakim.dataset.release import read, write_table

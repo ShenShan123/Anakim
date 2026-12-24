@@ -11,7 +11,7 @@ import shutil
 from anakim.dataset.audit import audit_pilot
 from anakim.dataset.ota import pilot_conditions, point_label
 from anakim.dataset.phase1 import check_files
-from anakim.dataset.phases import CANDIDATES
+from anakim.dataset.archive import CANDIDATES
 from anakim.dataset.quality import connectivity, table
 from anakim.dataset.qualification import snapshot
 from anakim.dataset.release import read

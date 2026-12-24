@@ -24,7 +24,8 @@ Use the [repository layout](README.md#repository-layout) for path conventions an
 - Keep each circuit and its testbenches together in `circuits/<class>/<topology>/`. Put reusable class-wide testbenches in `circuits/<class>/shared/` and standalone checks in `circuits/smoke/`.
 - Store local PDK files in [pdks/](pdks/README.md) by process and revision. Keep portable model mappings in `configs/pdks/`, sizing bounds in `configs/spaces/`, and machine-specific paths in `configs/local/`.
 - Implement reusable logic in `src/anakim/`. Keep script entry points in `scripts/` and reproducible checks in `tests/`. Run `python3 -m unittest discover -s tests` from the repository root for offline checks.
-- Under the workspace root, keep source snapshots and versioned domain tables in `data/` and execution evidence in `runs/`. Pin inputs with a release manifest before training. Keep generated device characterization in `data/pdk/`.
+- Under the workspace root, keep source snapshots and versioned domain tables in `data/` and execution evidence in `runs/`. Pin inputs with the dataset manifest before training. Keep generated device characterization in `data/pdk/`.
+- There are two datasets, `data/releases/phase1/` and `data/releases/phase5/`, with one table per category. Add new metrics to them as columns through [scripts/datasets.py](scripts/datasets.py). Never create dataset versions or layers that loaders must choose between.
 
 ## Preserve the experimental design
 
@@ -45,7 +46,7 @@ Rank design choices by simplicity first, predictable scaling with model and data
 
 ## Verify the work
 
-- **Simulation changes.** Check the RC example, then compare representative single runs with batched and reordered sweeps for each engine. Match every result by run, batch and row ID. Compare FineSim SPICE against HSPICE before accepting accelerated labels in the main dataset. Keep screening results separate. Investigate missing rows, changed labels, and values outside the agreed metric tolerances before scaling up.
+- **Simulation changes.** Check the RC example and the [analytic fixtures](scripts/check_measures.py), then compare representative single runs with batched and reordered sweeps for each engine. Match every result by run, batch and row ID. Compare FineSim SPICE against HSPICE before accepting accelerated labels in the main dataset. Keep screening results separate. Investigate missing rows, changed labels, and values outside the agreed metric tolerances before scaling up.
 - **Dataset changes.** Check units, graph-to-parameter mappings, missing-value masks, duplicate groups, and split overlap. Report coverage and failure counts by circuit class and process. Keep the fixed test distribution intact when balancing training data.
 - **Model changes.** Compare against zero-shot prediction and applicable baselines, including TabPFN for fixed topologies. Match support and query designs across methods at each budget. Verify that changing hidden query labels leaves predictions unchanged. Account separately for device characterization, pilot runs, and adaptation.
 - **Documentation changes.** Keep project guidance and the English plan consistent. Recalculate affected sample counts and check links, examples, and section references.

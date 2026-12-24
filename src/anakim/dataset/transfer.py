@@ -6,9 +6,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from anakim.dataset.phases import Dataset, SOURCES
-from anakim.dataset.release import read
+from anakim.dataset.archive import SOURCES
+from anakim.dataset.phases import IDENTITY, Dataset
 
+# Transfer runs record the exports behind the Phase 1 dataset, so earlier reports stay comparable.
 RELEASES = SOURCES["phase1"]
 # Freeze the historical within-class split independently of how measurements are packaged.
 VARIANT_HOLDOUT = frozenset({
@@ -168,38 +169,28 @@ def decode(z: np.ndarray, kind: str, vdd: float, relative: bool = False) -> np.n
     return y
 
 
-def phase1_owners(dataset: Dataset) -> pd.DataFrame:
-    columns = ["class", "design_id", "group_id", "topology_id", "pdk", "split"]
-    owners = pd.concat([pd.read_csv(folder / "splits.csv.gz", usecols=columns, index_col="design_id")
-                        for folder in dataset.folders])
-    if owners.group_id.duplicated().any() or owners.index.has_duplicates or len(owners) != dataset.designs:
-        raise ValueError("incomplete or repeated Phase 1 geometry group or design")
-    return owners
+def device_table(dataset: Dataset) -> pd.DataFrame:
+    """Drain current by device condition, model and size, with one column per gate voltage."""
+    curves = pd.read_csv(dataset.folder / "device_curves.csv")
+    curves["gate"] = curves.groupby(["condition_id", "model", "size"]).abs_vgs_v.rank()
+    return curves.pivot(index=["condition_id", "model", "size"], columns="gate", values="id_a").sort_index()
 
 
 def load_cells(root: Path) -> list[Cell]:
     dataset = Dataset("phase1", root)
-    catalog = dataset.catalog
-    models = read(catalog / "models.json")
-    graphs = read(catalog / "graphs.json")
-    points = {p["condition_id"]: p for p in read(catalog / "conditions.json")}
-    curves = pd.read_csv(catalog / "device_curves.csv")
-    curves["gate"] = curves.groupby(["condition_id", "model", "size"]).abs_vgs_v.rank()
-    lut = curves.pivot(index=["condition_id", "model", "size"], columns="gate", values="id_a").sort_index()
-    owners = phase1_owners(dataset)
+    if RELEASES.items() - dataset.manifest["origin"].items():
+        raise ValueError("Phase 1 no longer matches the exports behind the transfer study")
+    graphs, models, points = map(dataset.load, ("graphs", "models", "conditions"))
+    lut = device_table(dataset)
     cells = []
     for kind, metric in METRIC.items():
-        frames = [pd.read_csv(path) for path in dataset.files(kind)]
-        for (top, pdk), frame in pd.concat(frames).groupby(["topology", "pdk"]):
+        columns = [*IDENTITY, *dataset.variables(kind), "idd_a", "supply_power_w", metric, "functionality"]
+        for (top, pdk), frame in dataset.table(kind, columns).groupby(["topology", "pdk"]):
             graph, model = graphs[top], models[pdk]
             frame = frame.sort_values(["temperature_c", "design_id"])
-            if len(frame) != 3 * 4096 or graph["class"] != kind:
-                raise ValueError(f"incorrect coverage for {top}/{pdk}")
             ids = frame.design_id.to_numpy()[:4096]
-            assignment = owners.loc[ids]
-            splits = assignment.split.to_numpy()
-            if (len(set(ids)) != 4096 or not (assignment.topology_id == graph["topology_id"]).all()
-                    or not (assignment.pdk == pdk).all()
+            splits = frame.split.to_numpy()[:4096]
+            if (len(frame) != 3 * 4096 or graph["class"] != kind or len(set(ids)) != 4096
                     or not np.array_equal(frame.design_id, np.tile(ids, 3))
                     or not np.array_equal(frame.split, np.tile(splits, 3))):
                 raise ValueError(f"misaligned designs for {top}/{pdk}")
@@ -222,6 +213,6 @@ def load_cells(root: Path) -> list[Cell]:
             cells.append(Cell(kind, top, pdk, model["pool"], ids.copy(), splits, conditions,
                               connectivity(graph), np.stack(inputs), np.stack(devices),
                               y.to_numpy().reshape(3, len(ids), 4), top in VARIANT_HOLDOUT))
-    if len(cells) != 180 or len(owners) != 180 * 4096:
+    if len(cells) != 180:
         raise ValueError("incomplete grid")
     return cells

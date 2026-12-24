@@ -14,6 +14,8 @@ Xsignal ip im out bias vdd 0 $top
 Xrail cm cm ripple bias rail 0 $top
 .DATA candidates rid inp mir tail drive sink vb ccpf
 .ENDDATA
+* HSPICE's default 1 nA balance tolerance can accept a false operating point.
+.option kcltest=1 itl1=5000 absvdc=1e-10 relvdc=1e-9
 .ac dec 12 1 1e12 SWEEP DATA=candidates
 .measure ac row_id param='rid'
 .measure ac gain_db find vdb(out) at=1

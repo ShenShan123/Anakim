@@ -1,19 +1,18 @@
 """Joint holdout loader for historical endpoints and multi-metric performance."""
 
-import gzip
-import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from anakim.dataset.phases import Dataset, SOURCES
-from anakim.dataset.performance import RELEASE, TARGETS, SLOTS, performance
+from anakim.dataset.archive import SOURCES
+from anakim.dataset.performance import TARGETS, SLOTS, performance
+from anakim.dataset.phases import IDENTITY, PHASES, Dataset
 from anakim.dataset.quality import connectivity as signature
-from anakim.dataset.release import read
 from anakim.dataset.transfer import (PARAMS, PORTS, SIZES, Cell, connectivity,
-                                     device_inputs, phase1_owners)
+                                     device_inputs, device_table)
 
+# The single-endpoint study recorded the exports behind the two datasets.
 INPUTS = {**SOURCES["phase1"], **SOURCES["phase5"]}
 TEST_PDKS = ("asap7", "freepdk3")
 # Largest frozen test partition within each category, then alphabetical topology.
@@ -41,6 +40,12 @@ PARAMETERS = dict(**PARAMS, rtk=10, rlk=20, av=10, gmu=30, damp=1, rk=5, slope=4
 WIDTHS = (*SIZES, "width")
 COORDINATES = len(PARAMETERS) + len(WIDTHS)
 FEATURES = 2 * COORDINATES + 7 + len(ENDPOINTS)
+
+
+# Fixed regression units. Voltages use the applied supply and unlisted suffixes stay as measured.
+UNITS = {"_db": 40., "_deg": 90., "_hz": 1e8, "_w": 1e-4, "_lsb": 4., "_s": 1e-9, "_vps": 1e7, "_ohm": 1e4,
+         "_a": 1e-5, "_vrthz": 1e-6, "_vrms": 1e-4, "_pct": 10., "_c": 1e3, "_spv": 1e-9}
+MICROSECOND = ("opamp", "bandgap", "ldo", "buck", "converter", "filter")
 
 
 class EndpointCell(Cell):
@@ -72,14 +77,19 @@ class PerformanceCell(EndpointCell):
     @property
     def unit(self) -> np.ndarray:
         units = np.ones(SLOTS)
-        references = {"_db": 40., "_hz": 1e8, "_w": 1e-4, "_lsb": 4., "_v": self.conditions[0]["vdd_v"]}
+        vd = self.conditions[0]["vdd_v"]
         for i, metric in enumerate(self.metrics):
-            if metric.startswith("gm_"):
+            suffix = metric[metric.rfind("_"):]
+            if metric.startswith("strain_noise"):
+                units[i] = 1e-6
+            elif suffix == "_v":
+                units[i] = vd
+            elif metric.startswith("gm_"):
                 units[i] = 1e-4
-            elif metric.endswith("_s"):
-                units[i] = 1e-9
+            elif suffix == "_s" and self.kind in MICROSECOND:
+                units[i] = 1e-6
             else:
-                units[i] = references.get(metric[metric.rfind("_"):], 1.)
+                units[i] = UNITS.get(suffix, 1.)
         return units
 
 
@@ -107,60 +117,39 @@ def coordinates(rows: pd.DataFrame, model: dict, point: dict, kind: str) -> np.n
     return x
 
 
-def system_owners(root: Path, kind: str) -> pd.DataFrame:
-    columns = ["design_id", "group_id", "topology_id", "pdk", "split"]
-    with gzip.open(root / f"{kind}_designs.jsonl.gz", "rt") as stream:
-        records = ({k: d[k] for k in columns} for d in map(json.loads, stream))
-        return pd.DataFrame.from_records(records).set_index("design_id")
-
-
 def load_endpoints(root: Path, *, multi: bool = False) -> list[EndpointCell]:
-    """Validate identities across releases. Keep only source cells or joint targets."""
-    if multi:
-        info = read(root / RELEASE / "manifest.json")
-        if info["holdouts"] != {k: v[0] for k, v in ENDPOINTS.items()} or info["test_pdks"] != list(TEST_PDKS):
-            raise ValueError("performance holdout changed")
-    phase1, phase5 = Dataset("phase1", root), Dataset("phase5", root)
-    first, systems = phase1.catalog, phase5.catalog
-    graphs = {**read(first / "graphs.json"), **read(systems / "graphs.json")}
+    """Load both datasets. Keep only source cells and joint targets."""
+    datasets = [Dataset(phase, root) for phase in PHASES]
+    owner = {kind: ds for ds in datasets for kind in ds.categories}
+    held = {k: v[0] for k, v in ENDPOINTS.items()}
+    if (list(owner) != list(ENDPOINTS) or any(ds.manifest["test_pdks"] != list(TEST_PDKS)
+            or ds.manifest["holdouts"] != {k: held[k] for k in ds.categories} for ds in datasets)):
+        raise ValueError("performance holdout changed")
+    graphs = {name: g for ds in datasets for name, g in ds.load("graphs").items()}
     if (len({signature(g) for g in graphs.values()}) != 60
             or len({g["cluster"] for g in graphs.values()}) != 60
-            or any(graphs[t]["class"] != k for k, (t, _, _) in ENDPOINTS.items())):
+            or any(graphs[t]["class"] != k for k, t in held.items())):
         raise ValueError("ambiguous topology holdout")
-    models = read(first / "models.json")
-    points = {p["condition_id"]: p for p in read(first / "conditions.json")}
-    points.update(read(systems / "conditions.json"))
-    curves = pd.read_csv(first / "device_curves.csv")
-    curves["gate"] = curves.groupby(["condition_id", "model", "size"]).abs_vgs_v.rank()
-    lut = curves.pivot(index=["condition_id", "model", "size"], columns="gate", values="id_a").sort_index()
-    owners = phase1_owners(phase1)
+    models, lut = datasets[0].load("models"), device_table(datasets[0])
+    if any(ds.manifest["sha256"][f] != datasets[0].manifest["sha256"][f]
+           for ds in datasets for f in ("models.json", "device_curves.csv")):
+        raise ValueError("the datasets disagree on device models")
+    points = {cid: p for ds in datasets for cid, p in ds.load("conditions").items()}
     cells = []
-    designs: set[str] = set()
-    groups: set[str] = set()
-    for kind, (held, metric, _) in ENDPOINTS.items():
-        dataset = phase1 if kind in phase1.categories else phase5
-        catalog = owners[owners["class"] == kind] if dataset is phase1 else system_owners(systems, kind)
-        designs.update(catalog.index)
-        groups.update(catalog.group_id)
-        if len(designs) != len(groups) or catalog.index.has_duplicates or not catalog.group_id.is_unique:
-            raise ValueError(f"duplicate design or geometry in {kind}")
-        fields = {"topology", "pdk", "design_id", "split", "condition_id", "temperature_c", metric,
-                  *PARAMETERS, *WIDTHS, "minp", "mmir", "mtail"}
-        if multi:
-            data = performance(dataset, kind, features=(*PARAMETERS, *WIDTHS, "minp", "mmir", "mtail"))
-        else:
-            data = pd.concat([pd.read_csv(path, usecols=fields.__contains__) for path in dataset.files(kind)])
+    designs = 0
+    for kind, dataset in owner.items():
+        metric = ENDPOINTS[kind][1]
+        data = (performance(dataset, kind, features=True) if multi
+                else dataset.table(kind, [*IDENTITY, *dataset.variables(kind), metric]))
+        designs += data.design_id.nunique()
         for (top, pdk), frame in data.groupby(["topology", "pdk"]):
-            if (top == held) != (pdk in TEST_PDKS):
+            if (top == held[kind]) != (pdk in TEST_PDKS):
                 continue
             graph, model = graphs[top], models[pdk]
             frame = frame.sort_values(["temperature_c", "design_id"])
             ids = frame.design_id.to_numpy()[:4096].copy()
-            assignment = catalog.loc[ids]
-            splits = assignment.split.to_numpy()
+            splits = frame.split.to_numpy()[:4096]
             if (len(set(ids)) != 4096 or graph["class"] != kind
-                    or not (assignment.topology_id == graph["topology_id"]).all()
-                    or not (assignment.pdk == pdk).all()
                     or not np.array_equal(frame.design_id, np.tile(ids, 3))
                     or not np.array_equal(frame.split, np.tile(splits, 3))):
                 raise ValueError(f"misaligned design or partition in {top}/{pdk}")
@@ -184,7 +173,7 @@ def load_endpoints(root: Path, *, multi: bool = False) -> list[EndpointCell]:
                 raise ValueError(f"incomplete endpoint or inconsistent supply in {top}/{pdk}")
             cls = PerformanceCell if multi else EndpointCell
             cells.append(cls(kind, top, pdk, model["pool"], ids, splits, conditions,
-                                      connectivity(graph, ALL_PORTS), np.stack(inputs), np.stack(devices), y, top == held))
-    if len(designs) != 360 * 4096 or len(groups) != len(designs) or len(cells) != 210:
+                                      connectivity(graph, ALL_PORTS), np.stack(inputs), np.stack(devices), y, top == held[kind]))
+    if designs != 360 * 4096 or len(cells) != 210:
         raise ValueError("incomplete or duplicate collection")
     return cells

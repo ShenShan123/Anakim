@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from anakim.dataset.performance import TARGETS
+from anakim.dataset.performance import ONCE, TARGETS
 
 
 def support_mean(cell, k, seed):
@@ -35,7 +35,7 @@ def performance_scores(cell, pred, method, k):
         raise ValueError("unexpected performance schema")
     for i, point in enumerate(cell.conditions):
         for j, metric in enumerate(cell.metrics):
-            if metric in ("gm_span_s", "ref_span_v") and point["temperature_c"] != 25:
+            if metric in ONCE and point["temperature_c"] != 25:
                 continue
             mask = np.isfinite(truth[i, :, j])
             estimates = pred[i, mask, j]

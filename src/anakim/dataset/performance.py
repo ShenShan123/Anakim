@@ -1,98 +1,56 @@
-"""Final per-category labels. No simulator flags or internal probes enter the target tensor."""
+"""Final performance targets of every circuit category, in regression slot order. NaN means undefined."""
 
-import hashlib
-from pathlib import Path
+from anakim.dataset.phases import IDENTITY, Dataset
 
-import numpy as np
-import pandas as pd
-
-from anakim.dataset.phases import Dataset, SOURCES
-from anakim.dataset.release import read
-from anakim.pdk.catalog import digest
-
-RELEASE = "performance-v1"
 POWER = "supply_power_w"
 AMP = ("gain_db", "bw_hz", "gbw_hz", "unity_hz", "psrr_1khz_db")
 REJECTION = ("psrr_1khz_db", "psrr_1mhz_db")
 TIMING = ("tplh_s", "tphl_s")
 TRANSFER = ("gain_1mhz", "gain_100mhz")
+LOOP = ("phase_margin_deg", "gain_margin_db")
+SPOT = ("noise_1khz_vrthz", "noise_1mhz_vrthz")
+SLEW = ("slew_rise_vps", "slew_fall_vps")
+DYNAMIC = ("sndr_db", "sfdr_db")
+STATIC = ("inl_lsb", "offset_lsb", "gain_error_lsb")
+ISOLATION = ("isolation_1mhz_db", "isolation_100mhz_db")
 TARGETS = {
-    "ota": ("gm_s", "gm_span_s", "pulse_swing_v", *AMP, POWER),
-    "opamp": ("step_gain", "tracking_error_v", "late_span_v", "dc_error_v", *AMP, POWER),
-    "bandgap": ("ref_v", "ref_span_v", "late_span_v", "line_regulation", *REJECTION, POWER),
-    "ldo": ("load_regulation_v", "droop_v", "late_span_v", "line_regulation", *REJECTION, POWER),
-    "buck": ("ripple_v", "avg_v", "cycle_span_v", "load_power_w", POWER),
-    "sensor": ("step_gain", "offset_v", "dc_sensitivity_v", *TRANSFER, POWER),
-    "differential": ("step_gain", "common_mode_v", "dc_gain", "gain_db", "bw_hz", POWER),
-    "filter": ("pass_gain", "stop_gain", "dc_gain", "gain_db", "bw_hz"),
-    "adc": ("max_error_lsb", "min_step_lsb", "dc_max_error_lsb", POWER),
-    "dac": ("max_error_lsb", "min_step_lsb", "dc_max_error_lsb", "dc_max_dnl_lsb", POWER),
-    "converter": ("ratio", "ripple_v", "settling_shift_v", POWER),
-    "sampler": ("hold_error_v", "droop_v", "track_error_v", *TRANSFER, POWER),
-    "mux": ("max_error_v", "step_gain", "track_error_v", *TRANSFER, POWER),
-    "comparator": ("decision_margin_v", "reset_error_v", POWER),
-    "delay": (*TIMING, POWER),
+    "ota": ("gm_s", "gm_span_s", "pulse_swing_v", *AMP, POWER, *LOOP, "cmrr_1khz_db", *SPOT, "offset_v", "p1db_v",
+            *SLEW, "rout_ohm", "output_swing_v"),
+    "opamp": ("step_gain", "tracking_error_v", "late_span_v", "dc_error_v", *AMP, POWER, *LOOP, "cmrr_1khz_db",
+              *SPOT, "input_range_v", "output_swing_v", "settling_time_s", "overshoot_pct", *SLEW),
+    "bandgap": ("ref_v", "ref_span_v", "late_span_v", "line_regulation", *REJECTION, POWER, "tempco_ppm_c",
+                "min_supply_v", "noise_1khz_vrthz", "noise_vrms", "startup_time_s"),
+    "ldo": ("load_regulation_v", "droop_v", "late_span_v", "line_regulation", *REJECTION, POWER, "loop_gain_db",
+            *LOOP, "loop_unity_hz", "noise_1khz_vrthz", "noise_vrms", "output_error_v", "ground_current_a",
+            "dropout_v", "startup_time_s", "recovery_time_s", "overshoot_v"),
+    "buck": ("ripple_v", "avg_v", "cycle_span_v", "load_power_w", POWER, "efficiency", "startup_time_s",
+             "undershoot_v", "load_step_v", "steady_v", "steady_ripple_v"),
+    "sensor": ("step_gain", "offset_v", "dc_sensitivity_v", *TRANSFER, POWER, "bw_hz", "strain_noise_1khz",
+               "strain_noise_1mhz", "nonlinearity_pct", "settling_time_s"),
+    "differential": ("step_gain", "common_mode_v", "dc_gain", "gain_db", "bw_hz", POWER, "gbw_hz", *SPOT, "p1db_v",
+                     "output_swing_v", "thd_db", "settling_time_s"),
+    "filter": ("pass_gain", "stop_gain", "dc_gain", "gain_db", "bw_hz", "peaking_db", "stop_hz", "group_delay_s",
+               "settling_time_s", "overshoot_pct"),
+    "adc": ("max_error_lsb", "min_step_lsb", "dc_max_error_lsb", POWER, "dnl_lsb", *STATIC, *DYNAMIC,
+            "max_rate_hz"),
+    "dac": ("max_error_lsb", "min_step_lsb", "dc_max_error_lsb", "dc_max_dnl_lsb", POWER, *STATIC, *DYNAMIC,
+            "settling_time_s", "glitch_v"),
+    "converter": ("ratio", "ripple_v", "settling_shift_v", POWER, "efficiency", "startup_time_s", "rout_ohm"),
+    "sampler": ("hold_error_v", "droop_v", "track_error_v", *TRANSFER, POWER, "bw_hz", *ISOLATION, "noise_vrms",
+                *DYNAMIC, "acquisition_time_s", "pedestal_v"),
+    "mux": ("max_error_v", "step_gain", "track_error_v", *TRANSFER, POWER, "bw_hz", *ISOLATION, "on_resistance_ohm",
+            "thd_db", "switch_time_s"),
+    "comparator": ("decision_margin_v", "reset_error_v", POWER, "delay_s", "delay_small_s", "reset_time_s",
+                   "kickback_v"),
+    "delay": (*TIMING, POWER, "rise_time_s", "fall_time_s", "supply_sensitivity_spv", "static_power_w"),
 }
 SLOTS = max(map(len, TARGETS.values()))
-IDENTITY = ["topology", "pdk", "design_id", "condition_id", "split", "corner", "temperature_c", "vdd_v"]
+# Spreads over temperature belong to one design. They are stored once, at its 25 C row.
+ONCE = ("gm_span_s", "ref_span_v", "tempco_ppm_c")
 
 
-def order_hash(rows):
-    """Bind compact sidecar rows to the exact order of the hash-pinned observations."""
-    h = hashlib.sha256()
-    for design, condition in zip(rows.design_id, rows.condition_id, strict=True):
-        h.update(bytes.fromhex(design))
-        h.update(bytes.fromhex(condition))
-    return h.hexdigest()
-
-
-def final_labels(kind, rows):
-    """Use only final outcomes. PVT spreads are defined once at the nominal row."""
-    if kind in ("ota", "bandgap"):
-        name, target = ("gm_s", "gm_span_s") if kind == "ota" else ("ref_v", "ref_span_v")
-        group = rows.groupby("design_id")[name]
-        spread = group.transform("max") - group.transform("min")
-        rows[target] = spread.where((rows.temperature_c == 25) & (group.transform("count") == 3))
-    if "late_span_v" in TARGETS[kind]:
-        rows["late_span_v"] = rows.high_v - rows.low_v
-    if kind == "buck":
-        cycles = rows[[f"cy{i}_v" for i in range(1, 6)]]
-        rows["cycle_span_v"] = cycles.max(axis=1, skipna=False) - cycles.min(axis=1, skipna=False)
-    if kind == "converter":
-        rows["settling_shift_v"] = rows.avg_v - rows.early_v
-    if kind == "comparator":
-        rows["reset_error_v"] = rows.reset_v.abs()
-    if kind in ("ota", "opamp"):
-        rows["gbw_hz"] = 10 ** (rows.gain_db / 20) * rows.bw_hz
-    labels = rows[list(TARGETS[kind])]
-    if np.isinf(labels.to_numpy()).any() or labels.isna().all(axis=1).any():
-        raise ValueError(f"invalid performance labels for {kind}")
-    return labels
-
-
-def performance(dataset: Dataset, kind: str, *, features=()):
-    """Return IDs, optional design coordinates and physical targets. NaN means masked."""
-    root = dataset.catalog.parent / RELEASE
-    manifest = read(root / "manifest.json")
-    if (manifest["sources"] != SOURCES or manifest["targets"] != {k: list(v) for k, v in TARGETS.items()}
-            or manifest["reader"] != digest(Path(__file__))):
-        raise ValueError("performance schema or source release mismatch")
-    features = tuple(features)
-    if features:
-        from anakim.dataset.endpoints import PARAMETERS, WIDTHS
-        if set(features) - {*PARAMETERS, *WIDTHS, "minp", "mmir", "mtail"}:
-            raise ValueError("only sizing parameters may accompany labels")
-    rows = pd.concat([pd.read_csv(p, float_precision="round_trip") for p in dataset.files(kind)],
-                     ignore_index=True)
-    if kind in manifest["supplements"]:
-        info = manifest["supplements"][kind]
-        path = root / f"{kind}.csv.gz"
-        if digest(path) != info["sha256"] or order_hash(rows) != info["order_sha256"]:
-            raise ValueError(f"modified or misaligned performance data for {kind}")
-        extra = pd.read_csv(path, float_precision="round_trip")
-        if len(rows) != len(extra) or list(extra) != info["columns"]:
-            raise ValueError(f"incorrect supplemental shape for {kind}")
-        rows = rows.join(extra)
-    labels = final_labels(kind, rows)
-    keep = [*IDENTITY, *(f for f in features if f in rows and f not in IDENTITY)]
-    return pd.concat([rows[keep], labels], axis=1)
+def performance(dataset: Dataset, kind: str, *, features: bool = False):
+    """Return identities, optional design variables and physical targets of one category."""
+    if dataset.targets(kind) != TARGETS[kind]:
+        raise ValueError(f"performance schema mismatch for {kind}")
+    return dataset.table(kind, [*IDENTITY, *(dataset.variables(kind) if features else ()), *TARGETS[kind]])

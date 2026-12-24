@@ -13,7 +13,8 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from anakim.dataset.endpoints import ENDPOINTS, TEST_PDKS, load_endpoints
-from anakim.dataset.performance import RELEASE, TARGETS
+from anakim.dataset.performance import TARGETS
+from anakim.dataset.phases import PHASES
 from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.performance import fixed_topology, performance_scores, support_mean
 from anakim.pdk.catalog import digest
@@ -80,7 +81,8 @@ def main():
     pd.DataFrame(rows).to_csv(out / "scores.csv", index=False)
     write_json(out / "manifest.json", dict(
         settings=vars(args), stats=stats, targets=TARGETS, checks=checks,
-        holdouts=sorted(forbidden), test_pdks=TEST_PDKS, release=digest(releases / RELEASE / "manifest.json"),
+        holdouts=sorted(forbidden), test_pdks=TEST_PDKS,
+        datasets={p: digest(releases / p / "manifest.json") for p in PHASES},
         model=digest(out / "model.pt"), scores=digest(out / "scores.csv")))
 
 
