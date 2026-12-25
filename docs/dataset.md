@@ -51,6 +51,7 @@ print(status.slew_rise_vps.value_counts())
 | `cells.csv` | Split sizes, functional counts and failure reasons for every topology and process. |
 | `coverage.csv` | Eligible, measured and missing values for every metric and process. |
 | `outcomes.csv` | Number of eligible blanks per category, process, metric and reason. The individual codes are in the audit tables. |
+| `dc_checks.csv` | HSPICE checks of wider DC ranges, including hashes of the deck, row map, raw measurements and listing. The manifest identifies `dc_range_run`. |
 | `confirmations.csv` | Targeted HSPICE rechecks with solver setting and sweep order in the batch ID, plus deck, row map, raw result and listing hashes. |
 | `attempts.csv` | One row per simulator batch with version, deck, row map and raw output hashes. |
 | `manifest.json` | Categories, variables with units, metrics, split totals, holdouts, bench hashes and file checksums. |
@@ -201,19 +202,19 @@ Phase 1 `idd_a` is current drawn from VDD. Phase 5 `i_vdd` is current through th
 
 ### Measured coverage
 
-Both datasets include all 4,423,680 scheduled observations. Each of the 187 targets has measurements on all six processes. **56,803,719 of 58,834,944 eligible values are available (96.55%).** The two PVT spans and the bandgap temperature coefficient count once per design. A missing value means the specified measurement was undefined or could not be confirmed. Common examples are an absent unity crossing and a response that never settled in the measurement window.
+Both datasets include all 4,423,680 scheduled observations. Each of the 187 targets has measurements on all six processes. **56,904,780 of 58,834,944 eligible values are available (96.72%).** The two PVT spans and the bandgap temperature coefficient count once per design. A missing value means the specified measurement was undefined or could not be confirmed. Common examples are an absent unity crossing and a response that never settled in the measurement window.
 
 The tables count missing values individually. The nonfunctional counts use the circuit checks, including the updated OTA check. A nonfunctional observation can supply valid measurements. All simulations required for each class and process completed. The four rejected OTA static sweeps on IHP were replaced by two pairs of forward and reverse sweeps with stricter current balance.
 
 | Category | Metrics | Eligible | Measured | Missing | Nonfunctional observations |
 |---|---:|---:|---:|---:|---:|
-| `ota` | 20 | 8,552,448 | 7,710,561 | 841,887 | 155,917 |
+| `ota` | 20 | 8,552,448 | 7,808,107 | 744,341 | 155,917 |
 | `opamp` | 21 | 9,289,728 | 8,662,155 | 627,573 | 255,066 |
 | `bandgap` | 12 | 4,718,592 | 4,671,888 | 46,704 | 146,817 |
 | `ldo` | 19 | 8,404,992 | 8,192,732 | 212,260 | 230,372 |
 | `buck` | 11 | 4,866,048 | 4,866,048 | 0 | 189,453 |
 | `sensor` | 11 | 2,433,024 | 2,431,518 | 1,506 | 31,838 |
-| `differential` | 13 | 2,875,392 | 2,858,662 | 16,730 | 105,345 |
+| `differential` | 13 | 2,875,392 | 2,862,177 | 13,215 | 105,345 |
 | `filter` | 10 | 2,211,840 | 2,211,840 | 0 | 56,459 |
 | `adc` | 11 | 2,433,024 | 2,349,595 | 83,429 | 51,113 |
 | `dac` | 12 | 2,654,208 | 2,654,208 | 0 | 69,379 |
@@ -222,40 +223,61 @@ The tables count missing values individually. The nonfunctional counts use the c
 | `mux` | 12 | 2,654,208 | 2,654,208 | 0 | 158,828 |
 | `comparator` | 7 | 1,548,288 | 1,393,540 | 154,748 | 69,383 |
 | `delay` | 7 | 1,548,288 | 1,502,099 | 46,189 | 53,014 |
-| **Total** | 187 | 58,834,944 | 56,803,719 | 2,031,225 | 1,828,118 |
+| **Total** | 187 | 58,834,944 | 56,904,780 | 1,930,164 | 1,828,118 |
 
 | Process | Pool | Eligible | Measured | Missing | Nonfunctional observations |
 |---|---|---:|---:|---:|---:|
-| `sky130` | Real | 9,805,824 | 9,405,108 | 400,716 | 390,518 |
-| `gf180mcu` | Real | 9,805,824 | 9,457,113 | 348,711 | 307,161 |
-| `ihp_sg13g2` | Real | 9,805,824 | 9,465,380 | 340,444 | 306,650 |
-| `freepdk45` | Predictive | 9,805,824 | 9,565,161 | 240,663 | 274,375 |
-| `asap7` | Predictive | 9,805,824 | 9,519,104 | 286,720 | 267,014 |
-| `freepdk3` | Predictive | 9,805,824 | 9,391,853 | 413,971 | 282,400 |
+| `sky130` | Real | 9,805,824 | 9,421,630 | 384,194 | 390,518 |
+| `gf180mcu` | Real | 9,805,824 | 9,469,464 | 336,360 | 307,161 |
+| `ihp_sg13g2` | Real | 9,805,824 | 9,485,898 | 319,926 | 306,650 |
+| `freepdk45` | Predictive | 9,805,824 | 9,578,214 | 227,610 | 274,375 |
+| `asap7` | Predictive | 9,805,824 | 9,534,549 | 271,275 | 267,014 |
+| `freepdk3` | Predictive | 9,805,824 | 9,415,025 | 390,799 | 282,400 |
 
-For the breakdown by category, process and metric, see [Phase 1 coverage](../data/releases/phase1/coverage.csv) and [Phase 5 coverage](../data/releases/phase5/coverage.csv). The [Phase 1](../data/releases/phase1/cells.csv) and [Phase 5](../data/releases/phase5/cells.csv) cell counts separate functionality and failed attempts for all 360 topology–process pairs. At the 30 joint holdouts, 178,720 of 188,928 validation values and 357,585 of 377,856 test values are measured.
+For the breakdown by category, process and metric, see [Phase 1 coverage](../data/releases/phase1/coverage.csv) and [Phase 5 coverage](../data/releases/phase5/coverage.csv). The [Phase 1](../data/releases/phase1/cells.csv) and [Phase 5](../data/releases/phase5/cells.csv) cell counts separate functionality and failed attempts for all 360 topology–process pairs. At the 30 joint holdouts, 178,988 of 188,928 validation values and 358,131 of 377,856 test values are measured.
 
 ### Measurement outcomes
 
-The confirmation run restored **31,800** values. All earlier measured numbers, parameters, conditions, functionality labels and splits matched the previous tables exactly. Of the 2,031,225 remaining eligible blanks, 2,030,962 lack a required response or fail a measurement criterion. Another 263 have conflicting numerical evidence. See [Phase 1 outcomes](../data/releases/phase1/outcomes.csv) and [Phase 5 outcomes](../data/releases/phase5/outcomes.csv) for counts by process, target and reason.
+The first confirmation run restored 31,800 values. The [wider DC sweeps](#extending-the-dc-sweeps) restored another **101,061**. All earlier measured numbers, parameters, conditions, functionality labels and splits matched the preceding release exactly. Of the 1,930,164 remaining eligible blanks, 1,928,435 lack a required response or fail a physical measurement criterion, 1,466 have insufficient DC signal and 263 have conflicting solver results. See [Phase 1 outcomes](../data/releases/phase1/outcomes.csv) and [Phase 5 outcomes](../data/releases/phase5/outcomes.csv) for counts by process, target and reason.
 
 Use `outcomes(dataset, category)` to read one status per metric in the same observation order as `performance()`. A value is `measured` when present, including a verified zero. For the two PVT spans and the temperature coefficient, off-nominal rows are `nominal_only` and sit outside the denominator. Each eligible blank has a `<metric>_reason` in the audit table. For example, `no_loop_unity_crossing` means a loop never reached the required unity crossing in the sweep, `late_band_crossing` means the last crossing fell in the final 5% of the window, and `solver_disagreement` means the checks disagreed. A code identifies the failed measurement criterion. Several circuit behaviors can cause the same outcome.
 
-The [category and process report](measurement-coverage.csv) gives observation counts for `nonfunctional`, failed original attempts for `failed_attempts` and metric counts for `eligible`, `measured`, `missing`, `recovered` and `solver`. The last field counts numerical disagreements within the missing values. The `validation` and `test` columns count measured values at the joint holdouts. The final five columns count training designs.
+The [category and process report](measurement-coverage.csv) counts nonfunctional observations and failed original attempts separately. `recovered` counts values restored across both checks, including `dc_recovered` from the wider sweeps. `solver`, `dc_weak` and `dc_grid` count unresolved solver, signal-level and interpolation issues. `validation` and `test` count measured values at the joint holdouts. The fields from `train_missing` through `full_functional` count training designs.
+
+### Extending the DC sweeps
+
+The original transfer sweeps could stop before the clamp current reached zero or the gain fell by 1 dB. We extended the [OTA clamp sweep](../circuits/ota/shared/tb_clamp_range.sp) from ±0.2 to ±0.7 VDD at 0.65 VDD common mode and the [differential sweep](../circuits/differential/shared/tb_extended_range.sp) from 0.4 to 0.6 VDD at 0.7 VDD common mode. These limits keep both inputs between ground and VDD. The designs, load, clamp voltage and 1 dB criterion stayed fixed. The compression reference amplitudes remain 0.002 VDD for the OTA and 0.001 VDD for the differential chain. The OTA uses the odd component of the clamped current.
+
+| Measurement | Original blanks checked | Recovered | No bracket | Below resolution |
+|---|---:|---:|---:|---:|
+| OTA input offset | 159,242 | 43,498 | 114,446 | 1,298 |
+| OTA 1 dB compression | 86,604 | 54,048 | 32,392 | 164 |
+| Differential 1 dB compression | 15,031 | 3,515 | 11,512 | 4 |
+| **Total** | **260,877** | **101,061** | **158,350** | **1,466** |
+
+The scan located candidate intervals at 0.1 VDD spacing. An unbracketed result means the sampled points did not bracket a crossing. Narrow excursions between points may remain undetected. Each candidate interval was resampled at 0.005 VDD in forward and reversed batches with Newton voltage limits of 0.1 and 0.05 V. We checked agreement with the scan at the reference and endpoints, between sweep orders, and between the full grid and every second point. Raw tolerances were 0.1% or 1 pA for current and 1 µV for voltage. A crossing must agree within 0.1% or 1 µV. All 163 initial grid disagreements received another check at 0.00125 VDD spacing. `below_dc_resolution` means the reference or bracket did not clear the absolute signal floor.
+
+Use `range_batch` plus `-scan` and `range_row_id` to trace the scan. For a bracketed target, `range_<metric>_row_id` identifies the row in the `-batch` and `-reverse` attempts. Insert `-tight` before these suffixes when `range_<metric>_parts` is 80 instead of 20. `range_<metric>_outcome` records the result, and `range_<metric>_coarse` stores the coarser voltage for accepted values. The performance table holds the verified fine-grid value.
+
+**FreePDK3 solver sensitivity.** We compared 848,822 raw readings at the original sweep boundaries and small-signal reference amplitudes. Six exceeded tolerance. In [isolated rechecks](dc-probe-checks.csv) the original and denser grids reproduced the earlier readings, while a 0.025 V Newton step limit on the original bench agreed with the wider sweep. Treat the original differential swing at the two `s20` rows and the OTA sourcing slew at the three `i_20` rows as solver-sensitive. The remaining `i_11` probe helps set the compression reference. The two new offsets on these rows use the negative input interval and matched in isolation at both settings. We retained the original readings for these six observations.
 
 ### Retuning designs
 
-For each of the 273,870 training designs with missing measurements, the [sizing search](../src/anakim/design/retune.py) considered other measured training settings of the same topology and process. One vector must work at all three original operating points. It must add at least one eligible measurement, retain coverage of every previously measured metric at each condition and preserve every functional condition. Rank candidates by most measured values, then most functional conditions, then smallest Euclidean sizing change after scaling each variable by its range in that training cell. Ties go to the lowest design ID. Validation and test designs are excluded.
+For each of the 265,183 training designs with missing measurements, the [sizing search](../src/anakim/design/retune.py) considered other measured training settings of the same topology and process. One vector must work at all three original operating points. It must add at least one eligible measurement, retain coverage of every previously measured metric at each condition and preserve every functional condition. Rank candidates by most measured values, then most functional conditions, then smallest Euclidean sizing change after scaling each variable by its range in that training cell. Ties go to the lowest design ID. Validation and test designs are excluded.
 
 | Audit `retune_outcome` | Training designs | Result at the selected settings |
 |---|---:|---|
-| `complete` | 220,116 | Every eligible metric measured. Of these, 215,854 also pass functionality at all three conditions. |
-| `partial` | 40,773 | More measurements available, with at least one remaining blank. |
-| `no_improvement` | 12,981 | No sampled setting met the improvement requirements. |
+| `complete` | 211,429 | Every eligible metric measured. Of these, 207,167 also pass functionality at all three conditions. |
+| `partial` | 39,922 | More measurements available, with at least one remaining blank. |
+| `no_improvement` | 13,832 | No sampled setting met the improvement requirements. |
 
 Join `retune_design_id` to `design_id` in the same category and match corner, voltage and temperature. The design-level choice repeats on all three audit rows. Several designs may share a candidate. Count each candidate once when sampling. Retuning leaves the original measurements attached to their original settings and adds no observations to the coverage totals.
 
-For example, the ASAP7 `delay_four` design with ID starting `00240b98` had neither propagation delay at any condition. Reducing `cff` from 320 to 40 fF and `outff` from 80 to 40 fF at the same resistance and width gave design `eac218ce`. Both delays measured at all three conditions, including 2.513 ns rising and 2.675 ns falling at TT and 25 °C. The [54 independent comparisons](retune-checks.csv) cover one delay, comparator and OTA pair per process at all three conditions. All agreed with the stored bench values and masks in isolated, forward and reverse HSPICE runs. Only changed settings are listed.
+For example, the ASAP7 `delay_four` design with ID starting `00240b98` had neither propagation delay at any condition. Reducing `cff` from 320 to 40 fF and `outff` from 80 to 40 fF at the same resistance and width gave design `eac218ce`. Both delays measured at all three conditions, including 2.513 ns rising and 2.675 ns falling at TT and 25 °C. The [54 independent comparisons from the first confirmation run](retune-checks.csv) cover one delay, comparator and OTA pair per process at all three conditions. All agreed with the stored bench values and masks in isolated, forward and reverse HSPICE runs. Only changed settings are listed.
+
+The [retuning report](retune-coverage.csv) counts individual physical blanks by topology, process, target and reason. Of 1,673,225 such blanks in training, 1,448,548 have a value at the linked settings, including 1,323,014 with functionality at all three conditions. Another 224,677 are still missing there or have no qualifying candidate. Validation and test account for 255,210 physical blanks and stay outside the search. Recount with `python3 scripts/audit_retunes.py`.
+
+**One-component check.** We matched 24 pairs of SKY130 training designs in each of the two P-input comparator variants, holding width, bias resistance and load resistance fixed. We selected the widest available devices first, then low bias resistance and high load resistance. Across 144 paired PVT comparisons, changing only the per-output capacitance from 256 to 2 fF restored 18 large-input and 19 small-input delays in their original windows. Extending the final observation to 500 ns after release also found 24 repeatable late small-input decisions among 288 observations. The original 50 ns criterion excludes those late decisions. The [diagnostic report](latch-window.csv) records three large-input and seven small-input checks as unstable between settings. These experiments do not change the published comparator labels.
 
 ### Add or reproduce metrics
 
@@ -276,9 +298,11 @@ python3 scripts/collect_performance.py --run-id full-ihp --jobs 22 --batch-size 
 python3 scripts/datasets.py --runs full-five full-ihp
 python3 scripts/confirm_measurements.py --run-id check-recovery --jobs 8
 python3 scripts/datasets.py --confirm check-recovery --jobs 5
+python3 scripts/check_dc_ranges.py --run-id check-dc-range --jobs 8
+python3 scripts/datasets.py --extend-dc check-dc-range --jobs 5
 ```
 
-The last two commands can also recheck the published datasets directly. Use a fresh run ID each time. The first generates targeted checks. The second reconstructs and verifies their evidence, recomputes the training links and verifies both staged datasets before replacing the release folders. The previous folders move to `runs/replaced/<run-id>/`. When starting with older tables without reason codes, first replay the original benches with `--runs` to classify failures that depend on raw probes.
+The confirmation pair and the DC extension pair can each recheck the published datasets directly. Use a fresh run ID for each pair. The simulation script generates targeted checks. The dataset command reconstructs and verifies their evidence, recomputes the training links and verifies both staged datasets before replacing the release folders. Run `python3 scripts/check_latch_window.py --run-id check-latches` separately to reproduce the comparator diagnostic under `runs/hspice/check-latches/`. The previous folders move to `runs/replaced/<run-id>/`. When starting with older tables without reason codes, first replay the original benches with `--runs` to classify failures that depend on raw probes.
 
 The default collection covers 54 benches per process, including all 20 AC and DC benches needed for the operating-point checks. The earlier OTA pulse and delay timing measurements carry over. To recompute the ADC dynamic and comparator timing measurements on a complete dataset, run `python3 scripts/datasets.py --runs full-five full-ihp --kinds adc_tone comparator_edges`. Each selected bench still requires every process and both datasets must pass verification. To audit the historical exports separately, run `python3 scripts/datasets.py --from-archive`. It checks the original measurements in a temporary folder and leaves existing datasets in place. `--designs N` checks the first training designs in every cell and `--refine` repeats transients with half the step limit. The dataset command rejects runs made with either option.
 

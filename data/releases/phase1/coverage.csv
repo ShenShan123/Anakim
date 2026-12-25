@@ -13,8 +13,8 @@ ota,asap7,gain_margin_db,73728,43467,30261,1536,1536
 ota,asap7,cmrr_1khz_db,73728,73728,0,1536,1536
 ota,asap7,noise_1khz_vrthz,73728,73728,0,1536,1536
 ota,asap7,noise_1mhz_vrthz,73728,73728,0,1536,1536
-ota,asap7,offset_v,73728,50501,23227,1536,1075
-ota,asap7,p1db_v,73728,57187,16541,1536,1229
+ota,asap7,offset_v,73728,56643,17085,1536,1252
+ota,asap7,p1db_v,73728,66345,7383,1536,1348
 ota,asap7,slew_rise_vps,73728,69653,4075,1536,1479
 ota,asap7,slew_fall_vps,73728,54569,19159,1536,1132
 ota,asap7,rout_ohm,73728,73728,0,1536,1536
@@ -33,8 +33,8 @@ ota,freepdk3,gain_margin_db,73728,46832,26896,1536,1536
 ota,freepdk3,cmrr_1khz_db,73728,73728,0,1536,1536
 ota,freepdk3,noise_1khz_vrthz,73728,73728,0,1536,1536
 ota,freepdk3,noise_1mhz_vrthz,73728,73728,0,1536,1536
-ota,freepdk3,offset_v,73728,32178,41550,1536,543
-ota,freepdk3,p1db_v,73728,49974,23754,1536,1491
+ota,freepdk3,offset_v,73728,47375,26353,1536,748
+ota,freepdk3,p1db_v,73728,57780,15948,1536,1536
 ota,freepdk3,slew_rise_vps,73728,65746,7982,1536,1526
 ota,freepdk3,slew_fall_vps,73728,40158,33570,1536,553
 ota,freepdk3,rout_ohm,73728,73728,0,1536,1536
@@ -53,8 +53,8 @@ ota,freepdk45,gain_margin_db,73728,52093,21635,0,0
 ota,freepdk45,cmrr_1khz_db,73728,73728,0,0,0
 ota,freepdk45,noise_1khz_vrthz,73728,73728,0,0,0
 ota,freepdk45,noise_1mhz_vrthz,73728,73728,0,0,0
-ota,freepdk45,offset_v,73728,55081,18647,0,0
-ota,freepdk45,p1db_v,73728,60715,13013,0,0
+ota,freepdk45,offset_v,73728,58916,14812,0,0
+ota,freepdk45,p1db_v,73728,69821,3907,0,0
 ota,freepdk45,slew_rise_vps,73728,68959,4769,0,0
 ota,freepdk45,slew_fall_vps,73728,59850,13878,0,0
 ota,freepdk45,rout_ohm,73728,73728,0,0,0
@@ -73,8 +73,8 @@ ota,gf180mcu,gain_margin_db,73728,42138,31590,0,0
 ota,gf180mcu,cmrr_1khz_db,73728,73728,0,0,0
 ota,gf180mcu,noise_1khz_vrthz,73728,73728,0,0,0
 ota,gf180mcu,noise_1mhz_vrthz,73728,73728,0,0,0
-ota,gf180mcu,offset_v,73728,49726,24002,0,0
-ota,gf180mcu,p1db_v,73728,60448,13280,0,0
+ota,gf180mcu,offset_v,73728,53635,20093,0,0
+ota,gf180mcu,p1db_v,73728,66721,7007,0,0
 ota,gf180mcu,slew_rise_vps,73728,67162,6566,0,0
 ota,gf180mcu,slew_fall_vps,73728,56292,17436,0,0
 ota,gf180mcu,rout_ohm,73728,73728,0,0,0
@@ -93,8 +93,8 @@ ota,ihp_sg13g2,gain_margin_db,73728,73320,408,0,0
 ota,ihp_sg13g2,cmrr_1khz_db,73728,73728,0,0,0
 ota,ihp_sg13g2,noise_1khz_vrthz,73728,73728,0,0,0
 ota,ihp_sg13g2,noise_1mhz_vrthz,73728,73728,0,0,0
-ota,ihp_sg13g2,offset_v,73728,47139,26589,0,0
-ota,ihp_sg13g2,p1db_v,73728,49793,23935,0,0
+ota,ihp_sg13g2,offset_v,73728,55129,18599,0,0
+ota,ihp_sg13g2,p1db_v,73728,61790,11938,0,0
 ota,ihp_sg13g2,slew_rise_vps,73728,63097,10631,0,0
 ota,ihp_sg13g2,slew_fall_vps,73728,57770,15958,0,0
 ota,ihp_sg13g2,rout_ohm,73728,73728,0,0,0
@@ -113,8 +113,8 @@ ota,sky130,gain_margin_db,73728,50652,23076,0,0
 ota,sky130,cmrr_1khz_db,73728,73728,0,0,0
 ota,sky130,noise_1khz_vrthz,73728,73728,0,0,0
 ota,sky130,noise_1mhz_vrthz,73728,73728,0,0,0
-ota,sky130,offset_v,73728,48501,25227,0,0
-ota,sky130,p1db_v,73728,57874,15854,0,0
+ota,sky130,offset_v,73728,54926,18802,0,0
+ota,sky130,p1db_v,73728,67582,6146,0,0
 ota,sky130,slew_rise_vps,73728,61779,11949,0,0
 ota,sky130,slew_fall_vps,73728,60450,13278,0,0
 ota,sky130,rout_ohm,73728,73728,0,0,0

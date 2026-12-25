@@ -74,7 +74,7 @@ differential,asap7,supply_power_w,36864,36864,0,48,48
 differential,asap7,gbw_hz,36864,36864,0,48,48
 differential,asap7,noise_1khz_vrthz,36864,36864,0,48,48
 differential,asap7,noise_1mhz_vrthz,36864,36864,0,48,48
-differential,asap7,p1db_v,36864,35984,880,48,48
+differential,asap7,p1db_v,36864,36129,735,48,48
 differential,asap7,output_swing_v,36864,36864,0,48,48
 differential,asap7,thd_db,36864,36864,0,48,48
 differential,asap7,settling_time_s,36864,36860,4,48,48
@@ -87,7 +87,7 @@ differential,freepdk3,supply_power_w,36864,36864,0,48,48
 differential,freepdk3,gbw_hz,36864,36864,0,48,48
 differential,freepdk3,noise_1khz_vrthz,36864,36864,0,48,48
 differential,freepdk3,noise_1mhz_vrthz,36864,36864,0,48,48
-differential,freepdk3,p1db_v,36864,32050,4814,48,41
+differential,freepdk3,p1db_v,36864,32219,4645,48,41
 differential,freepdk3,output_swing_v,36864,36864,0,48,48
 differential,freepdk3,thd_db,36864,36864,0,48,48
 differential,freepdk3,settling_time_s,36864,35424,1440,48,46
@@ -100,7 +100,7 @@ differential,freepdk45,supply_power_w,36864,36864,0,0,0
 differential,freepdk45,gbw_hz,36864,36864,0,0,0
 differential,freepdk45,noise_1khz_vrthz,36864,36864,0,0,0
 differential,freepdk45,noise_1mhz_vrthz,36864,36864,0,0,0
-differential,freepdk45,p1db_v,36864,36136,728,0,0
+differential,freepdk45,p1db_v,36864,36248,616,0,0
 differential,freepdk45,output_swing_v,36864,36864,0,0,0
 differential,freepdk45,thd_db,36864,36864,0,0,0
 differential,freepdk45,settling_time_s,36864,36714,150,0,0
@@ -113,7 +113,7 @@ differential,gf180mcu,supply_power_w,36864,36864,0,0,0
 differential,gf180mcu,gbw_hz,36864,36864,0,0,0
 differential,gf180mcu,noise_1khz_vrthz,36864,36864,0,0,0
 differential,gf180mcu,noise_1mhz_vrthz,36864,36864,0,0,0
-differential,gf180mcu,p1db_v,36864,31377,5487,0,0
+differential,gf180mcu,p1db_v,36864,33546,3318,0,0
 differential,gf180mcu,output_swing_v,36864,36864,0,0,0
 differential,gf180mcu,thd_db,36864,36864,0,0,0
 differential,gf180mcu,settling_time_s,36864,36771,93,0,0
@@ -126,7 +126,7 @@ differential,ihp_sg13g2,supply_power_w,36864,36864,0,0,0
 differential,ihp_sg13g2,gbw_hz,36864,36864,0,0,0
 differential,ihp_sg13g2,noise_1khz_vrthz,36864,36864,0,0,0
 differential,ihp_sg13g2,noise_1mhz_vrthz,36864,36864,0,0,0
-differential,ihp_sg13g2,p1db_v,36864,34447,2417,0,0
+differential,ihp_sg13g2,p1db_v,36864,34978,1886,0,0
 differential,ihp_sg13g2,output_swing_v,36864,36864,0,0,0
 differential,ihp_sg13g2,thd_db,36864,36864,0,0,0
 differential,ihp_sg13g2,settling_time_s,36864,36854,10,0,0
@@ -139,7 +139,7 @@ differential,sky130,supply_power_w,36864,36864,0,0,0
 differential,sky130,gbw_hz,36864,36864,0,0,0
 differential,sky130,noise_1khz_vrthz,36864,36864,0,0,0
 differential,sky130,noise_1mhz_vrthz,36864,36864,0,0,0
-differential,sky130,p1db_v,36864,36159,705,0,0
+differential,sky130,p1db_v,36864,36548,316,0,0
 differential,sky130,output_swing_v,36864,36864,0,0,0
 differential,sky130,thd_db,36864,36864,0,0,0
 differential,sky130,settling_time_s,36864,36862,2,0,0

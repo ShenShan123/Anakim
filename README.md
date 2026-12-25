@@ -17,11 +17,11 @@ The [dataset guide](docs/dataset.md) explains how to [load both datasets](docs/d
 
 | Dataset files | Categories | Topologies | Distinct designs | Observations | Targets | Measured values |
 |---|---:|---:|---:|---:|---:|---:|
-| [Phase 1 schematics](data/releases/phase1/) | 5 | 30 | 737,280 | 2,211,840 | 83 | 34,103,384 |
-| [Phase 5 systems](data/releases/phase5/) | 10 | 30 | 737,280 | 2,211,840 | 104 | 22,700,335 |
-| **Total** | **15** | **60** | **1,474,560** | **4,423,680** | **187** | **56,803,719** |
+| [Phase 1 schematics](data/releases/phase1/) | 5 | 30 | 737,280 | 2,211,840 | 83 | 34,200,930 |
+| [Phase 5 systems](data/releases/phase5/) | 10 | 30 | 737,280 | 2,211,840 | 104 | 22,703,850 |
+| **Total** | **15** | **60** | **1,474,560** | **4,423,680** | **187** | **56,904,780** |
 
-Each circuit category is one table with its design variables, PVT and every final performance metric. The 187 [category–metric targets](docs/dataset.md#multi-metric-performance-targets) include phase margin, noise, slew rate, dropout, efficiency, SNDR, SFDR, DNL and INL. The [coverage audit](docs/dataset.md#measured-coverage) found valid values for **96.55%** of eligible measurements. Every remaining blank has a recorded [outcome](docs/dataset.md#measurement-outcomes). For training designs with missing metrics, the [retuning audit](docs/dataset.md#retuning-designs) links to better measured settings where available.
+Each circuit category is one table with its design variables, PVT and every final performance metric. The 187 [category–metric targets](docs/dataset.md#multi-metric-performance-targets) include phase margin, noise, slew rate, dropout, efficiency, SNDR, SFDR, DNL and INL. The [coverage audit](docs/dataset.md#measured-coverage) found valid values for **96.72%** of eligible measurements. Every remaining blank has a recorded [outcome](docs/dataset.md#measurement-outcomes). For training designs with missing metrics, the [retuning audit](docs/dataset.md#retuning-designs) links to better measured settings where available.
 
 The [joint benchmark](scripts/benchmark_performance.py) excludes ASAP7, FreePDK3 and one [topology per category](docs/plan.md#output-labels) independently from training. It scores only their intersections.
 

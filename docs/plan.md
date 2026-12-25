@@ -1,4 +1,4 @@
-# Anakim project plan v0.23
+# Anakim project plan v0.24
 
 **A large pretrained foundation model for analog circuit performance regression**
 
@@ -137,7 +137,7 @@ A production model needs the metrics that a designer of each circuit class would
 
 The two datasets cover 187 category–metric pairs. The original benchmark used 86. Consolidating the tables added differential GBW and sampler pedestal from stored measurements. The 34 additional benches and a second conversion of the static DAC levels supply the remaining 99. Keep every design, split and operating condition fixed. Recompute the affected targets, PVT spans and OTA functionality after correcting an operating point. Keep the original source exports available for audit. The [dataset guide](dataset.md#stability-noise-linearity-and-large-signal-targets) defines each stimulus, window and mask.
 
-**Measurement recovery.** Keep all 187 physical targets and record an [outcome](dataset.md#measurement-outcomes) for each eligible blank. Recheck disputed readings with both sweep orders at two solver settings. Accept a zero regulator recovery time only when the output stays inside the specified band for the entire interval after the trigger. Preserve values from nonfunctional designs. The confirmation run added 31,800 measured values with every earlier value and split unchanged.
+**Measurement recovery.** Keep all 187 physical targets and record an [outcome](dataset.md#measurement-outcomes) for each eligible blank. Recheck disputed readings with both sweep orders at two solver settings. Accept a zero regulator recovery time only when the output stays inside the specified band for the entire interval after the trigger. Preserve values from nonfunctional designs. The first confirmation run added 31,800 measured values. Extending the [DC input sweeps](dataset.md#extending-the-dc-sweeps) to the rails added 101,061 more while keeping common mode, reference gain and prior measurements fixed. Preserve the original deadlines for timing targets. Report late responses in diagnostic checks separately.
 
 **Sizing changes.** Search the measured training designs within each topology and process. Require one parameter vector across all three operating points, preserve every available metric and functional condition, then maximize measurement coverage. Record the [chosen design ID](dataset.md#retuning-designs) for follow-up. Each measurement belongs to the settings that produced it. Keep evaluation designs out of the search and keep all audit fields out of predictor inputs.
 
@@ -321,7 +321,7 @@ Project the 114 values to width W and add the projected support context. The fou
 
 #### Output labels
 
-Use the slots below in order. The [dataset guide](dataset.md#multi-metric-performance-targets) specifies stimuli and units for 187 category–metric pairs. The two PVT spans and the bandgap temperature coefficient count only at nominal conditions. Before masks, there are 58,834,944 possible targets, including 188,928 validation and 377,856 test values at the 30 intersections. The [coverage audit](dataset.md#measured-coverage) found 56,803,719 usable values, including 178,720 validation and 357,585 test values at those intersections. Preserve the original [single-output results](endpoint-scaling.md) separately. The delay task now measures propagation time.
+Use the slots below in order. The [dataset guide](dataset.md#multi-metric-performance-targets) specifies stimuli and units for 187 category–metric pairs. The two PVT spans and the bandgap temperature coefficient count only at nominal conditions. Before masks, there are 58,834,944 possible targets, including 188,928 validation and 377,856 test values at the 30 intersections. The [coverage audit](dataset.md#measured-coverage) found 56,904,780 usable values, including 178,988 validation and 358,131 test values at those intersections. Preserve the original [single-output results](endpoint-scaling.md) separately. The delay task now measures propagation time.
 
 | Category | Held-out topology | Final labels in slot order |
 |---|---|---|

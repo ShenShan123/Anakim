@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from anakim.dataset.endpoints import ENDPOINTS, TEST_PDKS
-from anakim.dataset.outcomes import annotate, check_confirmations, diagnostics, validate_reasons
+from anakim.dataset.outcomes import annotate, check_confirmations, check_dc_range, diagnostics, validate_reasons
 from anakim.dataset.performance import ONCE, TARGETS
 from anakim.dataset.phases import IDENTITY, PHASES, Dataset
 from anakim.dataset.release import read
@@ -95,6 +95,7 @@ def check_audit(folder, kind, rows, manifest):
         return []
     reasons = validate_reasons(kind, rows, audit)
     check_confirmations(folder, kind, rows, audit, manifest["confirmation_run"])
+    check_dc_range(folder, kind, rows, audit, manifest.get("dc_range_run"))
     if reasons or "retune_design_id" in audit:
         links = retune(kind, rows, manifest["variables"][kind])
         if not audit[links.columns].fillna("").equals(links.fillna("")):
@@ -341,6 +342,8 @@ def measure(repo, root, phase, kind, runs, models, roots, output, tests):
         raise ValueError(f"unexpected {kind} columns {sorted({*kept, *extra} ^ set(names))}")
     annotate(kind, table, audit, pd.concat(details, axis=1, verify_integrity=True).reindex(rows.index))
     if dataset.manifest.get("confirmation_run"):
+        if set(tests) & {"ota_static", "differential_range"}:
+            audit.drop(columns=[c for c in audit if c.startswith("range_")], inplace=True)
         if "confirmation_batch" in audit and audit.confirmation_batch.dropna().str.endswith(tuple(tests)).any():
             audit.drop(columns=[c for c in audit if c.startswith("confirmation_") or c == "recovered_metrics"],
                        inplace=True)
@@ -455,4 +458,12 @@ def update(repo, root, versions, output, jobs=1, kinds=SOURCED):
             if "ota" in ds.categories and "ota_dc" in kinds:
                 recount(folder)
             benches = {p: h for p, h in sources.items() if p.split("/")[1] in ds.categories}
-            finish(folder, dict(ds.manifest, benches={**ds.manifest["benches"], **benches}))
+            manifest = dict(ds.manifest, benches={**ds.manifest["benches"], **benches})
+            if manifest.get("dc_range_run"):
+                original = "ota_static" if ds.phase == "phase1" else "differential_range"
+                if original in kinds:
+                    del manifest["dc_range_run"]
+                    (folder / "dc_checks.csv").unlink()
+                    manifest["benches"] = {k: v for k, v in manifest["benches"].items()
+                                           if not k.endswith(("/tb_clamp_range.sp", "/tb_extended_range.sp"))}
+            finish(folder, manifest)

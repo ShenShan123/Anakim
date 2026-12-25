@@ -117,6 +117,8 @@ def validate_reasons(kind, rows, audit):
         allowed = set(REASONS.get(metric, ()))
         if metric in SIMPLE.get(kind, {}):
             allowed.add(SIMPLE[kind][metric])
+        if (kind, metric) in {("ota", "offset_v"), ("ota", "p1db_v"), ("differential", "p1db_v")}:
+            allowed.update(("dc_grid_disagreement", "below_dc_resolution"))
         if not codes.isin(allowed | {"solver_disagreement"}).all():
             raise ValueError(f"unknown reason for {kind} {metric}")
         counts = codes.groupby([rows.loc[missing, "pdk"], codes]).size()
@@ -197,3 +199,66 @@ def check_confirmations(folder, kind, rows, audit, run_id):
                   & audit.confirmation_step_max_v.between(v, 1.01 * v))
         if not proved[zero].all():
             raise ValueError("zero recovery without in-band voltage extrema")
+
+
+def check_dc_range(folder, kind, rows, audit, run_id):
+    """Reconcile row IDs, sweep pairs, grid agreement and physical voltage limits."""
+    if kind not in ("ota", "differential") or not run_id:
+        return
+    register = pd.read_csv(folder / "dc_checks.csv")
+    hashes = ["deck_sha256", "rows_sha256", "raw_sha256", "listing_sha256"]
+    if (not register.run_id.eq(run_id).all() or not register.engine.eq("hspice").all()
+            or register.version.nunique(dropna=False) != 1 or register.version.isna().any()
+            or register.batch_id.duplicated().any() or not register.rows.gt(1).all()
+            or not all(register[c].str.fullmatch("[a-f0-9]{64}", na=False).all() for c in hashes)):
+        raise ValueError(f"invalid DC evidence in {kind}")
+    sizes = register.set_index("batch_id").rows
+    checked = audit.range_batch.notna()
+    tag = audit.loc[checked, "range_batch"]
+    pvt = rows.loc[checked, ["topology", "pdk", "corner", "temperature_c"]].astype(str).agg("-".join, axis=1)
+    if not tag.str.rsplit("-", n=1).str[0].equals(kind + "-" + pvt):
+        raise ValueError(f"wrong design or PVT in {kind} DC scan")
+    scans = tag + "-scan"
+    ids = audit.loc[checked, "range_row_id"]
+    if (not checked.equals(audit.range_row_id.notna()) or not ids.between(1, scans.map(sizes)).all()
+            or not ids.eq(ids.round()).all() or audit.duplicated(["range_batch", "range_row_id"])[checked].any()):
+        raise ValueError(f"misaligned DC scan rows in {kind}")
+    expected = set(scans)
+    used = []
+    population = pd.Series(False, index=rows.index)
+    for metric in (["offset_v", "p1db_v"] if kind == "ota" else ["p1db_v"]):
+        prefix = "range_" + metric
+        state = audit[prefix + "_outcome"]
+        population |= state.notna()
+        hit = state.notna() & state.ne("unbracketed")
+        ids = audit[prefix + "_row_id"]
+        parts = audit[prefix + "_parts"]
+        accepted = state.eq("recovered")
+        reason = audit[metric + "_reason"]
+        unbracketed = "no_clamp_current_null" if metric == "offset_v" else "no_1db_compression"
+        if (not state.eq("unbracketed").equals(reason.eq(unbracketed))
+                or not state[hit & ~accepted].equals(reason[hit & ~accepted])
+                or not accepted.equals(state.notna() & rows[metric].notna())
+                or not hit.equals(ids.notna()) or not hit.equals(parts.notna()) or not parts[hit].isin((20, 80)).all()):
+            raise ValueError(f"wrong DC outcomes for {kind} {metric}")
+        base = audit.loc[hit, "range_batch"]
+        batch = base.where(parts[hit].eq(20), base + "-tight")
+        for label in (base, batch):
+            expected.update(label + "-batch")
+            expected.update(label + "-reverse")
+        if (not ids[hit].between(1, (batch + "-batch").map(sizes)).all()
+                or not ids[hit].eq(ids[hit].round()).all()):
+            raise ValueError(f"out-of-range DC check row for {kind} {metric}")
+        used.append(pd.DataFrame(dict(batch=batch, rid=ids[hit])))
+        coarse = audit[prefix + "_coarse"]
+        value = rows.loc[accepted, metric]
+        ratio = value / rows.loc[accepted, "vdd_v"]
+        if metric == "offset_v":
+            ratio = ratio.abs()
+        low, high = (.2, .7) if kind == "ota" else (.4, .6)
+        if (not coarse.notna().equals(accepted) or not ratio.between(low, high).all()
+                or not np.isclose(value, coarse[accepted], rtol=.001, atol=1e-6).all()):
+            raise ValueError(f"unconfirmed voltage for {kind} {metric}")
+    if (not checked.equals(population) or expected != set(sizes.index) or pd.concat(used).duplicated().any()
+            or any(sizes[n] != sizes[n.removesuffix('-batch') + '-reverse'] for n in expected if n.endswith("-batch"))):
+        raise ValueError(f"incomplete DC checks for {kind}")

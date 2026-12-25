@@ -143,7 +143,8 @@
     "circuits/bandgap/shared/tb_temp.sp": "875f314bac6df7739d83eb33fffb096efe7ef05e3419cc0ee1da0e72b2c3dad0",
     "circuits/bandgap/shared/tb_supply.sp": "2e613bf42e18075e544cd3ee20bcaef49f6ff1a57d3878f92a4865695eb607e2",
     "circuits/bandgap/shared/tb_noise.sp": "7d61c9337b1f033a5ee0c7e888fcbaa1de2ae5a7c16a1a083f353167cef984e3",
-    "circuits/ota/shared/tb_dc.sp": "d060ffcff2acef1e123257702b11f2982223b7c2601e126c7a42ef3a3ed61cbf"
+    "circuits/ota/shared/tb_dc.sp": "d060ffcff2acef1e123257702b11f2982223b7c2601e126c7a42ef3a3ed61cbf",
+    "circuits/ota/shared/tb_clamp_range.sp": "5d3189fe6a6e02c4aab5cd09f94aa6104339d76a9d57cfe2e9385ecac89f54a9"
   },
   "origin": {
     "phase1-v2": "09fb0c469f77f44d8eb82f57d18ef763a73195c3fd8a1a8309460eeed9da3e76",
@@ -274,7 +275,8 @@
     "conditions.json": "1f805034adeddbf3d26b34e97cec941333f8eeec7e06d9d94dca28d4b3af98be",
     "confirmations.csv": "70d7318d4b0a4ccd661d45d8da4fe82a5dfa7c2f480a520cd65ce1ca483746bf",
     "corrections.csv": "6fd2f950e74075ca8cdc138c6c6cc56b13f1f9dee91ee9b98714075d4204acdc",
-    "coverage.csv": "7b3183ae569585149c320587bb9be9de8b6d2460bf8d4a75d8f630f6bc411c96",
+    "coverage.csv": "49b32c8e6d6fed4ede399a04c8268ec8df4209a72336b7b7157289d31e6d9fca",
+    "dc_checks.csv": "f406446c5374de81ef55b6781f6f17e8f01e8b6ce2606d8b09d38b22cd1085c2",
     "device_curves.csv": "6e918e7f01a49c58888ea450de96ac68d630342bd62db8e3ba784caa2e89672d",
     "graphs.json": "c89b0de93e201edda9be393582285c970acf97e0dba040d02f0d9ad6eecb6be4",
     "ldo.csv.gz": "254b22b570e08fcf52e33190727b1232104a8327fbee45fca3e473c981fb120f",
@@ -282,9 +284,10 @@
     "models.json": "fde995257cb834d5cf3860fa7b1f9815305d0cb67537b9645e30a07fbdf8cc2c",
     "opamp.csv.gz": "27fefc6e29d5bb7eae26b738d279318211e44a03444aeda55718103f972f1829",
     "opamp_audit.csv.gz": "0cf54c18918d931d07b579b05d0f16944f9618617fd0c4d2517d3f415b4a43ab",
-    "ota.csv.gz": "7137eaf79b8689a68e71a8bfaf27cee1b36818b49dfad1416c22000b0ed97569",
-    "ota_audit.csv.gz": "35d75987c2bb1b518254e541cc808a03683111b84ec3dc2e56be73c46f7fbbe9",
-    "outcomes.csv": "46c107dc7a44ed0651449a1e9c111966fe8f23524747f68439b02d8f70a32ae7"
+    "ota.csv.gz": "35e4536b08eaa21dba54615303ff559e0943a98d7c61abee39af29fa627c49ea",
+    "ota_audit.csv.gz": "1670402f0a15fb1eb78a6d117233c5c676b4ecb46e37c712b3b1289129ff23ca",
+    "outcomes.csv": "2e6458af6fa85e7e7f2bf6fd1d673a4a197a2ccbec51acba8ad868761872770f"
   },
-  "confirmation_run": "validity-confirm"
+  "confirmation_run": "validity-confirm",
+  "dc_range_run": "clamp-range"
 }
