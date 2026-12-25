@@ -349,7 +349,7 @@
     "adc.csv.gz": "1e77b73939e94f2ff1dbace8a12300c3a8036addc18d0b46351ba64b1b808846",
     "adc_audit.csv.gz": "835c76f0b19820eca41af169e1021aa428fea648c2eb8bb966b85d37cbc47ddd",
     "attempts.csv": "0573f18aa33d1b60f9819d4efbd6a53dcc89bec510fb0f38ff54a457b49d8f31",
-    "cells.csv": "82cd1b73e5b8685881b3bc64462933b95087d7c8bf905bc9a49f2f91b4626172",
+    "cells.csv": "78e062f0b6014df1f8bec57647846079821976a981cc9430411ff6380b8963de",
     "comparator.csv.gz": "571d81b7f3498d2fdeac60b71faefbc8c022cf45d1b0e3802f89b5b85c88fb52",
     "comparator_audit.csv.gz": "28343345a9e7ac132540ae814df7ecdd197fb6fbd5ec78026f0cb336a2ba9b48",
     "conditions.json": "c692b9ecabe50df5a447c1043f11fb1ea532acefbe82473d950e93aab3e14fc4",
@@ -364,8 +364,8 @@
     "delay.csv.gz": "803864c864c86282d41c696d87e0612406d6b2ca6dd62eac5148272db20e5182",
     "delay_audit.csv.gz": "0e72b60403b71846a13e3c202d9b32df0c5c0b80cc71df6934dd93afe76b0257",
     "device_curves.csv": "6e918e7f01a49c58888ea450de96ac68d630342bd62db8e3ba784caa2e89672d",
-    "differential.csv.gz": "6dd74e8f206d794ae0f3f7d6ebaa4484cea57ddab78086c2ab6d56cbfa2fd8e4",
-    "differential_audit.csv.gz": "0abe4d9505772c522fefcc5f00e771a452fc1e19623f9aa7822d7d8633508780",
+    "differential.csv.gz": "29e6a00d64d102f68bed02d6c5866ae306d276d3bc5e2361d520c33f9f408c9b",
+    "differential_audit.csv.gz": "8bd5bfc9c69b693b9d96e6569a0e5432b1a39428c92f297c7f0c5a7ba063a1f0",
     "filter.csv.gz": "4e248df0b08fdd6a563deb092f728b2bcb8974cc2e2e340f73fd2886eb2dd48f",
     "filter_audit.csv.gz": "e504d2399da49a712792b086c75822eca55dc77bc66e42b08770c3ce7e4616e5",
     "graphs.json": "a59f63e59105af3ac97ee0e90cc1347d4f562ea16c77f5629d0ee9ebda34385a",
@@ -374,6 +374,8 @@
     "mux_audit.csv.gz": "145c5bb689b8d819ee5a641b871c5f1df9334579a7e5a07b4068bb5fec3e3aa1",
     "optimization_checks.csv": "8efcbb65e1c9f3c93f20d3aca0ec97f25426174ac09dba48e909137ce1c09c7b",
     "outcomes.csv": "4d7c6cfd48d3ba7757cca7c79e06f148c69bc7e0e8e75aa08e81e0646e6628ab",
+    "point_checks.csv": "4c2cf47fe51974b713f2e4855c2ca412db2d356d7fd299483c8b0f5870265bd9",
+    "point_results.csv": "6c0462ef2c22adb0bc17b53c02d47006942fffb2e3f07bb30054c19e769781e5",
     "sampler.csv.gz": "bf815332dc02ae525320f10a8ffec2c62921f03b33d7ceb94976906cc261a3a5",
     "sampler_audit.csv.gz": "67e99995ff39346d5660b5b13f0192e3034176845b5e4388e93f448a11424b9d",
     "sensor.csv.gz": "ef083b8371f80ac5906e666ace4b6b736ccb9a745bf378adc9d098ce01a6b637",
@@ -390,5 +392,7 @@
     "comparator": {
       "lch": "nm"
     }
-  }
+  },
+  "point_run": "cases-final",
+  "supply_corrections": {}
 }

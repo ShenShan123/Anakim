@@ -28,7 +28,7 @@ differential,cascode_chain,core,gf180mcu,4072,8,16,5392,6896,7,0,1380.603
 differential,cascode_chain,core,ihp_sg13g2,4072,8,16,5792,6496,33,0,18936.141
 differential,cascode_chain,expansion,freepdk45,4072,8,16,6096,6192,54,0,1534.475
 differential,cascode_chain,expansion,asap7,4072,8,16,7000,5288,8,0,1272.897
-differential,cascode_chain,expansion,freepdk3,4072,8,16,7554,4734,54,0,1384.705
+differential,cascode_chain,expansion,freepdk3,4072,8,16,7556,4732,54,0,1384.705
 differential,degenerated_chain,core,sky130,4072,8,16,5713,6575,7,0,1218.337
 differential,degenerated_chain,core,gf180mcu,4072,8,16,5437,6851,8,0,1064.994
 differential,degenerated_chain,core,ihp_sg13g2,4072,8,16,5396,6892,33,0,10425.922

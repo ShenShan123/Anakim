@@ -93,6 +93,9 @@ def check_audit(folder, kind, rows, manifest):
         raise ValueError(f"{kind} counts disagree with cells.csv")
     if not manifest.get("confirmation_run"):
         return []
+    if manifest.get("point_run"):
+        from anakim.dataset.repair import check_points
+        check_points(folder, kind, rows, audit, manifest)
     reasons = validate_reasons(kind, rows, audit)
     check_confirmations(folder, kind, rows, audit, manifest["confirmation_run"])
     check_dc_range(folder, kind, rows, audit, manifest.get("dc_range_run"))

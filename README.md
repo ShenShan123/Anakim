@@ -23,7 +23,7 @@ The [dataset guide](docs/dataset.md) explains how to [load both datasets](docs/d
 
 The original tables contain **96.72%** of [eligible measurements](docs/dataset.md#measured-coverage). Each blank has a recorded [outcome](docs/dataset.md#measurement-outcomes).
 
-The [training audit](docs/dataset.md#retuning-designs) links missing metrics to the settings that produced them. After grid retuning, [35 shared settings](docs/dataset.md#targeted-parameter-optimization) covered the remaining 224,677 physical gaps. Original labels, timing limits and splits are unchanged.
+The [retuning audit](docs/dataset.md#retuning-designs) links missing metrics to the settings that produced them. After grid retuning, [35 shared settings](docs/dataset.md#targeted-parameter-optimization) covered the remaining 224,677 physical gaps. Those measurements belong to the new settings and keep their own design IDs.
 
 The [joint benchmark](scripts/benchmark_performance.py) excludes ASAP7, FreePDK3 and one [topology per category](docs/plan.md#output-labels) independently from training. It scores only their intersections.
 
@@ -34,6 +34,8 @@ python3 scripts/benchmark_performance.py --run-id joint-performance --device cud
 ```
 
 The first command uses pandas. The second verifies both datasets offline. The benchmark also requires PyTorch. See the [simulation instructions](docs/dataset.md#add-or-reproduce-metrics) before adding metrics.
+
+For a [row-by-row training audit](docs/dataset.md#observation-audit-and-corrections), run `python3 scripts/datasets.py --audit-training runs/training-audit.csv`. The [report](docs/training-audit.csv) counts corrected values, usable targets, missing measurements and nonfunctional observations by category and process.
 
 **Transient accuracy is provisional.** Smaller timesteps changed some measurements and functionality labels. Review the [numerical limits](docs/dataset.md#numerical-checks) before interpreting results.
 

@@ -69,6 +69,9 @@ def main():
     mode.add_argument("--confirm", help="Replay a targeted confirmation run and retune on the measured training grid")
     mode.add_argument("--extend-dc", help="Verify rail-limited clamp and compression measurements from this run")
     mode.add_argument("--optimize", help="Replay training optimization and extended timing diagnostics")
+    mode.add_argument("--repair", help="Replay a confirmed operating-point run and the pinned supply sweeps")
+    mode.add_argument("--audit-training", type=Path, metavar="CSV",
+                      help="Verify both datasets and report training readiness by category and process")
     mode.add_argument("--from-archive", action="store_true",
                       help="Rebuild and check the original measurements. Install only in an empty workspace")
     parser.add_argument("--kinds", choices=SOURCED, nargs="+",
@@ -77,7 +80,7 @@ def main():
     args = parser.parse_args()
     if args.kinds and (not args.runs or len(set(args.kinds)) != len(args.kinds)):
         parser.error("--kinds requires --runs and distinct bench names")
-    special = next((s for s in (args.confirm, args.extend_dc, args.optimize) if s is not None), None)
+    special = next((s for s in (args.confirm, args.extend_dc, args.optimize, args.repair) if s is not None), None)
     ids = [special] if special is not None else args.runs or []
     if args.jobs < 1 or any(not s or Path(s).name != s or s == ".." for s in ids):
         parser.error("use a positive job count and plain collection IDs")
@@ -90,7 +93,10 @@ def main():
             parser.error(f"{backup} already holds a previous dataset")
         with TemporaryDirectory(dir=releases) as tmp:
             staged = Path(tmp)
-            if args.optimize:
+            if args.repair:
+                from anakim.dataset.repair import repair
+                repair(REPO, work, releases, args.repair, staged, args.jobs)
+            elif args.optimize:
                 publish(REPO, work, releases, args.optimize, staged, args.jobs)
             elif args.extend_dc:
                 extend_dc(REPO, work, releases, args.extend_dc, staged, args.jobs)
@@ -112,6 +118,12 @@ def main():
             replace(staged, releases, backup)
     else:
         verify(releases, args.jobs)
+        if args.audit_training:
+            from anakim.dataset.trainability import audit_training
+            report = audit_training(releases, args.jobs)
+            report.to_csv(args.audit_training, index=False)
+            print(f"Checked {report.observations.sum():,} observations, "
+                  f"{report.train_values.sum():,} measured targets in the train partitions")
 
 
 if __name__ == "__main__":

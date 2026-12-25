@@ -55,6 +55,8 @@ print(status.slew_rise_vps.value_counts())
 | `optimization_checks.csv` | Simulation hashes, versions and row counts for the targeted sizing and extended timing experiments. |
 | `timing_checks.csv` | Training-only diagnostics by design, condition and metric. `duration_s` is present only for repeatable crossings. |
 | `confirmations.csv` | Targeted HSPICE rechecks with solver setting and sweep order in the batch ID, plus deck, row map, raw result and listing hashes. |
+| `point_checks.csv` | HSPICE versions, run and batch IDs, counts and hashes for the [operating-point checks](#observation-audit-and-corrections). |
+| `point_results.csv` | Original and confirmed values, keyed by design, condition and field. |
 | `attempts.csv` | One row per simulator batch with version, deck, row map and raw output hashes. |
 | `manifest.json` | Categories, variables with units, metrics, split totals, holdouts, bench hashes and file checksums. |
 
@@ -216,7 +218,7 @@ The tables count missing values individually. The nonfunctional counts use the c
 | `ldo` | 19 | 8,404,992 | 8,192,732 | 212,260 | 230,372 |
 | `buck` | 11 | 4,866,048 | 4,866,048 | 0 | 189,453 |
 | `sensor` | 11 | 2,433,024 | 2,431,518 | 1,506 | 31,838 |
-| `differential` | 13 | 2,875,392 | 2,862,177 | 13,215 | 105,345 |
+| `differential` | 13 | 2,875,392 | 2,862,177 | 13,215 | 105,343 |
 | `filter` | 10 | 2,211,840 | 2,211,840 | 0 | 56,459 |
 | `adc` | 11 | 2,433,024 | 2,349,595 | 83,429 | 51,113 |
 | `dac` | 12 | 2,654,208 | 2,654,208 | 0 | 69,379 |
@@ -225,7 +227,7 @@ The tables count missing values individually. The nonfunctional counts use the c
 | `mux` | 12 | 2,654,208 | 2,654,208 | 0 | 158,828 |
 | `comparator` | 7 | 1,548,288 | 1,393,540 | 154,748 | 69,383 |
 | `delay` | 7 | 1,548,288 | 1,502,099 | 46,189 | 53,014 |
-| **Total** | 187 | 58,834,944 | 56,904,780 | 1,930,164 | 1,828,118 |
+| **Total** | 187 | 58,834,944 | 56,904,780 | 1,930,164 | 1,828,116 |
 
 | Process | Pool | Eligible | Measured | Missing | Nonfunctional observations |
 |---|---|---:|---:|---:|---:|
@@ -234,9 +236,30 @@ The tables count missing values individually. The nonfunctional counts use the c
 | `ihp_sg13g2` | Real | 9,805,824 | 9,485,898 | 319,926 | 306,650 |
 | `freepdk45` | Predictive | 9,805,824 | 9,578,214 | 227,610 | 274,375 |
 | `asap7` | Predictive | 9,805,824 | 9,534,549 | 271,275 | 267,014 |
-| `freepdk3` | Predictive | 9,805,824 | 9,415,025 | 390,799 | 282,400 |
+| `freepdk3` | Predictive | 9,805,824 | 9,415,025 | 390,799 | 282,398 |
 
 For the breakdown by category, process and metric, see [Phase 1 coverage](../data/releases/phase1/coverage.csv) and [Phase 5 coverage](../data/releases/phase5/coverage.csv). The [Phase 1](../data/releases/phase1/cells.csv) and [Phase 5](../data/releases/phase5/cells.csv) cell counts separate functionality and failed attempts for all 360 topology–process pairs. At the 30 joint holdouts, 178,988 of 188,928 validation values and 358,131 of 377,856 test values are measured.
+
+### Observation audit and corrections
+
+The audit corrected **70,095 regression values in 70,053 observations**. These included 63,237 train, 2,280 validation and 4,536 test observations. Some LDO observations needed both a dropout and a line-regulation correction. All design IDs, variables, PVTs, splits and missing-value masks stayed fixed. Recompute benchmark scores that used the earlier labels before comparing models.
+
+Run `python3 scripts/datasets.py --audit-training runs/training-audit.csv` to verify both releases and regenerate the [category and process report](training-audit.csv). The [audit](../src/anakim/dataset/trainability.py) checks each design's PVT siblings, sizing, split and geometry group. It builds the feature and device arrays for all 360 topology–process pairs, checks timing windows and metric domains, and recomputes the original functionality and probe-derived labels. Each observation must have a finite target. Counts under `train_rows` and `train_values` refer to the train partitions before applying the joint holdouts.
+
+**Supply thresholds.** The old interpolation used the magnitude of the deviation from nominal. This could select an upward excursion as dropout, or interpolate across the fold at nominal. Follow the sweep from nominal toward lower supply and interpolate the signed output at 98% of nominal for LDO dropout. The bandgap accepts either edge of its ±5% band. Replaying both sweep orders for all 442,368 observations per category corrected 70,000 dropout values, with a maximum change of 0.936 V. The original readings are in `original_dropout_v` in the LDO audit. The bandgap values, eligibility masks and optimized LDO results were unchanged within stored precision.
+
+**FreePDK3 operating points.** Two Newton step limits (50 and 25 mV), each in both sweep orders, screened 221,184 DC observations across differential chains, sensors, op-amps and LDOs. A change larger than both 0.1% and 1 µV in the output difference triggered a recheck. The differential transient check also flagged matched pairs whose opposite step levels summed to more than 0.1% of VDD in magnitude. New measurements used the original design, PVT, stimulus and deadline. The [confirmation](../src/anakim/simulation/dc_review.py) required both orders at 12.5 and 6.25 mV limits plus an independent single. The transient maximum steps were 250 and 125 ps.
+
+The [Phase 1 register](../data/releases/phase1/point_results.csv) records 102 LDO and six op-amp checks. At stored precision, 71 line-regulation values and all six DC errors changed. The [Phase 5 register](../data/releases/phase5/point_results.csv) records nine corrected differential DC gains and three transient rechecks. All three changed step gain, common-mode voltage and supply power. Two observations passed the functionality test after remeasurement. Both registers include the original readings. The transient comparisons used different HSPICE versions and solver settings, so they do not isolate the effect of timestep.
+
+To reproduce the corrections from the pre-audit releases, use the original HSPICE workspace, including the saved supply sweeps and sizing checks. Follow the [qualification instructions](#add-or-reproduce-metrics) first. Choose fresh IDs.
+
+```sh
+python3 scripts/check_dc_points.py --run-id check50 --dv 0.05 --jobs 8
+python3 scripts/check_dc_points.py --run-id check25 --dv 0.025 --jobs 8
+python3 scripts/check_dc_points.py --run-id check-final --confirm check50 check25 --jobs 8
+python3 scripts/datasets.py --repair check-final --jobs 5
+```
 
 ### Measurement outcomes
 
@@ -284,7 +307,7 @@ All [54 independent HSPICE comparisons](retune-checks.csv) reproduced the stored
 
 ### Targeted parameter optimization
 
-**All 224,677 remaining physical training gaps link to measurements at 35 settings.** All 53,754 source designs have `optimization_outcome=complete`. The original labels, splits and timing limits are unchanged.
+**All 224,677 remaining physical training gaps link to measurements at 35 settings.** All 53,754 source designs have `optimization_outcome=complete`. Retuning leaves the original labels, splits and timing limits unchanged. The [observation audit](#observation-audit-and-corrections) separately corrects readings at the original settings.
 
 | Category | First search | Follow-up | Gaps covered | Selected settings |
 |---|---:|---:|---:|---:|
@@ -396,9 +419,11 @@ A raised GMINDC rejects both sweeps. Retry with tighter current balance or small
 
 | Record | Fields |
 |---|---|
+| `point_checks.csv` | HSPICE versions, run and batch IDs, counts and hashes for the [operating-point checks](#observation-audit-and-corrections). |
+| `point_results.csv` | Original and confirmed fields for each rechecked observation. Match `batch` with suffix `-tight-batch`, `-tight-reverse`, `-fine-batch`, `-fine-reverse` or `-fine-single-<row_id>` under the manifest’s `point_run`. |
 | `attempts.csv` | Join `run_id` (collection) and `batch_id` (sweep), then `row_id` (local row) from the audit table. Exclude `superseded_row_ids`. `bench` names the later benches, which use the same designs in their own row order. `engine` and `version` identify the simulator. |
 | Batch statistics | `rows` counts inputs. The original benches record duration in `elapsed_s` and warning counts in `warnings` and `batch_warning_count`. Blank duration and warning fields for later benches mean unreported. |
-| `cells.csv` | Per category, topology and PDK, split counts are designs. `functional` and `nonfunctional` count observations of the functional check, refreshed for the repeated OTA DC measurement. `failures` counts failed criteria, which can overlap. |
+| `cells.csv` | Per category, topology and PDK, split counts are designs. `functional` and `nonfunctional` count observations of the functional check, refreshed for the repeated OTA and differential measurements. `failures` counts failed criteria, which can overlap. |
 | Execution totals | `job_seconds` sums overlapping jobs. `failed_attempts` counts incomplete jobs. `warning_attempts` counts jobs with warnings. `recovered_rows` counts replaced rows. |
 | Phase 1 checks | `nominal_train_functional` counts nominal train passes. `negative_gm` counts negative transconductances. `rail_excursion` counts outputs beyond a rail by over 1% of VDD. `ratio_undefined` and `ratio_above_one` count buck ratio exceptions. |
 | `corrections.csv` | Signals that disagreed or needed replacement during the original collection. A blank correction can have a later confirmed value. `original_condition_id`, `original_batch` and `original_row_id` locate the old row. `disputed_check` names the replay and `control_design_id` the paired control. |

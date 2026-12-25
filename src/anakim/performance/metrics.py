@@ -77,18 +77,33 @@ def compression(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     return np.where(low.any(1), at, np.nan)
 
 
-def lowest_supply(v: np.ndarray, vd: float, tolerance: float) -> np.ndarray:
-    """Interpolate the lowest supply above which the output stays within tolerance of nominal."""
+def lowest_supply(v: np.ndarray, vd: float, tolerance: float, *, drop_only: bool = False) -> np.ndarray:
+    """Follow a falling supply from nominal to the first exit, interpolating the actual voltage."""
     grid = np.linspace(0, vd, v.shape[1])
     nominal = v[:, -1:]
-    error = np.abs(v - nominal) - tolerance * np.abs(nominal)
+    low = (1 - tolerance) * nominal
+    high = (1 + tolerance) * nominal
+    outside = v < low
+    if not drop_only:
+        outside |= v > high
+    # Never interpolate |Vout - Vnom| across Vnom. The absolute value folds
+    # the two sides together and can move the apparent crossing by a grid cell.
+    valid = (nominal[:, 0] > 0.01 * vd) & np.isfinite(v).all(1) & outside.any(1)
+    rows = np.flatnonzero(valid)
+    i = len(grid) - 1 - outside[rows, ::-1].argmax(1)
+    a, b = v[rows, i], v[rows, i + 1]
+    level = np.where(a < low[rows, 0], low[rows, 0], high[rows, 0])
     result = np.full(len(v), np.nan)
-    for i in range(v.shape[1] - 2, -1, -1):
-        hit = np.isnan(result) & (error[:, i] > 0) & (error[:, i + 1] <= 0)
-        clean = (error[:, i + 1:] <= 0).all(1)
-        weight = error[:, i + 1] / np.where(hit, error[:, i + 1] - error[:, i], 1)
-        result = np.where(hit & clean, grid[i + 1] - weight * (grid[i + 1] - grid[i]), result)
-    return np.where(nominal[:, 0] > 0.01 * vd, result, np.nan)
+    result[rows] = grid[i] + (grid[i + 1] - grid[i]) * (level - a) / (b - a)
+    return result
+
+
+def dropout(v: np.ndarray, vd: float) -> np.ndarray:
+    """Supply minus output at a 2% decrease, only for a regulated nominal output."""
+    nominal = v[:, -1]
+    regulated = np.abs(nominal - 0.7 * vd) < 0.07 * vd
+    supply = lowest_supply(v, vd, 0.02, drop_only=True)
+    return np.where(regulated, supply - 0.98 * nominal, np.nan)
 
 
 def loop(raw: pd.DataFrame) -> dict[str, pd.Series]:
@@ -143,11 +158,8 @@ def convert(test: str, raw: pd.DataFrame, vd: float, params: pd.DataFrame) -> pd
     elif test == "ldo_supply":
         v = samples(raw)
         nominal = v[:, -1]
-        supply = lowest_supply(v, vd, 0.02)
-        level = 0.98 * nominal
-        regulated = np.abs(nominal - 0.7 * vd) < 0.07 * vd
         out = dict(output_error_v=nominal - 0.7 * vd, ground_current_a=raw.i_in - nominal * 1.5e-5,
-                   dropout_v=np.where(regulated, supply - level, np.nan))
+                   dropout_v=dropout(v, vd))
     elif test == "ldo_load":
         out = dict(startup_time_s=settled(raw, 25e-9, 10e-6, "start_lo", "start_hi"),
                    recovery_time_s=settled(raw, 10.005e-6, 20e-6, "step_lo", "step_hi"),

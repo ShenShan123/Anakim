@@ -1,0 +1,187 @@
+"""Check feature construction and measured labels on the full grid, before applying joint holdouts."""
+
+from concurrent.futures import ProcessPoolExecutor
+import math
+
+import numpy as np
+import pandas as pd
+
+from anakim.dataset.endpoints import ALL_PORTS, coordinates
+from anakim.dataset.performance import ONCE, TARGETS
+from anakim.dataset.phases import Dataset, PHASES
+from anakim.dataset.transfer import connectivity, device_inputs, device_table
+from anakim.performance.interfaces import metrics
+
+PROBES = {
+    "opamp": "before_v after_v low_v high_v",
+    "ldo": "before_v after_v low_v high_v dip_v",
+    "bandgap": "ref_v vbe1_v vbe8_v low_v high_v",
+    "buck": "avg_v low_v high_v rms_v sw_lo sw_hi cy1_v cy2_v cy3_v cy4_v cy5_v",
+    "sensor": "bridge_v preamp_v before_v after_v",
+    "differential": "stage_v before_v after_v pos_v neg_v",
+    "filter": "pass_v stop_v band_v",
+    "adc": "d0_v d1_v d2_v d3_v d4_v d5_v d6_v d7_v mid_v",
+    "converter": "early_v avg_v high_v low_v fly_v",
+    "sampler": "low_v track_v initial_v high_v",
+    "mux": "before_v branch_v high_v low_v",
+    "comparator": "negative_v reset_v positive_v tail_v",
+    "delay": "rise_mean_v fall_mean_v internal_v high_v low_v",
+}
+PROBES["dac"] = PROBES["adc"]
+
+
+def check_domains(kind, rows):
+    """Enforce bench limits without censoring outliers or signed responses."""
+    windows = {
+        "opamp": {"settling_time_s": .95 * (10e-6 - 100.5e-9)},
+        "bandgap": {"startup_time_s": .95 * (10e-6 - 25e-9)},
+        "ldo": {"startup_time_s": .95 * (10e-6 - 25e-9), "recovery_time_s": .95 * (20e-6 - 10.005e-6)},
+        "buck": {"startup_time_s": 7e-6 - 50e-9},
+        "converter": {"startup_time_s": 2e-6 - 10e-9},
+        "sensor": {"settling_time_s": .95 * (210e-9 - 10.05e-9)},
+        "differential": {"settling_time_s": .95 * (500e-9 - 10.05e-9)},
+        "filter": {"settling_time_s": .95 * (10e-6 - 100.5e-9)},
+        "dac": {"settling_time_s": .95 * (3.8e-6 - 3.401e-6)},
+        "sampler": {"acquisition_time_s": .95 * (600e-9 - 30.1e-9)},
+        "mux": {"switch_time_s": .95 * (500e-9 - 10.1e-9)},
+        "comparator": {"delay_s": 39.9e-9, "delay_small_s": 49.9e-9, "reset_time_s": 29.9e-9},
+        "delay": {"tplh_s": 9.9e-9, "tphl_s": 9.9e-9, "rise_time_s": 390e-9, "fall_time_s": 400e-9},
+    }
+    for name, limit in windows.get(kind, {}).items():
+        lower = -1e-10 if name in ("delay_s", "delay_small_s", "reset_time_s", "tplh_s", "tphl_s") else 0
+        if not rows[name].dropna().between(lower, limit * (1 + 1e-7)).all():
+            raise ValueError(f"{kind} {name} outside stimulus window")
+    for name in TARGETS[kind]:
+        if name.endswith(("_hz", "_vps", "_vrthz", "_vrms")) or name.startswith("strain_noise"):
+            if rows[name].le(0).any():
+                raise ValueError(f"nonpositive {kind} {name}")
+    if "sfdr_db" in rows and ((rows.sfdr_db < rows.sndr_db).any()
+                              or not rows.sfdr_db.isna().equals(rows.sndr_db.isna())):
+        raise ValueError(f"inconsistent {kind} spectral ratios")
+    if kind == "adc" and rows.max_rate_hz.lt((1 - 1e-7) / 199.5e-9).any():
+        raise ValueError("ADC conversion exceeds stimulus window")
+
+
+def check_probes(kind, rows):
+    """Replay base functionality and regression arithmetic, including on nonfunctional circuits."""
+    if kind == "ota":
+        # These two columns were independently rounded to eight significant digits.
+        ok = np.isclose(rows.idd_a * rows.vdd_v, rows.supply_power_w, rtol=1e-7, atol=0)
+        ok &= rows.functionality.eq(np.where(rows.gm_s >= 1e-6, "functional", "nonfunctional"))
+        if not ok.all():
+            raise ValueError("inconsistent OTA power or functionality")
+        return
+    fields = PROBES[kind].split()
+    probes = rows[fields].copy()
+    if kind != "filter":
+        probes["i_vdd"] = -rows.idd_a if "idd_a" in rows else rows.i_vdd
+    if not np.isfinite(probes.to_numpy()).all():
+        raise ValueError(f"invalid {kind} probes")
+    for values, vd, measured, did in zip(probes.itertuples(index=False, name=None), rows.vdd_v,
+                                          rows[[*TARGETS[kind], "functionality"]].itertuples(index=False, name=None),
+                                          rows.design_id, strict=True):
+        derived = metrics(kind, dict(zip(probes.columns, values)), vd)
+        if measured[-1] != derived["functionality"]:
+            raise ValueError(f"incorrect {kind} functionality for {did}")
+        for name, actual in zip(TARGETS[kind], measured):
+            if name in derived and not math.isclose(actual, derived[name], rel_tol=1e-12, abs_tol=1e-18):
+                raise ValueError(f"incorrect {kind} {name} for {did}")
+
+
+def check_designs(rows, variables, targets):
+    """Require one sizing and partition at all three PVTs and a usable regression mask at each."""
+    keys = ["design_id", "topology", "pdk", "split", "group_id", *variables]
+    designs = rows[keys].drop_duplicates()
+    if (not designs.design_id.is_unique or not designs.group_id.is_unique or designs.isna().any().any()
+            or not designs.split.isin(["train", "validation", "test"]).all()
+            or not np.isfinite(designs[list(variables)]).all().all()
+            or not designs[[v for v in variables if v != "vb"]].gt(0).all().all()
+            or ("vb" in variables and not designs.vb.between(0, 1).all())
+            or not rows.temperature_c.isin([-40, 25, 125]).all() or len(rows) != 3 * len(designs)
+            or rows.duplicated(["design_id", "temperature_c"]).any()):
+        raise ValueError("invalid sizing, geometry group, split or PVT")
+    labels = rows[list(targets)].to_numpy()
+    if np.isinf(labels).any() or not np.isfinite(labels).any(axis=1).all():
+        raise ValueError("unusable regression row")
+    if not rows.status.eq("completed").all() or not rows.specification.eq("not_run").all():
+        raise ValueError("unexpected attempt or specification status")
+
+
+def correction_counts(rows, targets, points):
+    """Separate changed targets from repeated readings, auxiliary labels and raw probes."""
+    counts = pd.Series(0, index=rows.index)
+    flips = pd.Series(False, index=rows.index)
+    for name in targets:
+        original = "original_" + name
+        if original in rows:
+            counts += rows[original].notna()
+    if not points.empty:
+        index = pd.MultiIndex.from_frame(rows[["design_id", "condition_id"]])
+        for point in points.itertuples():
+            i = index.get_loc((point.design_id, point.condition_id))
+            if point.field == "functionality":
+                flips.iat[i] = point.original != point.confirmed
+            elif point.field in targets and float(point.original) != float(point.confirmed):
+                counts.iat[i] += 1
+    return counts, flips
+
+
+def audit_category(ds, kind):
+    variables, targets = ds.variables(kind), ds.targets(kind)
+    rows = ds.table(kind)
+    originals = {"original_" + m for m in ds.manifest.get("supply_corrections", {}) if m in targets}
+    audit = pd.read_csv(ds.file(kind, audit=True), float_precision="round_trip", low_memory=False,
+                        usecols=lambda c: c in {"design_id", "condition_id", "status", "specification", "group_id",
+                                                 "idd_a", "i_vdd", *PROBES.get(kind, "").split(), *originals})
+    keys = ["design_id", "condition_id"]
+    if not rows[keys].equals(audit[keys]):
+        raise ValueError(f"misaligned {kind} probes")
+    rows = rows.join(audit.drop(columns=keys))
+    check_designs(rows, variables, targets)
+    check_domains(kind, rows)
+    check_probes(kind, rows)
+    points = pd.DataFrame()
+    if ds.manifest.get("point_run"):
+        points = pd.read_csv(ds.folder / "point_results.csv", dtype=str)
+        points = points[points.category.eq(kind)]
+    rows["corrected"], rows["flipped"] = correction_counts(rows, targets, points)
+    graphs, models, points = (ds.load(k) for k in ("graphs", "models", "conditions"))
+    curves = device_table(ds)
+    for (top, pdk), cell in rows.groupby(["topology", "pdk"]):
+        graph, model = graphs[top], models[pdk]
+        if graph["class"] != kind:
+            raise ValueError(f"wrong category for {top}")
+        connectivity(graph, ALL_PORTS)
+        for cid, part in cell.groupby("condition_id"):
+            pt = points[cid]
+            if (pt["pdk"] != pdk or pt["revision"] != model["revision"]
+                    or any(not part[c].eq(pt[c]).all() for c in ("corner", "temperature_c", "vdd_v"))):
+                raise ValueError(f"mismatched PVT or model for {cid}")
+            coordinates(part, model, pt, kind)
+            devices = device_inputs(part, graph, model, curves.loc[pt["device_condition_id"]])
+            if not np.isfinite(devices).all():
+                raise ValueError(f"invalid device inputs in {top} {pdk}")
+    report = []
+    for pdk, part in rows.groupby("pdk"):
+        labels = part[list(targets)]
+        eligible = labels.size - sum(t in ONCE for t in targets) * part.temperature_c.ne(25).sum()
+        measured = labels.count().sum()
+        changed = part.corrected.gt(0)
+        train = part.split.eq("train")
+        report.append(dict(phase=ds.phase, category=kind, pdk=pdk, pool=models[pdk]["pool"],
+                           designs=part.design_id.nunique(), observations=len(part), eligible=eligible,
+                           measured=measured, missing=eligible - measured, zeros=labels.eq(0).sum().sum(),
+                           nonfunctional=part.functionality.eq("nonfunctional").sum(),
+                           failed_simulations=part.status.ne("completed").sum(),
+                           train_rows=train.sum(), train_values=labels[train].count().sum(),
+                           corrected_designs=part.loc[changed, "design_id"].nunique(), corrected_rows=changed.sum(),
+                           corrected_targets=part.corrected.sum(), corrected_train_rows=(changed & train).sum(),
+                           functionality_changes=part.flipped.sum()))
+    return report
+
+
+def audit_training(root, jobs):
+    cases = [(ds, k) for phase in PHASES for ds in [Dataset(phase, root)] for k in ds.categories]
+    with ProcessPoolExecutor(jobs) as pool:
+        parts = pool.map(audit_category, *zip(*cases))
+        return pd.DataFrame([r for part in parts for r in part])
