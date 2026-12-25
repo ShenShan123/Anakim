@@ -63,7 +63,8 @@ class Dataset:
         extra = [c for c in columns if c not in rows]
         if extra:
             keys = ["design_id", "condition_id"]
-            audit = pd.read_csv(self.file(category, audit=True), usecols=[*keys, *extra], float_precision="round_trip")
+            audit = pd.read_csv(self.file(category, audit=True), usecols=[*keys, *extra],
+                                float_precision="round_trip", low_memory=False)
             if not audit[keys].equals(rows[keys]):
                 raise ValueError(f"misaligned audit table for {category}")
             rows = rows.join(audit[extra])

@@ -1,0 +1,36 @@
+{
+  "seed": 20261225,
+  "ota": {
+    "refinement": 192,
+    "budget": 256,
+    "extra_parallel": [20, 32, 48, 64, 96, 128],
+    "diode_load": ["asap7", "freepdk3", "gf180mcu"],
+    "ota_5t": ["asap7", "freepdk3", "gf180mcu", "sky130"],
+    "folded_cascode": ["sky130"]
+  },
+  "opamp": {
+    "budget": 48,
+    "nested_miller": ["freepdk3", "gf180mcu"]
+  },
+  "ldo": {
+    "refinement": 256,
+    "budget": 256,
+    "nmos_pass": ["asap7", "freepdk45", "gf180mcu", "sky130"],
+    "drive_fins": [18, 24, 36, 48, 72, 96, 144, 192],
+    "extra_width_nm": {
+      "asap7": [],
+      "freepdk45": [1600, 3200, 6400, 12800, 25600, 51200, 96000],
+      "gf180mcu": [6800, 13600, 27200, 54400, 96000],
+      "sky130": [6000, 12000, 24000, 48000, 96000]
+    }
+  },
+  "comparator": {
+    "refinement": 96,
+    "budget": 96,
+    "p_latch": ["sky130"],
+    "equalized_latch": ["sky130"],
+    "rtk": [0.125, 0.25, 0.5, 1, 2, 4],
+    "rlk": [1600, 2560, 5120, 10240, 20480],
+    "cff": [2, 4, 8]
+  }
+}

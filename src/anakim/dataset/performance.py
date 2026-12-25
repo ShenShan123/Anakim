@@ -80,3 +80,19 @@ def outcomes(dataset: Dataset, kind: str):
                 raise ValueError(f"unexplained missing {kind} {metric}")
         result[metric] = state.astype("category")
     return result
+
+
+def optimized_settings(dataset: Dataset, kind: str):
+    """Selected HSPICE follow-ups, once per new sizing and PVT. Audit only, outside the frozen grid."""
+    if kind not in dataset.manifest.get("optimization_designs", {}):
+        raise ValueError(f"no targeted sizing experiment for {kind}")
+    pvt = ["topology", "pdk", "split", "corner", "temperature_c", "vdd_v"]
+    extra = dataset.manifest.get("optimization_variables", {}).get(kind, {})
+    fields = ["design_id", "condition_id", *dataset.variables(kind), *extra, *TARGETS[kind], "functionality"]
+    rows = dataset.table(kind, [*pvt, *("optimized_" + k for k in fields)])
+    selected = rows[rows.optimized_design_id.notna()].drop_duplicates()
+    selected = selected.rename(columns=lambda c: c.removeprefix("optimized_"))
+    if (not selected.split.eq("train").all() or selected.duplicated(["design_id", "condition_id"]).any()
+            or not selected.groupby("design_id").temperature_c.nunique().eq(3).all()):
+        raise ValueError("inconsistent optimized settings")
+    return selected[[*IDENTITY, *fields[2:]]].reset_index(drop=True)

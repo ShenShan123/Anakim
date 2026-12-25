@@ -137,9 +137,9 @@ A production model needs the metrics that a designer of each circuit class would
 
 The two datasets cover 187 category–metric pairs. The original benchmark used 86. Consolidating the tables added differential GBW and sampler pedestal from stored measurements. The 34 additional benches and a second conversion of the static DAC levels supply the remaining 99. Keep every design, split and operating condition fixed. Recompute the affected targets, PVT spans and OTA functionality after correcting an operating point. Keep the original source exports available for audit. The [dataset guide](dataset.md#stability-noise-linearity-and-large-signal-targets) defines each stimulus, window and mask.
 
-**Measurement recovery.** Keep all 187 physical targets and record an [outcome](dataset.md#measurement-outcomes) for each eligible blank. Recheck disputed readings with both sweep orders at two solver settings. Accept a zero regulator recovery time only when the output stays inside the specified band for the entire interval after the trigger. Preserve values from nonfunctional designs. The first confirmation run added 31,800 measured values. Extending the [DC input sweeps](dataset.md#extending-the-dc-sweeps) to the rails added 101,061 more while keeping common mode, reference gain and prior measurements fixed. Preserve the original deadlines for timing targets. Report late responses in diagnostic checks separately.
+**Measurement recovery.** Record an [outcome](dataset.md#measurement-outcomes) for each eligible blank. Retain valid values on nonfunctional designs. Recheck disputes in both sweep orders at two solver settings. Accept zero recovery only when the regulator stays in band throughout the post-trigger interval. Confirmation restored 31,800 values and [wider DC sweeps](dataset.md#extending-the-dc-sweeps) restored 101,061. Keep original timing deadlines and record [late responses](dataset.md#longer-transient-checks) separately.
 
-**Sizing changes.** Search the measured training designs within each topology and process. Require one parameter vector across all three operating points, preserve every available metric and functional condition, then maximize measurement coverage. Record the [chosen design ID](dataset.md#retuning-designs) for follow-up. Each measurement belongs to the settings that produced it. Keep evaluation designs out of the search and keep all audit fields out of predictor inputs.
+**Sizing changes.** Within each training topology and process, [choose one setting](dataset.md#retuning-designs) across all three PVTs. Maximize coverage while retaining every measured target and functional condition. The [follow-up search](dataset.md#targeted-parameter-optimization) linked all 224,677 remaining physical gaps to 35 shared settings. Keep these measurements with their actual parameters in the audit. Exclude evaluation designs from the search and audit fields from predictor inputs.
 
 **There are two datasets, Phase 1 and Phase 5.** Each category is one table with its design variables and all of its metrics. Loaders and training code never choose between versions. Add future metrics as columns and keep `rows_sha256` fixed. Git records the history.
 
@@ -171,9 +171,9 @@ Repeat each batch in reverse and check row identity, masks and [numerical tolera
 
 #### 1.5.2 Missing design variables
 
-The audit also compared each netlist with its recorded variables. The items below change performance and are fixed inside the templates. Adding them needs new designs, so keep the present 1,474,560 designs intact and sample these variables in a later design campaign.
+Keep the 1,474,560 original designs fixed. The [sizing audit](dataset.md#targeted-parameter-optimization) varies OTA group lengths, comparator channel length and LDO pass length and multiplicity on separate designs. Other variables below remain future work.
 
-| Scope | Fixed today | Proposed variable |
+| Scope | Fixed in original designs | Proposed variable |
 |---|---|---|
 | All categories | One channel length per PDK | Length per matched group, at least for mirrors and input pairs |
 | All Phase 5 systems | One `width` for every transistor | Separate widths for input pair, tail, load and switches. Separate PMOS and NMOS widths in inverters |

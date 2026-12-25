@@ -1,0 +1,420 @@
+{
+  "comparator": {
+    "p_latch": {
+      "sky130": [
+        {
+          "width": 600,
+          "lch": 150,
+          "rtk": 0.25,
+          "rlk": 2560,
+          "cff": 8
+        },
+        {
+          "width": 750,
+          "lch": 250,
+          "rtk": 4.0,
+          "rlk": 5120,
+          "cff": 4
+        }
+      ]
+    },
+    "equalized_latch": {
+      "sky130": [
+        {
+          "width": 600,
+          "lch": 150,
+          "rtk": 4.0,
+          "rlk": 2560,
+          "cff": 4
+        },
+        {
+          "width": 600,
+          "lch": 150,
+          "rtk": 2.0,
+          "rlk": 5120,
+          "cff": 4
+        }
+      ]
+    }
+  },
+  "ldo": {
+    "nmos_pass": {
+      "sky130": [
+        {
+          "inp": 12000,
+          "mir": 900,
+          "tail": 1400,
+          "drive": 7000,
+          "mdrive": 1024,
+          "ldrive": 150,
+          "vb": 0.45401,
+          "ccpf": 0.3
+        },
+        {
+          "inp": 6000,
+          "mir": 750,
+          "tail": 3000,
+          "drive": 7000,
+          "mdrive": 1024,
+          "ldrive": 150,
+          "vb": 0.41124,
+          "ccpf": 0.1
+        },
+        {
+          "inp": 12000,
+          "mir": 750,
+          "tail": 1100,
+          "drive": 7000,
+          "mdrive": 1024,
+          "ldrive": 150,
+          "vb": 0.4727,
+          "ccpf": 0.47
+        }
+      ],
+      "gf180mcu": [
+        {
+          "inp": 3400,
+          "mir": 1300,
+          "tail": 800,
+          "drive": 27200,
+          "mdrive": 8,
+          "ldrive": 280,
+          "vb": 0.22047,
+          "ccpf": 0.1
+        },
+        {
+          "inp": 13600,
+          "mir": 1300,
+          "tail": 1000,
+          "drive": 27200,
+          "mdrive": 8,
+          "ldrive": 280,
+          "vb": 0.27964,
+          "ccpf": 1.0
+        },
+        {
+          "inp": 27200,
+          "mir": 1000,
+          "tail": 800,
+          "drive": 27200,
+          "mdrive": 8,
+          "ldrive": 280,
+          "vb": 0.29437,
+          "ccpf": 1.0
+        }
+      ]
+    }
+  },
+  "opamp": {
+    "nested_miller": {
+      "freepdk3": [
+        {
+          "inp": 1,
+          "mir": 4,
+          "tail": 6,
+          "drive": 12,
+          "sink": 9,
+          "ccpf": 1.5,
+          "vb": 0.39542
+        },
+        {
+          "inp": 1,
+          "mir": 4,
+          "tail": 6,
+          "drive": 12,
+          "sink": 2,
+          "ccpf": 1.0,
+          "vb": 0.39153
+        }
+      ]
+    }
+  },
+  "ota": {
+    "ota_5t": {
+      "sky130": [
+        {
+          "inp": 3000,
+          "mir": 600,
+          "tail": 2300,
+          "minp": 12,
+          "mmir": 1,
+          "mtail": 1,
+          "vb": 0.46836,
+          "linp": 500,
+          "lmir": 500,
+          "ltail": 500
+        },
+        {
+          "inp": 3000,
+          "mir": 600,
+          "tail": 2300,
+          "minp": 16,
+          "mmir": 1,
+          "mtail": 1,
+          "vb": 0.46815,
+          "linp": 500,
+          "lmir": 500,
+          "ltail": 500
+        },
+        {
+          "inp": 3000,
+          "mir": 600,
+          "tail": 2300,
+          "minp": 20,
+          "mmir": 1,
+          "mtail": 1,
+          "vb": 0.45806,
+          "linp": 500,
+          "lmir": 500,
+          "ltail": 500
+        }
+      ],
+      "gf180mcu": [
+        {
+          "minp": 8,
+          "inp": 3400,
+          "linp": 8000,
+          "mmir": 2,
+          "mir": 3400,
+          "lmir": 350,
+          "mtail": 16,
+          "tail": 3400,
+          "ltail": 8000,
+          "vb": 0.21337
+        },
+        {
+          "minp": 12,
+          "inp": 3400,
+          "linp": 8000,
+          "mmir": 8,
+          "mir": 3400,
+          "lmir": 350,
+          "mtail": 48,
+          "tail": 3400,
+          "ltail": 8000,
+          "vb": 0.20312
+        },
+        {
+          "minp": 16,
+          "inp": 3400,
+          "linp": 4000,
+          "mmir": 2,
+          "mir": 3400,
+          "lmir": 280,
+          "mtail": 1,
+          "tail": 1600,
+          "ltail": 2000,
+          "vb": 0.36642
+        }
+      ],
+      "asap7": [
+        {
+          "minp": 16,
+          "inp": 12,
+          "linp": 160,
+          "mmir": 8,
+          "mir": 12,
+          "lmir": 20,
+          "mtail": 6,
+          "tail": 12,
+          "ltail": 40,
+          "vb": 0.5609
+        },
+        {
+          "minp": 16,
+          "inp": 12,
+          "linp": 160,
+          "mmir": 3,
+          "mir": 12,
+          "lmir": 40,
+          "mtail": 8,
+          "tail": 12,
+          "ltail": 20,
+          "vb": 0.58161
+        },
+        {
+          "minp": 24,
+          "inp": 12,
+          "linp": 200,
+          "mmir": 6,
+          "mir": 12,
+          "lmir": 20,
+          "mtail": 3,
+          "tail": 12,
+          "ltail": 20,
+          "vb": 0.64099
+        }
+      ],
+      "freepdk3": [
+        {
+          "minp": 24,
+          "inp": 12,
+          "linp": 120,
+          "mmir": 12,
+          "mir": 12,
+          "lmir": 15,
+          "mtail": 4,
+          "tail": 12,
+          "ltail": 15,
+          "vb": 0.54942
+        },
+        {
+          "minp": 128,
+          "inp": 12,
+          "linp": 150,
+          "mmir": 24,
+          "mir": 12,
+          "lmir": 15,
+          "mtail": 16,
+          "tail": 12,
+          "ltail": 15,
+          "vb": 0.36223
+        },
+        {
+          "minp": 16,
+          "inp": 12,
+          "linp": 150,
+          "mmir": 4,
+          "mir": 12,
+          "lmir": 15,
+          "mtail": 12,
+          "tail": 12,
+          "ltail": 30,
+          "vb": 0.29014
+        }
+      ]
+    },
+    "folded_cascode": {
+      "sky130": [
+        {
+          "inp": 2300,
+          "minp": 1,
+          "linp": 150,
+          "tail": 3000,
+          "mtail": 48,
+          "ltail": 150,
+          "mir": 3000,
+          "mmir": 6,
+          "lmir": 1000,
+          "vb": 0.25503
+        },
+        {
+          "inp": 3000,
+          "minp": 4,
+          "linp": 150,
+          "tail": 1100,
+          "mtail": 1,
+          "ltail": 150,
+          "mir": 1100,
+          "mmir": 1,
+          "lmir": 500,
+          "vb": 0.39057
+        },
+        {
+          "inp": 3000,
+          "minp": 4,
+          "linp": 150,
+          "tail": 3000,
+          "mtail": 48,
+          "ltail": 150,
+          "mir": 3000,
+          "mmir": 6,
+          "lmir": 2000,
+          "vb": 0.27199
+        }
+      ]
+    },
+    "diode_load": {
+      "gf180mcu": [
+        {
+          "minp": 128,
+          "inp": 3400,
+          "linp": 4000,
+          "mmir": 2,
+          "mir": 3400,
+          "lmir": 2000,
+          "mtail": 1,
+          "tail": 2000,
+          "ltail": 350,
+          "vb": 0.39746
+        },
+        {
+          "minp": 128,
+          "inp": 3400,
+          "linp": 4000,
+          "mmir": 2,
+          "mir": 3400,
+          "lmir": 2000,
+          "mtail": 1,
+          "tail": 2000,
+          "ltail": 350,
+          "vb": 0.39747
+        }
+      ],
+      "freepdk3": [
+        {
+          "inp": 12,
+          "minp": 24,
+          "linp": 300,
+          "mir": 12,
+          "mmir": 5,
+          "lmir": 15,
+          "tail": 12,
+          "mtail": 12,
+          "ltail": 180,
+          "vb": 0.51834
+        },
+        {
+          "inp": 12,
+          "minp": 64,
+          "linp": 300,
+          "mir": 12,
+          "mmir": 19,
+          "lmir": 15,
+          "tail": 12,
+          "mtail": 16,
+          "ltail": 90,
+          "vb": 0.6944
+        }
+      ],
+      "asap7": [
+        {
+          "inp": 12,
+          "minp": 24,
+          "linp": 560,
+          "mir": 12,
+          "mmir": 1,
+          "lmir": 20,
+          "tail": 12,
+          "mtail": 8,
+          "ltail": 60,
+          "vb": 0.59569
+        },
+        {
+          "inp": 12,
+          "minp": 20,
+          "linp": 600,
+          "mir": 12,
+          "mmir": 1,
+          "lmir": 20,
+          "tail": 12,
+          "mtail": 12,
+          "ltail": 60,
+          "vb": 0.52944
+        },
+        {
+          "inp": 12,
+          "minp": 16,
+          "linp": 500,
+          "mir": 12,
+          "mmir": 1,
+          "lmir": 20,
+          "tail": 12,
+          "mtail": 12,
+          "ltail": 20,
+          "vb": 0.48368
+        }
+      ]
+    }
+  }
+}

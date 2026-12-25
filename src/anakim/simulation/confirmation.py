@@ -194,7 +194,7 @@ def checks(folder, case, *, verify=False):
         for order, batch in orders.items():
             path = folder / f"{name}-{level}-{order}"
             deck = render_sweep(source, batch)
-            if not verify:
+            if not verify and not (path / "attempt.json").exists():
                 attempt = simulate(path, "hspice", deck, batch, fields, temp, analysis, ids, optional(deck))
                 write_json(path / "attempt.json", attempt)
                 if attempt["status"] != "completed":

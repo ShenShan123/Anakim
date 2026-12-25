@@ -144,7 +144,12 @@
     "circuits/bandgap/shared/tb_supply.sp": "2e613bf42e18075e544cd3ee20bcaef49f6ff1a57d3878f92a4865695eb607e2",
     "circuits/bandgap/shared/tb_noise.sp": "7d61c9337b1f033a5ee0c7e888fcbaa1de2ae5a7c16a1a083f353167cef984e3",
     "circuits/ota/shared/tb_dc.sp": "d060ffcff2acef1e123257702b11f2982223b7c2601e126c7a42ef3a3ed61cbf",
-    "circuits/ota/shared/tb_clamp_range.sp": "5d3189fe6a6e02c4aab5cd09f94aa6104339d76a9d57cfe2e9385ecac89f54a9"
+    "circuits/ota/shared/tb_clamp_range.sp": "5d3189fe6a6e02c4aab5cd09f94aa6104339d76a9d57cfe2e9385ecac89f54a9",
+    "configs/spaces/optimization.json": "0ffccabb10ea1c8fa121e0b4bfce2b0b86252e4d577e8c87a76ba6e1ca76efc5",
+    "circuits/smoke/mos_dc.sp": "64f66a26c73f24eb4722a9805a37ae90be305c6bec48874daebd90b26cd33bfa",
+    "circuits/opamp/miller_2stage/tb_tran.sp": "6f1ce17f235353794809237256af369a43047971f91955c7a6717a4f4e6bbe55",
+    "circuits/ldo/pmos_feedback/tb_tran.sp": "51900f6bc5138109647eb1147a9b910067d09b6dee35fe1a112651f798fffa26",
+    "configs/spaces/finalists.json": "5a5cf8a93acf715c1eb31b9928075cacf347a9177dcd25ecebf550e1014e81fd"
   },
   "origin": {
     "phase1-v2": "09fb0c469f77f44d8eb82f57d18ef763a73195c3fd8a1a8309460eeed9da3e76",
@@ -280,14 +285,34 @@
     "device_curves.csv": "6e918e7f01a49c58888ea450de96ac68d630342bd62db8e3ba784caa2e89672d",
     "graphs.json": "c89b0de93e201edda9be393582285c970acf97e0dba040d02f0d9ad6eecb6be4",
     "ldo.csv.gz": "254b22b570e08fcf52e33190727b1232104a8327fbee45fca3e473c981fb120f",
-    "ldo_audit.csv.gz": "cd4920be11344dedbd5d0bfa9b5cbcff7a2938db079363c4f3a96de013dd7464",
+    "ldo_audit.csv.gz": "a25650c48a0a0a95575baa23404f6bc07b2c28d4f10539fff41de75a991659fd",
     "models.json": "fde995257cb834d5cf3860fa7b1f9815305d0cb67537b9645e30a07fbdf8cc2c",
     "opamp.csv.gz": "27fefc6e29d5bb7eae26b738d279318211e44a03444aeda55718103f972f1829",
-    "opamp_audit.csv.gz": "0cf54c18918d931d07b579b05d0f16944f9618617fd0c4d2517d3f415b4a43ab",
+    "opamp_audit.csv.gz": "a75c6728b43a7cd8ae98628db843047e6241772dfd3846c773319a4085f4d562",
+    "optimization_checks.csv": "a28233089b2c551099de8196a143c1ef9493f4d554cda1106c23566e379400be",
     "ota.csv.gz": "35e4536b08eaa21dba54615303ff559e0943a98d7c61abee39af29fa627c49ea",
-    "ota_audit.csv.gz": "1670402f0a15fb1eb78a6d117233c5c676b4ecb46e37c712b3b1289129ff23ca",
-    "outcomes.csv": "2e6458af6fa85e7e7f2bf6fd1d673a4a197a2ccbec51acba8ad868761872770f"
+    "ota_audit.csv.gz": "30522c278f4be968ab4cd3d21b988668d12511bdd9b4a2cc8addee1f392711c0",
+    "outcomes.csv": "2e6458af6fa85e7e7f2bf6fd1d673a4a197a2ccbec51acba8ad868761872770f",
+    "timing_checks.csv": "8e624b2b50c288ec8c525113acbda356738aee1829d1af80a5388207db4af504"
   },
   "confirmation_run": "validity-confirm",
-  "dc_range_run": "clamp-range"
+  "dc_range_run": "clamp-range",
+  "optimization_run": "focus-search",
+  "optimization_designs": {
+    "ota": 3414,
+    "opamp": 98,
+    "ldo": 1798
+  },
+  "optimization_variables": {
+    "ota": {
+      "linp": "nm",
+      "lmir": "nm",
+      "ltail": "nm"
+    },
+    "opamp": {},
+    "ldo": {
+      "ldrive": "nm",
+      "mdrive": "count"
+    }
+  }
 }

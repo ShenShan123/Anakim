@@ -43,6 +43,8 @@ def category(test):
 
 
 def analysis_for(test):
+    if test.endswith("_functional"):
+        return "tran"
     for analysis, tests in ANALYSES.items():
         if test in tests:
             return analysis
@@ -309,13 +311,17 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
     if len(rows) < 4096:
         label += f"-{start}"
     analysis = analysis_for(kind)
-    if kind in ADDITIONAL:
+    if kind.endswith("_functional"):
+        label += "-functional"
+    elif kind in ADDITIONAL:
         label += f"-{analysis}"
     elif kind in FULL_TESTS:
         label += f"-{kind.split('_', 1)[1]}"
     fields = re.findall(rf"^\.measure {analysis} (\w+)", deck, re.M)[1:]
     absent = optional(deck)
     floors = {f: floor(f, kind) for f in fields} if kind in (*FULL_TESTS, "ota_dc") else None
+    if kind.endswith("_functional"):
+        floors = {f: 1e-11 if f == "i_vdd" else 1e-6 for f in fields}
     if kind in NOMINAL:
         temp = None  # HSPICE reports no fixed temperature when the bench sweeps it.
     if pilot:

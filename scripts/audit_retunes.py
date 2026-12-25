@@ -18,7 +18,8 @@ NUMERICAL = {"solver_disagreement", "below_dc_resolution", "dc_grid_disagreement
 def compare(ds, kind):
     keys = ["design_id", "condition_id"]
     audit = pd.read_csv(ds.file(kind, audit=True), low_memory=False,
-                        usecols=lambda c: c in keys + ["retune_design_id"] or c.endswith("_reason"))
+                        usecols=lambda c: c in keys + ["retune_design_id"]
+                        or c.endswith("_reason") or c.startswith("optimized_"))
     metrics = [c.removesuffix("_reason") for c in audit if c.endswith("_reason")]
     if not metrics:
         return pd.DataFrame()
@@ -38,18 +39,31 @@ def compare(ds, kind):
     choices = ref.loc[index, metrics].set_axis(rows.index[linked])
     functional = rows[train].functionality.eq("functional").groupby(rows.design_id).all()
     all_good = audit.retune_design_id.isin(functional.index[functional])
+    optimized_good = pd.Series(False, index=rows.index)
+    if "optimized_design_id" in audit:
+        if (audit.optimized_design_id.notna() & ~train).any():
+            raise ValueError("optimizing an evaluation design")
+        optimized_good = audit.optimized_functionality.eq("functional").groupby(rows.design_id).transform("all")
     records = []
+    distinct = 0
     for metric in metrics:
         reason = audit[metric + "_reason"]
         missing = reason.notna() & ~reason.isin(NUMERICAL)
         covered = choices[metric].notna().reindex(rows.index, fill_value=False)
+        pending = missing & train & ~covered
+        gained = pending & audit.get("optimized_" + metric, pd.Series(index=rows.index, dtype=float)).notna()
+        if gained.any():
+            keys = ["optimized_design_id", "optimized_condition_id"]
+            distinct += len(audit.loc[gained, keys].drop_duplicates())
         frame = rows[["topology", "pdk"]].assign(
             category=kind, metric=metric, reason=reason, physical=missing, training=missing & train,
             validation=missing & rows.split.eq("validation"), test=missing & rows.split.eq("test"),
             retuned=missing & covered, retuned_functional=missing & covered & all_good,
-            still_missing=missing & train & ~covered)
+            optimized=gained, optimized_functional=gained & optimized_good, still_missing=pending & ~gained)
         records.append(frame[missing].groupby(["category", "topology", "pdk", "metric", "reason"]).sum())
-    return pd.concat(records).reset_index()
+    report = pd.concat(records).reset_index()
+    report.attrs["distinct"] = distinct
+    return report
 
 
 def main():
@@ -59,11 +73,13 @@ def main():
     args = parser.parse_args()
     with ProcessPoolExecutor(args.jobs) as pool:
         tasks = [pool.submit(compare, ds, k) for ds in map(Dataset, PHASES) for k in ds.categories]
-        report = pd.concat([task.result() for task in tasks], ignore_index=True)
+        parts = [task.result() for task in tasks]
+        report = pd.concat(parts, ignore_index=True)
     if args.csv:
         report.to_csv(args.csv, index=False)
     print(report.groupby("category").sum(numeric_only=True).to_string())
     print(report.sum(numeric_only=True).to_dict())
+    print(sum(p.attrs.get("distinct", 0) for p in parts), "distinct newly covered settings × PVT × metric values")
 
 
 if __name__ == "__main__":

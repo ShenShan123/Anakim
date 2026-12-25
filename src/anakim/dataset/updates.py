@@ -100,6 +100,9 @@ def check_audit(folder, kind, rows, manifest):
         links = retune(kind, rows, manifest["variables"][kind])
         if not audit[links.columns].fillna("").equals(links.fillna("")):
             raise ValueError(f"inconsistent training retunes in {kind}")
+    if manifest.get("optimization_run"):
+        from anakim.dataset.optimization import check_optimization
+        check_optimization(folder, manifest, kind, rows, audit)
     return reasons
 
 
