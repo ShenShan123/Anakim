@@ -54,3 +54,29 @@ def performance(dataset: Dataset, kind: str, *, features: bool = False):
     if dataset.targets(kind) != TARGETS[kind]:
         raise ValueError(f"performance schema mismatch for {kind}")
     return dataset.table(kind, [*IDENTITY, *(dataset.variables(kind) if features else ()), *TARGETS[kind]])
+
+
+def outcomes(dataset: Dataset, kind: str):
+    """One audit outcome per target and observation, in the same order as performance()."""
+    import pandas as pd
+
+    keys = ["design_id", "condition_id"]
+    rows = dataset.table(kind, [*keys, "temperature_c", *TARGETS[kind]])
+    audit = pd.read_csv(dataset.file(kind, audit=True), usecols=lambda c: c in keys or c.endswith("_reason"),
+                        low_memory=False)
+    if not rows[keys].equals(audit[keys]):
+        raise ValueError(f"misaligned outcomes in {kind}")
+    result = rows[keys].copy()
+    for metric in TARGETS[kind]:
+        state = pd.Series("measured", index=rows.index)
+        missing = rows[metric].isna()
+        if metric in ONCE:
+            nominal = rows.temperature_c.eq(25)
+            state[~nominal] = "nominal_only"
+            missing &= nominal
+        if missing.any():
+            state[missing] = audit.loc[missing, metric + "_reason"]
+            if state.isna().any():
+                raise ValueError(f"unexplained missing {kind} {metric}")
+        result[metric] = state.astype("category")
+    return result

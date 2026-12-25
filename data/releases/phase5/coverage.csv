@@ -277,8 +277,8 @@ dac,asap7,supply_power_w,36864,36864,0,48,48
 dac,asap7,inl_lsb,36864,36864,0,48,48
 dac,asap7,offset_lsb,36864,36864,0,48,48
 dac,asap7,gain_error_lsb,36864,36864,0,48,48
-dac,asap7,sndr_db,36864,36862,2,48,48
-dac,asap7,sfdr_db,36864,36862,2,48,48
+dac,asap7,sndr_db,36864,36864,0,48,48
+dac,asap7,sfdr_db,36864,36864,0,48,48
 dac,asap7,settling_time_s,36864,36864,0,48,48
 dac,asap7,glitch_v,36864,36864,0,48,48
 dac,freepdk3,max_error_lsb,36864,36864,0,48,48

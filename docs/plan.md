@@ -1,4 +1,4 @@
-# Anakim project plan v0.22
+# Anakim project plan v0.23
 
 **A large pretrained foundation model for analog circuit performance regression**
 
@@ -137,6 +137,10 @@ A production model needs the metrics that a designer of each circuit class would
 
 The two datasets cover 187 category–metric pairs. The original benchmark used 86. Consolidating the tables added differential GBW and sampler pedestal from stored measurements. The 34 additional benches and a second conversion of the static DAC levels supply the remaining 99. Keep every design, split and operating condition fixed. Recompute the affected targets, PVT spans and OTA functionality after correcting an operating point. Keep the original source exports available for audit. The [dataset guide](dataset.md#stability-noise-linearity-and-large-signal-targets) defines each stimulus, window and mask.
 
+**Measurement recovery.** Keep all 187 physical targets and record an [outcome](dataset.md#measurement-outcomes) for each eligible blank. Recheck disputed readings with both sweep orders at two solver settings. Accept a zero regulator recovery time only when the output stays inside the specified band for the entire interval after the trigger. Preserve values from nonfunctional designs. The confirmation run added 31,800 measured values with every earlier value and split unchanged.
+
+**Sizing changes.** Search the measured training designs within each topology and process. Require one parameter vector across all three operating points, preserve every available metric and functional condition, then maximize measurement coverage. Record the [chosen design ID](dataset.md#retuning-designs) for follow-up. Each measurement belongs to the settings that produced it. Keep evaluation designs out of the search and keep all audit fields out of predictor inputs.
+
 **There are two datasets, Phase 1 and Phase 5.** Each category is one table with its design variables and all of its metrics. Loaders and training code never choose between versions. Add future metrics as columns and keep `rows_sha256` fixed. Git records the history.
 
 | Category | Added targets |
@@ -247,7 +251,7 @@ python3 scripts/benchmark_performance.py --run-id verify-performance --device cu
   --tabpfn-checkpoint "$HOME/.cache/tabpfn/tabpfn-v2-regressor.ckpt"
 ```
 
-All 60 hidden-label checks passed on the 187-target release. At both support budgets the shared model scored all 357,333 measured test values. With ten support designs, the Gaussian process, trees and TabPFN also scored all 357,333. TabPFN emitted two overflow warnings while preprocessing and returned finite scores. The per-condition support mean scored 357,225 because four metric and PVT combinations lacked a measured support value.
+All 60 hidden-label checks passed on the initial 187-target release, before the measurement recovery described in [the audit](dataset.md#measurement-outcomes). At both support budgets the shared model scored all 357,333 measured test values. With ten support designs, the Gaussian process, trees and TabPFN also scored all 357,333. TabPFN emitted two overflow warnings while preprocessing and returned finite scores. The per-condition support mean scored 357,225 because four metric and PVT combinations lacked a measured support value.
 
 The [training and TabPFN dependencies](../pyproject.toml) and a [checksum-matched checkpoint](../src/anakim/evaluation/transfer.py) are required for this comparison. The runner writes a manifest, model and per-metric `scores.csv` under `runs/experiments/<run-id>/`.
 
@@ -317,7 +321,7 @@ Project the 114 values to width W and add the projected support context. The fou
 
 #### Output labels
 
-Use the slots below in order. The [dataset guide](dataset.md#multi-metric-performance-targets) specifies stimuli and units for 187 category–metric pairs. The two PVT spans and the bandgap temperature coefficient count only at nominal conditions. Before masks, there are 58,834,944 possible targets, including 188,928 validation and 377,856 test values at the 30 intersections. The [coverage audit](dataset.md#measured-coverage) found 56,771,919 usable values, including 178,592 validation and 357,333 test values at those intersections. Preserve the original [single-output results](endpoint-scaling.md) separately. The delay task now measures propagation time.
+Use the slots below in order. The [dataset guide](dataset.md#multi-metric-performance-targets) specifies stimuli and units for 187 category–metric pairs. The two PVT spans and the bandgap temperature coefficient count only at nominal conditions. Before masks, there are 58,834,944 possible targets, including 188,928 validation and 377,856 test values at the 30 intersections. The [coverage audit](dataset.md#measured-coverage) found 56,803,719 usable values, including 178,720 validation and 357,585 test values at those intersections. Preserve the original [single-output results](endpoint-scaling.md) separately. The delay task now measures propagation time.
 
 | Category | Held-out topology | Final labels in slot order |
 |---|---|---|

@@ -267,21 +267,24 @@
   "sha256": {
     "attempts.csv": "0adc9b6c58779d404dcba06bcf2248074b75ddcd0fea9a8660d3757a5c3f3f30",
     "bandgap.csv.gz": "f5114b1bf53d22651c32a3f33dd2ddfc9a7185e52aeb64d5cc03cc920bc2399f",
-    "bandgap_audit.csv.gz": "5dda83e8f40ddcb88a7f6f860a9b7da84a562f437eb4d03cd09ac725527b2c53",
+    "bandgap_audit.csv.gz": "f060af37c8953dc5b7090dcf4d36601034b7ec6bb950592d1596090d62a248ce",
     "buck.csv.gz": "08d0cdf40083b619c776d014f6ec0a1cc68c647085021f183967a14b970471f4",
     "buck_audit.csv.gz": "001373ca8f801e7b1aff2a86daf996eefb7c8bfc454ca747f5143253de39ef8c",
     "cells.csv": "bbe8c7574594626d7c87106672a59ae5f992d36b9b22fb33b466c53e61662075",
     "conditions.json": "1f805034adeddbf3d26b34e97cec941333f8eeec7e06d9d94dca28d4b3af98be",
+    "confirmations.csv": "70d7318d4b0a4ccd661d45d8da4fe82a5dfa7c2f480a520cd65ce1ca483746bf",
     "corrections.csv": "6fd2f950e74075ca8cdc138c6c6cc56b13f1f9dee91ee9b98714075d4204acdc",
-    "coverage.csv": "8c7c199b27f96cb2d538421b4c4036503ece9f848269bf36b2b9f06abef91554",
+    "coverage.csv": "7b3183ae569585149c320587bb9be9de8b6d2460bf8d4a75d8f630f6bc411c96",
     "device_curves.csv": "6e918e7f01a49c58888ea450de96ac68d630342bd62db8e3ba784caa2e89672d",
     "graphs.json": "c89b0de93e201edda9be393582285c970acf97e0dba040d02f0d9ad6eecb6be4",
-    "ldo.csv.gz": "6a8aa4d40281280e850e7001b7519dd140a31538565833c6bfe4ba44955c0bc6",
-    "ldo_audit.csv.gz": "e4fedf6173be36824200cde2df0765da55102455a31954ebcf1aa89c8ecd70cd",
+    "ldo.csv.gz": "254b22b570e08fcf52e33190727b1232104a8327fbee45fca3e473c981fb120f",
+    "ldo_audit.csv.gz": "cd4920be11344dedbd5d0bfa9b5cbcff7a2938db079363c4f3a96de013dd7464",
     "models.json": "fde995257cb834d5cf3860fa7b1f9815305d0cb67537b9645e30a07fbdf8cc2c",
-    "opamp.csv.gz": "64b29c320d8c844a44fe5f6b5eacb7980353e68d10ac49b83c9ddb1850167515",
-    "opamp_audit.csv.gz": "41644bc2876831a199ff2ecaac686d31dbadfe658e21faca655ce0a3f960f16b",
-    "ota.csv.gz": "8aef377410f1c98d70a172d2ccb3611650b2d17e558aa48fb632b5b2e39bdec0",
-    "ota_audit.csv.gz": "5fdb9bd1cdc5197b8868fbab5e44662fd868d6f638eeb15b6639c4fb5f06c7ca"
-  }
+    "opamp.csv.gz": "27fefc6e29d5bb7eae26b738d279318211e44a03444aeda55718103f972f1829",
+    "opamp_audit.csv.gz": "0cf54c18918d931d07b579b05d0f16944f9618617fd0c4d2517d3f415b4a43ab",
+    "ota.csv.gz": "7137eaf79b8689a68e71a8bfaf27cee1b36818b49dfad1416c22000b0ed97569",
+    "ota_audit.csv.gz": "35d75987c2bb1b518254e541cc808a03683111b84ec3dc2e56be73c46f7fbbe9",
+    "outcomes.csv": "46c107dc7a44ed0651449a1e9c111966fe8f23524747f68439b02d8f70a32ae7"
+  },
+  "confirmation_run": "validity-confirm"
 }

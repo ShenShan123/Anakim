@@ -13,6 +13,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from anakim.dataset.consolidate import build, compare
+from anakim.dataset.confirmation import complete
 from anakim.dataset.performance import TARGETS
 from anakim.dataset.phases import PHASES, Dataset
 from anakim.dataset.updates import check_sweeps, summarize, update
@@ -40,6 +41,11 @@ def verify(root, jobs, *, archive=False):
                 raise ValueError(f"manifest disagrees with the {ds.phase} tables")
             stored = pd.read_csv(ds.folder / "coverage.csv")
             pd.testing.assert_frame_equal(stored, pd.DataFrame([r for p in parts for r in p[3]]))
+            if ds.manifest.get("confirmation_run"):
+                reasons = pd.read_csv(ds.folder / "outcomes.csv")
+                pd.testing.assert_frame_equal(reasons, pd.DataFrame([r for p in parts for r in p[4]]))
+                if reasons.missing.sum() != stored.missing.sum():
+                    raise ValueError(f"unexplained missing measurements in {ds.phase}")
             print(f"{ds.phase}: {ds.designs:,} designs, {ds.observation_count:,} observations, "
                   f"{sum(map(len, ds.manifest['targets'].values()))} metrics, {stored.measured.sum():,} of "
                   f"{stored.eligible.sum():,} values, {stored.test_measured.sum():,} held-out test values", flush=True)
@@ -58,6 +64,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--runs", nargs="+", help="Collection IDs whose metrics to add. Omit to verify offline")
+    mode.add_argument("--confirm", help="Replay a targeted confirmation run and retune on the measured training grid")
     mode.add_argument("--from-archive", action="store_true",
                       help="Rebuild and check the original measurements. Install only in an empty workspace")
     parser.add_argument("--kinds", choices=SOURCED, nargs="+",
@@ -66,18 +73,21 @@ def main():
     args = parser.parse_args()
     if args.kinds and (not args.runs or len(set(args.kinds)) != len(args.kinds)):
         parser.error("--kinds requires --runs and distinct bench names")
-    if args.jobs < 1 or any(not s or Path(s).name != s or s == ".." for s in args.runs or []):
+    ids = [args.confirm] if args.confirm is not None else args.runs or []
+    if args.jobs < 1 or any(not s or Path(s).name != s or s == ".." for s in ids):
         parser.error("use a positive job count and plain collection IDs")
     work = Path(os.getenv("ANAKIM_WORKDIR") or REPO).resolve()
     releases = work / "data/releases"
-    if args.runs or args.from_archive:
-        name = "-".join(args.runs or ["archive"])
+    if ids or args.from_archive:
+        name = "-".join(ids or ["archive"])
         backup = work / "runs/replaced" / name
-        if args.runs and backup.exists():
+        if ids and backup.exists():
             parser.error(f"{backup} already holds a previous dataset")
         with TemporaryDirectory(dir=releases) as tmp:
             staged = Path(tmp)
-            if args.runs:
+            if args.confirm:
+                complete(REPO, work, releases, args.confirm, staged, args.jobs)
+            elif args.runs:
                 update(REPO, work, args.runs, staged, args.jobs, args.kinds or SOURCED)
             else:
                 for phase in PHASES:

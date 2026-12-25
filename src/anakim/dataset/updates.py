@@ -10,9 +10,11 @@ import numpy as np
 import pandas as pd
 
 from anakim.dataset.endpoints import ENDPOINTS, TEST_PDKS
+from anakim.dataset.outcomes import annotate, check_confirmations, diagnostics, validate_reasons
 from anakim.dataset.performance import ONCE, TARGETS
 from anakim.dataset.phases import IDENTITY, PHASES, Dataset
 from anakim.dataset.release import read
+from anakim.design.retune import retune
 from anakim.pdk.catalog import digest, inventory, model_lines
 from anakim.performance.metrics import convert
 from anakim.simulation.performance import (FULL_TESTS, NOMINAL, SOURCED, TESTS, analysis_for, bench, category, collect,
@@ -68,7 +70,7 @@ def coverage(kind, rows):
     return counts
 
 
-def check_audit(folder, kind, rows):
+def check_audit(folder, kind, rows, manifest):
     """Recompute derived targets from stored probes and recount every topology and process."""
     keys = ["design_id", "condition_id"]
     audit = pd.read_csv(folder / f"{kind}_audit.csv.gz", float_precision="round_trip", low_memory=False)
@@ -89,6 +91,15 @@ def check_audit(folder, kind, rows):
     names = ["train", "validation", "test", "functional", "nonfunctional"]
     if not counted.reindex(columns=names, fill_value=0).equals(cells[names]):
         raise ValueError(f"{kind} counts disagree with cells.csv")
+    if not manifest.get("confirmation_run"):
+        return []
+    reasons = validate_reasons(kind, rows, audit)
+    check_confirmations(folder, kind, rows, audit, manifest["confirmation_run"])
+    if reasons or "retune_design_id" in audit:
+        links = retune(kind, rows, manifest["variables"][kind])
+        if not audit[links.columns].fillna("").equals(links.fillna("")):
+            raise ValueError(f"inconsistent training retunes in {kind}")
+    return reasons
 
 
 def summarize(folder, manifest, kind):
@@ -111,8 +122,8 @@ def summarize(folder, manifest, kind):
     for cid, *pvt in rows[["condition_id", *fields]].drop_duplicates().itertuples(index=False, name=None):
         if cid not in conditions or pvt != [conditions[cid].get(f) for f in fields]:
             raise ValueError(f"unknown or mismatched condition in {kind}: {cid}")
-    check_audit(folder, kind, rows)
-    return targets, designs.split.value_counts().to_dict(), len(rows), coverage(kind, rows)
+    reasons = check_audit(folder, kind, rows, manifest)
+    return targets, designs.split.value_counts().to_dict(), len(rows), coverage(kind, rows), reasons
 
 
 def check_sweeps(dataset):
@@ -162,6 +173,8 @@ def finish(folder, manifest, jobs=5):
     with ProcessPoolExecutor(max_workers=jobs) as pool:
         parts = list(pool.map(summarize, [folder] * len(kinds), [manifest] * len(kinds), kinds))
     pd.DataFrame([row for p in parts for row in p[3]]).to_csv(folder / "coverage.csv", index=False)
+    if manifest.get("confirmation_run"):
+        pd.DataFrame([row for p in parts for row in p[4]]).to_csv(folder / "outcomes.csv", index=False)
     splits = {s: sum(p[1].get(s, 0) for p in parts) for s in ("train", "validation", "test")}
     manifest = dict(manifest, targets={k: p[0] for k, p in zip(kinds, parts)}, splits=splits,
                     designs=sum(splits.values()), observations=sum(p[2] for p in parts),
@@ -246,7 +259,7 @@ def physical(kind, raw, vd, batch):
     return pd.concat(parts, axis=1)
 
 
-def reconstruct(repo, root, ds, kind, runs, models, roots, evidence, corrections):
+def reconstruct(repo, root, ds, kind, runs, models, roots, evidence, corrections, *, details=None):
     """Reparse every accepted batch pair of one bench and convert it to physical targets."""
     pieces = []
     for key, params, rows in groups(ds, repo, kind, models):
@@ -270,6 +283,8 @@ def reconstruct(repo, root, ds, kind, runs, models, roots, evidence, corrections
             raw = collect(root / "runs/hspice" / version, kind, key, params, batch,
                           deck, start, False, [*info["reuse"], version], evidence=evidence, corrections=corrections)
             pieces.append(physical(kind, raw, vd, batch))
+            if details is not None:
+                details.append(diagnostics(kind, raw, vd))
     return pd.concat(pieces, verify_integrity=True).sort_index()
 
 
@@ -301,9 +316,11 @@ def measure(repo, root, phase, kind, runs, models, roots, output, tests):
     """Replace the measured columns of one category and refresh the targets derived from them."""
     dataset = Dataset(phase, root / "data/releases")
     rows = dataset.table(kind)
-    evidence, corrections, parts = [], [], []
+    evidence, corrections, parts, details = [], [], [], []
     for test in tests:
-        part = reconstruct(repo, root, dataset, test, runs, models, roots, evidence, corrections)
+        probes = []
+        part = reconstruct(repo, root, dataset, test, runs, models, roots, evidence, corrections, details=probes)
+        details.append(pd.concat(probes, verify_integrity=True))
         wanted = rows.index[rows.temperature_c.eq(25)] if test in NOMINAL else rows.index
         if not part.index.equals(wanted):
             raise ValueError(f"missing or reordered {test} records")
@@ -317,12 +334,19 @@ def measure(repo, root, phase, kind, runs, models, roots, output, tests):
     probes = [c for c in extra if c in audit]
     if probes:
         audit = audit.assign(**{c: extra.pop(c) for c in probes})
-        write_table(audit, output / dataset.file(kind, audit=True).name)
     kept = rows.drop(columns=[c for c in rows if c in extra or c in DERIVED])
     names = [*IDENTITY, *dataset.variables(kind), *TARGETS[kind], "functionality"]
     table = derive(kind, kept.join(extra).join(audit.drop(columns=["design_id", "condition_id"])))
     if not extra.columns.is_unique or not {*kept, *extra} <= set(names) <= set(table):
         raise ValueError(f"unexpected {kind} columns {sorted({*kept, *extra} ^ set(names))}")
+    annotate(kind, table, audit, pd.concat(details, axis=1, verify_integrity=True).reindex(rows.index))
+    if dataset.manifest.get("confirmation_run"):
+        if "confirmation_batch" in audit and audit.confirmation_batch.dropna().str.endswith(tuple(tests)).any():
+            audit.drop(columns=[c for c in audit if c.startswith("confirmation_") or c == "recovered_metrics"],
+                       inplace=True)
+        links = retune(kind, table, dataset.variables(kind))
+        audit[links.columns] = links
+    write_table(audit, output / dataset.file(kind, audit=True).name)
     write_table(table[names], output / f"{kind}.csv.gz")
     print(kind, len(rows), f"{(output / f'{kind}.csv.gz').stat().st_size / 1e6:.1f} MB", flush=True)
     return evidence, correction_records(corrections, evidence)
@@ -425,6 +449,9 @@ def update(repo, root, versions, output, jobs=1, kinds=SOURCED):
             if register.groupby(["run_id", "batch_id"])[hashes].nunique().gt(1).any().any():
                 raise ValueError("conflicting evidence for one batch")
             register.drop_duplicates(["run_id", "batch_id"]).to_csv(folder / "attempts.csv", index=False)
+            if (folder / "confirmations.csv").exists():
+                previous = pd.read_csv(folder / "confirmations.csv")
+                previous[~previous.bench.isin(kinds)].to_csv(folder / "confirmations.csv", index=False)
             if "ota" in ds.categories and "ota_dc" in kinds:
                 recount(folder)
             benches = {p: h for p, h in sources.items() if p.split("/")[1] in ds.categories}
