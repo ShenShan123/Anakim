@@ -173,7 +173,7 @@ def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
         raise ValueError("insufficient training designs")
     model = CircuitRegressor(grid.x.size(-1), width, layers, grid.relative, ports=grid.graph[-1].size(-1),
                              coordinates=grid.cells[0].coordinates, outputs=grid.y.size(-1),
-                             numeric_only=numeric).to(grid.device)
+                             numeric_only=numeric, device_types=grid.graph[0].size(-1)).to(grid.device)
     if episode_seed is not None:
         # Model initialization consumes different numbers of draws as width changes.
         torch.manual_seed(episode_seed)

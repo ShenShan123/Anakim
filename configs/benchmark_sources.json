@@ -1,0 +1,115 @@
+{
+  "files": {
+    "adb/d47cd153b915efa5ec6b524000bc15647c9b825f.tar.gz": {
+      "url": "https://codeload.github.com/Arcadia-1/analog-design-bench/tar.gz/d47cd153b915efa5ec6b524000bc15647c9b825f",
+      "sha256": "57d9a3d9cc68bc38c7d2fed73002b302343608fdae30126132e696dd9669ac7e"
+    },
+    "aicircuit/eaf803a6b17151bd44b7ec1bbcc36a8a8897d751.tar.gz": {
+      "url": "https://codeload.github.com/AvestimehrResearchGroup/AICircuit/tar.gz/eaf803a6b17151bd44b7ec1bbcc36a8a8897d751",
+      "sha256": "b9db98686fdb7c871d6b2c14e44e7b8ccf32bebc24fa504aed36237f0782b147"
+    },
+    "adb/tasks.jsonl": {
+      "url": "https://huggingface.co/datasets/Arcadia-2026/analog-design-bench/resolve/fde04406e104064eb66c31c689d6312d4b670dc3/data/tasks.jsonl",
+      "sha256": "8a0555c603de5d1d210f3800fce3d3a6eebe949f7d3ab3e2bdcf20128a182907"
+    },
+    "sky130/.gitattributes": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/.gitattributes",
+      "sha256": "9e75dd981de037ec3769f24f790e126bc5a160b6871f510214e68dc70649aeeb"
+    },
+    "sky130/LICENSE": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/LICENSE",
+      "sha256": "a3e1f1bf60274084ea9f5beca32c41a305235202af338ca6ff0107760708e00e"
+    },
+    "sky130/LICENSES/LICENSE-AnalogGym": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/LICENSES/LICENSE-AnalogGym",
+      "sha256": "26df535d2169e286f42e66fe216c4d583de613ab1092c7e7672641f5a8ebc99f"
+    },
+    "sky130/LICENSES/LICENSE-AnalogToBi": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/LICENSES/LICENSE-AnalogToBi",
+      "sha256": "8cfe351ecbdf40171bf1606cdd9dbcbc0d37e4dd2ffd5979b02a3a0fa43f61d1"
+    },
+    "sky130/LICENSES/LICENSE-OCB": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/LICENSES/LICENSE-OCB",
+      "sha256": "eb452502050952d76c8405fc37cedf9d72f2e43bb194949c55f0acf11540238e"
+    },
+    "sky130/NOTICE": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/NOTICE",
+      "sha256": "b836e3403b03584bff23ee42fad51e225624531f0cad3f565fa900d0068c2215"
+    },
+    "sky130/README.md": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/README.md",
+      "sha256": "7b65592d2452062d43e4e43e420825aded924c7ad8e5f19ae39a6efafd13e53e"
+    },
+    "sky130/batches.json": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/batches.json",
+      "sha256": "82012fdcd11f61fdbe7d84b70aaf719fca042c329545964f8690afd77b7f4451"
+    },
+    "sky130/dataset_schema.md": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/dataset_schema.md",
+      "sha256": "4bf96e2dba98baa18a49454ff38f2cb51d527f5ae1be611957bfaf17f53783ee"
+    },
+    "sky130/default/failed-00000-of-00001.parquet": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/default/failed-00000-of-00001.parquet",
+      "sha256": "d42719c3deae866b161df2aefa7f1045523a518575eab9f9bb3686253109cd27"
+    },
+    "sky130/default/test-00000-of-00001.parquet": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/default/test-00000-of-00001.parquet",
+      "sha256": "760da5b296919a92b0b0521388eeeb6f2b9098dfb0780ab263f525978463b863"
+    },
+    "sky130/default/train-00000-of-00001.parquet": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/default/train-00000-of-00001.parquet",
+      "sha256": "898169f60c113665819ac74fa85af71661f123dc922050cc6b3e017d000889f7"
+    },
+    "sky130/default/validation-00000-of-00001.parquet": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/default/validation-00000-of-00001.parquet",
+      "sha256": "208149dd54a62fa67b40be24a754d915c2d75268deb6630971337f9e32a1f55b"
+    },
+    "sky130/example_simulate.py": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/example_simulate.py",
+      "sha256": "a352d989babded024e42dd74025b22d70f7677ee0b191a864ee3417ca4d74530"
+    },
+    "sky130/splits.json": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/splits.json",
+      "sha256": "f16485a514f08e043a73ea913daed55f57a694064fe98c422f2ebace369798c7"
+    },
+    "sky130/with_testbench/failed-00000-of-00001.parquet": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/with_testbench/failed-00000-of-00001.parquet",
+      "sha256": "2cbff215b1aedc8fddfd9db804c15c5a076466d2a909caec7771e43e996c5d6f"
+    },
+    "sky130/with_testbench/test-00000-of-00001.parquet": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/with_testbench/test-00000-of-00001.parquet",
+      "sha256": "ca0371c0181c6bce95f0f8bb60de518bf6c3d8f9dc28a549c52ec97a232b20cf"
+    },
+    "sky130/with_testbench/train-00000-of-00001.parquet": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/with_testbench/train-00000-of-00001.parquet",
+      "sha256": "fff742dff5b261bc5928ae44131bba6b5d34b5a303c97606e913c579f732cacd"
+    },
+    "sky130/with_testbench/validation-00000-of-00001.parquet": {
+      "url": "https://huggingface.co/datasets/pphilip/analog-circuits-sky130/resolve/5a859d4c4376b6641367b66f5b125750819f985b/with_testbench/validation-00000-of-00001.parquet",
+      "sha256": "f333989acc78a6ac18671e7fa97b0a9234a867105fd762e319d8317e7f3d4c1a"
+    },
+    "loadbench/AllCombinedTestbenches.zip": {
+      "url": "https://zenodo.org/records/21759759/files/AllCombinedTestbenches.zip",
+      "sha256": "daa42d49a39331e94f0c7601e76fcfd2d15c548b650d8ab1f161f4da93752565"
+    },
+    "loadbench/reduced_sky130_combined.zip": {
+      "url": "https://zenodo.org/records/21759759/files/reduced_sky130_combined.zip",
+      "sha256": "2a593d731db387dbfe3854e2508e55086c514747107b243a7ab20aca6c224ad7"
+    }
+  },
+  "analoggym": {
+    "url": "https://codeload.github.com/CODA-Team/AnalogGym/tar.gz/0a9d1390ade361e2b4a2d33181e22367edbb8afc",
+    "commit": "0a9d1390ade361e2b4a2d33181e22367edbb8afc",
+    "tree_sha256": "4fdd685864be9343b2d7c683df6a520901674a265eefab33a61372e968e3b7d6"
+  },
+  "loadbench": {
+    "url": "https://zenodo.org/records/21759759/files/",
+    "archives": {
+      "SymmetricalOpAmps.zip": 3315268696,
+      "ThreeStageOpAmps.zip": 7337596228,
+      "TwoStageOpAmps.zip": 14974874749,
+      "OneStageOpAmps.zip": 8203436621
+    },
+    "tree_sha256": "0b00b308cde737c3d430cb5bd7b79cc326cbc52e7d3f77108c95cae6162a8c0e"
+  }
+}

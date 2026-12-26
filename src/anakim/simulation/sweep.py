@@ -3,9 +3,11 @@
 import csv
 import hashlib
 import math
+import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 from threading import Lock
 import time
@@ -17,11 +19,29 @@ _compiled: dict[str, Path] = {}
 _compile_lock = Lock()
 
 
+def run_simulator(command, *, cwd, stdout, timeout):
+    """Apply the time limit to the launcher and its simulator workers together."""
+    if os.name != "posix":
+        subprocess.run(command, cwd=cwd, stdout=stdout, stderr=subprocess.STDOUT, timeout=timeout, check=True)
+        return
+    with subprocess.Popen(command, cwd=cwd, stdout=stdout, stderr=subprocess.STDOUT, start_new_session=True) as job:
+        try:
+            code = job.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            # HSPICE's launcher starts a separate process that can keep the license after its parent exits.
+            try:
+                os.killpg(job.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            raise
+        if code:
+            raise subprocess.CalledProcessError(code, command)
+
+
 def invoke(command: list[str], directory: Path, deck: str, timeout: float = 600) -> None:
     def run() -> None:
         with (directory / "console.log").open("w") as console:
-            subprocess.run(command, cwd=directory, stdout=console, stderr=subprocess.STDOUT,
-                           timeout=timeout, check=True)
+            run_simulator(command, cwd=directory, stdout=console, timeout=timeout)
 
     hdl = re.search(r"^\.hdl .+$", deck, re.MULTILINE)
     if command[0] == "hspice" and hdl:
@@ -97,7 +117,7 @@ def measurements(raw: str, expected: dict[int, Row], metrics: list[str], temp: i
 
 def simulate(directory: Path, engine: str, deck: str, rows: dict[int, Row],
              metrics: list[str], temp: int | None, analysis: str, identities: dict[int, dict],
-             optional: tuple[str, ...] = ()) -> dict:
+             optional: tuple[str, ...] = (), *, timeout: float | None = None) -> dict:
     """Retain raw evidence even if the simulator fails or the row map is invalid."""
     directory.mkdir(parents=True, exist_ok=False)
     (directory / "deck.sp").write_text(deck)
@@ -120,7 +140,7 @@ def simulate(directory: Path, engine: str, deck: str, rows: dict[int, Row],
     start = time.monotonic()
     try:
         # Oscillating designs can need tens of seconds each at the tightest error control.
-        invoke(commands[engine], directory, deck, 600 + 30 * len(rows))
+        invoke(commands[engine], directory, deck, timeout if timeout is not None else 600 + 30 * len(rows))
         if engine == "ngspice":
             raw = (directory / "console.log").read_text()
             version = subprocess.check_output(["ngspice", "--version"], text=True, timeout=10)

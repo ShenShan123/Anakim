@@ -13,6 +13,7 @@ from anakim.dataset.release import read
 from anakim.design.expansion import circuit
 from anakim.design.systems import configuration, system
 from anakim.design.transient import render_dut
+from anakim.performance.arrays import SPAN
 from anakim.pdk.catalog import digest, inventory, model_lines
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import measurements, render_sweep, simulate, variants
@@ -69,6 +70,9 @@ def groups(dataset, repo, kind, pdks):
     params = bench(repo, kind).read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
     fields = KEYS + params + ["design_id", "condition_id", "split"]
     frame = dataset.table(category(kind), fields)
+    # The historical 4,096-design protocol has separate decks and correction registers.
+    imports = dataset.manifest.get("benchmarks", {}).get("topologies", {})
+    frame = frame[~frame.topology.isin(imports)]
     for key, rows in frame[frame.pdk.isin(pdks)].groupby(KEYS):
         rows = rows.sort_values("design_id")
         if len(rows) != 4096 or not rows.design_id.is_unique or rows[fields].isna().any().any():
@@ -89,7 +93,13 @@ def template(repo, test, key, model, header):
 
 
 def break_loop(dut):
-    """Put a zero-volt probe between the regulated output and its feedback divider."""
+    """Probe the passive divider input or the active network's feedback gate."""
+    if "\n.subckt ag_active " in dut:
+        gate = r"^(\$\{prefix\}\d+ \w+) fb (\w+ \w+ \$\{nmos\} \$\{inp\})$"
+        dut, count = re.subn(gate, r"\1 sense \2", dut, flags=re.MULTILINE)
+        if count != 1:
+            raise ValueError("unexpected active feedback network")
+        return dut.replace("\n.ends", "\nVloop fb sense 0\n.ends")
     dut, count = re.subn(r"^(Rtop|Clead) out fb ", r"\1 sense fb ", dut, flags=re.MULTILINE)
     if count != 1 + ("Clead" in dut) or " sense" in dut.split("\n", 2)[1]:
         raise ValueError("unexpected regulator feedback network")
@@ -217,11 +227,8 @@ def staged_deck(deck, path):
     return deck.replace(str(directory), str(prior))
 
 
-def replay(path, deck, batch, fields, temp, analysis, ids, absent=CROSSINGS, *, attempt=None):
-    """Validate the full ordered mapping, rendered inputs and raw output of a saved attempt."""
-    if attempt is None:
-        attempt = read(path / "attempt.json")
-    if (attempt["status"] != "completed" or attempt["analysis"] != analysis
+def verify_inputs(path, deck, batch, analysis, ids, attempt):
+    if (attempt["analysis"] != analysis
             or attempt["engine"] != "hspice" or attempt["row_ids"] != list(batch)
             or attempt["artifact"] != "/".join(path.parts[-4:])
             or digest(path / "deck.sp") != attempt["deck_sha256"]
@@ -233,6 +240,15 @@ def replay(path, deck, batch, fields, temp, analysis, ids, absent=CROSSINGS, *, 
                         **{k: str(v) for k, v in params.items()})
             if row != want:
                 raise ValueError(f"changed mapping at {path} row {i}")
+
+
+def replay(path, deck, batch, fields, temp, analysis, ids, absent=CROSSINGS, *, attempt=None):
+    """Validate the full ordered mapping, rendered inputs and raw output of a saved attempt."""
+    if attempt is None:
+        attempt = read(path / "attempt.json")
+    if attempt["status"] != "completed":
+        raise ValueError(f"uncompleted sweep at {path}")
+    verify_inputs(path, deck, batch, analysis, ids, attempt)
     raw = (path / RAW[analysis]).read_text()
     results = measurements(raw, batch, fields, temp, absent)
     if (results != {int(k): v for k, v in attempt["results"].items()}
@@ -279,6 +295,8 @@ def resolve(inputs, deck, run, used, prefix, floors):
     finest setting are not properties of the design and stay blank."""
     backward = dict(reversed(inputs.items()))
     sweeps = [run(f"{prefix}{tag}", rows, deck) for tag, rows in (("batch", inputs), ("reverse", backward))]
+    if any(s is None for s in sweeps):
+        return None
     if any(raised_gmin(used[f"{prefix}{tag}"]) for tag in ("batch", "reverse")):
         return None
     valid = [clean(used[f"{prefix}{tag}"], rows) for tag, rows in (("batch", inputs), ("reverse", backward))]
@@ -305,7 +323,30 @@ def resolve(inputs, deck, run, used, prefix, floors):
     return final, {i: b if a is not None else None for i, (a, b) in pairs.items()}, sweeps, bad, blank
 
 
-def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, evidence=None, corrections=None):
+def ramp_limits(deck):
+    """Trace both open-loop limits from zero supply to the specified PVT, using two unloaded copies."""
+    top = re.search(r"^Xfree ip im free bias vdd 0 (\w+)$", deck, re.M)[1]
+    head = deck[:deck.index("Vsup vdd 0 'vd'")]
+    table = deck[deck.index(".DATA candidates"):deck.index(".option kcltest")]
+    return head + f"""Es vdd 0 s 0 'vd'
+Eb bias 0 vdd 0 'vb'
+Vs s 0 0
+Ecm cm 0 vdd 0 0.65
+Ep ip cm vol='0.1*v(vdd)*0.5'
+Em im cm vol='-0.1*v(vdd)*0.5'
+Xpos ip im pos bias vdd 0 {top}
+Xneg im ip neg bias vdd 0 {top}
+{table}.option kcltest=1 itl1=1000 itl2=150 absvdc=1e-10 relvdc=1e-9 dv=0.05
+.dc Vs 0 1 0.01 SWEEP DATA=candidates
+.measure dc row_id param='rid'
+.measure dc v_neg find v(neg) at=1
+.measure dc v_pos find v(pos) at=1
+.end
+"""
+
+
+def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, evidence=None, corrections=None,
+            timeout=None, recover_swing=False):
     top, pdk, corner, temp, vd = key
     label = f"{top}-{pdk}-{corner}-{temp}"
     if len(rows) < 4096:
@@ -318,10 +359,11 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
     elif kind in FULL_TESTS:
         label += f"-{kind.split('_', 1)[1]}"
     fields = re.findall(rf"^\.measure {analysis} (\w+)", deck, re.M)[1:]
+    requested = fields
     absent = optional(deck)
-    floors = {f: floor(f, kind) for f in fields} if kind in (*FULL_TESTS, "ota_dc") else None
+    floors = {f: floor(f, kind) for f in fields} if kind in (*FULL_TESTS, "ota_dc") or category(kind) in SPAN else None
     if kind.endswith("_functional"):
-        floors = {f: 1e-11 if f == "i_vdd" else 1e-6 for f in fields}
+        floors = {f: 1e-11 if f.startswith(("i_", "p_")) else 1e-6 for f in fields}
     if kind in NOMINAL:
         temp = None  # HSPICE reports no fixed temperature when the bench sweeps it.
     if pilot:
@@ -330,6 +372,20 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
     ids = dict(enumerate(rows[["design_id", "condition_id"]].to_dict("records"), 1))
 
     used, name = {}, label
+    single_range = recover_swing and kind == "opamp_range" and len(inputs) == 1 and not pilot
+
+    def rejected_dc(path, tag, attempt):
+        # A failed singleton can lack an .ms0 file. Only the explicit DC convergence failure
+        # authorizes a separate swing measurement. Never infer this from a timeout.
+        if (not single_range or tag not in ("batch", "reverse", "swing-batch", "swing-reverse")
+                or attempt["status"] != "failed"):
+            return None
+        listing = path / "result.lis"
+        if not listing.is_file():
+            return None
+        log = listing.read_text(errors="replace")
+        if "**error** no convergence in dc sweep curves" in log and "job aborted" in log:
+            return re.search(r"HSPICE -- (\S+ \S+) ", log)[1]
 
     def run(tag, batch, source=deck):
         path = folder / f"{label}-{tag}"
@@ -340,6 +396,15 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
             if not saved.is_file():
                 continue
             attempt = read(saved)
+            version = rejected_dc(prior, tag, attempt)
+            if version and (prior / "deck.sp").read_text() == staged_deck(rendered, prior):
+                verify_inputs(prior, rendered, batch, analysis, ids, attempt)
+                used[tag] = prior
+                if evidence is not None:
+                    evidence.append(dict(kind=kind, run_id=old, batch_id=prior.name, rows=1, version=version,
+                                         deck_sha256=attempt["deck_sha256"], mapping_sha256=digest(prior / "rows.csv"),
+                                         raw_sha256=digest(prior / "result.lis"), status="rejected"))
+                return None
             if (attempt["status"] == "completed"
                     and (prior / "deck.sp").read_text() == staged_deck(rendered, prior)):
                 used[tag] = prior
@@ -356,8 +421,10 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
             raise ValueError(f"no completed attempt for {path.name}")
         used[tag] = path
         attempt = simulate(path, "hspice", rendered, batch, fields, temp,
-                           analysis, ids, absent)
+                           analysis, ids, absent, timeout=timeout)
         write_json(path / "attempt.json", attempt)
+        if rejected_dc(path, tag, attempt):
+            return None
         if attempt["status"] != "completed":
             raise RuntimeError(f"{path}: {attempt.get('error')}")
         return windowed_slew(path, attempt["results"]) if kind == "opamp_step" else attempt["results"]
@@ -376,11 +443,30 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
             for record in evidence or ():
                 if record["batch_id"] in (f"{label}-batch", f"{label}-reverse") and record["kind"] == kind:
                     record["status"] = "rejected"
-            deck, name = balanced(deck), f"{label}-balanced"
-            outcome = resolve(inputs, deck, run, used, "balanced-", floors)
+            if single_range:
+                # Reject the entire affected sweep. The open-loop limits have an independent
+                # stimulus and can be measured without the follower that failed to converge.
+                if deck.count("Xfollow ") != 1 or not ("Xfree ip im free" in deck or
+                                                        ("Xneg lo hi neg" in deck and "Xpos hi lo pos" in deck)):
+                    raise ValueError("unexpected range fixture")
+                deck = re.sub(r"^(?:Ein vin |Xfollow |\.measure dc s\d+ ).*\n", "", deck, flags=re.M)
+                deck = deck.replace(".dc Vs 0 1 0.05 ", ".dc Vs 0 1 1 ")
+                fields = ["v_neg", "v_pos"]
+                prefix = "swing"
+            else:
+                deck, prefix = balanced(deck), "balanced"
+            name = f"{label}-{prefix}"
+            outcome = resolve(inputs, deck, run, used, prefix + "-", floors)
+            if outcome is None and prefix == "swing" and "Xfree ip im free" in deck:
+                for record in evidence or ():
+                    if record["batch_id"] in (name + "-batch", name + "-reverse"):
+                        record["status"] = "rejected"
+                deck, prefix, name = ramp_limits(deck), "ramp", label + "-ramp"
+                outcome = resolve(inputs, deck, run, used, "ramp-", floors)
             if outcome is None:
                 raise ValueError(f"operating point needs a raised GMINDC in {label}")
-            print(label, "measured with checked current balance", flush=True)
+            result = "measured swing only" if single_range else "measured with checked current balance"
+            print(label, result, flush=True)
         final, confirming, sweeps, bad, blank = outcome
         if evidence is not None:
             for i in inputs:
@@ -389,7 +475,7 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
                     reads = [r.get(signal) for r in (first, second, confirming[i] or {}, final[i])]
                     if len({reads[0], reads[1], reads[3]}) > 1:
                         corrections.append(dict(ids[i], topology=top, batch=name, row_id=i, signal=signal, reads=reads))
-            return pd.DataFrame([final[i] for i in inputs], columns=fields, index=rows.index, dtype=float)
+            return pd.DataFrame([final[i] for i in inputs], columns=requested, index=rows.index, dtype=float)
         if bad:
             print(label, "settled rows", bad, "blank", sorted(blank), flush=True)
     print(label, "passed", flush=True)

@@ -10,7 +10,9 @@ from anakim.dataset.endpoints import ALL_PORTS, coordinates
 from anakim.dataset.performance import ONCE, TARGETS
 from anakim.dataset.phases import Dataset, PHASES
 from anakim.dataset.transfer import connectivity, device_inputs, device_table
+from anakim.performance.benchmarks import PROBES as IMPORTED_PROBES, check_response
 from anakim.performance.interfaces import metrics
+from anakim.performance.arrays import SPAN, PROBES as ARRAY_PROBES, check_transfer
 
 PROBES = {
     "opamp": "before_v after_v low_v high_v",
@@ -27,7 +29,9 @@ PROBES = {
     "comparator": "negative_v reset_v positive_v tail_v",
     "delay": "rise_mean_v fall_mean_v internal_v high_v low_v",
 }
+PROBES.update(IMPORTED_PROBES)
 PROBES["dac"] = PROBES["adc"]
+PROBES.update(dict.fromkeys(SPAN, " ".join(ARRAY_PROBES)))
 
 
 def check_domains(kind, rows):
@@ -64,6 +68,10 @@ def check_domains(kind, rows):
 
 def check_probes(kind, rows):
     """Replay base functionality and regression arithmetic, including on nonfunctional circuits."""
+    if kind in IMPORTED_PROBES:
+        return check_response(kind, rows)
+    if kind in SPAN:
+        return check_transfer(kind, rows)
     if kind == "ota":
         # These two columns were independently rounded to eight significant digits.
         ok = np.isclose(rows.idd_a * rows.vdd_v, rows.supply_power_w, rtol=1e-7, atol=0)
@@ -157,7 +165,7 @@ def audit_category(ds, kind):
             if (pt["pdk"] != pdk or pt["revision"] != model["revision"]
                     or any(not part[c].eq(pt[c]).all() for c in ("corner", "temperature_c", "vdd_v"))):
                 raise ValueError(f"mismatched PVT or model for {cid}")
-            coordinates(part, model, pt, kind)
+            coordinates(part, model, pt, kind, multi=True)
             devices = device_inputs(part, graph, model, curves.loc[pt["device_condition_id"]])
             if not np.isfinite(devices).all():
                 raise ValueError(f"invalid device inputs in {top} {pdk}")

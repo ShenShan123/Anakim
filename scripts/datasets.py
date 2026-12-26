@@ -1,6 +1,7 @@
 """Verify the Phase 1 and Phase 5 datasets offline, or add metrics from completed HSPICE collections."""
 
 import argparse
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 import os
 from pathlib import Path
@@ -15,7 +16,7 @@ sys.path.insert(0, str(REPO / "src"))
 from anakim.dataset.consolidate import build, compare
 from anakim.dataset.confirmation import complete
 from anakim.dataset.dc_range import extend_dc
-from anakim.dataset.performance import TARGETS
+from anakim.dataset.performance import BALANCED, TARGETS
 from anakim.dataset.optimization import publish
 from anakim.dataset.phases import PHASES, Dataset
 from anakim.dataset.updates import check_sweeps, summarize, update
@@ -26,6 +27,18 @@ from anakim.simulation.performance import SOURCED
 def verify(root, jobs, *, archive=False):
     """Recount every table and compare it with the stored manifest and coverage."""
     datasets = [Dataset(phase, root) for phase in PHASES]
+    if not archive and any("scale" in ds.manifest for ds in datasets):
+        from anakim.dataset.quality import connectivity
+        graphs = [graph for ds in datasets for graph in ds.load("graphs").values()]
+        required = set(BALANCED)
+        for ds in datasets:
+            required.update(s["category"] for s in ds.manifest.get("benchmarks", {}).get("topologies", {}).values())
+        if (datasets[0].manifest.get("benchmarks", {}).get("campaigns") !=
+                datasets[1].manifest.get("benchmarks", {}).get("campaigns")
+                or any("scale" not in ds.manifest for ds in datasets)
+                or {k for ds in datasets for k in ds.categories} != required
+                or len({connectivity(g) for g in graphs}) != len(graphs)):
+            raise ValueError("incomplete scale expansion or duplicate circuit connectivity")
     with ProcessPoolExecutor(max_workers=jobs) as pool:
         for ds in datasets:
             kinds = ds.categories
@@ -36,6 +49,15 @@ def verify(root, jobs, *, archive=False):
                     if digest(REPO / path) != expected:
                         raise ValueError(f"changed source {path}")
                 check_sweeps(ds)
+                if "benchmarks" in ds.manifest:
+                    from anakim.dataset.benchmarks import verify_benchmarks
+                    verify_benchmarks(REPO, ds)
+                if "scale" in ds.manifest:
+                    from anakim.dataset.scale import verify_scale
+                    verify_scale(REPO, ds)
+                    scales = Counter(s["scale"] for s in ds.roster.values())
+                    print(f"{ds.phase} balanced topologies: " + ", ".join(f"{n} {s}" for s, n in scales.items()),
+                          flush=True)
             parts = list(pool.map(summarize, [ds.folder] * len(kinds), [ds.manifest] * len(kinds), kinds))
             splits = {s: sum(p[1].get(s, 0) for p in parts) for s in ds.splits}
             if ({k: p[0] for k, p in zip(kinds, parts)} != ds.manifest["targets"] or splits != ds.splits
@@ -65,6 +87,10 @@ def replace(staged, releases, backup):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--benchmarks", nargs=2, metavar=("GRID", "PILOT"),
+                      help="Replay imported circuits and append observations to the two datasets")
+    mode.add_argument("--scale", nargs=2, metavar=("GRID", "PILOT"),
+                      help="Replay and append transistor arrays to both releases")
     mode.add_argument("--runs", nargs="+", help="Collection IDs whose metrics to add. Omit to verify offline")
     mode.add_argument("--confirm", help="Replay a targeted confirmation run and retune on the measured training grid")
     mode.add_argument("--extend-dc", help="Verify rail-limited clamp and compression measurements from this run")
@@ -74,14 +100,17 @@ def main():
                       help="Verify both datasets and report training readiness by category and process")
     mode.add_argument("--from-archive", action="store_true",
                       help="Rebuild and check the original measurements. Install only in an empty workspace")
+    parser.add_argument("--followers", help="With --benchmarks, replay isolated op-amp DC confirmations")
     parser.add_argument("--kinds", choices=SOURCED, nargs="+",
                         help="With --runs, refresh just these benches on all processes")
     parser.add_argument("--jobs", type=int, default=5, help="Parallel categories")
     args = parser.parse_args()
+    if args.followers and (not args.benchmarks or Path(args.followers).name != args.followers or args.followers == ".."):
+        parser.error("use --followers with --benchmarks and a plain collection ID")
     if args.kinds and (not args.runs or len(set(args.kinds)) != len(args.kinds)):
         parser.error("--kinds requires --runs and distinct bench names")
     special = next((s for s in (args.confirm, args.extend_dc, args.optimize, args.repair) if s is not None), None)
-    ids = [special] if special is not None else args.runs or []
+    ids = [special] if special is not None else args.benchmarks or args.scale or args.runs or []
     if args.jobs < 1 or any(not s or Path(s).name != s or s == ".." for s in ids):
         parser.error("use a positive job count and plain collection IDs")
     work = Path(os.getenv("ANAKIM_WORKDIR") or REPO).resolve()
@@ -93,7 +122,13 @@ def main():
             parser.error(f"{backup} already holds a previous dataset")
         with TemporaryDirectory(dir=releases) as tmp:
             staged = Path(tmp)
-            if args.repair:
+            if args.benchmarks:
+                from anakim.dataset.benchmarks import publish as publish_benchmarks
+                publish_benchmarks(REPO, work, *args.benchmarks, staged, args.jobs, args.followers)
+            elif args.scale:
+                from anakim.dataset.scale import publish as publish_scale
+                publish_scale(REPO, work, *args.scale, staged, args.jobs)
+            elif args.repair:
                 from anakim.dataset.repair import repair
                 repair(REPO, work, releases, args.repair, staged, args.jobs)
             elif args.optimize:

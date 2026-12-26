@@ -10,10 +10,10 @@ from anakim.dataset.transfer import PARAMS, PINS, PORTS, SIZES, TYPES
 class CircuitEncoder(nn.Module):
     """Pass device messages to nets and back through separate terminal roles."""
 
-    def __init__(self, ports: int = len(PORTS)) -> None:
+    def __init__(self, ports: int = len(PORTS), device_types: int = len(TYPES)) -> None:
         super().__init__()
-        self.net = nn.Linear(len(PINS) * len(TYPES) + ports, 16)
-        self.device = nn.Linear(16 * len(PINS) + len(TYPES), 32)
+        self.net = nn.Linear(len(PINS) * device_types + ports, 16)
+        self.device = nn.Linear(16 * len(PINS) + device_types, 32)
         self.binding = nn.Linear(8, 32)
         self.pool = nn.Sequential(nn.SiLU(), nn.Linear(32, 32), nn.SiLU())
 
@@ -61,12 +61,12 @@ class CircuitRegressor(nn.Module):
 
     def __init__(self, features: int, width: int = 128, layers: int = 4, relative: bool = False,
                  *, ports: int = len(PORTS), coordinates: int = len(PARAMS) + len(SIZES),
-                 outputs: int = 4, numeric_only: bool = False) -> None:
+                 outputs: int = 4, numeric_only: bool = False, device_types: int = len(TYPES)) -> None:
         super().__init__()
         self.relative = relative
         self.numeric_only = numeric_only
         self.n_coordinates = coordinates
-        self.graph = CircuitEncoder(ports)
+        self.graph = CircuitEncoder(ports, device_types)
         self.design = nn.Sequential(nn.Linear(features + 32, width), nn.SiLU(), nn.Linear(width, width))
         self.example = nn.Linear((3 if relative else 2) * outputs + 1, width)
         self.blocks = nn.ModuleList(DecoderBlock(width) for _ in range(layers))

@@ -39,6 +39,12 @@ def diagnostics(test, raw, vd):
     if test in ("ota_static", "differential_range"):
         response = raw.i_11 - raw.i_9 if test == "ota_static" else raw.s1
         reasons["p1db_v"] = np.where(response > 0, "no_1db_compression", "nonpositive_initial_gain")
+    elif test == "opamp_dc":
+        # The tracking voltage is a required probe. It can only be masked by reconciliation.
+        reasons["dc_error_v"] = pd.Series("solver_disagreement", index=raw.index).where(raw.dc_out.isna())
+    elif test == "opamp_range":
+        missing = raw.filter(regex=r"^s\d+$").isna()
+        reasons["input_range_v"] = np.where(missing.all(axis=1), "unconfirmed_operating_point", "solver_disagreement")
     elif test == "opamp_step":
         band("settling_time_s", 100.5e-9, 10e-6, small=(raw.final - raw.initial) <= .05 * vd)
     elif test == "bandgap_start":
@@ -52,8 +58,13 @@ def diagnostics(test, raw, vd):
         reasons["min_supply_v"] = np.where(raw.s20 <= .01 * vd, "reference_too_small", "no_supply_exit")
     elif test == "sensor_settle":
         band("settling_time_s", 10.05e-9, 210e-9, small=abs(raw.final - raw.initial) <= .001 * vd)
-    elif test == "differential_tone":
-        band("settling_time_s", 10.05e-9, 500e-9, small=abs(raw.final - raw.initial) <= .0001 * vd)
+    elif test in ("differential_tone", "mux_tone"):
+        disputed = raw[[f"s{i}" for i in range(32)]].isna().any(axis=1)
+        reasons["thd_db"] = np.where(disputed, "solver_disagreement", "undefined_spectral_ratio")
+        if test == "differential_tone":
+            band("settling_time_s", 10.05e-9, 500e-9, small=abs(raw.final - raw.initial) <= .0001 * vd)
+        else:
+            band("switch_time_s", 10.1e-9, 500e-9)
     elif test == "sampler_tone":
         band("acquisition_time_s", 30.1e-9, 600e-9)
     elif test == "adc_ramp":
@@ -119,6 +130,8 @@ def validate_reasons(kind, rows, audit):
             allowed.add(SIMPLE[kind][metric])
         if (kind, metric) in {("ota", "offset_v"), ("ota", "p1db_v"), ("differential", "p1db_v")}:
             allowed.update(("dc_grid_disagreement", "below_dc_resolution"))
+        if metric in ("gain_db", "gbw_hz", "psrr_1khz_db", "psrr_1mhz_db", "cmrr_1khz_db", "loop_gain_db"):
+            allowed.add("response_at_floor")
         if not codes.isin(allowed | {"solver_disagreement"}).all():
             raise ValueError(f"unknown reason for {kind} {metric}")
         counts = codes.groupby([rows.loc[missing, "pdk"], codes]).size()
@@ -131,10 +144,13 @@ def validate_reasons(kind, rows, audit):
 
 BAND = ("crossing_before_start", "no_band_crossing", "late_band_crossing")
 REASONS = {
+    "input_range_v": ("unconfirmed_operating_point",),
     "p1db_v": ("no_1db_compression", "nonpositive_initial_gain"),
     "settling_time_s": (*BAND, "step_too_small"),
     "startup_time_s": (*BAND, "reference_too_small"),
     "acquisition_time_s": BAND,
+    "switch_time_s": BAND,
+    "thd_db": ("undefined_spectral_ratio",),
     "recovery_time_s": BAND,
     "dropout_v": ("outside_regulation", "no_supply_exit"),
     "min_supply_v": ("reference_too_small", "no_supply_exit"),

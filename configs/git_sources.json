@@ -1,0 +1,34 @@
+{
+  "inv_1.spice": {
+    "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_sc_hd/ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1/cells/inv/sky130_fd_sc_hd__inv_1.spice",
+    "sha256": "1099e3641c46d241852db47974540b3ad161e20e01b74f2fd5cc152627011909"
+  },
+  "buf_1.spice": {
+    "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_sc_hd/ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1/cells/buf/sky130_fd_sc_hd__buf_1.spice",
+    "sha256": "d52cd3017702aa1ed23104b15870d5a3e790ecdae29cfcada3f5b21e80bb2f14"
+  },
+  "clkdlybuf4s25_1.spice": {
+    "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_sc_hd/ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1/cells/clkdlybuf4s25/sky130_fd_sc_hd__clkdlybuf4s25_1.spice",
+    "sha256": "7fc4951ecdf12a0cac0663c885348ed053fede95ccaa785c52c5e52079e5d5b9"
+  },
+  "nand2_1.spice": {
+    "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_sc_hd/ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1/cells/nand2/sky130_fd_sc_hd__nand2_1.spice",
+    "sha256": "1e2261e7a2f4e20b2ecbde8d1f16fe2071281487a83aa03846bb9f68b61ad30d"
+  },
+  "mux2i_1.spice": {
+    "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_sc_hd/ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1/cells/mux2i/sky130_fd_sc_hd__mux2i_1.spice",
+    "sha256": "5397f2798161ed249ec684526c02c30da567f89b8bd7c21630a759b5d9ab52a3"
+  },
+  "LICENSE": {
+    "url": "https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_sc_hd/ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1/LICENSE",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "950.cir": {
+    "url": "https://raw.githubusercontent.com/Seungmin0825/AnalogToBi/89446afdcbe4c5601c83855b61e8bbfffebf81d7/Dataset/950/950.cir",
+    "sha256": "34ff1c8837f9cee4511fa011b7a9237ce01fd7c803fe17a34a9382def96a4607"
+  },
+  "LICENSE-AnalogToBi": {
+    "url": "https://raw.githubusercontent.com/Seungmin0825/AnalogToBi/89446afdcbe4c5601c83855b61e8bbfffebf81d7/LICENSE",
+    "sha256": "d8e59d07b2dd5dd27b51d0cb99e17853200687427b2576258a0f3b80cd7b2bde"
+  }
+}

@@ -35,7 +35,12 @@ class EndpointTests(unittest.TestCase):
         cls.first, cls.systems = Dataset("phase1", RELEASES), Dataset("phase5", RELEASES)
 
     def test_freeze_by_coverage_and_exclude_each_axis_even_in_other_folds(self) -> None:
-        cells = pd.concat([pd.read_csv(ds.folder / "cells.csv") for ds in (self.first, self.systems)])
+        datasets = (self.first, self.systems)
+        cells = pd.concat([pd.read_csv(ds.folder / "cells.csv") for ds in datasets])
+        # The imported amplifiers and regulators share category names with the frozen experiment.
+        imported = {t for ds in datasets for t in ds.imported}
+        cells = cells[cells.category.isin(ENDPOINTS) & ~cells.topology.isin(imported)]
+        self.assertEqual(len(cells), 360)
         rows = cells.rename(columns={"category": "circuit"}).sort_values(["circuit", "topology", "pdk"], ignore_index=True)
         cells = [EndpointCell(r.circuit, r.topology, r.pdk, "", np.arange(r.train),
                               np.full(r.train, "train"), [], (), np.empty(0), np.empty(0), np.empty(0),
@@ -112,7 +117,8 @@ class EndpointTests(unittest.TestCase):
         graphs = self.systems.load("graphs")
         for graph in graphs.values():
             types, incidence, ports = connectivity(graph, ALL_PORTS)
-            self.assertEqual((types.shape[1], incidence.shape[1], ports.shape[1]), (9, 10, 19))
+            width = 10 if any(name.startswith("D") for name in graph["instances"]) else 9
+            self.assertEqual((types.shape[1], incidence.shape[1], ports.shape[1]), (width, 10, 19))
             self.assertEqual(ports.sum(), len(graph["ports"]))
         for width in (96, 512):
             model = CircuitRegressor(FEATURES, width, 4, True, ports=len(ALL_PORTS),

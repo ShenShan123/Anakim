@@ -1,0 +1,8 @@
+category,reference,terms,source,source_sha256,scope
+linearizer,The multi-tanh principle by Barrie Gilbert (1998),Publication reference only,https://www.researchgate.net/publication/2977659_The_multi-tanh_principle_a_tutorial_overview,,Offset distribution concept adapted to resistor-tapped CMOS differential pairs
+linearizer,AMPICBench,CC-BY-NC-4.0,https://github.com/AMPICLab/AMPICBench/blob/4ba5fc7a9b082df144225672e33d58a8e162af96/README.md,c34fd1413dcda6810b2ae6b9c1977b586265b686bdc47f75b57f7778340fed2e,Differential and bias circuit survey
+shunt,Texas Instruments VCA8617 Rev F figure 65,Publication reference only,https://www.ti.com/lit/ds/symlink/vca8617.pdf,,Parallel shunt branches with progressive turn-on
+flash,MT-020 Flash converter,Publication reference only,https://www.analog.com/media/en/training-seminars/tutorials/mt-020.pdf,,Threshold ladder and thermometer bank
+flash,Sky130 six-bit flash ADC,No license verified,https://github.com/rosemaina327/-A-6-Bit-Flash-ADC-in-130nm-CMOS-with-Full-Physical-Design-and-Monte-Carlo-Validation/blob/f4bc2495224121d6ae4e0c2ebcc06fdef096c637/README.md,949433b9fd6b31ff5cd5616ac39fe3f9f42550f177a915c81c9712de3b5552b8,Comparator count and resolution survey
+rdac,Potentiometric DAC,Apache-2.0,https://github.com/vsdip/avsddac_3v3_sky130_v2/blob/45a035b14e63c082c15933d90b973491d153ad3b/README.md,71a6a5e0c8bad4f4dd4c212c8ba1bff2f3228c5174013322281d9d5d996361dd,Binary tap selection concept
+rdac,Sky130 eight-bit resistor ladder DAC,Apache-2.0,https://github.com/RTimothyEdwards/sky130_ef_ip__rdac3v_8bit/blob/73f0e42945b25aba44b02c5ad048ae9b4c4f5ead/README.md,e9264ddf4c84185ec49151a81aa5e77fa0a323ff64b4a0aa87257d41413ff280,Resistive DAC survey

@@ -1,0 +1,415 @@
+{
+  "opamp_dc/ag_peng_iac/gf180mcu/FF/-40": {
+    "solver": "tracking"
+  },
+  "opamp_dc/lb_threestagea_a1_1_4/freepdk3/TT/25": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a47_1_1/freepdk45/FF/-40": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a47_1_10/freepdk45/FF/-40": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a47_1_10/freepdk45/TT/25": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a47_1_2/freepdk3/TT/-40": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a47_1_2/freepdk45/FF/-40": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a47_1_2/freepdk45/TT/25": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a47_2_1/freepdk45/SS/125": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a47_2_1/freepdk45/TT/25": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a47_2_pfc1/freepdk45/SS/125": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a47_2_pfc1/freepdk45/TT/25": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a47_2_pfc2/freepdk45/SS/125": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a54_1_1/freepdk3/TT/-40": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a54_1_1/freepdk45/FF/-40": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a54_1_1/freepdk45/TT/25": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a54_2_1/freepdk45/SS/125": {
+    "solver": "tight"
+  },
+  "opamp_dc/lb_threestagea_a54_2_1/freepdk45/TT/25": {
+    "solver": "tight"
+  },
+  "opamp_functional/ag_peng_iac/sky130/TT/25": {
+    "solver": "tight"
+  },
+  "opamp_open/ag_peng_iac/gf180mcu/FF/-40": {
+    "solver": "tight"
+  },
+  "opamp_range/ag_peng_iac/freepdk45/FF/-40": {
+    "batch": 2,
+    "isolate": [
+      8,
+      10,
+      14,
+      26,
+      30
+    ],
+    "overrides": {
+      "12": "endpoints",
+      "14": "damped",
+      "16": "endpoints_fine",
+      "18": "endpoints",
+      "20": "endpoints",
+      "22": "endpoints_fine",
+      "24": "endpoints_fine",
+      "28": "endpoints_fine",
+      "4": "endpoints",
+      "6": "endpoints_fine",
+      "9": "fine"
+    },
+    "solver": "newton"
+  },
+  "opamp_range/ag_peng_iac/freepdk45/SS/125": {
+    "batch": 4,
+    "isolate": [
+      12,
+      28
+    ],
+    "overrides": {
+      "0": "limited",
+      "16": "endpoints",
+      "20": "endpoints",
+      "24": "endpoints",
+      "4": "limited",
+      "8": "limited"
+    },
+    "solver": "newton"
+  },
+  "opamp_range/ag_peng_iac/freepdk45/TT/25": {
+    "batch": 4,
+    "isolate": [
+      12
+    ],
+    "overrides": {
+      "12": "newton",
+      "13": "newton",
+      "14": "newton",
+      "15": "newton"
+    },
+    "solver": "limited"
+  },
+  "opamp_range/ag_peng_iac/gf180mcu/FF/-40": {
+    "batch": 4,
+    "isolate": [
+      4,
+      12,
+      16,
+      20,
+      24,
+      28
+    ],
+    "overrides": {
+      "0": "limited",
+      "29": "damped",
+      "8": "fine"
+    },
+    "solver": "newton"
+  },
+  "opamp_range/ag_peng_iac/ihp_sg13g2/FF/-40": {
+    "batch": 8,
+    "solver": "limited"
+  },
+  "opamp_range/ag_peng_iac/ihp_sg13g2/SS/125": {
+    "batch": 8,
+    "solver": "limited"
+  },
+  "opamp_range/ag_peng_iac/sky130/FF/-40": {
+    "batch": 2,
+    "isolate": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      12,
+      14,
+      16,
+      18,
+      20,
+      24,
+      26,
+      28,
+      30
+    ],
+    "overrides": {
+      "10": "endpoints",
+      "22": "endpoints"
+    },
+    "solver": "newton"
+  },
+  "opamp_range/ag_peng_iac/sky130/SS/125": {
+    "batch": 2,
+    "isolate": [
+      2,
+      4,
+      6,
+      8,
+      12,
+      16,
+      18,
+      20,
+      24,
+      26,
+      28,
+      30
+    ],
+    "overrides": {
+      "0": "limited",
+      "10": "endpoints",
+      "13": "damped",
+      "14": "endpoints",
+      "20": "fine",
+      "22": "endpoints",
+      "9": "damped"
+    },
+    "solver": "newton"
+  },
+  "opamp_range/ag_peng_iac/sky130/TT/25": {
+    "batch": 2,
+    "isolate": [
+      2,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30
+    ],
+    "overrides": {
+      "0": "limited",
+      "3": "damped",
+      "4": "limited",
+      "7": "tight"
+    },
+    "solver": "newton"
+  },
+  "opamp_range/ag_peng_tcfc/ihp_sg13g2/SS/125": {
+    "batch": 4,
+    "solver": "limited"
+  },
+  "opamp_range/ag_peng_tcfc/sky130/FF/-40": {
+    "batch": 4,
+    "isolate": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28
+    ],
+    "solver": "newton"
+  },
+  "opamp_range/ag_peng_tcfc/sky130/SS/125": {
+    "batch": 4,
+    "isolate": [
+      4,
+      12,
+      16,
+      24,
+      28
+    ],
+    "overrides": {
+      "0": "limited",
+      "12": "damped",
+      "20": "endpoints",
+      "8": "endpoints"
+    },
+    "solver": "newton"
+  },
+  "opamp_range/ag_peng_tcfc/sky130/TT/25": {
+    "batch": 4,
+    "isolate": [
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28
+    ],
+    "overrides": {
+      "0": "limited",
+      "8": "damped"
+    },
+    "solver": "newton"
+  },
+  "opamp_range/lb_threestagea_a1_1_6/freepdk45/FF/-40": {
+    "batch": 2,
+    "isolate": [
+      0,
+      4,
+      24,
+      28
+    ],
+    "overrides": {
+      "0": "newton",
+      "1": "newton",
+      "10": "tight",
+      "16": "tight",
+      "24": "newton",
+      "26": "tight",
+      "28": "newton",
+      "29": "newton",
+      "30": "tight",
+      "4": "newton",
+      "5": "newton"
+    },
+    "solver": "damped"
+  },
+  "opamp_range/lb_threestagea_a1_1_6/freepdk45/SS/125": {
+    "batch": 2,
+    "overrides": {
+      "18": "newton",
+      "28": "newton",
+      "8": "newton"
+    },
+    "solver": "damped"
+  },
+  "opamp_range/lb_threestagea_a1_1_6/freepdk45/TT/25": {
+    "batch": 2,
+    "isolate": [
+      4
+    ],
+    "overrides": {
+      "18": "tight",
+      "24": "endpoints_fine",
+      "26": "tight",
+      "4": "newton",
+      "8": "tight"
+    },
+    "solver": "damped"
+  },
+  "opamp_range/lb_threestagea_a1_1_6/gf180mcu/FF/-40": {
+    "batch": 2,
+    "overrides": {
+      "16": "continuation",
+      "22": "tight",
+      "30": "tight"
+    },
+    "solver": "newton"
+  },
+  "opamp_range/lb_threestagea_a1_1_6/sky130/SS/125": {
+    "batch": 2,
+    "solver": "damped"
+  },
+  "opamp_range/lb_threestagea_a47_1_10/freepdk45/FF/-40": {
+    "solver": "tight"
+  },
+  "opamp_step/ag_qu2017_azc/asap7/FF/-40": {
+    "batch": 2
+  },
+  "opamp_step/ag_qu2017_azc/asap7/SS/125": {
+    "batch": 2
+  },
+  "opamp_step/ag_qu2017_azc/asap7/TT/25": {
+    "batch": 2
+  },
+  "opamp_step/ag_qu2017_azc/freepdk3/TT/-40": {
+    "batch": 2
+  },
+  "opamp_step/ag_qu2017_azc/freepdk3/TT/125": {
+    "batch": 2
+  },
+  "opamp_step/ag_qu2017_azc/freepdk3/TT/25": {
+    "batch": 2
+  },
+  "opamp_step/ag_qu2017_azc/freepdk45/FF/-40": {
+    "batch": 2
+  },
+  "opamp_step/ag_qu2017_azc/freepdk45/SS/125": {
+    "batch": 2
+  },
+  "opamp_step/ag_qu2017_azc/freepdk45/TT/25": {
+    "batch": 2
+  },
+  "opamp_step/ag_qu2017_azc/ihp_sg13g2/FF/-40": {
+    "batch": 2
+  },
+  "opamp_step/ag_qu2017_azc/ihp_sg13g2/SS/125": {
+    "batch": 2
+  },
+  "opamp_step/ag_qu2017_azc/ihp_sg13g2/TT/25": {
+    "batch": 2
+  },
+  "opamp_step/ag_sau_cfcc/asap7/FF/-40": {
+    "batch": 2
+  },
+  "opamp_step/ag_sau_cfcc/asap7/SS/125": {
+    "batch": 2
+  },
+  "opamp_step/ag_sau_cfcc/asap7/TT/25": {
+    "batch": 2
+  },
+  "opamp_step/ag_sau_cfcc/freepdk3/TT/-40": {
+    "batch": 2
+  },
+  "opamp_step/ag_sau_cfcc/freepdk45/FF/-40": {
+    "batch": 2
+  },
+  "opamp_step/ag_sau_cfcc/freepdk45/TT/25": {
+    "batch": 2
+  },
+  "opamp_step/ag_yan_az/asap7/FF/-40": {
+    "batch": 2
+  },
+  "opamp_step/ag_yan_az/asap7/SS/125": {
+    "batch": 2
+  },
+  "opamp_step/ag_yan_az/asap7/TT/25": {
+    "batch": 2
+  },
+  "opamp_step/ag_yan_az/freepdk3/TT/-40": {
+    "batch": 2
+  },
+  "opamp_step/ag_yan_az/freepdk3/TT/25": {
+    "batch": 2
+  },
+  "opamp_step/ag_yan_az/freepdk45/FF/-40": {
+    "batch": 2
+  },
+  "opamp_step/ag_yan_az/freepdk45/TT/25": {
+    "batch": 2
+  },
+  "opamp_step/ag_yan_az/ihp_sg13g2/FF/-40": {
+    "batch": 2
+  },
+  "opamp_step/ag_yan_az/ihp_sg13g2/SS/125": {
+    "batch": 2
+  },
+  "opamp_step/ag_yan_az/ihp_sg13g2/TT/25": {
+    "batch": 2
+  }
+}

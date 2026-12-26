@@ -1,4 +1,4 @@
-"""Fit one shared numerical regressor and score the 30 joint holdouts in physical units."""
+"""Fit a scale-balanced regressor and score the balanced and original joint holdouts."""
 
 import argparse
 import os
@@ -15,8 +15,9 @@ sys.path.insert(0, str(REPO / "src"))
 from anakim.dataset.endpoints import ENDPOINTS, TEST_PDKS, load_endpoints
 from anakim.dataset.performance import TARGETS
 from anakim.dataset.phases import PHASES
+from anakim.dataset.release import read
 from anakim.dataset.transfer import BUDGETS
-from anakim.evaluation.performance import fixed_topology, performance_scores, support_mean
+from anakim.evaluation.performance import balanced_cell, fixed_topology, performance_scores, support_mean
 from anakim.pdk.catalog import digest
 from anakim.simulation.qualification import write_json
 from anakim.training.endpoints import HOLDOUT
@@ -50,8 +51,11 @@ def main():
     cells = load_endpoints(releases, multi=True)
     train = [c for c in cells if HOLDOUT.source(c)]
     held = [c for c in cells if HOLDOUT.target(c)]
-    forbidden = {t for t, _, _ in ENDPOINTS.values()}
-    if (len(train) != 180 or any(c.pdk in TEST_PDKS or c.topology in forbidden for c in train)
+    scales = [read(releases / p / "manifest.json")["scale"] for p in PHASES]
+    roster = {t: spec for scale in scales for t, spec in scale["topologies"].items()}
+    original = {t for t, _, _ in ENDPOINTS.values()}
+    forbidden = original | {t for t, spec in roster.items() if spec["holdout"]}
+    if (len(train) != 96 or any(c.pdk in TEST_PDKS or c.topology in forbidden for c in train)
             or {(c.topology, c.pdk) for c in held} != {(t, p) for t in forbidden for p in TEST_PDKS}):
         raise ValueError("invalid topology or process exclusion")
     grid = Grid(train, args.device, relative=True)
@@ -60,8 +64,13 @@ def main():
     model, stats = fit(grid, HOLDOUT, args.steps, args.seed, args.width, 4, args.batch, 32)
     del grid
     torch.save(model.state_dict(), out / "model.pt")
-    checks, rows = 0, []
-    for cell in held:
+    checks, rows, balanced = 0, [], []
+    evaluations = [(c, None) for c in held if c.topology in original]
+    for scale in scales:
+        for cell in held:
+            if cell.topology in scale["topologies"]:
+                evaluations.append((balanced_cell(cell, scale["per_split"]), scale["topologies"][cell.topology]))
+    for cell, spec in evaluations:
         grid = Grid([cell], args.device, relative=True)
         queries = cell.indices("test")
         for index, k in enumerate(args.budgets):
@@ -71,17 +80,24 @@ def main():
             if not np.array_equal(pred, grid.evaluate(model, 0, k, "test", args.seed)):
                 raise ValueError("hidden labels changed predictions")
             checks += 1
-            rows.extend(performance_scores(cell, pred * cell.unit, "anakim", k))
+            estimates = {"anakim": pred * cell.unit}
             if k:
-                rows.extend(performance_scores(cell, support_mean(cell, k, args.seed), "mean", k))
+                estimates["mean"] = support_mean(cell, k, args.seed)
                 for method in args.local:
-                    estimate = fixed_topology(cell, k, args.seed, method, regressor)
-                    rows.extend(performance_scores(cell, estimate, method, k))
-        print(cell.kind, cell.pdk, "passed", flush=True)
+                    estimates[method] = fixed_topology(cell, k, args.seed, method, regressor)
+            for method, estimate in estimates.items():
+                scores = performance_scores(cell, estimate, method, k)
+                if spec is None:
+                    rows.extend(scores)
+                else:
+                    balanced.extend(dict(row, scale=spec["scale"], transistors=spec["transistors"]) for row in scores)
+        print(cell.topology, cell.pdk, "passed", flush=True)
     pd.DataFrame(rows).to_csv(out / "scores.csv", index=False)
+    pd.DataFrame(balanced).to_csv(out / "scale_scores.csv", index=False)
     write_json(out / "manifest.json", dict(
         settings=vars(args), stats=stats, targets=TARGETS, checks=checks,
-        holdouts=sorted(forbidden), test_pdks=TEST_PDKS,
+        holdouts=sorted(forbidden), test_pdks=TEST_PDKS, roster=roster,
+        scale_scores=digest(out / "scale_scores.csv"),
         datasets={p: digest(releases / p / "manifest.json") for p in PHASES},
         model=digest(out / "model.pt"), scores=digest(out / "scores.csv")))
 

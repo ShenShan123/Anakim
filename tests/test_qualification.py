@@ -2,7 +2,9 @@
 
 import csv
 import json
+import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
@@ -17,7 +19,7 @@ from anakim.dataset.qualification import qualify
 from anakim.pdk.catalog import digest, inventory, sky_card
 from anakim.performance.ota import compare_ota, observations, ota_metrics
 from anakim.simulation.qualification import passed
-from anakim.simulation.sweep import measurements, render_sweep, simulate, variants
+from anakim.simulation.sweep import measurements, render_sweep, run_simulator, simulate, variants
 
 
 DUT = (ROOT / "circuits/ota/ota_5t/dut.sp").read_text()
@@ -100,6 +102,16 @@ class InputTests(unittest.TestCase):
 
 
 class MeasurementTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "posix", "process groups require POSIX")
+    def test_timeout_closes_the_simulator_and_its_launcher(self):
+        with patch("subprocess.Popen") as launch, patch("os.killpg") as terminate:
+            job = launch.return_value.__enter__.return_value
+            job.wait.side_effect = subprocess.TimeoutExpired("hspice", 5)
+            with self.assertRaises(subprocess.TimeoutExpired):
+                run_simulator(["hspice"], cwd=ROOT, stdout=subprocess.DEVNULL, timeout=5)
+            self.assertTrue(launch.call_args.kwargs["start_new_session"])
+            terminate.assert_called_once_with(job.pid, signal.SIGKILL)
+
     rows = {1: {"vb": 0.0}, 2: {"vb": 0.4}}
     header = "$DATA1\n.TITLE 'sweep'\n index rid vb\n row_id i_lo temper alter#\n"
     raw = "1 2 0.4\n2 1.2e-5 25 1\n2 1 0\n1 0 25 1\n"
@@ -120,7 +132,7 @@ class MeasurementTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "runs/hspice/check/batch"
             error = subprocess.TimeoutExpired("hspice", 1)
-            with patch("subprocess.run", side_effect=error):
+            with patch("anakim.simulation.sweep.run_simulator", side_effect=error):
                 attempt = simulate(path, "hspice", "deck", self.rows, ["i_lo"], 25, "dc", {})
             self.assertEqual(attempt["status"], "timeout")
             self.assertFalse(passed([attempt]))

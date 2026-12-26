@@ -84,7 +84,7 @@ class ReplayTests(unittest.TestCase):
             (cwd / "result.ms0").write_text("\n".join(raw))
             (cwd / "result.lis").write_text("job concluded")
 
-        with tempfile.TemporaryDirectory() as tmp, patch("subprocess.run", side_effect=solver):
+        with tempfile.TemporaryDirectory() as tmp, patch("anakim.simulation.sweep.run_simulator", side_effect=solver):
             work = Path(tmp)
             root = work / "runs/hspice/example"
             payload = measure(root, "test", ota_template(pdk, DUT, BENCH), records, point)

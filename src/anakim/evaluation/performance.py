@@ -29,6 +29,19 @@ def fixed_topology(cell, k, seed, method, regressor=None):
     return pred
 
 
+def balanced_cell(cell, limits):
+    """Use the same sorted design-ID prefixes as Dataset.balanced for both support and query."""
+    selected = []
+    for name, count in limits.items():
+        candidates = cell.indices(name)
+        if len(candidates) < count:
+            raise ValueError(f"insufficient {name} designs in {cell.topology}")
+        selected.extend(candidates[np.argsort(cell.ids[candidates])[:count]])
+    selected = np.sort(selected)
+    return replace(cell, ids=cell.ids[selected], splits=cell.splits[selected], x=cell.x[:, selected],
+                   devices=cell.devices[:, selected], y=cell.y[:, selected])
+
+
 def performance_scores(cell, pred, method, k):
     truth = cell.y[:, cell.indices("test")]
     if cell.metrics != TARGETS[cell.kind] or pred.shape != truth.shape:

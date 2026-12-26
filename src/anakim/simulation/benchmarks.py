@@ -1,0 +1,307 @@
+"""Freeze and replay HSPICE measurements for adapted benchmark circuits."""
+
+from concurrent.futures import ThreadPoolExecutor
+from itertools import product
+from pathlib import Path
+import random
+import re
+from tempfile import TemporaryDirectory
+
+import pandas as pd
+
+from anakim.dataset.ota import key
+from anakim.dataset.release import read
+from anakim.design.benchmarks import graph_of
+from anakim.design.git_circuits import SPACE as GIT_SPACE, PINS, graph_for_git
+from anakim.performance.arrays import SPAN
+from anakim.performance.benchmarks import RESPONSE
+from anakim.simulation.git_circuits import BASES, primary, draw, bind_response
+from anakim.design.transient import render_dut
+from anakim.pdk.catalog import digest, inventory, model_lines
+from anakim.simulation.performance import (FULL_TESTS, TESTS, NOMINAL, bench, break_loop, category, collect, header)
+from anakim.simulation.qualification import write_json
+from anakim.simulation.scale import snapshot
+
+SPACE = "configs/spaces/benchmarks.json"
+SKY_SPACE = "configs/spaces/sky_circuits.json"
+BASE = {"opamp": "miller_2stage", "ldo": "pmos_feedback", "chargepump": "shared"}
+
+
+def tests(kind):
+    if kind in SPAN:
+        return [primary(kind)]
+    base = [] if kind == "ota" else [primary(kind)]
+    return [*base, *(t for t in (*TESTS, *FULL_TESTS) if category(t) == kind)]
+
+
+def inputs(repo, kind):
+    functional = repo / "circuits" / kind / BASE.get(kind, BASES.get(kind, "shared")) / "tb_tran.sp"
+    return {t: functional if t.endswith("_functional") else bench(repo, t) for t in tests(kind)}
+
+
+def candidates(repo, config, graph, pdk, model):
+    """All related amplifiers draw the same settings. Every geometry has a single split."""
+    kind = graph["class"]
+    space = read(repo / f"configs/spaces/ota_5t/{pdk}.json")
+    grid = read(repo / "configs/spaces/transient.json")
+    sizes = space["pilot_sizes"]
+    if space["size_unit"] != model["size_unit"] or len(set(sizes)) != 8 or min(sizes) <= 0:
+        raise ValueError("invalid characterized size grid")
+    params = ["width", "mir", "vb"] if kind not in BASE else ["inp", "mir", "tail"] if kind == "chargepump" else grid["classes"][kind]["parameters"]
+    dims = [s for s in params if s not in ("vb", "ccpf")]
+    if {p["size"] for p in graph["instances"].values() if "size" in p} != set(dims):
+        raise ValueError(f"unbound parameter in {graph['topology_id']}")
+    split = [s for s in ("train", "validation", "test") for _ in range(config[s])]
+    seed = config["seed"]
+    sid = key([seed, graph["cluster"], pdk, space, grid, split])
+    rng = random.Random(sid)
+    choices = rng.sample(list(product(sizes, repeat=len(dims))), len(split))
+    result = []
+    for s, widths in zip(split, choices):
+        v = dict(zip(dims, widths))
+        if kind not in BASE:
+            v["vb"] = round(rng.uniform(*grid["bias_vdd"][pdk]), 6)
+        elif kind != "chargepump":
+            v.update(vb=round(rng.uniform(*grid["bias_vdd"][pdk]), 6),
+                     ccpf=rng.choice(grid["classes"][kind]["grid"]["ccpf"]))
+        group = key([graph["cluster"], pdk, widths])
+        result.append(dict(v, group_id=key([graph["topology_id"], group]), family_group_id=group,
+                           design_id=key([graph["topology_id"], model["revision"], v]),
+                           split=s, space_id=sid, seed=seed))
+    return params, pd.DataFrame(result)
+
+
+def connections(top, spec):
+    kind = spec["category"]
+    lines, pins = [], []
+    for pin, role in spec["ports"].items():
+        if role == "supply_pos":
+            net = "vdd"
+        elif pin == "vss":
+            net = "0"
+        elif pin.startswith("vout"):
+            net = "out" if pin == "vout1" else pin
+        elif pin.startswith("vin"):
+            net = "vin" if kind in ("samplebank", "gainstage", "slicer", "currentstage") else "vdd"
+            if pin == "vin2":
+                net = "opposite"
+                lines.append("Eopp opposite 0 vol='vd-v(vin)'")
+            elif int(pin[3:]) > 2:
+                net = pin
+                lines.append(f"V{pin} {pin} 0 'vd/2'")
+        elif pin.startswith("iout"):
+            net = pin
+            lines.append(f"R{pin} {pin} 0 10k")
+        elif pin == "vcm1":
+            net = "cm"
+            lines.append("Vcm cm 0 'vd/2'")
+        elif pin.startswith("vref"):
+            net = "ref"
+        elif pin.startswith("vclk"):
+            net = "clk" if int(pin[4:]) % 2 else "bar"
+        elif pin == "vcont1" and kind in ("tuning", "lcstage"):
+            net = "ctrl"
+        elif pin.startswith("ib"):
+            net = pin
+            lines.extend([f"I{pin} vdd {pin} 'vb*10u'", f"R{pin} {pin} 0 100k"])
+        elif pin.startswith(("vb", "vcont")):
+            net = pin
+            source = pin
+            if pin in spec.get("ballast", []):
+                source = "src_" + pin
+                lines.append(f"R{pin} {source} {pin} 10k")
+            lines.append(f"E{pin} {source} 0 vdd 0 'vb'")
+        else:
+            raise ValueError(f"unbound pin {pin}")
+        pins.append(net)
+    return "\n".join([*lines, "Xdut " + " ".join([*pins, top])])
+
+
+def prepare(repo, work, run, pilot, replay=False, sky=False, git=False):
+    space = GIT_SPACE if git else SKY_SPACE if sky else SPACE
+    config = read(repo / space)
+    folder = work / "runs/hspice" / run
+    if not replay:
+        folder.mkdir(parents=True)
+    models, roots = inventory(repo, read(repo / "configs/pilot.json"), spice_only=True)
+    prior = work / "data/releases/phase1"
+    devices = {p["device_condition_id"]: p for p in read(prior / "conditions.json").values()}
+    catalog = read(prior / "models.json")
+    paths = {repo / space, repo / "configs/spaces/transient.json", *(repo / "configs/spaces/ota_5t").glob("*.json")}
+    if git:
+        paths.update(repo / path for path in (PINS, SPACE, "configs/spaces/scale.json",
+                     "configs/spaces/phase5.json", "configs/spaces/phase5-v2.json", "configs/spaces/phase5-v3.json"))
+        paths.update(repo / m for spec in config["circuits"].values() for m in spec["members"] if m.startswith("circuits/"))
+    headers, tasks, frozen, graphs = {}, [], {}, {}
+    for cid, p in devices.items():
+        if sky and p["pdk"] != "sky130":
+            continue
+        kit, corner, temp, vd = (p[k] for k in ("pdk", "corner", "temperature_c", "vdd_v"))
+        model = models[kit]
+        if model["status"] != "ready" or any(model[k] != catalog[kit][k] for k in
+                ("revision", "geometry", "models", "length_nm", "size_unit")):
+            raise ValueError(f"unexpected model {kit}")
+        staging = work / "data/sources" / run / f"{kit}-{corner}-{temp}"
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cards" if replay else staging
+            cards = model_lines(kit, model, roots[kit], corner, path)
+            if replay and path.exists():
+                if any(digest(f) != digest(staging / f.name) for f in path.iterdir()):
+                    raise ValueError("changed model card")
+                cards = cards.replace(str(path), str(staging))
+        headers[cid] = header(kit, corner, temp, vd, cards)
+    if len(headers) != (1 if sky else len(models))*3:
+        raise ValueError("wrong device PVT count")
+    qualified = set()
+    for top, spec in config["circuits"].items():
+        kind = spec["category"]
+        path = repo / "circuits" / kind / top / "dut.sp"
+        dut = path.read_text()
+        graph = graphs[top] = (graph_for_git if git else graph_of)(kind, top, dut, spec["cluster"])
+        files = inputs(repo, kind)
+        paths.update([path, *files.values()])
+        for kit, model in models.items():
+            if (sky or kind in RESPONSE) and kit != "sky130":
+                continue
+            if git:
+                params = files[primary(kind)].read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
+                rows = draw(repo, config, graph, kit, model, params)
+            else:
+                params, rows = candidates(repo, config, graph, kit, model)
+            frozen[top + "/" + kit] = key(rows.to_dict("records"))
+            startup = spec.get("startup", False)
+            pair = (spec["source"], kind, kit, startup, top in ("ag_active", "ag_qu_lec"))
+            if pilot and not git and pair in qualified:
+                continue
+            qualified.add(pair)
+            for cid, p in devices.items():
+                if p["pdk"] != kit or (pilot and p["temperature_c"] != 25):
+                    continue
+                point = {k: p[k] for k in ("pdk", "corner", "temperature_c", "vdd_v", "revision")}
+                point.update(circuit_class=kind, analysis="dc" if primary(kind).endswith("_dc") else "tran", device_condition_id=cid,
+                             testbench_rev=digest(files[primary(kind)]), topology=top)
+                if spec.get("ballast"):
+                    point["base_resistance_ohm"] = dict.fromkeys(spec["ballast"], 10000)
+                if startup:
+                    point["initialization"] = "zero_energy"
+                point["condition_id"] = key(point)
+                group = (top, kit, p["corner"], p["temperature_c"], p["vdd_v"])
+                batch = rows.assign(topology=top, **{k: point[k] for k in
+                                    ("condition_id", "pdk", "corner", "temperature_c", "vdd_v")})
+                for test, file in files.items():
+                    if test in NOMINAL and group[3] != 25:
+                        continue
+                    text = file.read_text().replace("$top", top)
+                    if kind in RESPONSE:
+                        text = text.replace("$connections", bind_response(kind, top) if git else connections(top, spec))
+                        if startup:
+                            text = text.replace("500n SWEEP", "500n UIC SWEEP")
+                    elif test.endswith("_functional"):
+                        text = text.replace(BASE.get(kind, BASES.get(kind, "shared")) + "\n", top + "\n")
+                    if text.split(".DATA candidates rid ")[1].splitlines()[0].split() != params:
+                        raise ValueError(f"{test} columns do not match {params}")
+                    body = break_loop(dut) if test == "ldo_loop" else dut
+                    if kind == "ota":
+                        body = re.sub(r"(\$\{(inp|mir|tail)\})$", r"\1 M='m\2'", body, flags=re.M)
+                    deck = headers[cid] + render_dut(body, graph, model) + text
+                    tasks.append((test, group, params, batch, deck, 0, point))
+    pins = dict(inputs={str(p.relative_to(repo)): digest(p) for p in sorted(paths)},
+                models={p: m["sha256"] for p, m in models.items()}, candidates=frozen, pilot=pilot)
+    if not replay:
+        snapshot(repo, work, run, pins["inputs"])
+    elif any(digest(work / "data/sources" / run / name) != h for name, h in pins["inputs"].items()):
+        raise ValueError("changed source snapshot")
+    return folder, tasks, pins, graphs
+
+
+def solver_deck(test, deck, solver):
+    if solver is None:
+        return deck
+    if solver == "tight":
+        option = ".option kcltest=1 itl1=500 absvdc=1e-12 relvdc=1e-11 dv=0.0125 absi=1e-14 reli=1e-7 converge=1"
+        deck, count = re.subn(r"^\.option kcltest=1 .*", option, deck, flags=re.M)
+        if count == 0 and test == "opamp_functional":
+            return deck.replace(".ENDDATA\n", f".ENDDATA\n{option}\n")
+        if count == 1:
+            return deck
+    if solver == "tracking" and test in ("opamp_dc", "opamp_open"):
+        return deck.replace(".ENDDATA\n", ".ENDDATA\n.nodeset v(out)='vd*0.65'\n")
+    if test == "opamp_range":
+        if solver in ("endpoints", "endpoints_fine"):
+            # Only the two extremes of the open-loop response are probed. Bias identical
+            # independent copies there so the open loop never has to converge at zero input.
+            top = re.search(r"^Xfree ip im free bias vdd 0 (\w+)$", deck, re.M)[1]
+            start, end = deck.index("Vcm cm 0"), deck.index(".DATA candidates")
+            deck = (deck[:start] + "Vlo lo 0 'vd*0.60'\nVhi hi 0 'vd*0.70'\n"
+                    f"Xneg lo hi neg bias vdd 0 {top}\nXpos hi lo pos bias vdd 0 {top}\n" + deck[end:])
+            deck = deck.replace("v(free) at=0", "v(neg) at=0").replace("v(free) at=1", "v(pos) at=1")
+            solver = "limited" if solver == "endpoints" else "fine"
+        if solver == "continuation":
+            # The same 21 probes with smaller voltage increments between operating points.
+            return (deck.replace(".dc Vs 0 1 0.05 ", ".dc Vs 0 1 0.005 ")
+                    .replace("itl1=5000", "itl1=150 itl2=100"))
+        options = {
+            "limited": "itl1=250 itl2=100",
+            "newton": "itl1=250 itl2=75 converge=2",
+            "damped": "itl1=250 itl2=75 converge=1",
+            "fine": "itl1=250 itl2=75 converge=2 absi=1e-14 reli=1e-7",
+        }
+        if solver in options and "itl1=5000" in deck:
+            limit = {"fine": "0.00625", "damped": "0.025"}.get(solver, "0.1")
+            return deck.replace("itl1=5000", options[solver]).replace("dv=0.1", f"dv={limit}")
+    raise ValueError(f"unsupported solver setting {solver} on {test}")
+
+
+def refinements(tasks, settings):
+    """Change solver controls or batch length only on an identified test and PVT."""
+    matched = set()
+    for test, group, params, rows, deck, start, point in tasks:
+        name = "/".join(map(str, (test, *group[:4])))
+        if name not in settings:
+            yield test, group, params, rows, deck, start, point
+            continue
+        matched.add(name)
+        options = settings[name]
+        size = options.get("batch", len(rows))
+        solver = options.get("solver")
+        if (options.keys() - {"batch", "solver", "overrides", "isolate"} or type(size) != int
+                or not 1 <= size <= len(rows)):
+            raise ValueError(f"invalid retry for {name}")
+        overrides = options.get("overrides", {})
+        isolate = set(options.get("isolate", []))
+        blocks = range(0, len(rows), size)
+        if isolate - set(blocks) or (isolate and test != "opamp_range"):
+            raise ValueError(f"invalid isolation for {name}")
+        offsets = [i for block in blocks for i in range(block, min(block + size, len(rows)),
+                                                       1 if block in isolate else size)]
+        if overrides.keys() - {str(i) for i in offsets}:
+            raise ValueError(f"unknown offset in {name}")
+        for offset, end in zip(offsets, offsets[1:] + [len(rows)]):
+            adjusted = solver_deck(test, deck, overrides.get(str(offset), solver))
+            yield test, group, params, rows.iloc[offset:end], adjusted, start+offset, point
+    if matched != settings.keys():
+        raise ValueError(f"unmatched retries {settings.keys()-matched}")
+
+
+def run_sweeps(repo, work, run, jobs, pilot, reuse, sky=False, settings=None, git=False):
+    folder, tasks, pins, _ = prepare(repo, work, run, pilot, sky=sky, git=git)
+    if settings and pilot:
+        raise ValueError("use the unmodified pilot for qualification")
+    tasks = list(refinements(tasks, settings or {}))
+    record = dict(**pins, reuse=reuse, complete=False, settings=settings or {})
+    write_json(folder / "run.json", record)
+    def execute(task):
+        try:
+            # A persistently oscillating follower can require millions of time steps per design.
+            timeout = {"opamp_step": 21600, "opamp_range": 3600}.get(task[0]) if not pilot else None
+            collect(folder, *task[:-1], pilot, reuse, timeout=timeout, recover_swing=True)
+        except Exception as exc:
+            failure = f"{task[0]} {task[1]} {exc}"
+            print("FAILED", failure, flush=True)
+            return failure
+    tasks.sort(key=lambda t: (t[1][1] != "ihp_sg13g2" or t[0] != "opamp_open", t[0] not in ("opamp_step", "chargepump_functional")))
+    with ThreadPoolExecutor(jobs) as pool:
+        failures = [e for e in pool.map(execute, tasks) if e]
+    write_json(folder / "run.json", dict(record, complete=not failures, errors=failures))
+    if failures:
+        raise RuntimeError(f"{len(failures)} unresolved sweeps")

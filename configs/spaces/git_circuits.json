@@ -1,0 +1,399 @@
+{
+  "seed": 20261229,
+  "train": 8,
+  "validation": 2,
+  "test": 2,
+  "minimum": 21,
+  "circuits": {
+    "git_tobi_start": {
+      "category": "biasref",
+      "source": "git",
+      "members": [
+        "950.cir"
+      ],
+      "cluster": "git_tobi_start",
+      "transistors": 25,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_tobi_ptat": {
+      "category": "bandgap",
+      "source": "git",
+      "members": [
+        "950.cir"
+      ],
+      "cluster": "git_tobi_ptat",
+      "transistors": 30,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_fan_smc_null": {
+      "category": "opamp",
+      "source": "git",
+      "members": [
+        "circuits/opamp/ag_fan_smc/dut.sp"
+      ],
+      "cluster": "compensated",
+      "transistors": 24,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_fan_smc_deg": {
+      "category": "ota",
+      "source": "git",
+      "members": [
+        "circuits/opamp/ag_fan_smc/dut.sp"
+      ],
+      "cluster": "gym_degenerated",
+      "transistors": 24,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_alfio_raffc_null": {
+      "category": "opamp",
+      "source": "git",
+      "members": [
+        "circuits/opamp/ag_alfio_raffc/dut.sp"
+      ],
+      "cluster": "compensated",
+      "transistors": 24,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_alfio_raffc_deg": {
+      "category": "ota",
+      "source": "git",
+      "members": [
+        "circuits/opamp/ag_alfio_raffc/dut.sp"
+      ],
+      "cluster": "gym_degenerated",
+      "transistors": 24,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_fan_gainstage": {
+      "category": "gainstage",
+      "source": "git",
+      "members": [
+        "circuits/opamp/ag_fan_smc/dut.sp"
+      ],
+      "cluster": "git_fan_gainstage",
+      "transistors": 24,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_fan_currentstage": {
+      "category": "currentstage",
+      "source": "git",
+      "members": [
+        "circuits/opamp/ag_fan_smc/dut.sp"
+      ],
+      "cluster": "git_fan_currentstage",
+      "transistors": 25,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_fan_lcstage": {
+      "category": "lcstage",
+      "source": "git",
+      "members": [
+        "circuits/opamp/ag_fan_smc/dut.sp"
+      ],
+      "cluster": "git_fan_lcstage",
+      "transistors": 24,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_fan_slicer": {
+      "category": "slicer",
+      "source": "git",
+      "members": [
+        "circuits/opamp/ag_fan_smc/dut.sp",
+        "clkdlybuf4s25_1.spice"
+      ],
+      "cluster": "git_fan_slicer",
+      "transistors": 32,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_lead_ldo": {
+      "category": "ldo",
+      "source": "git",
+      "members": [
+        "circuits/ldo/ag_basic/dut.sp"
+      ],
+      "cluster": "ag_basic",
+      "transistors": 24,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_lead_passbank": {
+      "category": "passbank",
+      "source": "git",
+      "members": [
+        "circuits/ldo/ag_basic/dut.sp"
+      ],
+      "cluster": "git_lead_passbank",
+      "transistors": 24,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_pump_buffer": {
+      "category": "chargepump",
+      "source": "git",
+      "members": [
+        "buf_1.spice",
+        "circuits/chargepump/ag_quench/dut.sp"
+      ],
+      "cluster": "ag_quench",
+      "transistors": 57,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_sensor": {
+      "category": "sensor",
+      "source": "git",
+      "members": [
+        "inv_1.spice"
+      ],
+      "cluster": "git_hd_sensor",
+      "transistors": 24,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_filter": {
+      "category": "filter",
+      "source": "git",
+      "members": [
+        "inv_1.spice"
+      ],
+      "cluster": "git_hd_filter",
+      "transistors": 24,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_differential": {
+      "category": "differential",
+      "source": "git",
+      "members": [
+        "inv_1.spice"
+      ],
+      "cluster": "git_hd_differential",
+      "transistors": 24,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_linearizer_7": {
+      "category": "linearizer",
+      "source": "git",
+      "members": [
+        "inv_1.spice"
+      ],
+      "cluster": "hd_linearizer",
+      "transistors": 28,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_linearizer_31": {
+      "category": "linearizer",
+      "source": "git",
+      "members": [
+        "inv_1.spice"
+      ],
+      "cluster": "hd_linearizer",
+      "transistors": 124,
+      "scale": "large",
+      "startup": false
+    },
+    "git_hd_shunt_7": {
+      "category": "shunt",
+      "source": "git",
+      "members": [
+        "nand2_1.spice"
+      ],
+      "cluster": "hd_shunt",
+      "transistors": 28,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_shunt_31": {
+      "category": "shunt",
+      "source": "git",
+      "members": [
+        "nand2_1.spice"
+      ],
+      "cluster": "hd_shunt",
+      "transistors": 124,
+      "scale": "large",
+      "startup": false
+    },
+    "git_hd_flash_7": {
+      "category": "flash",
+      "source": "git",
+      "members": [
+        "buf_1.spice",
+        "inv_1.spice"
+      ],
+      "cluster": "hd_flash",
+      "transistors": 42,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_flash_31": {
+      "category": "flash",
+      "source": "git",
+      "members": [
+        "buf_1.spice",
+        "inv_1.spice"
+      ],
+      "cluster": "hd_flash",
+      "transistors": 186,
+      "scale": "large",
+      "startup": false
+    },
+    "git_hd_r2r_6b": {
+      "category": "rdac",
+      "source": "git",
+      "members": [
+        "buf_1.spice"
+      ],
+      "cluster": "git_hd_r2r_6b",
+      "transistors": 24,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_pwm": {
+      "category": "buck",
+      "source": "git",
+      "members": [
+        "buf_1.spice",
+        "circuits/buck/synchronous_pwm/dut.sp",
+        "clkdlybuf4s25_1.spice"
+      ],
+      "cluster": "git_hd_pwm",
+      "transistors": 26,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_sampler": {
+      "category": "sampler",
+      "source": "git",
+      "members": [
+        "clkdlybuf4s25_1.spice",
+        "inv_1.spice"
+      ],
+      "cluster": "git_hd_sampler",
+      "transistors": 22,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_mux": {
+      "category": "mux",
+      "source": "git",
+      "members": [
+        "clkdlybuf4s25_1.spice",
+        "inv_1.spice"
+      ],
+      "cluster": "git_hd_mux",
+      "transistors": 28,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_samplebank": {
+      "category": "samplebank",
+      "source": "git",
+      "members": [
+        "clkdlybuf4s25_1.spice",
+        "inv_1.spice"
+      ],
+      "cluster": "git_hd_samplebank",
+      "transistors": 22,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_clockbank": {
+      "category": "clockbank",
+      "source": "git",
+      "members": [
+        "clkdlybuf4s25_1.spice",
+        "inv_1.spice"
+      ],
+      "cluster": "git_hd_clockbank",
+      "transistors": 22,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_converter": {
+      "category": "converter",
+      "source": "git",
+      "members": [
+        "clkdlybuf4s25_1.spice",
+        "inv_1.spice"
+      ],
+      "cluster": "git_hd_converter",
+      "transistors": 28,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_latch": {
+      "category": "comparator",
+      "source": "git",
+      "members": [
+        "buf_1.spice",
+        "clkdlybuf4s25_1.spice"
+      ],
+      "cluster": "git_hd_latch",
+      "transistors": 23,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_tapped": {
+      "category": "delay",
+      "source": "git",
+      "members": [
+        "buf_1.spice",
+        "clkdlybuf4s25_1.spice",
+        "inv_1.spice"
+      ],
+      "cluster": "git_hd_tapped",
+      "transistors": 24,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_ring": {
+      "category": "tuning",
+      "source": "git",
+      "members": [
+        "clkdlybuf4s25_1.spice",
+        "mux2i_1.spice"
+      ],
+      "cluster": "git_hd_ring",
+      "transistors": 26,
+      "scale": "medium",
+      "startup": true
+    },
+    "git_hd_flash": {
+      "category": "adc",
+      "source": "git",
+      "members": [
+        "clkdlybuf4s25_1.spice"
+      ],
+      "cluster": "git_hd_flash",
+      "transistors": 56,
+      "scale": "medium",
+      "startup": false
+    },
+    "git_hd_ladder": {
+      "category": "dac",
+      "source": "git",
+      "members": [
+        "clkdlybuf4s25_1.spice",
+        "inv_1.spice"
+      ],
+      "cluster": "git_hd_ladder",
+      "transistors": 30,
+      "scale": "medium",
+      "startup": false
+    }
+  }
+}

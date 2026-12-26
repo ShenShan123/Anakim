@@ -15,7 +15,7 @@ from anakim.dataset.phases import Dataset, PHASES
 NUMERICAL = {"solver_disagreement", "below_dc_resolution", "dc_grid_disagreement"}
 
 
-def compare(ds, kind):
+def compare(ds, kind, imports=False):
     keys = ["design_id", "condition_id"]
     audit = pd.read_csv(ds.file(kind, audit=True), low_memory=False,
                         usecols=lambda c: c in keys + ["retune_design_id"]
@@ -27,6 +27,13 @@ def compare(ds, kind):
     rows = ds.table(kind, keys + fields + ["split", "functionality", *metrics])
     if not rows[keys].equals(audit[keys]):
         raise ValueError(f"misaligned audit in {kind}")
+    keep = rows.topology.isin(ds.imported).eq(imports)
+    if not keep.any():
+        return pd.DataFrame()
+    rows, audit = rows[keep], audit[keep]
+    metrics = [m for m in metrics if audit[m + "_reason"].notna().any()]
+    if not metrics:
+        return pd.DataFrame()
     # One source observation may have several blank metrics. Count each once, even if
     # the same proposed settings help another source design as well.
     train = rows.split.eq("train")
@@ -69,10 +76,11 @@ def compare(ds, kind):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--imports", action="store_true", help="Audit the imported cohorts separately")
     parser.add_argument("--csv", type=Path, help="Write counts by topology, process, metric and reason")
     args = parser.parse_args()
     with ProcessPoolExecutor(args.jobs) as pool:
-        tasks = [pool.submit(compare, ds, k) for ds in map(Dataset, PHASES) for k in ds.categories]
+        tasks = [pool.submit(compare, ds, k, args.imports) for ds in map(Dataset, PHASES) for k in ds.categories]
         parts = [task.result() for task in tasks]
         report = pd.concat(parts, ignore_index=True)
     if args.csv:

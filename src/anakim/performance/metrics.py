@@ -139,7 +139,9 @@ def convert(test: str, raw: pd.DataFrame, vd: float, params: pd.DataFrame) -> pd
     elif test == "opamp_range":
         v = samples(raw)
         error = np.abs(v - np.linspace(0, vd, v.shape[1])) - 0.02 * vd
-        out = dict(input_range_v=longest_run(error, vd / (v.shape[1] - 1)), output_swing_v=raw.v_pos - raw.v_neg)
+        width = longest_run(error, vd / (v.shape[1] - 1))
+        width[~np.isfinite(v).all(axis=1)] = np.nan
+        out = dict(input_range_v=width, output_swing_v=raw.v_pos - raw.v_neg)
     elif test == "opamp_step":
         tracks = (raw.final - raw.initial) > 0.05 * vd
         out = dict(settling_time_s=settled(raw, 100.5e-9, 10e-6).where(tracks),

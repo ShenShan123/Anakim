@@ -17,6 +17,8 @@ from anakim.dataset.release import read
 from anakim.design.retune import retune
 from anakim.pdk.catalog import digest, inventory, model_lines
 from anakim.performance.metrics import convert
+from anakim.performance.benchmarks import METRICS as BENCHMARKS, check_response
+from anakim.performance.arrays import SPAN, check_transfer
 from anakim.simulation.performance import (FULL_TESTS, NOMINAL, SOURCED, TESTS, analysis_for, bench, category, collect,
                                            groups, header, template)
 from anakim.simulation.qualification import write_json
@@ -51,11 +53,15 @@ def rounded(values):
     return values.map(lambda v: float(f"{v:.8g}"), na_action="ignore")
 
 
-def coverage(kind, rows):
+def coverage(kind, rows, scale=None):
     """Count measured values per process and metric, separating the held-out test intersections."""
     counts = []
     for pdk, group in rows.groupby("pdk"):
-        test = group.topology.eq(ENDPOINTS[kind][0]) & (pdk in TEST_PDKS) & group.split.eq("test")
+        if kind in SPAN:
+            selected = [t for t, spec in scale["topologies"].items() if spec["holdout"]]
+        else:
+            selected = [ENDPOINTS[kind][0]] if kind in ENDPOINTS else []
+        test = group.topology.isin(selected) & (pdk in TEST_PDKS) & group.split.eq("test")
         for name in TARGETS[kind]:
             if name not in rows:
                 continue
@@ -78,6 +84,10 @@ def check_audit(folder, kind, rows, manifest):
     if (not audit[keys].equals(rows[keys]) or groups.group_id.isna().any()
             or not groups.design_id.is_unique or not groups.group_id.is_unique):
         raise ValueError(f"misaligned audit table or shared geometry in {kind}")
+    if kind in SPAN:
+        check_transfer(kind, rows.join(audit.drop(columns=keys)))
+    if kind in BENCHMARKS:
+        check_response(kind, rows.join(audit.drop(columns=keys)))
     again = derive(kind, rows.drop(columns=[c for c in DERIVED if c in rows]).join(audit.drop(columns=keys)))
     for name in DERIVED.intersection(rows):
         if name not in again or not again[name].equals(rows[name]):
@@ -93,13 +103,23 @@ def check_audit(folder, kind, rows, manifest):
         raise ValueError(f"{kind} counts disagree with cells.csv")
     if not manifest.get("confirmation_run"):
         return []
+    reasons = validate_reasons(kind, rows, audit)
+    original = ~rows.topology.isin(manifest.get("benchmarks", {}).get("topologies", {}))
+    # Imports have their own training-only sizing grid. No historical confirmation or optimization applies.
+    if not original.all() and "retune_outcome" in audit and audit.loc[~original, "retune_outcome"].notna().any():
+        links = retune(kind, rows.loc[~original], manifest["variables"][kind])
+        if not audit.loc[~original, links.columns].fillna("").equals(links.fillna("")):
+            raise ValueError(f"inconsistent imported training retunes in {kind}")
+    if not original.any():
+        return reasons
+    if not original.all():
+        rows, audit = rows.loc[original].reset_index(drop=True), audit.loc[original].reset_index(drop=True)
     if manifest.get("point_run"):
         from anakim.dataset.repair import check_points
         check_points(folder, kind, rows, audit, manifest)
-    reasons = validate_reasons(kind, rows, audit)
     check_confirmations(folder, kind, rows, audit, manifest["confirmation_run"])
     check_dc_range(folder, kind, rows, audit, manifest.get("dc_range_run"))
-    if reasons or "retune_design_id" in audit:
+    if "retune_design_id" in audit or any(audit[c].notna().any() for c in audit if c.endswith("_reason")):
         links = retune(kind, rows, manifest["variables"][kind])
         if not audit[links.columns].fillna("").equals(links.fillna("")):
             raise ValueError(f"inconsistent training retunes in {kind}")
@@ -120,8 +140,13 @@ def summarize(folder, manifest, kind):
         raise ValueError(f"changed designs or conditions in {kind}")
     cells = rows.groupby(["topology", "pdk"])
     designs = rows.drop_duplicates("design_id")
+    expected = sum(manifest["scale"]["per_split"].values()) if kind in SPAN else 4096
+    imports = manifest.get("benchmarks", {}).get("topologies", {})
+    if imports:
+        expected = pd.Series([imports.get(t, {}).get("designs", expected) for t, _ in cells.groups],
+                             index=cells.size().index)
     if (rows.duplicated(["design_id", "condition_id"]).any() or set(rows.topology) != set(manifest["topologies"][kind])
-            or not cells.design_id.nunique().eq(4096).all() or not cells.size().eq(3 * 4096).all()
+            or not cells.design_id.nunique().eq(expected).all() or not cells.size().eq(3 * expected).all()
             or not rows.groupby("design_id").agg(dict(split="nunique", temperature_c="nunique")).eq([1, 3]).all().all()):
         raise ValueError(f"incomplete designs or inconsistent splits in {kind}")
     conditions = read(folder / "conditions.json")
@@ -130,7 +155,7 @@ def summarize(folder, manifest, kind):
         if cid not in conditions or pvt != [conditions[cid].get(f) for f in fields]:
             raise ValueError(f"unknown or mismatched condition in {kind}: {cid}")
     reasons = check_audit(folder, kind, rows, manifest)
-    return targets, designs.split.value_counts().to_dict(), len(rows), coverage(kind, rows), reasons
+    return targets, designs.split.value_counts().to_dict(), len(rows), coverage(kind, rows, manifest.get("scale")), reasons
 
 
 def check_sweeps(dataset):
@@ -157,6 +182,17 @@ def check_sweeps(dataset):
     needed = {(test, top, pdk, corner, temp)
               for test in (*TESTS, *FULL_TESTS) for top in dataset.manifest["topologies"].get(category(test), [])
               for pdk, corner, temp in points if test not in NOMINAL or temp == 25}
+    scale = dataset.manifest.get("scale")
+    if scale:
+        needed.update((kind+"_dc", top, pdk, corner, temp) for kind in SPAN
+                      for top in dataset.manifest["topologies"].get(kind, []) for pdk, corner, temp in points)
+    imports = dataset.manifest.get("benchmarks", {}).get("topologies", {})
+    if imports:
+        from anakim.simulation.benchmarks import tests
+        needed = {cell for cell in needed if cell[1] not in imports}
+        needed.update((test, top, pdk, corner, temp) for top, spec in imports.items()
+                      for test in tests(spec["category"]) for pdk, corner, temp in points if pdk in spec["pdks"]
+                      and (test not in NOMINAL or temp == 25))
     forward = main[main.order.eq("batch")].copy()
     fields = ["topology", "pdk", "corner", "temperature", "offset"]
     parsed = forward.batch.str.extract(r"^(\w+)-(\w+)-(\w+)-(-?\d+)(?:-(\d+))?(?:-[a-z]+)*$")
@@ -169,7 +205,10 @@ def check_sweeps(dataset):
     forward.sort_values("offset", inplace=True)
     grouped = forward.groupby(["bench", *fields[:-1]])
     totals = grouped.rows.sum()
-    if (set(totals.index) != needed or not totals.eq(4096).all() or not forward.rows.gt(0).all()
+    expected = [imports[top]["designs"] if top in imports else
+                sum(scale["per_split"].values()) if category(t) in SPAN else 4096
+                for t, top, *_ in totals.index]
+    if (set(totals.index) != needed or not totals.eq(expected).all() or not forward.rows.gt(0).all()
             or not (grouped.rows.cumsum() - forward.rows).equals(forward.offset)):
         raise ValueError("incomplete or overlapping bench coverage")
 
@@ -185,7 +224,7 @@ def finish(folder, manifest, jobs=5):
     splits = {s: sum(p[1].get(s, 0) for p in parts) for s in ("train", "validation", "test")}
     manifest = dict(manifest, targets={k: p[0] for k, p in zip(kinds, parts)}, splits=splits,
                     designs=sum(splits.values()), observations=sum(p[2] for p in parts),
-                    holdouts={k: ENDPOINTS[k][0] for k in kinds}, test_pdks=list(TEST_PDKS),
+                    holdouts={k: ENDPOINTS[k][0] for k in kinds if k in ENDPOINTS}, test_pdks=list(TEST_PDKS),
                     sha256={p.name: digest(p) for p in sorted(folder.iterdir()) if p.name != "manifest.json"})
     write_json(folder / "manifest.json", manifest)
 
@@ -323,6 +362,9 @@ def measure(repo, root, phase, kind, runs, models, roots, output, tests):
     """Replace the measured columns of one category and refresh the targets derived from them."""
     dataset = Dataset(phase, root / "data/releases")
     rows = dataset.table(kind)
+    imports = dataset.manifest.get("benchmarks", {}).get("topologies", {})
+    imported = rows.topology.isin(imports)
+    preserved, rows = rows.loc[imported], rows.loc[~imported]
     evidence, corrections, parts, details = [], [], [], []
     for test in tests:
         probes = []
@@ -335,6 +377,7 @@ def measure(repo, root, phase, kind, runs, models, roots, output, tests):
         print(test, len(part), "observations verified", flush=True)
     extra = pd.concat(parts, axis=1)
     audit = pd.read_csv(dataset.file(kind, audit=True), float_precision="round_trip", low_memory=False)
+    saved_audit, audit = audit.loc[imported], audit.loc[~imported].copy()
     keys = ["design_id", "condition_id"]
     if not audit[keys].equals(rows[keys]):
         raise ValueError(f"misaligned audit table for {kind}")
@@ -355,6 +398,9 @@ def measure(repo, root, phase, kind, runs, models, roots, output, tests):
                        inplace=True)
         links = retune(kind, table, dataset.variables(kind))
         audit[links.columns] = links
+    if not preserved.empty:
+        table = pd.concat([table[names], preserved]).sort_index()
+        audit = pd.concat([audit, saved_audit]).sort_index()
     write_table(audit, output / dataset.file(kind, audit=True).name)
     write_table(table[names], output / f"{kind}.csv.gz")
     print(kind, len(rows), f"{(output / f'{kind}.csv.gz').stat().st_size / 1e6:.1f} MB", flush=True)
@@ -444,7 +490,8 @@ def update(repo, root, versions, output, jobs=1, kinds=SOURCED):
             fixes = [row for _, fixed in parts for row in fixed.to_dict("records")]
             # Evidence for a bench describes its present values, so a new collection replaces the previous one.
             known = pd.read_csv(folder / "attempts.csv", low_memory=False, float_precision="round_trip")
-            stale = known.bench.isin(kinds)
+            imported = ds.manifest.get("benchmarks", {}).get("topologies", {})
+            stale = known.bench.isin(kinds) & ~known.topology.isin(imported)
             retired = set(zip(known.run_id[stale], known.batch_id[stale]))
             path = folder / "corrections.csv"
             if path.exists():

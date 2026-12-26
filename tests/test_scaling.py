@@ -15,7 +15,7 @@ if AVAILABLE:
     import torch
 
     from anakim.dataset.phases import Dataset
-    from anakim.dataset.transfer import BUDGETS, VARIANT_HOLDOUT, Cell, connectivity
+    from anakim.dataset.transfer import BUDGETS, METRIC, VARIANT_HOLDOUT, Cell, connectivity
     from anakim.evaluation.scaling import curves, forecast
     from anakim.training.scaling import (ANCHOR_WIDTH, LIMITS, PAIRS, STEPS, WIDTHS, flops_per_step,
                                         partition, schedule, source_topologies, training_order, validation_batches)
@@ -38,7 +38,8 @@ class ScalingTests(unittest.TestCase):
                          connectivity(graphs["ota_5t"]), np.zeros((3, 160, 34), dtype=np.float32),
                          np.zeros((3, 160, 5, 8), dtype=np.float32), np.zeros((3, 160, 4)))
         self.cells = [replace(self.cell, topology=name, pdk=pdk, kind=g["class"], new_topology=name in VARIANT_HOLDOUT)
-                      for name, g in graphs.items() for pdk in self.dataset.load("models")]
+                      for name, g in graphs.items() if g["class"] in METRIC and name not in self.dataset.imported
+                      for pdk in self.dataset.load("models")]
 
     def test_independent_axes_and_fixed_class_balance(self) -> None:
         for real, predictive in PAIRS:

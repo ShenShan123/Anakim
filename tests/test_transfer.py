@@ -15,8 +15,9 @@ if AVAILABLE:
     import pandas as pd
     import torch
 
+    from anakim.dataset.phases import Dataset
     from anakim.dataset.release import read
-    from anakim.dataset.transfer import Cell, connectivity, decode, device_inputs, encode, features, relative_inputs
+    from anakim.dataset.transfer import METRIC, Cell, connectivity, decode, device_inputs, encode, features, relative_inputs
     from anakim.evaluation.transfer import score
     from anakim.models.circuit import CircuitRegressor
     from anakim.training.transfer import Grid, fit, folds, loss, shunt_targets
@@ -26,10 +27,16 @@ RELEASE = ROOT / "data/releases/phase1"
 
 @unittest.skipUnless(AVAILABLE, "install the training dependencies for transfer tests")
 class TransferTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        dataset = Dataset("phase1", RELEASE.parent)
+        cls.graphs = {t: g for t, g in dataset.load("graphs").items()
+                      if g["class"] in METRIC and t not in dataset.imported}
+
     def setUp(self) -> None:
         torch.manual_seed(7)
         rng = np.random.default_rng(7)
-        graph = read(RELEASE / "graphs.json")["ota_5t"]
+        graph = self.graphs["ota_5t"]
         self.cell = Cell("ota", "ota_5t", "sky130", "core", np.arange(8),
                          np.array(["train"] * 5 + ["validation", "test", "test"]),
                          [{"vdd_v": 1.8}] * 3, connectivity(graph),
@@ -40,9 +47,8 @@ class TransferTests(unittest.TestCase):
         self.model = CircuitRegressor(4, width=16, layers=2).eval()
 
     def test_each_regime_scores_once_and_joint_excludes_both_axes(self) -> None:
-        graphs = read(RELEASE / "graphs.json")
         cells = [replace(self.cell, topology=top, kind=g["class"], pdk=pdk)
-                 for top, g in graphs.items() for pdk in read(RELEASE / "models.json")]
+                 for top, g in self.graphs.items() for pdk in read(RELEASE / "models.json")]
         jobs = folds(cells)
         self.assertEqual(len(jobs), 41)
         for target in cells:
@@ -68,7 +74,7 @@ class TransferTests(unittest.TestCase):
     def test_within_class_diagnostic_never_trains_on_the_ten_new_schematics(self) -> None:
         initial = read(RELEASE.parent / "phase1-v2/graphs.json")
         cells = [replace(self.cell, topology=top, kind=g["class"], new_topology=top not in initial)
-                 for top, g in read(RELEASE / "graphs.json").items()]
+                 for top, g in self.graphs.items()]
         fold, = folds(cells, "variants")
         train = [c for c in cells if fold.source(c)]
         test = [c for c in cells if fold.target(c)]
@@ -79,7 +85,7 @@ class TransferTests(unittest.TestCase):
     def test_familiar_folds_never_drop_a_class_or_leak_either_held_axis(self) -> None:
         initial = read(RELEASE.parent / "phase1-v2/graphs.json")
         cells = [replace(self.cell, topology=top, kind=g["class"], pdk=pdk, new_topology=top not in initial)
-                 for top, g in read(RELEASE / "graphs.json").items() for pdk in read(RELEASE / "models.json")]
+                 for top, g in self.graphs.items() for pdk in read(RELEASE / "models.json")]
         jobs = folds(cells, "familiar")
         self.assertEqual(len(jobs), 13)
         for fold in jobs:

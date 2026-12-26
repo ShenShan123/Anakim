@@ -55,7 +55,7 @@ class RefinementTests(unittest.TestCase):
             (cwd / "result.mt0").write_text("\n".join(output))
             (cwd / "result.lis").write_text("job concluded")
 
-        with TemporaryDirectory() as tmp, patch("subprocess.run", side_effect=solve):
+        with TemporaryDirectory() as tmp, patch("anakim.simulation.sweep.run_simulator", side_effect=solve):
             work = Path(tmp)
             root = work / "runs/hspice/check"
             with self.assertRaisesRegex(ValueError, "disagreement"):

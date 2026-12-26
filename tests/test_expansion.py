@@ -150,7 +150,7 @@ class AuditTests(unittest.TestCase):
             (cwd / "result.mt0").write_text("\n".join(result))
             (cwd / "result.lis").write_text("job concluded")
 
-        with tempfile.TemporaryDirectory() as tmp, patch("subprocess.run", side_effect=solve):
+        with tempfile.TemporaryDirectory() as tmp, patch("anakim.simulation.sweep.run_simulator", side_effect=solve):
             work = Path(tmp)
             args = (work / "runs/hspice/check", "opamp", template, rows, point, "opamp")
             with self.assertRaisesRegex(ValueError, "disagreement"):

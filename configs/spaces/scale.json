@@ -1,0 +1,56 @@
+{
+  "seed": 20261226,
+  "train": 132, "validation": 4, "test": 8,
+  "rk_kohm": [2, 3, 5, 8, 12, 18, 27, 40],
+  "simple": {
+    "phase1": ["ota_5t", "miller_2stage", "dual_pnp", "nmos_pass"],
+    "phase5": ["delay_pair", "tg_hold", "r2r_3b", "equalized_latch"]
+  },
+  "classes": {
+    "linearizer": {
+      "phase": "phase1",
+      "variants": {
+        "pair_sum_7": ["mirror", 7],
+        "pair_sum_29": ["mirror", 29],
+        "pair_sum_103": ["mirror", 103],
+        "linear_deg_9": ["degenerated", 9],
+        "linear_deg_41": ["degenerated", 41],
+        "linear_deg_105": ["degenerated", 105]
+      }
+    },
+    "shunt": {
+      "phase": "phase1",
+      "variants": {
+        "shunt_series_15": ["series", 15],
+        "shunt_series_63": ["series", 63],
+        "shunt_series_171": ["series", 171],
+        "shunt_gated_11": ["gated", 11],
+        "shunt_gated_43": ["gated", 43],
+        "shunt_gated_127": ["gated", 127]
+      }
+    },
+    "flash": {
+      "phase": "phase5",
+      "variants": {
+        "flash_pair_3b": ["pair", 3],
+        "flash_pair_5b": ["pair", 5],
+        "flash_pair_6b": ["pair", 6],
+        "flash_preamp_3b": ["preamp", 3],
+        "flash_preamp_4b": ["preamp", 4],
+        "flash_preamp_6b": ["preamp", 6]
+      }
+    },
+    "rdac": {
+      "phase": "phase5",
+      "variants": {
+        "string_tree_4b": ["binary", 4],
+        "string_tree_6b": ["binary", 6],
+        "string_tree_7b": ["binary", 7],
+        "string_stack_3b": ["stacked", 3],
+        "string_stack_5b": ["stacked", 5],
+        "string_stack_6b": ["stacked", 6]
+      }
+    }
+  },
+  "holdout_families": ["linearizer_degenerated", "flash_preamp"]
+}

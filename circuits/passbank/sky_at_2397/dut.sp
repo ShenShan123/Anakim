@@ -1,0 +1,31 @@
+* Adapted from Analog Circuits SKY130. See docs/benchmarks.md for changes.
+.subckt sky_at_2397 vb1 vb2 vb3 vb4 vb5 vdd vin1 vout1 vout2 vref1 vss
+${prefix}1 n19 n21 n14 n16 ${pmos} ${mir}
+${prefix}2 n20 vref1 n14 n16 ${pmos} ${mir}
+${prefix}3 n14 vb1 vdd vdd ${pmos} ${mir}
+${prefix}4 n15 vb2 n18 vdd ${pmos} ${mir}
+${prefix}5 n21 vb2 n17 vdd ${pmos} ${mir}
+${prefix}6 n18 n15 vdd vdd ${pmos} ${mir}
+${prefix}7 n17 n15 vdd vdd ${pmos} ${mir}
+${prefix}8 n20 n11 vss vss ${nmos} ${width}
+${prefix}9 n19 n11 vss vss ${nmos} ${width}
+${prefix}10 n15 n12 n20 vss ${nmos} ${width}
+${prefix}11 n21 n12 n19 vss ${nmos} ${width}
+${prefix}12 n12 n12 n11 vss ${nmos} ${width}
+${prefix}13 n11 n11 vss vss ${nmos} ${width}
+${prefix}14 n12 n13 vdd vdd ${pmos} ${mir}
+${prefix}15 n13 vb3 vss vss ${nmos} ${width}
+${prefix}16 vb3 vb3 vss vss ${nmos} ${width}
+${prefix}17 n13 n13 vdd vdd ${pmos} ${mir}
+${prefix}18 vb3 n13 vdd vdd ${pmos} ${mir}
+${prefix}19 vout2 n14 vout1 vdd ${pmos} ${mir}
+${prefix}20 vout1 vout2 vin1 vdd ${pmos} ${mir}
+${prefix}21 n18 n21 n19 vdd ${pmos} ${mir}
+${prefix}22 n19 vb5 vin1 vdd ${pmos} ${mir}
+${prefix}23 n14 n14 n20 vdd ${pmos} ${mir}
+${prefix}24 n20 n21 vin1 vdd ${pmos} ${mir}
+${prefix}25 vout2 n18 vss vss ${nmos} ${width}
+${prefix}26 vout2 vb4 vss vss ${nmos} ${width}
+${prefix}27 n18 n18 vss vss ${nmos} ${width}
+${prefix}28 n14 vb4 vss vss ${nmos} ${width}
+.ends sky_at_2397

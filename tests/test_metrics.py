@@ -145,7 +145,10 @@ class Conversions(unittest.TestCase):
     def test_loop_break_and_refinement(self):
         for path in sorted((ROOT / "circuits/ldo").glob("*/dut.sp")):
             text = break_loop(path.read_text())
-            self.assertEqual(text.count("Vloop out sense 0"), 1)
+            feedback = "fb" if path.parent.name == "ag_active" else "out"
+            self.assertEqual(text.count(f"Vloop {feedback} sense 0"), 1)
+            if feedback == "fb":
+                self.assertIn("n9 sense n7", text)
             self.assertNotRegex(text, r"(Rtop|Clead) out")
         with self.assertRaises(ValueError):
             break_loop("* title\n.subckt x a b\nR1 a b 1k\n.ends x\n")

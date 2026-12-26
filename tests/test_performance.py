@@ -25,6 +25,7 @@ if DATA:
     from anakim.dataset.transfer import connectivity
     from anakim.pdk.catalog import digest
     from anakim.performance.metrics import loop
+    from anakim.performance.arrays import SPAN
     from anakim.simulation.qualification import write_json
     from anakim.evaluation.performance import performance_scores, support_mean, fixed_topology
     from anakim.simulation.performance import (FULL_TESTS, TESTS, analysis_for, bench, category, collect, disputed,
@@ -191,7 +192,7 @@ class PhysicalTargets(unittest.TestCase):
         strict = deck.replace(".dc", ".option kcltest=1\n.dc")
 
         def simulator(cure):
-            def simulate(path, engine, text, batch, *_):
+            def simulate(path, engine, text, batch, *_, timeout=None):
                 path.mkdir(parents=True)
                 hard = cure not in text
                 (path / "result.lis").write_text("it did converge to a gmindc=1e-11" if hard else "")
@@ -246,9 +247,12 @@ class PhysicalTargets(unittest.TestCase):
                 Dataset("phase5", Path(tmp))
 
     def test_coverage(self):
-        self.assertEqual(TARGETS.keys(), ENDPOINTS.keys())
-        self.assertEqual((sum(map(len, TARGETS.values())), SLOTS), (187, 21))
-        self.assertEqual({category(t) for t in FULL_TESTS}, set(TARGETS))
+        from anakim.performance.benchmarks import METRICS
+        self.assertEqual(TARGETS.keys(), ENDPOINTS.keys() | SPAN.keys() | METRICS.keys())
+        self.assertEqual((sum(map(len, TARGETS.values())), SLOTS), (326, 21))
+        self.assertEqual({category(t) for t in FULL_TESTS}, set(ENDPOINTS))
+        for kind in SPAN:
+            self.assertIn(".measure dc row_id", bench(ROOT, kind + "_dc").read_text())
         for test in (*TESTS, *FULL_TESTS):
             text = bench(ROOT, test).read_text()
             self.assertIn("$top", text)

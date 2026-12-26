@@ -30,6 +30,35 @@ class Dataset:
         self.designs, self.observation_count = self.manifest["designs"], self.manifest["observations"]
         self.splits = self.manifest["splits"]
 
+    @property
+    def roster(self) -> dict:
+        """The balanced benchmark population, keyed by distinct schematic."""
+        return self.manifest["scale"]["topologies"]
+
+    @property
+    def imported(self) -> dict:
+        """Externally sourced topologies, including those in existing categories."""
+        return self.manifest.get("benchmarks", {}).get("topologies", {})
+
+    def balanced(self, category: str, columns: Sequence[str] | None = None):
+        """Select the same number of designs in each split per topology/PDK. Never split PVT siblings."""
+        keep = {t for t, spec in self.roster.items() if spec["category"] == category}
+        if not keep:
+            raise ValueError(f"{category} is outside the balanced population")
+        fields = ["topology", "pdk", "split", "design_id"]
+        rows = self.table(category, None if columns is None else list(dict.fromkeys([*fields, *columns])))
+        rows = rows[rows.topology.isin(keep)]
+        designs = rows[fields].drop_duplicates().sort_values("design_id")
+        limits = self.manifest["scale"]["per_split"]
+        take = designs.groupby(fields[:-1]).cumcount() < designs.split.map(limits)
+        selected = designs[take]
+        expected = len(keep) * len(self.load("models")) * sum(limits.values())
+        result = rows[rows.design_id.isin(selected.design_id)]
+        if (len(selected) != expected or not selected.design_id.is_unique
+                or not result.groupby("design_id").size().eq(3).all()):
+            raise ValueError(f"unbalanced {category} cohort or inconsistent design IDs")
+        return (result if columns is None else result[list(columns)]).reset_index(drop=True)
+
     def file(self, category: str, audit: bool = False) -> Path:
         """The table of one category, or the row-aligned audit table with probes and provenance."""
         if category not in self.categories:

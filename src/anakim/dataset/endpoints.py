@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from anakim.dataset.archive import SOURCES
-from anakim.dataset.performance import TARGETS, SLOTS, performance
+from anakim.dataset.performance import BALANCED, TARGETS, SLOTS, performance
 from anakim.dataset.phases import IDENTITY, PHASES, Dataset
 from anakim.dataset.quality import connectivity as signature
 from anakim.dataset.transfer import (PARAMS, PORTS, SIZES, Cell, connectivity,
@@ -93,9 +93,14 @@ class PerformanceCell(EndpointCell):
         return units
 
 
-def coordinates(rows: pd.DataFrame, model: dict, point: dict, kind: str) -> np.ndarray:
+def coordinates(rows: pd.DataFrame, model: dict, point: dict, kind: str, *, multi=False, balanced=False) -> np.ndarray:
     """Physical coordinates and presence flags, followed by process, PVT and bench."""
-    x = np.zeros((len(rows), FEATURES), dtype=np.float32)
+    classes = TARGETS if multi or kind not in ENDPOINTS else ENDPOINTS
+    if balanced:
+        if kind not in BALANCED:
+            raise ValueError(f"{kind} outside the frozen benchmark")
+        classes = BALANCED
+    x = np.zeros((len(rows), 2 * COORDINATES + 7 + len(classes)), dtype=np.float32)
     for i, name in enumerate((*PARAMETERS, *WIDTHS)):
         if name not in rows:
             continue
@@ -111,7 +116,7 @@ def coordinates(rows: pd.DataFrame, model: dict, point: dict, kind: str) -> np.n
     x[:, 2 * COORDINATES:] = [
         point["vdd_v"] / 2, point["temperature_c"] / 100, model["length_nm"] / 500,
         model["size_unit"] == "fin", *(point["corner"] == c for c in ("TT", "SS", "FF")),
-        *(kind == k for k in ENDPOINTS)]
+        *(kind == k for k in classes)]
     if not np.isfinite(x).all():
         raise ValueError(f"invalid design coordinates for {kind}")
     return x
@@ -122,34 +127,60 @@ def load_endpoints(root: Path, *, multi: bool = False) -> list[EndpointCell]:
     datasets = [Dataset(phase, root) for phase in PHASES]
     owner = {kind: ds for ds in datasets for kind in ds.categories}
     held = {k: v[0] for k, v in ENDPOINTS.items()}
-    if (list(owner) != list(ENDPOINTS) or any(ds.manifest["test_pdks"] != list(TEST_PDKS)
-            or ds.manifest["holdouts"] != {k: held[k] for k in ds.categories} for ds in datasets)):
+    if (not set(BALANCED) <= owner.keys() <= TARGETS.keys() or any(ds.manifest["test_pdks"] != list(TEST_PDKS)
+            or ds.manifest["holdouts"] != {k: held[k] for k in ds.categories if k in held} for ds in datasets)):
         raise ValueError("performance holdout changed")
     graphs = {name: g for ds in datasets for name, g in ds.load("graphs").items()}
-    if (len({signature(g) for g in graphs.values()}) != 60
-            or len({g["cluster"] for g in graphs.values()}) != 60
+    if (len({signature(g) for g in graphs.values()}) != sum(len(v) for ds in datasets
+                                                            for v in ds.manifest["topologies"].values())
             or any(graphs[t]["class"] != k for k, t in held.items())):
         raise ValueError("ambiguous topology holdout")
+    # Preserve the historical single-endpoint study. The multi-metric fit uses the balanced roster.
+    sources = {t for t, g in graphs.items() if g["class"] in ENDPOINTS and t not in held.values()}
+    for ds in datasets:
+        sources.difference_update(ds.imported)
+    targets = set(held.values())
+    if multi:
+        roster = {name: info for ds in datasets for name, info in ds.roster.items()}
+        sources = {t for t, spec in roster.items() if not spec["holdout"]}
+        targets.update(roster.keys() - sources)
+    if {graphs[t]["cluster"] for t in sources} & {graphs[t]["cluster"] for t in targets}:
+        raise ValueError("related circuits cross the joint holdout")
     models, lut = datasets[0].load("models"), device_table(datasets[0])
     if any(ds.manifest["sha256"][f] != datasets[0].manifest["sha256"][f]
            for ds in datasets for f in ("models.json", "device_curves.csv")):
         raise ValueError("the datasets disagree on device models")
     points = {cid: p for ds in datasets for cid, p in ds.load("conditions").items()}
+    circuits = {}
     cells = []
-    designs = 0
-    for kind, dataset in owner.items():
-        metric = ENDPOINTS[kind][1]
-        data = (performance(dataset, kind, features=True) if multi
-                else dataset.table(kind, [*IDENTITY, *dataset.variables(kind), metric]))
-        designs += data.design_id.nunique()
+    for kind in BALANCED if multi else ENDPOINTS:
+        dataset = owner[kind]
+        if multi:
+            fields = [*IDENTITY, *dataset.variables(kind), *TARGETS[kind]]
+            if dataset.targets(kind) != TARGETS[kind]:
+                raise ValueError(f"performance schema mismatch for {kind}")
+            # The full historical targets are also scored, including the two simple scale targets.
+            chunks = []
+            if any(spec["category"] == kind for spec in dataset.roster.values()):
+                chosen = dataset.balanced(kind, fields)
+                chunks.append(chosen[~chosen.topology.isin(held.values())])
+            if kind in held:
+                complete = performance(dataset, kind, features=True)
+                chunks.append(complete[complete.topology.eq(held[kind])])
+            data = pd.concat(chunks, ignore_index=True)
+        else:
+            metric = ENDPOINTS[kind][1]
+            data = dataset.table(kind, [*IDENTITY, *dataset.variables(kind), metric])
         for (top, pdk), frame in data.groupby(["topology", "pdk"]):
-            if (top == held[kind]) != (pdk in TEST_PDKS):
+            if top not in (targets if pdk in TEST_PDKS else sources):
                 continue
             graph, model = graphs[top], models[pdk]
             frame = frame.sort_values(["temperature_c", "design_id"])
-            ids = frame.design_id.to_numpy()[:4096].copy()
-            splits = frame.split.to_numpy()[:4096]
-            if (len(set(ids)) != 4096 or graph["class"] != kind
+            n = (sum(dataset.manifest["scale"]["per_split"].values())
+                 if multi and top not in held.values() else 4096)
+            ids = frame.design_id.to_numpy()[:n].copy()
+            splits = frame.split.to_numpy()[:n]
+            if (len(set(ids)) != n or graph["class"] != kind
                     or not np.array_equal(frame.design_id, np.tile(ids, 3))
                     or not np.array_equal(frame.split, np.tile(splits, 3))):
                 raise ValueError(f"misaligned design or partition in {top}/{pdk}")
@@ -162,7 +193,7 @@ def load_endpoints(root: Path, *, multi: bool = False) -> list[EndpointCell]:
                                or p["revision"] != model["revision"] for p in pts)):
                     raise ValueError(f"misaligned conditions for {top}/{pdk}")
                 conditions.append({k: pt[k] for k in ("corner", "temperature_c", "vdd_v", "device_condition_id")})
-                inputs.append(coordinates(rows, model, pt, kind))
+                inputs.append(coordinates(rows, model, pt, kind, multi=multi, balanced=multi))
                 devices.append(device_inputs(rows, graph, model, lut.loc[pt["device_condition_id"]]))
             if multi:
                 y = np.full((3, len(ids), SLOTS), np.nan)
@@ -172,8 +203,11 @@ def load_endpoints(root: Path, *, multi: bool = False) -> list[EndpointCell]:
             if not np.isfinite(y).any(-1).all() or len({p["vdd_v"] for p in conditions}) != 1:
                 raise ValueError(f"incomplete endpoint or inconsistent supply in {top}/{pdk}")
             cls = PerformanceCell if multi else EndpointCell
+            if top not in circuits:
+                circuits[top] = connectivity(graph, ALL_PORTS)
             cells.append(cls(kind, top, pdk, model["pool"], ids, splits, conditions,
-                                      connectivity(graph, ALL_PORTS), np.stack(inputs), np.stack(devices), y, top == held[kind]))
-    if designs != 360 * 4096 or len(cells) != 210:
+                             circuits[top], np.stack(inputs), np.stack(devices), y, top in targets))
+    expected = {(t, p) for p in models for t in (targets if p in TEST_PDKS else sources)}
+    if {(c.topology, c.pdk) for c in cells} != expected or len(cells) != len(expected):
         raise ValueError("incomplete or duplicate collection")
     return cells

@@ -1,0 +1,381 @@
+"""Publish new topologies in the existing category files after replaying their HSPICE sweeps."""
+
+from collections import defaultdict
+from itertools import groupby
+import json
+import shutil
+
+import numpy as np
+import pandas as pd
+
+from anakim.dataset.ota import key
+from anakim.dataset.outcomes import annotate, diagnostics, validate_reasons
+from anakim.dataset.performance import TARGETS
+from anakim.dataset.phases import Dataset, IDENTITY, PHASES
+from anakim.dataset.release import read
+from anakim.dataset.scale import append
+from anakim.dataset.updates import batch_records, correction_records, derive, finish, order_hash, physical, write_table
+from anakim.design.benchmarks import graph_of
+from anakim.design.git_circuits import SPACE as GIT_SPACE, graph_for_git
+from anakim.design.retune import retune
+from anakim.design.scale import transistor_count
+from anakim.pdk.catalog import digest
+from anakim.performance.arrays import SPAN, transfer
+from anakim.performance.benchmarks import METRICS, PUMP, RESPONSE, response
+from anakim.performance.interfaces import metrics
+from anakim.simulation.benchmarks import SKY_SPACE, SPACE, candidates, inputs, prepare, refinements, tests
+from anakim.simulation.git_circuits import primary as primary_test, draw
+from anakim.simulation.performance import collect, raised_gmin
+from anakim.simulation.qualification import write_json
+
+FIRST = {"ota", "buck", "bandgap", "linearizer", "shunt", "opamp", "ldo", "gainstage", "biasref", "passbank"}
+COLUMNS = ["design_id", "condition_id"]
+
+
+def convert(kind, rows, probes):
+    """Combine only readings of the same designs, PVT and test fixture."""
+    vd = rows.vdd_v.iloc[0]
+    base = probes[primary_test(kind)]
+    if kind in SPAN:
+        return rows.join(base).join(transfer(kind, base, vd))
+    if kind in METRICS:
+        return rows.join(base)
+    if not np.isfinite(base.to_numpy()).all():
+        raise ValueError(f"incomplete base measurements for {kind}")
+    parts = [rows]
+    if kind != "ota":
+        parts.append(pd.DataFrame([metrics(kind, r, vd) for r in base.to_dict("records")], index=rows.index))
+    details = []
+    for name, raw in probes.items():
+        if name.endswith("_functional"):
+            continue
+        details.append(diagnostics(name, raw, vd))
+        parts.append(physical(name, raw.copy(), vd, rows))
+    frame = derive(kind, pd.concat(parts, axis=1, verify_integrity=True))
+    if kind == "bandgap" and "tempco_ppm_c" not in frame:
+        frame["tempco_ppm_c"] = np.nan
+    if kind == "buck":
+        frame["power_ratio_valid"] = frame.power_ratio.notna()
+    audit = pd.DataFrame(index=rows.index)
+    annotate(kind, frame, audit, pd.concat(details, axis=1))
+    for target in TARGETS[kind]:
+        absent = frame[target].isna()
+        if not absent.any():
+            continue
+        reason = target + "_reason"
+        if target in ("cmrr_1khz_db", "psrr_1khz_db", "psrr_1mhz_db", "gain_db", "loop_gain_db"):
+            audit[reason] = pd.Series("response_at_floor", index=frame.index).where(absent)
+        if target.startswith("noise_") and reason not in audit:
+            audit[reason] = pd.Series("nonpositive_noise", index=frame.index).where(absent)
+        if target == "gbw_hz" and frame.gain_db.isna().any():
+            audit.loc[frame.gain_db.isna(), reason] = "response_at_floor"
+    # Cross-PVT spreads become eligible only after the full cell has been assembled.
+    if kind not in ("ota", "bandgap"):
+        validate_reasons(kind, frame, audit)
+    return frame.join(audit)
+
+
+def replay_run(repo, work, run, pilot, sky, git=False):
+    folder, tasks, pins, graphs = prepare(repo, work, run, pilot, replay=True, sky=sky, git=git)
+    record = read(folder / "run.json")
+    if not record["complete"] or record["errors"] or any(record[k] != v for k, v in pins.items()):
+        raise ValueError(f"incomplete or changed collection {run}")
+    evidence, corrections, parts, points = [], [], defaultdict(list), {}
+    for group, sweep in groupby(tasks, key=lambda task: task[1]):
+        sweep = list(sweep)
+        rows = sweep[0][3].copy()
+        probes = defaultdict(list)
+        for test, _, params, batch, deck, start, point in refinements(sweep, {
+                k: v for k, v in record.get("settings", {}).items()
+                if k.split("/", 1)[1] == "/".join(map(str, group[:4]))}):
+            proof = []
+            raw = collect(folder, test, group, params, batch, deck, start, pilot,
+                          [*record["reuse"], run], evidence=proof, corrections=corrections, recover_swing=True)
+            probes[test].append(raw)
+            for e in proof:
+                path = folder.parent / e["run_id"] / e["batch_id"]
+                if pilot and raised_gmin(path):
+                    raise ValueError(f"invalid qualification operating point {path}")
+                attempt = read(path / "attempt.json")
+                e.update(condition_id=point["condition_id"], listing_sha256=digest(path / "result.lis"),
+                         elapsed_s=attempt["elapsed_s"], warnings=len(attempt.get("warnings", [])))
+            evidence.extend(proof)
+            if not pilot and test == primary_test(point["circuit_class"]):
+                primary, = [e for e in proof if e.get("status") != "rejected"
+                            and e["batch_id"].endswith("-batch") and "-finer-" not in e["batch_id"]]
+                rows.loc[batch.index, "batch_id"] = primary["batch_id"]
+                rows.loc[batch.index, "run_id"] = primary["run_id"]
+                rows.loc[batch.index, "batch_warning_count"] = primary["warnings"]
+                rows.loc[batch.index, "row_id"] = np.arange(1, len(batch)+1)
+        if pilot:
+            continue
+        kind = point["circuit_class"]
+        points[point["condition_id"]] = point
+        rows[["row_id", "batch_warning_count"]] = rows[["row_id", "batch_warning_count"]].astype(int)
+        measures = {k: pd.concat(v, verify_integrity=True) for k,v in probes.items()}
+        frame = convert(kind, rows, measures)
+        parts[kind].append(frame)
+    history = batch_records(evidence)
+    for name in ("condition_id", "elapsed_s", "warnings"):
+        history[name] = [e[name] for e in evidence]
+    return (parts, points, history, correction_records(corrections, evidence), graphs, record)
+
+
+def append_rows(rows, path):
+    rows.to_csv(path, index=False, header=False, mode="a", compression=dict(method="gzip", compresslevel=6, mtime=0))
+    if path.stat().st_size > 95e6:
+        raise ValueError(f"{path.name} exceeds the repository limit")
+
+
+def add_category(ds, folder, kind, parts, attempts, corrections):
+    m = ds.manifest
+    rows = pd.concat(parts, ignore_index=True)
+    rows = derive(kind, rows)
+    rows["stage"] = "benchmark"
+    rows["specification"] = "not_run"
+    rows["status"] = "completed"
+    if kind in METRICS:
+        rows = rows.join(response(kind, rows, rows.vdd_v))
+        m["variables"][kind] = (dict(inp="size_unit", mir="size_unit", tail="size_unit") if kind == PUMP
+                                else dict(width="size_unit", mir="size_unit", vb="VDD"))
+    variables = m["variables"][kind]
+    table = [*IDENTITY, *variables, *TARGETS[kind], "functionality"]
+    targets = rows[table]
+    audit = rows[[*COLUMNS, *(name for name in rows if name not in table)]]
+    if any(c.endswith("_reason") for c in audit):
+        audit = audit.join(retune(kind, targets, variables))
+    if kind in ds.categories:
+        prior = ds.table(kind)
+        # Preserve the existing compressed members where the tabular schema is unchanged.
+        # The verified copy in the staging area is independent of the live release.
+        original = pd.read_csv(ds.file(kind, audit=True), nrows=0)
+        if kind in SPAN:
+            audit = audit.rename(columns={"batch_id": "batch"}).drop(columns="batch_warning_count")
+        if "family_group_id" not in original and kind != "ota":
+            # Single-topology families use group_id directly.
+            if rows.topology.nunique() != 1:
+                raise ValueError("shared family needs an explicit group key")
+            audit = audit.drop(columns="family_group_id")
+        if set(audit) <= set(original):
+            append_rows(audit.reindex(columns=original.columns), folder / f"{kind}_audit.csv.gz")
+        else:
+            old = pd.read_csv(ds.file(kind, audit=True), float_precision="round_trip", low_memory=False)
+            write_table(pd.concat([old, audit], ignore_index=True), folder / f"{kind}_audit.csv.gz")
+        append_rows(targets, folder / f"{kind}.csv.gz")
+        targets = pd.concat([prior, targets], ignore_index=True)
+    else:
+        write_table(targets, folder / f"{kind}.csv.gz")
+        write_table(audit, folder / f"{kind}_audit.csv.gz")
+    m["rows_sha256"][kind] = order_hash(targets, variables)
+    m["topologies"].setdefault(kind, []).extend(sorted(rows.topology.unique()))
+    models = ds.load("models")
+    jobs = attempts.groupby("topology")
+    fixed = set(corrections.design_id)
+    cells = []
+    for (top, pdk), cell in rows.groupby(["topology", "pdk"]):
+        local = jobs.get_group(top)
+        events = local[local.condition_id.isin(cell.condition_id)]
+        n = int(cell.functionality.eq("functional").sum())
+        nominal = cell.temperature_c.eq(25) & cell.split.eq("train")
+        cells.append(dict(category=kind, topology=top, pool=models[pdk]["pool"], pdk=pdk,
+                          **cell.drop_duplicates("design_id").split.value_counts().to_dict(),
+                          functional=n, nonfunctional=len(cell)-n, failed_attempts=events.status.ne("completed").sum(),
+                          warnings=events.warnings.sum(), warning_attempts=events.warnings.gt(0).sum(),
+                          recovered_rows=len(set(cell.design_id) & fixed), job_seconds=round(events.elapsed_s.sum(), 3),
+                          nominal_train_functional=cell[nominal].functionality.eq("functional").sum(),
+                          failures=f"response={len(cell)-n}" if n < len(cell) else ""))
+    append(folder / "cells.csv", pd.DataFrame(cells))
+
+
+def inventory(repo, phase, models, spaces=(SPACE, SKY_SPACE)):
+    rows = {}
+    for space in spaces:
+        config = read(repo / space)
+        n = sum(config[s] for s in ("train", "validation", "test"))
+        for name, spec in config["circuits"].items():
+            if (spec["category"] in FIRST) == (phase == "phase1"):
+                pdks = ["sky130"] if spec["category"] in RESPONSE else sorted(models)
+                rows[name] = dict(category=spec["category"], pdks=pdks, designs=n, space=space)
+    return rows
+
+
+def publish(repo, work, run, check, staged, jobs, followers=None):
+    """Install one qualified campaign at a time. Both phases are always staged together."""
+    pins = read(work / "runs/hspice" / run / "run.json")["inputs"]
+    git, sky = GIT_SPACE in pins, SKY_SPACE in pins
+    space = GIT_SPACE if git else SKY_SPACE if sky else SPACE
+    _, _, trials, _, _, qualification = replay_run(repo, work, check, True, sky, git)
+    parts, points, history, fixes, additions, record = replay_run(repo, work, run, False, sky, git)
+    if any(record[k] != qualification[k] for k in ("models", "inputs", "candidates")):
+        raise ValueError("pilot and production inputs differ")
+    campaign = dict(run=run, pilot=check, reuse=record["reuse"], pilot_reuse=qualification["reuse"],
+                    models=record["models"], candidates=key(record["candidates"]), settings=record.get("settings", {}))
+    sources = record["inputs"].copy()
+    for path in ("configs/spaces/startup.json", "docs/sky130-circuits.csv", "docs/benchmark-circuits.csv",
+                 "configs/benchmark_sources.json"):
+        sources[path] = digest(repo / path)
+    for phase in PHASES:
+        ds = Dataset(phase, work / "data/releases")
+        m, folder = ds.manifest, staged / phase
+        graphs = ds.load("graphs")
+        imported = m.setdefault("benchmarks", dict(campaigns={}, topologies={}))
+        if space in imported["campaigns"] or graphs.keys() & additions.keys():
+            raise ValueError("benchmark topologies already present")
+        shutil.copytree(ds.folder, folder)
+        new = inventory(repo, phase, ds.load("models"), [space])
+        imported["campaigns"][space] = campaign
+        imported["topologies"].update(new)
+        if any(m["benches"].get(name, sha) != sha for name, sha in sources.items()):
+            raise ValueError("conflicting source pins in the existing collection")
+        m["benches"].update(sources)
+        graphs.update({t: additions[t] for t in new})
+        write_json(folder / "graphs.json", graphs)
+        conditions = ds.load("conditions")
+        conditions.update({cid: p for cid, p in points.items() if p["topology"] in new})
+        (folder / "conditions.json").write_text(json.dumps(conditions, indent=1) + "\n")
+        pilot_file = folder / "benchmark_pilot.csv"
+        trials[trials.topology.isin(new)].to_csv(pilot_file, mode="a", header=not pilot_file.exists(), index=False)
+        attempts = history[history.topology.isin(new)]
+        append(folder / "attempts.csv", attempts)
+        append(folder / "corrections.csv", fixes[fixes.topology.isin(new)])
+        for kind in sorted({s["category"] for s in new.values()}):
+            add_category(ds, folder, kind, parts[kind], attempts, fixes)
+        if followers and phase == "phase1":
+            from anakim.dataset.followers import restore
+            restore(repo, work, followers, folder, m, jobs)
+        finish(folder, m, jobs)
+
+
+def verify_benchmarks(repo, ds):
+    """Recreate the design draw, bindings, PVT and HSPICE identifiers without simulator access."""
+    graphs, models, points = (ds.load(k) for k in ("graphs", "models", "conditions"))
+    record = ds.manifest["benchmarks"]
+    if not record["campaigns"] or set(record["campaigns"]) - {SPACE, SKY_SPACE, GIT_SPACE}:
+        raise ValueError("unexpected benchmark source")
+    new = inventory(repo, ds.phase, models, record["campaigns"])
+    if record["topologies"] != new or set(new).intersection(ds.roster):
+        raise ValueError("benchmark roster or historical test population changed")
+    configs = {s: read(repo / s) for s in record["campaigns"]}
+    for space in configs:
+        runs = record["campaigns"][space]
+        for pdk, model in models.items():
+            files = dict(runs["models"][pdk])
+            if pdk == "sky130" and files.get(".config/nodeinfo.json") is None:
+                files[".config/nodeinfo.json"] = model["sha256"][".config/nodeinfo.json"]
+            if files != model["sha256"]:
+                raise ValueError(f"unmatched model files for {pdk}")
+    trials = pd.read_csv(ds.folder / "benchmark_pilot.csv")
+    events = pd.read_csv(ds.folder / "attempts.csv", low_memory=False)
+    events = events[events.topology.isin(new)]
+    for history in (events, trials):
+        hashes = ("deck_sha256", "rows_sha256", "listing_sha256", "raw_sha256")
+        if (history.batch_id.duplicated().any() or not history.engine.eq("hspice").all()
+                or not history.version.notna().all() or set(history.version) != set(events.version)
+                or any(not history[c].str.fullmatch("[0-9a-f]{64}", na=False).all() for c in hashes)):
+            raise ValueError("incomplete benchmark sweep evidence")
+        for e in history.itertuples():
+            p = points[e.condition_id]
+            prefix = f"{e.topology}-{p['pdk']}-{p['corner']}-{p['temperature_c']}-"
+            campaign = record["campaigns"][new[e.topology]["space"]]
+            allowed = [campaign["pilot"], *campaign["pilot_reuse"]] if history is trials else [campaign["run"], *campaign["reuse"]]
+            if (e.topology != p["topology"] or not e.batch_id.startswith(prefix) or e.run_id not in allowed
+                    or e.bench not in tests(new[e.topology]["category"])):
+                raise ValueError(f"invalid benchmark provenance {e.batch_id}")
+    pvts = {p["device_condition_id"]: (p["pdk"], p["corner"], p["temperature_c"], p["vdd_v"])
+            for p in points.values() if p.get("topology") not in new}
+    attempts = {(e.run_id, e.batch_id): e for e in events.itertuples()}
+    swing = events[events.batch_id.str.endswith(("-range-swing-batch", "-range-ramp-batch"))
+                   & events.status.eq("completed")]
+    rejected = set(events.loc[events.status.eq("rejected"), "batch_id"])
+    expected_masks = set()
+    for e in swing.itertuples():
+        base, method, _ = e.batch_id.rsplit("-", 2)
+        discarded = {base + "-batch", base + "-reverse"}
+        if method == "ramp":
+            discarded.update((base + "-swing-batch", base + "-swing-reverse"))
+        if e.rows != 1 or e.bench != "opamp_range" or not discarded <= rejected:
+            raise ValueError(f"missing rejected range attempts for {e.batch_id}")
+        expected_masks.add((e.condition_id, int(base.rsplit("-", 2)[-2])))
+    if "follower_run" in ds.manifest:
+        from anakim.dataset.followers import verify
+        expected_masks = verify(ds, expected_masks)
+    seen, wanted = set(), set()
+    for kind in sorted({s["category"] for s in new.values()}):
+        fields = [*IDENTITY, *ds.variables(kind), "group_id", "family_group_id", "seed", "space_id", "run_id",
+                  "batch_id", "row_id", "status", "specification", "stage"]
+        if kind == "opamp" and expected_masks:
+            fields.extend(["input_range_v_reason", "output_swing_v"])
+        audit_fields = pd.read_csv(ds.file(kind, audit=True), nrows=0).columns
+        if "family_group_id" not in audit_fields:
+            fields.remove("family_group_id")
+        if kind in SPAN:
+            fields[fields.index("batch_id")] = "batch"
+        frame = ds.table(kind, fields).rename(columns={"batch": "batch_id"})
+        if "family_group_id" not in frame:
+            frame["family_group_id"] = frame.group_id
+        rows = frame[frame.topology.isin(new)]
+        if kind == "opamp" and expected_masks:
+            mask = rows.input_range_v_reason.eq("unconfirmed_operating_point")
+            offset = rows.groupby("condition_id").cumcount()
+            if (set(zip(rows.condition_id[mask], offset[mask])) != expected_masks
+                    or rows.output_swing_v[mask].isna().any()):
+                raise ValueError("unconfirmed follower masks disagree with isolated sweep evidence")
+        if (not rows.status.eq("completed").all() or not rows.specification.eq("not_run").all()
+                or not rows.stage.eq("benchmark").all() or rows.groupby("family_group_id").split.nunique().ne(1).any()):
+            raise ValueError(f"inconsistent benchmark status or split in {kind}")
+        grouped = rows.groupby(["topology", "pdk"])
+        if set(grouped.groups) != {(t, p) for t, s in new.items() if s["category"] == kind for p in s["pdks"]}:
+            raise ValueError(f"missing or unexpected process cell in {kind}")
+        for top, info in new.items():
+            if info["category"] != kind:
+                continue
+            config = configs[info["space"]]
+            spec = config["circuits"][top]
+            dut = (repo / "circuits" / kind / top / "dut.sp").read_text()
+            git = info["space"] == GIT_SPACE
+            graph = (graph_for_git if git else graph_of)(kind, top, dut, spec["cluster"])
+            if graphs[top] != graph or transistor_count(graph) != spec["transistors"] or spec["transistors"] < (21 if git else 20):
+                raise ValueError(f"unexpected imported graph {top}")
+            base_test = primary_test(kind)
+            path = inputs(repo, kind)[base_test]
+            params = path.read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
+            for pdk in info["pdks"]:
+                cell = grouped.get_group((top, pdk))
+                if git:
+                    frozen = draw(repo, config, graph, pdk, models[pdk], params)
+                    if "family_group_id" not in audit_fields:
+                        frozen = frozen.drop(columns="family_group_id")
+                else:
+                    _, frozen = candidates(repo, config, graph, pdk, models[pdk])
+                if cell.condition_id.nunique() != 3 or set(cell.temperature_c) != {-40, 25, 125}:
+                    raise ValueError(f"missing conditions in {top} {pdk}")
+                for cid, part in cell.groupby("condition_id"):
+                    point = points[cid]
+                    if (point["topology"] != top or point["revision"] != models[pdk]["revision"]
+                            or point["circuit_class"] != kind or point["analysis"] != ("dc" if base_test.endswith("_dc") else "tran")
+                            or point.get("base_resistance_ohm", {}) != dict.fromkeys(spec.get("ballast", []), 10000)
+                            or point.get("initialization") != ("zero_energy" if spec.get("startup") else None)
+                            or point["testbench_rev"] != digest(path)
+                            or pvts.get(point["device_condition_id"]) != (pdk, point["corner"], point["temperature_c"], point["vdd_v"])
+                            or cid != key({k: v for k, v in point.items() if k != "condition_id"})):
+                        raise ValueError(f"unverified benchmark condition {cid}")
+                    pair = (spec["source"], kind, pdk, spec.get("startup", False), top in ("ag_active", "ag_qu_lec"))
+                    if point["temperature_c"] == 25 and (git or pair not in seen):
+                        seen.add(pair)
+                        for test in tests(kind):
+                            for suffix in ("single-1", "single-2", "single-3", "batch", "reverse"):
+                                wanted.add((cid, test, suffix, 1 if suffix.startswith("single") else 3))
+                    if any(not np.array_equal(part[c], frozen[c]) for c in frozen):
+                        raise ValueError(f"changed sizing or groups in {top} {pdk}")
+                    for pair_id, batch in part.reset_index(drop=True).groupby(["run_id", "batch_id"]):
+                        e = attempts[pair_id]
+                        prefix = f"{top}-{pdk}-{point['corner']}-{point['temperature_c']}-"
+                        offset = int(e.batch_id.removeprefix(prefix).split("-")[0])
+                        if (e.condition_id != cid or e.rows != len(batch) or e.status != "completed"
+                                or e.bench != base_test or not e.batch_id.endswith("-batch")
+                                or not np.array_equal(batch.row_id, batch.index - offset + 1)):
+                            raise ValueError(f"unverified functional row in {top} {pdk}")
+    actual = {(e.condition_id, e.bench, e.batch_id.rsplit("-", 2)[-1] if e.rows == 3 else
+               "single-" + e.batch_id.split("-")[-1], e.rows) for e in trials.itertuples()}
+    if actual != wanted or len(trials) != len(wanted) or not trials.status.eq("completed").all():
+        raise ValueError("incomplete single-run, batch or reverse qualification")

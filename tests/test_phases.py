@@ -2,6 +2,7 @@
 
 from collections import Counter
 from pathlib import Path
+import re
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -18,13 +19,13 @@ from anakim.dataset.quality import combined_coverage
 class DatasetTests(unittest.TestCase):
     def test_complete_phase_streams_preserve_design_groups_and_splits(self) -> None:
         expected = {
-            "phase1": (5, {"train": 647640, "validation": 29880, "test": 59760}, "ota"),
-            "phase5": (10, {"train": 680040, "validation": 19080, "test": 38160}, "sampler"),
+            "phase1": (10, {"train": 669464, "validation": 32816, "test": 62984}, "ota"),
+            "phase5": (19, {"train": 695768, "validation": 20912, "test": 40280}, "sampler"),
         }
         for phase, (categories, splits, example) in expected.items():
             with self.subTest(phase=phase):
                 data = Dataset(phase, ROOT / "data/releases")
-                self.assertEqual((data.designs, data.observation_count), (737280, 2211840))
+                self.assertEqual((data.designs, data.observation_count), (sum(splits.values()), 3 * sum(splits.values())))
                 self.assertEqual(data.splits, splits)
                 self.assertEqual(len(data.categories), categories)
                 for kind in data.categories:
@@ -36,7 +37,9 @@ class DatasetTests(unittest.TestCase):
                     temperature = int(row["temperature_c"])
                     self.assertNotIn(temperature, temperatures)
                     temperatures.add(temperature)
-                self.assertEqual(len(designs), data.designs // categories)
+                expected = sum(data.imported.get(top, {}).get("designs", 4096) * 6
+                               for top in data.manifest["topologies"][example])
+                self.assertEqual(len(designs), expected)
                 self.assertTrue(all(t == {-40, 25, 125} for _, t in designs.values()))
                 with self.assertRaises(ValueError):
                     data.file("coverage")
@@ -62,7 +65,7 @@ class DatasetTests(unittest.TestCase):
         allowed = {"archive.py", "consolidate.py", "expansion.py", "expanded_release.py", "systems.py",
                    "system_completion.py", "transfer.py", "endpoints.py", "audit_phase1.py", "phase5.py"}
         users = {p.name for d in ("src", "scripts") for p in (ROOT / d).rglob("*.py")
-                 if "dataset.archive" in p.read_text() or "sources.json" in p.read_text()}
+                 if "dataset.archive" in p.read_text() or re.search(r"\bsources\.json\b", p.read_text())}
         self.assertLessEqual(users, allowed)
         for name in ("transfer", "endpoints"):
             text = (ROOT / f"src/anakim/dataset/{name}.py").read_text()
