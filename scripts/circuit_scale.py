@@ -1,6 +1,7 @@
 """Report the transistor counts of the complete collections or the balanced roster as CSV."""
 
 import argparse
+from collections import defaultdict
 import csv
 from pathlib import Path
 from statistics import median
@@ -14,8 +15,38 @@ from anakim.dataset.quality import connectivity
 from anakim.design.scale import check_modules, tier, transistor_count
 
 
-def inventory(ds, selected):
+def populations(ds):
+    """Count measured designs from topology/PDK cells. PVT siblings count once."""
     graphs = ds.load("graphs")
+    pdks = len(ds.load("models"))
+    with (ds.folder / "cells.csv").open() as stream:
+        totals = defaultdict(int)
+        for cell in csv.DictReader(stream):
+            totals[cell["topology"]] += sum(int(cell[k]) for k in ("train", "validation", "test"))
+    output = {}
+    for top, n in totals.items():
+        count = transistor_count(graphs[top])
+        scale = "unassigned_20" if count == 20 else tier(count)
+        scale = {"simple": "small", "very_large": "large"}.get(scale, scale)
+        row = output.setdefault(scale, dict(phase=ds.phase, scale=scale, topologies=0, designs=0,
+                                           selected_topologies=0, selected_designs=0))
+        row["topologies"] += 1
+        row["designs"] += n
+        if top in ds.candidate_roster:
+            row["selected_topologies"] += 1
+            row["selected_designs"] += pdks * sum(ds.candidate_roster[top]["per_split"].values())
+    return [output[s] for s in ("small", "medium", "large", "extra_large", "unassigned_20") if s in output]
+
+
+def inventory(ds, selected, candidates=False):
+    graphs = ds.load("graphs")
+    if candidates:
+        for top, spec in ds.candidate_roster.items():
+            if spec["transistors"] != transistor_count(graphs[top]):
+                raise ValueError(f"incorrect candidate transistor count for {top}")
+            yield dict(phase=ds.phase, topology=top, **{k: v for k, v in spec.items() if k != "per_split"},
+                       **spec["per_split"])
+        return
     for name, spec in ds.roster.items():
         graph = graphs[name]
         count = transistor_count(graph)
@@ -43,9 +74,13 @@ def inventory(ds, selected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--roster", action="store_true", help="list each selected topology")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--roster", action="store_true", help="list the historical benchmark")
+    selection.add_argument("--candidates", action="store_true", help="list the four-size measured candidate population")
+    selection.add_argument("--populations", action="store_true", help="count all and selected designs by size")
     args = parser.parse_args()
-    records = [row for phase in PHASES for row in inventory(Dataset(phase), args.roster)]
+    records = [row for ds in map(Dataset, PHASES) for row in
+               (populations(ds) if args.populations else inventory(ds, args.roster, args.candidates))]
     writer = csv.DictWriter(sys.stdout, fieldnames=list(records[0]), lineterminator="\n")
     writer.writeheader()
     writer.writerows(records)

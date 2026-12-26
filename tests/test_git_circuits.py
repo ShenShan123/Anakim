@@ -27,7 +27,7 @@ class GitCircuits(unittest.TestCase):
         seen = set()
         for phase in ("phase1", "phase5"):
             previous = read(ROOT / "data/releases" / phase / "graphs.json")
-            categories.update(g["class"] for t, g in previous.items() if not t.startswith("sys_"))
+            categories.update(g["class"] for t, g in previous.items() if not t.startswith(("sys_", "bank_")))
             seen.update(connectivity(g) for t, g in previous.items() if t not in specs)
         self.assertEqual({s["category"] for s in specs.values()}, categories)
         self.assertEqual(Counter(s["scale"] for s in specs.values()), {"medium": 31, "large": 3})

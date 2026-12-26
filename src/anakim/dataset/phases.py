@@ -42,21 +42,39 @@ class Dataset:
 
     def balanced(self, category: str, columns: Sequence[str] | None = None):
         """Select the same number of designs in each split per topology/PDK. Never split PVT siblings."""
-        keep = {t for t, spec in self.roster.items() if spec["category"] == category}
-        if not keep:
+        quotas = {t: self.manifest["scale"]["per_split"] for t, s in self.roster.items() if s["category"] == category}
+        return self._select_designs(category, columns, quotas)
+
+    @property
+    def candidate_roster(self) -> dict:
+        """Measured small, medium, large and extra-large schematics and their frozen split budgets."""
+        return self.manifest.get("candidate_balance", {})
+
+    def balanced_candidates(self, category: str, columns: Sequence[str] | None = None, *, joint_source=False):
+        """Select the four-size population. joint_source returns training designs on source processes."""
+        quotas = {t: s["per_split"] for t, s in self.candidate_roster.items() if s["category"] == category}
+        return self._select_designs(category, columns, quotas, candidates=True, joint_source=joint_source)
+
+    def _select_designs(self, category, columns, quotas, *, candidates=False, joint_source=False):
+        import pandas as pd
+        from anakim.dataset.candidate_balance import FIELDS, select
+
+        if not quotas:
             raise ValueError(f"{category} is outside the balanced population")
-        fields = ["topology", "pdk", "split", "design_id"]
+        fields = [*FIELDS, "temperature_c"]
         rows = self.table(category, None if columns is None else list(dict.fromkeys([*fields, *columns])))
-        rows = rows[rows.topology.isin(keep)]
-        designs = rows[fields].drop_duplicates().sort_values("design_id")
-        limits = self.manifest["scale"]["per_split"]
-        take = designs.groupby(fields[:-1]).cumcount() < designs.split.map(limits)
-        selected = designs[take]
-        expected = len(keep) * len(self.load("models")) * sum(limits.values())
-        result = rows[rows.design_id.isin(selected.design_id)]
-        if (len(selected) != expected or not selected.design_id.is_unique
-                or not result.groupby("design_id").size().eq(3).all()):
-            raise ValueError(f"unbalanced {category} cohort or inconsistent design IDs")
+        rows = rows[rows.topology.isin(quotas)]
+        if candidates and "candidate_designs.csv" in self.manifest["sha256"]:
+            index = pd.read_csv(self.folder / "candidate_designs.csv")
+            chosen = index[index.category.eq(category)]
+        else:
+            chosen = select(rows, quotas, self.load("models"))
+        if joint_source:
+            chosen = chosen[chosen.split.eq("train") & ~chosen.pdk.isin(self.manifest["test_pdks"])]
+        result = rows[rows.design_id.isin(chosen.design_id)]
+        if (len(result) != 3 * len(chosen) or not result.temperature_c.isin([-40, 25, 125]).all()
+                or not result.groupby("design_id").temperature_c.nunique().eq(3).all()):
+            raise ValueError(f"incomplete PVT coverage in {category}")
         return (result if columns is None else result[list(columns)]).reset_index(drop=True)
 
     def file(self, category: str, audit: bool = False) -> Path:

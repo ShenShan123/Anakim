@@ -16,12 +16,13 @@ sys.path.insert(0, str(REPO / "src"))
 from anakim.dataset.consolidate import build, compare
 from anakim.dataset.confirmation import complete
 from anakim.dataset.dc_range import extend_dc
-from anakim.dataset.performance import BALANCED, TARGETS
+from anakim.dataset.performance import BALANCED, schema_targets
 from anakim.dataset.optimization import publish
 from anakim.dataset.phases import PHASES, Dataset
 from anakim.dataset.updates import check_sweeps, summarize, update
-from anakim.pdk.catalog import digest
+from anakim.pdk.catalog import digest, verify_simulation_pins
 from anakim.simulation.performance import SOURCED
+from anakim.simulation.sweep import exclusive
 
 
 def verify(root, jobs, *, archive=False):
@@ -33,7 +34,8 @@ def verify(root, jobs, *, archive=False):
         required = set(BALANCED)
         for ds in datasets:
             required.update(s["category"] for s in ds.manifest.get("benchmarks", {}).get("topologies", {}).values())
-        if (datasets[0].manifest.get("benchmarks", {}).get("campaigns") !=
+        if (datasets[0].manifest.get("array_ports") != datasets[1].manifest.get("array_ports")
+                or datasets[0].manifest.get("benchmarks", {}).get("campaigns") !=
                 datasets[1].manifest.get("benchmarks", {}).get("campaigns")
                 or any("scale" not in ds.manifest for ds in datasets)
                 or {k for ds in datasets for k in ds.categories} != required
@@ -43,12 +45,17 @@ def verify(root, jobs, *, archive=False):
         for ds in datasets:
             kinds = ds.categories
             if not archive:
-                if any(ds.targets(k) != TARGETS[k] for k in kinds):
+                if any(ds.targets(k) != schema_targets(k, array_ports="array_ports" in ds.manifest) for k in kinds):
                     raise ValueError(f"incomplete performance metrics in {ds.phase}")
                 for path, expected in ds.manifest["benches"].items():
                     if digest(REPO / path) != expected:
                         raise ValueError(f"changed source {path}")
                 check_sweeps(ds)
+                if "timing_review" in ds.manifest:
+                    verify_simulation_pins(ds.manifest["timing_review"]["models"], ds.load("models"))
+                if "array_ports" in ds.manifest:
+                    from anakim.dataset.array_ports import verify_ports
+                    verify_ports(ds)
                 if "benchmarks" in ds.manifest:
                     from anakim.dataset.benchmarks import verify_benchmarks
                     verify_benchmarks(REPO, ds)
@@ -77,11 +84,29 @@ def verify(root, jobs, *, archive=False):
 
 def replace(staged, releases, backup):
     """Swap complete folders. Keep the previous datasets outside the release tree."""
-    for phase in PHASES:
-        if (releases / phase).exists():
-            backup.mkdir(parents=True, exist_ok=True)
-            (releases / phase).rename(backup / phase)
-        (staged / phase).rename(releases / phase)
+    if any(not (staged / phase).is_dir() for phase in PHASES):
+        raise ValueError("incomplete staged releases")
+    moved, installed = [], []
+    try:
+        for phase in PHASES:
+            if (releases / phase).exists():
+                backup.mkdir(parents=True, exist_ok=True)
+                (releases / phase).rename(backup / phase)
+                moved.append(phase)
+            (staged / phase).rename(releases / phase)
+            installed.append(phase)
+    except OSError:
+        for phase in reversed(installed):
+            (releases / phase).rename(staged / phase)
+        for phase in reversed(moved):
+            (backup / phase).rename(releases / phase)
+        if backup.is_dir() and not any(backup.iterdir()):
+            backup.rmdir()
+        raise
+
+
+def release_pins(releases):
+    return {phase: digest(path) for phase in PHASES if (path := releases / phase / "manifest.json").is_file()}
 
 
 def main():
@@ -91,6 +116,8 @@ def main():
                       help="Replay imported circuits and append observations to the two datasets")
     mode.add_argument("--scale", nargs=2, metavar=("GRID", "PILOT"),
                       help="Replay and append transistor arrays to both releases")
+    mode.add_argument("--array-ports", nargs=2, metavar=("GRID", "PILOT"),
+                      help="Add output impedance, noise and the measured DC power curves to all array categories")
     mode.add_argument("--runs", nargs="+", help="Collection IDs whose metrics to add. Omit to verify offline")
     mode.add_argument("--confirm", help="Replay a targeted confirmation run and retune on the measured training grid")
     mode.add_argument("--extend-dc", help="Verify rail-limited clamp and compression measurements from this run")
@@ -101,6 +128,7 @@ def main():
     mode.add_argument("--from-archive", action="store_true",
                       help="Rebuild and check the original measurements. Install only in an empty workspace")
     parser.add_argument("--followers", help="With --benchmarks, replay isolated op-amp DC confirmations")
+    parser.add_argument("--timing-review", help="Replay refined measurements of disputed transients at original PVTs")
     parser.add_argument("--kinds", choices=SOURCED, nargs="+",
                         help="With --runs, refresh just these benches on all processes")
     parser.add_argument("--jobs", type=int, default=5, help="Parallel categories")
@@ -110,7 +138,11 @@ def main():
     if args.kinds and (not args.runs or len(set(args.kinds)) != len(args.kinds)):
         parser.error("--kinds requires --runs and distinct bench names")
     special = next((s for s in (args.confirm, args.extend_dc, args.optimize, args.repair) if s is not None), None)
-    ids = [special] if special is not None else args.benchmarks or args.scale or args.runs or []
+    ids = [special] if special is not None else args.benchmarks or args.scale or args.array_ports or args.runs or []
+    if args.timing_review:
+        if special or args.benchmarks or args.scale or args.runs or args.from_archive or args.audit_training:
+            parser.error("--timing-review can run separately or together with --array-ports")
+        ids = [*ids, args.timing_review]
     if args.jobs < 1 or any(not s or Path(s).name != s or s == ".." for s in ids):
         parser.error("use a positive job count and plain collection IDs")
     work = Path(os.getenv("ANAKIM_WORKDIR") or REPO).resolve()
@@ -118,6 +150,7 @@ def main():
     if ids or args.from_archive:
         name = "-".join(ids or ["archive"])
         backup = work / "runs/replaced" / name
+        original = release_pins(releases)
         if ids and backup.exists():
             parser.error(f"{backup} already holds a previous dataset")
         with TemporaryDirectory(dir=releases) as tmp:
@@ -125,6 +158,12 @@ def main():
             if args.benchmarks:
                 from anakim.dataset.benchmarks import publish as publish_benchmarks
                 publish_benchmarks(REPO, work, *args.benchmarks, staged, args.jobs, args.followers)
+            elif args.array_ports:
+                from anakim.dataset.array_ports import publish as publish_ports
+                publish_ports(REPO, work, *args.array_ports, staged, args.jobs, args.timing_review)
+            elif args.timing_review:
+                from anakim.dataset.timing_review import publish as publish_timing
+                publish_timing(REPO, work, args.timing_review, staged, args.jobs)
             elif args.scale:
                 from anakim.dataset.scale import publish as publish_scale
                 publish_scale(REPO, work, *args.scale, staged, args.jobs)
@@ -150,7 +189,11 @@ def main():
             if args.from_archive and any((releases / phase).exists() for phase in PHASES):
                 print("Archived source audit passed. Existing datasets retained.")
                 return
-            replace(staged, releases, backup)
+            (work / "runs").mkdir(exist_ok=True)
+            with exclusive(work / "runs/.dataset-publish.lock"):
+                if release_pins(releases) != original:
+                    raise ValueError("the release changed during verification; replay against the current tables")
+                replace(staged, releases, backup)
     else:
         verify(releases, args.jobs)
         if args.audit_training:

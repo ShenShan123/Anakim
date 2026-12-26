@@ -249,7 +249,7 @@ class PhysicalTargets(unittest.TestCase):
     def test_coverage(self):
         from anakim.performance.benchmarks import METRICS
         self.assertEqual(TARGETS.keys(), ENDPOINTS.keys() | SPAN.keys() | METRICS.keys())
-        self.assertEqual((sum(map(len, TARGETS.values())), SLOTS), (380, 21))
+        self.assertEqual((sum(map(len, TARGETS.values())), SLOTS), (445, 24))
         self.assertEqual({category(t) for t in FULL_TESTS}, set(ENDPOINTS))
         for kind in SPAN:
             self.assertIn(".measure dc row_id", bench(ROOT, kind + "_dc").read_text())

@@ -86,7 +86,9 @@
       "sys_rdac_matrix_128",
       "sys_rdac_matrix_16",
       "sys_rdac_matrix_40",
-      "sys_rdac_matrix_72"
+      "sys_rdac_matrix_72",
+      "bank_rdac_matrix_120",
+      "bank_rdac_matrix_24"
     ],
     "clockbank": [
       "sky_at_0808",
@@ -798,7 +800,9 @@
       "sys_sensorhub_guard_24",
       "sys_sensorhub_guard_40",
       "sys_sensorhub_guard_64",
-      "sys_sensorhub_guard_8"
+      "sys_sensorhub_guard_8",
+      "bank_sensorhub_direct_104",
+      "bank_sensorhub_direct_32"
     ]
   },
   "variables": {
@@ -926,7 +930,7 @@
     "comparator": "f6c2650d64f5dd5cfa56d7c01c5786d2fc77af7fbdb1477573f0b9688f323480",
     "delay": "cdcdf3335cff6cffc16ab2061eb5e8c5ff332f126d57b76cf0d106e6cc0ddcc0",
     "flash": "6b2355ed8bd3e26dab0218e5924ead08fad05f8e561ddefcff077ca24ba589d5",
-    "rdac": "7c8984985f128985d41f3210078f784f0d1581ad9b3345949ff9427ec973a856",
+    "rdac": "488710c162e306612363b058492916724d37bf9c77ae20d23e87e511f0c7bc98",
     "clockbank": "2118de93c4163993e1dc4daf25c504f86d8d65048223639dfa01a98cd8be4b5b",
     "currentstage": "cfb22e6c7097c91ee8e51c09830dddf9bd0cc1637269d90e7d964bda6813869a",
     "lcstage": "e99d73d97ed615d54e17a85be0b87a9d528be3909a2efd832fa5a7f02b7f1221",
@@ -935,7 +939,7 @@
     "tuning": "9582397b7d2c16c8cd32a948818554043fbbd8d373233f4fd577c8b4c4ee4ddd",
     "chargepump": "e633bdbb02354753b0b6b6946941251d1a80efa97c9ca7075d1e62933ec15752",
     "currentdac": "13af62be0b2d5aea653701d0d88d2c06b3b7264c53124b075676239cf038ec44",
-    "sensorhub": "2f3b0892806cb80b207347b11f648667291e79361e10584a12aea728fb297829"
+    "sensorhub": "f42eed7b59475592d164cef3fd6c5c62a17976c79ca52200d3c1cbd8c2a5853c"
   },
   "benches": {
     "circuits/filter/gm_c_biquad/dut.sp": "2c40461894b0acda32776fe6e36b06d6e46aaf2b78c87486e34d18219d39efcb",
@@ -2717,7 +2721,24 @@
     "circuits/shunt/sys_shunt_segmented_208/dut.sp": "4e04ab8e8b9a920995a3bf3b29267c8f8ee95f44ebf9857ac1665b55a96a3eaf",
     "circuits/shunt/sys_shunt_segmented_24/dut.sp": "4416e448392e7fbe6315a801d2056799fa423ccb236ed7c4c4e3923748b338b3",
     "circuits/shunt/sys_shunt_segmented_64/dut.sp": "8eb27d860952ff80e77b3d29a2513fe4094276063082828c21e5d191948994e5",
-    "configs/spaces/modules.json": "622b40daeb675709823c5ecbc0f8cd4160f5fb6e6352e0771859548e559f8329"
+    "configs/spaces/modules.json": "622b40daeb675709823c5ecbc0f8cd4160f5fb6e6352e0771859548e559f8329",
+    "circuits/linearizer/bank_linearizer_distributed_272/dut.sp": "d4260fdbf462f8f4544aa402335b88f2b25d0ee920ecb517effe61fb998dfaa1",
+    "circuits/linearizer/bank_linearizer_distributed_64/dut.sp": "29c8f0a47dc3283d9fb2db7eb238c64b43176c1d7278ec86eef28d2f24a0cd9d",
+    "circuits/rdac/bank_rdac_matrix_120/dut.sp": "6ae05041e4b28361be07d47a73791a5b3a91a5b8f9f04e48d26f0af68b0cebea",
+    "circuits/rdac/bank_rdac_matrix_24/dut.sp": "79dcfeeefd45cffd3f3bd45dafc183c814549e6fe3fdb5f123a8147d23e376c5",
+    "circuits/sensorhub/bank_sensorhub_direct_104/dut.sp": "76886029b35b01617c3a25ea9a3aaa4329c64cb922b1816030be2dbc30daccfc",
+    "circuits/sensorhub/bank_sensorhub_direct_32/dut.sp": "097ac98d1169f2df1f3b7000fa4a74f5781fc303a52f4b49bf0dc3744321f836",
+    "circuits/shunt/bank_shunt_segmented_216/dut.sp": "315f018e0dcc32b11a866f46c5860e11ffa86e151522d605788d4288ccf8e656",
+    "circuits/shunt/bank_shunt_segmented_48/dut.sp": "a7c4c90bcda87d9daf136d7b24f8f1860cc0bb57737f30f9a1a57099c751cfa0",
+    "configs/spaces/module_candidates.json": "586cf89f5a20ad8cffcf83876dfa4200a257f50980d801c1d0111e1135239336",
+    "circuits/gainbank/shared/tb_port.sp": "b1621c8bd39dc50d9e1261e7b9a895a13ce9ecdf4eec4b9a1c5b31d6be7afbd6",
+    "circuits/linearizer/shared/tb_port.sp": "18a0e85b75658411c64255def1edb8836ba66b273127f8f5d4581f1d569d67d2",
+    "circuits/powergate/shared/tb_port.sp": "bf4ee2963a5e7c0b61c4b955012d8e196f87b95b9d7f0646edfba71a76d61f3d",
+    "circuits/shunt/shared/tb_port.sp": "2f839afad0c1f96bd78615896bb793f17c4e5ee80dbb6572e896f684963d4a01",
+    "circuits/currentdac/shared/tb_port.sp": "bf4ee2963a5e7c0b61c4b955012d8e196f87b95b9d7f0646edfba71a76d61f3d",
+    "circuits/flash/shared/tb_port.sp": "a5f1870b85b5e43a6bdaad385465cb14a9baf02d54864ca6ffce61b39af123c5",
+    "circuits/rdac/shared/tb_port.sp": "a5f1870b85b5e43a6bdaad385465cb14a9baf02d54864ca6ffce61b39af123c5",
+    "circuits/sensorhub/shared/tb_port.sp": "d4ae7c97f03bcc940a0e8aef19f74c150764e756c004faa9ac477bb78db1d0b0"
   },
   "origin": {
     "phase5-v4": "78fda6f9a69793b1508a73a0ba5e63c0bc214612b35870907660c3e0a2444db1",
@@ -2855,7 +2876,13 @@
       "output_high_input_v",
       "midpoint_error_v",
       "supply_power_w",
-      "peak_power_w"
+      "peak_power_w",
+      "power_low_input_w",
+      "power_high_input_w",
+      "loaded_zout_1khz_ohm",
+      "loaded_zout_1mhz_ohm",
+      "output_noise_1khz_vrthz",
+      "output_noise_1mhz_vrthz"
     ],
     "rdac": [
       "dc_gain",
@@ -2864,7 +2891,13 @@
       "output_high_input_v",
       "midpoint_error_v",
       "supply_power_w",
-      "peak_power_w"
+      "peak_power_w",
+      "power_low_input_w",
+      "power_high_input_w",
+      "loaded_zout_1khz_ohm",
+      "loaded_zout_1mhz_ohm",
+      "output_noise_1khz_vrthz",
+      "output_noise_1mhz_vrthz"
     ],
     "clockbank": [
       "initial_output_v",
@@ -2971,7 +3004,17 @@
       "load_droop_v",
       "loaded_power_w",
       "midscale_current_a",
-      "current_span_a"
+      "current_span_a",
+      "power_low_input_w",
+      "power_high_input_w",
+      "power_quarter_span_w",
+      "power_three_quarter_span_w",
+      "loaded_zout_1khz_ohm",
+      "loaded_zout_1mhz_ohm",
+      "output_noise_1khz_vrthz",
+      "output_noise_1mhz_vrthz",
+      "output_quarter_span_v",
+      "output_three_quarter_span_v"
     ],
     "sensorhub": [
       "dc_gain",
@@ -2986,16 +3029,26 @@
       "loaded_output_v",
       "load_droop_v",
       "loaded_power_w",
-      "readout_error_v"
+      "readout_error_v",
+      "power_low_input_w",
+      "power_high_input_w",
+      "power_quarter_span_w",
+      "power_three_quarter_span_w",
+      "loaded_zout_1khz_ohm",
+      "loaded_zout_1mhz_ohm",
+      "output_noise_1khz_vrthz",
+      "output_noise_1mhz_vrthz",
+      "output_quarter_span_v",
+      "output_three_quarter_span_v"
     ]
   },
   "splits": {
-    "train": 696920,
-    "validation": 21200,
-    "test": 40568
+    "train": 697304,
+    "validation": 21296,
+    "test": 40664
   },
-  "designs": 758688,
-  "observations": 2276064,
+  "designs": 759264,
+  "observations": 2277792,
   "holdouts": {
     "sensor": "half_bridge",
     "differential": "cascode_chain",
@@ -3015,23 +3068,25 @@
   "sha256": {
     "adc.csv.gz": "d835c2a5b6ab75a1f0b0ebcd06af65bdaf124d3eda4c3163643b67423655b2ea",
     "adc_audit.csv.gz": "9e532eb1d98c6b64fd8f26b693b6f4ab472238d041407a87bd4ffbcd558ab81b",
-    "attempts.csv": "7151eae0733974fc64a8e24f24b0d53218714278e905cc33acfcb4adb8534860",
-    "benchmark_pilot.csv": "88f1aff988349a253dd0fa58e4f502c04cb52faa6706c028df2c188ef6ec5a17",
-    "cells.csv": "38f3694610ab8f3dc457ec324f47f0b3c73b359ab688b9a468c03502cb32d577",
+    "array_port_checks.csv": "7e39fb4e14f3ae14023152556852b030f9ca3c6e043e6ef168a37532932edec5",
+    "attempts.csv": "e880f418af019d4c83f6fbad75bead4a7e5f7134e2dbd1896c7490fa35c9d9b0",
+    "benchmark_pilot.csv": "799bbcdb3d13db0a615faad6032ef85c2042de0edc47ac889095a5822fd9a094",
+    "candidate_designs.csv": "15a0d41bbc8314c7cc09a746e7ec937a0747f059dbb09fca0d1f4101368ade72",
+    "cells.csv": "d86a00accc1318a43dda23ac986f601d3dfa248e5bbfdf98b81cae92b871019f",
     "chargepump.csv.gz": "688453bfe16e838de5a1c6cab2ec6cdf1f71cf0b17ede127f58c86ad1604186f",
     "chargepump_audit.csv.gz": "c3c438a939f3a22d3b634184db78ea78045dee2ae84fdcf38d96ca3c23d278f4",
     "clockbank.csv.gz": "543c31e09dc9a73b26fe125cab9f8ad8d64f6f9a522f455f15352ea361453ee7",
     "clockbank_audit.csv.gz": "7fb139620a3edc449b97928b7f725bc94ef94fbada832054c47573203259fd8e",
     "comparator.csv.gz": "3f6499cdd1bc0ac78c0d7d1d56598b94f66ce8a8484f1bd8e47a64fba20c2575",
     "comparator_audit.csv.gz": "afe1606e155f10f68268f06a703b8c251d0e708d0c0badde63404a4cae83030e",
-    "conditions.json": "46f3ac834cdf561de5da793e2fe428fc906e59da5706e5501295ad473dbe2574",
+    "conditions.json": "8b8995d228d9b96c4457252366147b9e2f904d0711c39c7bdb3a4eece04ac486",
     "confirmations.csv": "5f21626ba501df8c77a79b6fa591fc60247bc941b145f2db91d099e95bc09b86",
     "converter.csv.gz": "5642a5995f5e01ab735eb11d945ce618a64b389aeac8344646ca411d8dbb7e24",
     "converter_audit.csv.gz": "3c8ee47d3922cc150c0af00de033708add9195e193fcaf7abf0f559174c426c2",
     "corrections.csv": "5cbc1bb5a32acdb9006c3b2bc910e404c1c8d07e8baef421938932aef3dd2403",
-    "coverage.csv": "8549ceae2c1fe0c8446ed0cba8c7364c3304519c61689857aaa6aa5cbcf1b6bf",
-    "currentdac.csv.gz": "9842cc69f87c18a429472152785a9ade1c06ff12cfdf686609ea76a3e671b708",
-    "currentdac_audit.csv.gz": "601d91a2026c7f590d05a303328b30188a56c57be71480f84d3f5522cde46d8f",
+    "coverage.csv": "94620bf9f45747fe4e0284412164e2e8faef95cd3c091ac91a59d27004f27dce",
+    "currentdac.csv.gz": "77cb1876f129c0bb388e9e586633e5e14c6ca3b9caa694295af2eda04d769d4b",
+    "currentdac_audit.csv.gz": "24c107131189f5ea404e965e8808b690519ed61e54f70db697bca807fd53610e",
     "currentstage.csv.gz": "682e0a5e810796626c5d32dc2d24443eb4e70f8949c35cae055fadc37580b5ac",
     "currentstage_audit.csv.gz": "904d5590692c666b7ac085cbe182e188b3416d987aee89f023edec0d06492cba",
     "dac.csv.gz": "79fbb4c0b8bf8d59ed6d97ec4d721757aad517a2e846c97d15baec955a2a84d1",
@@ -3044,9 +3099,9 @@
     "differential_audit.csv.gz": "d6fe62277d0d4c37e3e483bf19965728ac44a380fa5cb8a56e790d6277814388",
     "filter.csv.gz": "f5ee0d292589e29e1aa2c7df6004bbd870263801e8ac0e0bf874b6cc8aac19b5",
     "filter_audit.csv.gz": "b75e90374936ce2a2bb597702a33d38fec9635b69aaa6b7aa6a0c3e967e45faa",
-    "flash.csv.gz": "bed730d63ee8b8f5524039b1b3c46797e94ec0ec1679ab2a80cdf4dc73909679",
-    "flash_audit.csv.gz": "bdb090b2ff2ce580953216f7ca44c5b644a1a188b9f4c490a74eb5dd903c7b6b",
-    "graphs.json": "2873fdc75dbfda4fa31a4c77d182c166ad50007b2817e789296ad894e581854a",
+    "flash.csv.gz": "e994093ff64f1c82d34ad8459769ce0940eb2f462d100b00442b07657c5531a0",
+    "flash_audit.csv.gz": "711e4b2bb5cb711fbe1162660440b8ad2c952aad6444c9083411494b9c4641e9",
+    "graphs.json": "4c934be3461d16b5a9f0aa06721c6b90b06881ae4f2ac70736c09fcca046d465",
     "lcstage.csv.gz": "2828b96a4ceb59341ff760037b3580213efaca8b031290ec812514d734eaaf95",
     "lcstage_audit.csv.gz": "943f49a205c3ac8786c77e44c81b9ae4595ce7fe75d9ced70c6d31515e6d5f9f",
     "models.json": "fde995257cb834d5cf3860fa7b1f9815305d0cb67537b9645e30a07fbdf8cc2c",
@@ -3056,8 +3111,8 @@
     "outcomes.csv": "261cb04bcf47a4ff0e40ca8b41b4673037274c81367c4159cc2aa7af5ae09aa5",
     "point_checks.csv": "4c2cf47fe51974b713f2e4855c2ca412db2d356d7fd299483c8b0f5870265bd9",
     "point_results.csv": "6c0462ef2c22adb0bc17b53c02d47006942fffb2e3f07bb30054c19e769781e5",
-    "rdac.csv.gz": "2d71fabd33467cf92d099306ae5daddaba2217398a1a84066d9fe875f0b884c7",
-    "rdac_audit.csv.gz": "4f4e69ce4fc3f38fd7d7e6c08919d37361c7b9cd574872e1d7149373ed1f32ad",
+    "rdac.csv.gz": "f3acfcfb99f4815811bcc0ccf392315b5855bc0ce2c07c7e166c21c61b14f775",
+    "rdac_audit.csv.gz": "ec2b653996b5ea341d4120a07f6d862fc22ca183c7026c996f708e6a5f0a35a3",
     "samplebank.csv.gz": "4bd35e64c240de34995d25f0f5e80fc93b7758792a5c983f8b50d645eab2decb",
     "samplebank_audit.csv.gz": "6e96ffc7f5d91503f93227e2e561e98fceff4b2dd2e703f667d69ab2791a3c96",
     "sampler.csv.gz": "ce637939945ccfc0231188b83389aba6479e4c9dc79dc6ffb6ebe4c49b6dad3c",
@@ -3065,8 +3120,8 @@
     "scale_pilot.csv": "e386618cf6a47322e5003aa01faa58c5620ef3df33bcfe3a11c4466f54e450d0",
     "sensor.csv.gz": "d36ac486392f195623442f5ccffda7d0a7dbf996b344dc6b0997bdd97a88292b",
     "sensor_audit.csv.gz": "0f0fb505068a60e8954ab72ec01e5de464288fd5a09d0a62f73b3604f727f92d",
-    "sensorhub.csv.gz": "9dcfcb9d0c80a53342b9918cf1f00e1c4ba071a2e942bbad1cf1ac683ac44d1f",
-    "sensorhub_audit.csv.gz": "9deff7ff7a56d6a67eedb56066a58d2ee0210537422071f12ad6013ac41bc320",
+    "sensorhub.csv.gz": "e2e9045aff73f6038a697a8d7ea445dd72e8f7a1b55d516c2dd5dfaf0c8ce2a9",
+    "sensorhub_audit.csv.gz": "2e30177f58015aa317645eb61e7b6aeb193dbf21bfc163eafb109f612bfdd55d",
     "slicer.csv.gz": "c772cba48ba7c0f91239b48c1fa2127d2b43f968af2b4858da44325eec300d95",
     "slicer_audit.csv.gz": "9aa7e4e64780d4dc51a68ff41ac88bb26d655b368c7f747d668f414ac28fd062",
     "timing_checks.csv": "a01eed51b1941165487b394b7ca9a9367a4b16307a68e74efda1ef3ea79afb14",
@@ -4045,6 +4100,94 @@
           "rdac_dc/sys_rdac_matrix_128/asap7/FF/-40": {
             "batch": 3,
             "solver": "limited"
+          }
+        }
+      },
+      "configs/spaces/module_candidates.json": {
+        "run": "size-candidates-final",
+        "pilot": "size-candidates-pilot",
+        "reuse": [
+          "size-candidates-grid"
+        ],
+        "pilot_reuse": [],
+        "models": {
+          "sky130": {
+            ".config/nodeinfo.json": null,
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ff.pm3.spice": "abbf671996e76bf3e75ea2bb26036fa17b99f92599330e25bb814ac498b600fe",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__mismatch.corner.spice": "24a3b29d7d7f26f99098811c31eb5497950a3aed520ab83768a96f35467fe818",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ss.pm3.spice": "4a70607ef6e016b426e9b447fe75ca417cdb7e44fe98ca6d7f0319656e65ed0c",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__tt.pm3.spice": "459eca963a134574cf7c842ad6d3814e7e0752bfb5de8e581c2f483534b5ad06",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.corner.spice": "30ba71bde4024ff291a68352930bf2fc3e07f627efb090e1575b9dbd7b6e75da",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.pm3.spice": "2712f1132a4b21c608db59697c9ed284a8702b6a5a38c9e09a49fc592255d958",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__mismatch.corner.spice": "f4d560668712678ea60641de923fce7691e64acda951949f840986837c31741a",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.corner.spice": "8d8b59726b48aa7a435b8f9bf0d0ecce0cef9f6359d4bb206f0a31306712e310",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.pm3.spice": "14f5f987c67b0d1d0b0c3d0f5ea21fcee06485798661a44832cf36a9da0b80f2",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.corner.spice": "641d251a08bf9ddcfc67ba4bd4698ae1978d09447eb6ebf90055fdf3d21917ab",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.pm3.spice": "c943246ce012ea3db2777e3f4633ddccdfee7c8f1bf4dca79af9f7ff17b3d51f",
+            "libs.tech/ngspice/all.spice": "ada86dba53017af314dfa04dac253c8424e0941158cf476a7ca191c55aea3bbb",
+            "libs.tech/ngspice/corners/ff.spice": "3635cfbfc67a8375c1c9fff99cd32bac57ef04cc0a9e7372d2b55e17599a4a04",
+            "libs.tech/ngspice/corners/ss.spice": "1a1c30ec682899f9c890f21b02fa225002cc6ff7577c304c38b491687c24abb8",
+            "libs.tech/ngspice/corners/tt.spice": "961b2e4f381bb8a6306a16840afacd8772b400b42cd4dee6c284d58e03983d9d",
+            "libs.tech/ngspice/parameters/lod.spice": "6200b50c14eebb68d8009ca68e452d4c045e2d25d7438ee417c155883527fd7c",
+            "libs.tech/ngspice/sky130.lib.spice": "5efa041a988893c1a3580d0ecd57870ea3146b27741c7d42b56baaa336b9549e"
+          },
+          "gf180mcu": {
+            "models/ngspice/design.ngspice": "8d9721a5bf8f079d3fddbd03339af9a0c84d4feb06db8e06465fbd02c7500508",
+            "models/ngspice/sm141064.ngspice": "73fc67d38747d95ce03f3c2ba5f0a25c98f56a293363a9df4c971a3a28a3dcda"
+          },
+          "ihp_sg13g2": {
+            "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+            "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod.lib": "84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e",
+            "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/Common103_macrodefs.include": "14fb6781da0b440a7627aa605c3c59fbf9f755c8eca2b641765bb8d6248029e7",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_InitModel.include": "335c2b2e8d1ffc9a9c7d820cbe82308e4a91894455f6bbae0e62cdfa9049c690",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_macrodefs.include": "00d5153fe0a5f1da6523e67354e05c1ae08db2196bf711534fe44b65fb907b65",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_parlist.include": "d4350de852c966098f74adbd24f70b3e2ed8fec87c7f7d3569ee18168ece5901",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_varlist.include": "ee30317a2f4a03bfb6bdca471d72feacfa02d5f7cce664fe6ede99482fed37e7",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_macrodefs.include": "fcb3d0830353c28710645cd28c9caf7610ebc0a05ed1ef89e0ef3e0799581d2b",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_module.include": "1a37803aea033a823a472d13c9a4fcd98fd8c0e069d8b95474e01a49647cc069",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_parlist.include": "7adbc8e7010fdc6b9c906dace441f2a443c4079693733387dad0d3e3a737ec6f",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_scaling.include": "1a560ceffd722940f3aa67d64bcfc8f7925d4aa55a0c2caf0c933cf7a47dd54b",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/psp103.va": "9bab5086f8e203a820043538ede898d0812d07371b1aa6f081d806aaad95cd50"
+          },
+          "freepdk45": {
+            "ncsu_basekit/models/hspice/tran_models/models_ff/NMOS_VTG.inc": "da493d23d096fda91bea155a4403e80770a245df22c41bb50d4bda9ebcfd9139",
+            "ncsu_basekit/models/hspice/tran_models/models_ff/PMOS_VTG.inc": "3f0f6adf64860db926d44b37d2f2701a6bfbe7785740b0800c39371d4290da1c",
+            "ncsu_basekit/models/hspice/tran_models/models_nom/NMOS_VTG.inc": "3cb730470427d99b6d22ab4d029493fa949daa1040d2ed51179118263682a14c",
+            "ncsu_basekit/models/hspice/tran_models/models_nom/PMOS_VTG.inc": "a7d95a2631897134d2f52a9fa8469aef4e7c6dd2a2b5a499fc08645da3465d4a",
+            "ncsu_basekit/models/hspice/tran_models/models_ss/NMOS_VTG.inc": "8a1c18b90c489562b1f82b62c3695b98d4e89cb5196cb663c20535adee4a4fc5",
+            "ncsu_basekit/models/hspice/tran_models/models_ss/PMOS_VTG.inc": "ac491ad6f58c07458145b72eddd2f2781dd1754d5836ec29b96430a66a1f2f20"
+          },
+          "asap7": {
+            "models/hspice/7nm_FF.pm": "cdb1f67e81cbfb49cd9f570c276dcdbab860cd1f06deb1878d0e1137911c5b56",
+            "models/hspice/7nm_SS.pm": "ae06193a1a31e72d759a852dabda5b4c02b631068a34a02731e7285fa7e7b302",
+            "models/hspice/7nm_TT.pm": "684708eec0f7d5960be1df6a045de811c8dd2d6b0e1ed7d0f805a3f697f262fc"
+          },
+          "freepdk3": {
+            "hspice/models/fet.mod": "b6135e87905a218b5c4696323233d064a0dcb6545ff8e412ad0cdd7ae87960b0"
+          }
+        },
+        "candidates": "b4b99ea02df47699b5a81e96a887fd9c3bce4472535c5d5fb56920f47d0d109c",
+        "settings": {
+          "rdac_dc/bank_rdac_matrix_24/asap7/FF/-40": {
+            "batch": 3,
+            "solver": "limited"
+          },
+          "rdac_dc/bank_rdac_matrix_120/asap7/FF/-40": {
+            "batch": 3,
+            "solver": "limited"
+          },
+          "rdac_dc/bank_rdac_matrix_120/freepdk3/TT/-40": {
+            "batch": 6
+          },
+          "shunt_dc/bank_shunt_segmented_216/freepdk3/TT/-40": {
+            "batch": 6
+          },
+          "sensorhub_dc/bank_sensorhub_direct_32/asap7/FF/-40": {
+            "batch": 3
+          },
+          "sensorhub_dc/bank_sensorhub_direct_104/asap7/FF/-40": {
+            "batch": 3
           }
         }
       }
@@ -9964,6 +10107,480 @@
         ],
         "designs": 12,
         "space": "configs/spaces/modules.json"
+      },
+      "bank_rdac_matrix_24": {
+        "category": "rdac",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 24,
+        "space": "configs/spaces/module_candidates.json"
+      },
+      "bank_rdac_matrix_120": {
+        "category": "rdac",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 24,
+        "space": "configs/spaces/module_candidates.json"
+      },
+      "bank_sensorhub_direct_32": {
+        "category": "sensorhub",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 24,
+        "space": "configs/spaces/module_candidates.json"
+      },
+      "bank_sensorhub_direct_104": {
+        "category": "sensorhub",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 24,
+        "space": "configs/spaces/module_candidates.json"
+      }
+    }
+  },
+  "candidate_balance": {
+    "rail_switch_2to1": {
+      "category": "converter",
+      "cluster": "rail_switch_2to1",
+      "transistors": 6,
+      "scale": "small",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "delay_pair": {
+      "category": "delay",
+      "cluster": "delay_pair",
+      "transistors": 4,
+      "scale": "small",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "bridge_readout": {
+      "category": "sensor",
+      "cluster": "bridge_readout",
+      "transistors": 2,
+      "scale": "small",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "flash_3b": {
+      "category": "adc",
+      "cluster": "flash_3b",
+      "transistors": 14,
+      "scale": "small",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "r2r_3b": {
+      "category": "dac",
+      "cluster": "r2r_3b",
+      "transistors": 6,
+      "scale": "small",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "tg_hold": {
+      "category": "sampler",
+      "cluster": "tg_hold",
+      "transistors": 4,
+      "scale": "small",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "t_switch_mux": {
+      "category": "mux",
+      "cluster": "t_switch_mux",
+      "transistors": 12,
+      "scale": "small",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "gm_c_biquad": {
+      "category": "filter",
+      "cluster": "gm_c_biquad",
+      "transistors": 4,
+      "scale": "small",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "string_tree_4b": {
+      "category": "rdac",
+      "cluster": "rdac_binary",
+      "transistors": 68,
+      "scale": "medium",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "flash_pair_3b": {
+      "category": "flash",
+      "cluster": "flash_pair",
+      "transistors": 64,
+      "scale": "medium",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "git_pump_buffer": {
+      "category": "chargepump",
+      "cluster": "ag_quench",
+      "transistors": 57,
+      "scale": "medium",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "git_hd_differential": {
+      "category": "differential",
+      "cluster": "git_hd_differential",
+      "transistors": 24,
+      "scale": "medium",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "git_hd_sampler": {
+      "category": "sampler",
+      "cluster": "git_hd_sampler",
+      "transistors": 22,
+      "scale": "medium",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "git_hd_filter": {
+      "category": "filter",
+      "cluster": "git_hd_filter",
+      "transistors": 24,
+      "scale": "medium",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "git_hd_sensor": {
+      "category": "sensor",
+      "cluster": "git_hd_sensor",
+      "transistors": 24,
+      "scale": "medium",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "git_hd_ladder": {
+      "category": "dac",
+      "cluster": "git_hd_ladder",
+      "transistors": 30,
+      "scale": "medium",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "bank_sensorhub_direct_32": {
+      "category": "sensorhub",
+      "cluster": "sys_sensorhub",
+      "transistors": 368,
+      "scale": "large",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "bank_rdac_matrix_24": {
+      "category": "rdac",
+      "cluster": "sys_rdac",
+      "transistors": 236,
+      "scale": "large",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "flash_pair_5b": {
+      "category": "flash",
+      "cluster": "flash_pair",
+      "transistors": 280,
+      "scale": "large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_currentdac_gate_48": {
+      "category": "currentdac",
+      "cluster": "sys_currentdac",
+      "transistors": 753,
+      "scale": "large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_flash_edge_16": {
+      "category": "flash",
+      "cluster": "sys_flash",
+      "transistors": 188,
+      "scale": "large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "string_stack_6b": {
+      "category": "rdac",
+      "cluster": "rdac_stacked",
+      "transistors": 642,
+      "scale": "large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_sensorhub_direct_48": {
+      "category": "sensorhub",
+      "cluster": "sys_sensorhub",
+      "transistors": 536,
+      "scale": "large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_currentdac_steer_8": {
+      "category": "currentdac",
+      "cluster": "sys_currentdac",
+      "transistors": 145,
+      "scale": "large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "bank_sensorhub_direct_104": {
+      "category": "sensorhub",
+      "cluster": "sys_sensorhub",
+      "transistors": 1124,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "bank_rdac_matrix_120": {
+      "category": "rdac",
+      "cluster": "sys_rdac",
+      "transistors": 1052,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "sys_flash_edge_128": {
+      "category": "flash",
+      "cluster": "sys_flash",
+      "transistors": 1532,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_currentdac_gate_80": {
+      "category": "currentdac",
+      "cluster": "sys_currentdac",
+      "transistors": 1233,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_rdac_matrix_128": {
+      "category": "rdac",
+      "cluster": "sys_rdac",
+      "transistors": 1120,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_currentdac_steer_80": {
+      "category": "currentdac",
+      "cluster": "sys_currentdac",
+      "transistors": 1153,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_sensorhub_direct_96": {
+      "category": "sensorhub",
+      "cluster": "sys_sensorhub",
+      "transistors": 1040,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_sensorhub_guard_64": {
+      "category": "sensorhub",
+      "cluster": "sys_sensorhub",
+      "transistors": 1088,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    }
+  },
+  "array_ports": {
+    "run": "array-ports-final",
+    "pilot": "array-ports-pilot",
+    "reuse": [
+      "array-ports-grid"
+    ],
+    "pilot_reuse": [
+      "array-ports-checked",
+      "array-ports-initial"
+    ],
+    "models": {
+      "sky130": {
+        ".config/nodeinfo.json": null,
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ff.pm3.spice": "abbf671996e76bf3e75ea2bb26036fa17b99f92599330e25bb814ac498b600fe",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__mismatch.corner.spice": "24a3b29d7d7f26f99098811c31eb5497950a3aed520ab83768a96f35467fe818",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ss.pm3.spice": "4a70607ef6e016b426e9b447fe75ca417cdb7e44fe98ca6d7f0319656e65ed0c",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__tt.pm3.spice": "459eca963a134574cf7c842ad6d3814e7e0752bfb5de8e581c2f483534b5ad06",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.corner.spice": "30ba71bde4024ff291a68352930bf2fc3e07f627efb090e1575b9dbd7b6e75da",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.pm3.spice": "2712f1132a4b21c608db59697c9ed284a8702b6a5a38c9e09a49fc592255d958",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__mismatch.corner.spice": "f4d560668712678ea60641de923fce7691e64acda951949f840986837c31741a",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.corner.spice": "8d8b59726b48aa7a435b8f9bf0d0ecce0cef9f6359d4bb206f0a31306712e310",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.pm3.spice": "14f5f987c67b0d1d0b0c3d0f5ea21fcee06485798661a44832cf36a9da0b80f2",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.corner.spice": "641d251a08bf9ddcfc67ba4bd4698ae1978d09447eb6ebf90055fdf3d21917ab",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.pm3.spice": "c943246ce012ea3db2777e3f4633ddccdfee7c8f1bf4dca79af9f7ff17b3d51f",
+        "libs.tech/ngspice/all.spice": "ada86dba53017af314dfa04dac253c8424e0941158cf476a7ca191c55aea3bbb",
+        "libs.tech/ngspice/corners/ff.spice": "3635cfbfc67a8375c1c9fff99cd32bac57ef04cc0a9e7372d2b55e17599a4a04",
+        "libs.tech/ngspice/corners/ss.spice": "1a1c30ec682899f9c890f21b02fa225002cc6ff7577c304c38b491687c24abb8",
+        "libs.tech/ngspice/corners/tt.spice": "961b2e4f381bb8a6306a16840afacd8772b400b42cd4dee6c284d58e03983d9d",
+        "libs.tech/ngspice/parameters/lod.spice": "6200b50c14eebb68d8009ca68e452d4c045e2d25d7438ee417c155883527fd7c",
+        "libs.tech/ngspice/sky130.lib.spice": "5efa041a988893c1a3580d0ecd57870ea3146b27741c7d42b56baaa336b9549e"
+      },
+      "gf180mcu": {
+        "models/ngspice/design.ngspice": "8d9721a5bf8f079d3fddbd03339af9a0c84d4feb06db8e06465fbd02c7500508",
+        "models/ngspice/sm141064.ngspice": "73fc67d38747d95ce03f3c2ba5f0a25c98f56a293363a9df4c971a3a28a3dcda"
+      },
+      "ihp_sg13g2": {
+        "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+        "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod.lib": "84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e",
+        "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/Common103_macrodefs.include": "14fb6781da0b440a7627aa605c3c59fbf9f755c8eca2b641765bb8d6248029e7",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_InitModel.include": "335c2b2e8d1ffc9a9c7d820cbe82308e4a91894455f6bbae0e62cdfa9049c690",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_macrodefs.include": "00d5153fe0a5f1da6523e67354e05c1ae08db2196bf711534fe44b65fb907b65",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_parlist.include": "d4350de852c966098f74adbd24f70b3e2ed8fec87c7f7d3569ee18168ece5901",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_varlist.include": "ee30317a2f4a03bfb6bdca471d72feacfa02d5f7cce664fe6ede99482fed37e7",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_macrodefs.include": "fcb3d0830353c28710645cd28c9caf7610ebc0a05ed1ef89e0ef3e0799581d2b",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_module.include": "1a37803aea033a823a472d13c9a4fcd98fd8c0e069d8b95474e01a49647cc069",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_parlist.include": "7adbc8e7010fdc6b9c906dace441f2a443c4079693733387dad0d3e3a737ec6f",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_scaling.include": "1a560ceffd722940f3aa67d64bcfc8f7925d4aa55a0c2caf0c933cf7a47dd54b",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/psp103.va": "9bab5086f8e203a820043538ede898d0812d07371b1aa6f081d806aaad95cd50"
+      },
+      "freepdk45": {
+        "ncsu_basekit/models/hspice/tran_models/models_ff/NMOS_VTG.inc": "da493d23d096fda91bea155a4403e80770a245df22c41bb50d4bda9ebcfd9139",
+        "ncsu_basekit/models/hspice/tran_models/models_ff/PMOS_VTG.inc": "3f0f6adf64860db926d44b37d2f2701a6bfbe7785740b0800c39371d4290da1c",
+        "ncsu_basekit/models/hspice/tran_models/models_nom/NMOS_VTG.inc": "3cb730470427d99b6d22ab4d029493fa949daa1040d2ed51179118263682a14c",
+        "ncsu_basekit/models/hspice/tran_models/models_nom/PMOS_VTG.inc": "a7d95a2631897134d2f52a9fa8469aef4e7c6dd2a2b5a499fc08645da3465d4a",
+        "ncsu_basekit/models/hspice/tran_models/models_ss/NMOS_VTG.inc": "8a1c18b90c489562b1f82b62c3695b98d4e89cb5196cb663c20535adee4a4fc5",
+        "ncsu_basekit/models/hspice/tran_models/models_ss/PMOS_VTG.inc": "ac491ad6f58c07458145b72eddd2f2781dd1754d5836ec29b96430a66a1f2f20"
+      },
+      "asap7": {
+        "models/hspice/7nm_FF.pm": "cdb1f67e81cbfb49cd9f570c276dcdbab860cd1f06deb1878d0e1137911c5b56",
+        "models/hspice/7nm_SS.pm": "ae06193a1a31e72d759a852dabda5b4c02b631068a34a02731e7285fa7e7b302",
+        "models/hspice/7nm_TT.pm": "684708eec0f7d5960be1df6a045de811c8dd2d6b0e1ed7d0f805a3f697f262fc"
+      },
+      "freepdk3": {
+        "hspice/models/fet.mod": "b6135e87905a218b5c4696323233d064a0dcb6545ff8e412ad0cdd7ae87960b0"
       }
     }
   }

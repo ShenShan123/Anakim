@@ -13,7 +13,6 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from anakim.dataset.endpoints import ENDPOINTS, TEST_PDKS, load_endpoints
-from anakim.dataset.performance import TARGETS
 from anakim.dataset.phases import PHASES
 from anakim.dataset.release import read
 from anakim.dataset.transfer import BUDGETS
@@ -51,7 +50,8 @@ def main():
     cells = load_endpoints(releases, multi=True)
     train = [c for c in cells if HOLDOUT.source(c)]
     held = [c for c in cells if HOLDOUT.target(c)]
-    scales = [read(releases / p / "manifest.json")["scale"] for p in PHASES]
+    manifests = [read(releases / p / "manifest.json") for p in PHASES]
+    scales = [m["scale"] for m in manifests]
     roster = {t: spec for scale in scales for t, spec in scale["topologies"].items()}
     original = {t for t, _, _ in ENDPOINTS.values()}
     forbidden = original | {t for t, spec in roster.items() if spec["holdout"]}
@@ -95,7 +95,7 @@ def main():
     pd.DataFrame(rows).to_csv(out / "scores.csv", index=False)
     pd.DataFrame(balanced).to_csv(out / "scale_scores.csv", index=False)
     write_json(out / "manifest.json", dict(
-        settings=vars(args), stats=stats, targets=TARGETS, checks=checks,
+        settings=vars(args), stats=stats, targets={k: v for m in manifests for k, v in m["targets"].items()}, checks=checks,
         holdouts=sorted(forbidden), test_pdks=TEST_PDKS, roster=roster,
         scale_scores=digest(out / "scale_scores.csv"),
         datasets={p: digest(releases / p / "manifest.json") for p in PHASES},

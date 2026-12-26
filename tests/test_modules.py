@@ -168,4 +168,4 @@ class SystemMeasurements(unittest.TestCase):
                 check_transfer(kind, added)
                 count += len(added)
                 values += len(added) * len(ds.targets(kind))
-        self.assertEqual((count, values), (10368, 117504))
+        self.assertEqual((count, values), (10368, 209088))

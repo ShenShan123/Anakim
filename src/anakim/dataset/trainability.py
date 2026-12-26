@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from anakim.dataset.endpoints import ALL_PORTS, coordinates
-from anakim.dataset.performance import ONCE, TARGETS
+from anakim.dataset.performance import ONCE, TARGETS, schema_targets
 from anakim.dataset.phases import Dataset, PHASES
 from anakim.dataset.transfer import connectivity, device_inputs, device_table
 from anakim.performance.benchmarks import PROBES as IMPORTED_PROBES, check_response
@@ -55,7 +55,7 @@ def check_domains(kind, rows):
         lower = -1e-10 if name in ("delay_s", "delay_small_s", "reset_time_s", "tplh_s", "tphl_s") else 0
         if not rows[name].dropna().between(lower, limit * (1 + 1e-7)).all():
             raise ValueError(f"{kind} {name} outside stimulus window")
-    for name in TARGETS[kind]:
+    for name in schema_targets(kind, array_ports="power_low_input_w" in rows):
         if name.endswith(("_hz", "_vps", "_vrthz", "_vrms")) or name.startswith("strain_noise"):
             if rows[name].le(0).any():
                 raise ValueError(f"nonpositive {kind} {name}")
@@ -169,6 +169,35 @@ def audit_category(ds, kind):
             devices = device_inputs(part, graph, model, curves.loc[pt["device_condition_id"]])
             if not np.isfinite(devices).all():
                 raise ValueError(f"invalid device inputs in {top} {pdk}")
+    cells = pd.read_csv(ds.folder / "cells.csv")
+    failed = cells[cells.category.eq(kind)].groupby("pdk").failed_attempts.sum()
+    port_failures = pd.Series(dtype=int)
+    unrecorded = pd.Series(dtype=int)
+    if kind in SPAN and "array_ports" in ds.manifest:
+        checks = pd.read_csv(ds.folder / "array_port_checks.csv", usecols=["kind", "condition_id", "status"])
+        other = checks[checks.kind.eq(kind + "_port") & checks.status.ne("completed")]
+        processes = other.condition_id.map(lambda cid: points[cid]["pdk"])
+        port_failures = processes[other.status.eq("rejected")].value_counts()
+        unrecorded = processes[other.status.eq("unrecorded")].value_counts()
+    disputed = pd.Series(dtype=int)
+    if ds.manifest.get("confirmation_run"):
+        reasons = pd.read_csv(ds.folder / "outcomes.csv")
+        disputed = reasons[reasons.category.eq(kind) & reasons.reason.eq("solver_disagreement")].groupby("pdk").missing.sum()
+    reviewed = pd.DataFrame(columns=["pdk", "measured"])
+    timing_interruptions = pd.Series(dtype=int)
+    if "timing_review" in ds.manifest and kind in ds.manifest["timing_review"]["population"]:
+        history = pd.read_csv(ds.folder / "timing_review_samples.csv.gz", usecols=["category", *keys, "metric", "batch_id"])
+        history = history[history.category.eq(kind)]
+        conditions = history[["batch_id", "condition_id"]].drop_duplicates().set_index("batch_id", verify_integrity=True)
+        retries = [entry["batch_id"] for entry in ds.manifest["timing_review"].get("interrupted", [])
+                   if entry["batch_id"] in conditions.index]
+        timing_interruptions = conditions.loc[retries, "condition_id"].map(lambda cid: points[cid]["pdk"]).value_counts()
+        by_design = rows.set_index(keys)
+        pieces = []
+        for metric, group in history[[*keys, "metric"]].drop_duplicates().groupby("metric"):
+            outcome = by_design.loc[pd.MultiIndex.from_frame(group[keys]), ["pdk", metric]]
+            pieces.append(outcome.assign(measured=outcome[metric].notna())[["pdk", "measured"]])
+        reviewed = pd.concat(pieces)
     report = []
     for pdk, part in rows.groupby("pdk"):
         labels = part[list(targets)]
@@ -181,6 +210,13 @@ def audit_category(ds, kind):
                            measured=measured, missing=eligible - measured, zeros=labels.eq(0).sum().sum(),
                            nonfunctional=part.functionality.eq("nonfunctional").sum(),
                            failed_simulations=part.status.ne("completed").sum(),
+                           failed_cell_attempts=int(failed.get(pdk, 0)),
+                           rejected_port_attempts=int(port_failures.get(pdk, 0)),
+                           interrupted_port_attempts=int(unrecorded.get(pdk, 0)),
+                           interrupted_timing_attempts=int(timing_interruptions.get(pdk, 0)),
+                           disputed_values=int(disputed.get(pdk, 0)),
+                           reviewed_timing_values=reviewed.pdk.eq(pdk).sum(),
+                           recovered_timing_values=reviewed.loc[reviewed.pdk.eq(pdk), "measured"].sum(),
                            train_rows=train.sum(), train_values=labels[train].count().sum(),
                            corrected_designs=part.loc[changed, "design_id"].nunique(), corrected_rows=changed.sum(),
                            corrected_targets=part.corrected.sum(), corrected_train_rows=(changed & train).sum(),

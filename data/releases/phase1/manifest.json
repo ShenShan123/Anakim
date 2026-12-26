@@ -96,7 +96,9 @@
       "sys_linearizer_distributed_144",
       "sys_linearizer_distributed_256",
       "sys_linearizer_distributed_32",
-      "sys_linearizer_distributed_96"
+      "sys_linearizer_distributed_96",
+      "bank_linearizer_distributed_272",
+      "bank_linearizer_distributed_64"
     ],
     "shunt": [
       "shunt_gated_11",
@@ -110,7 +112,9 @@
       "sys_shunt_segmented_112",
       "sys_shunt_segmented_208",
       "sys_shunt_segmented_24",
-      "sys_shunt_segmented_64"
+      "sys_shunt_segmented_64",
+      "bank_shunt_segmented_216",
+      "bank_shunt_segmented_48"
     ],
     "biasref": [
       "sky_analoggym_vref_bandgap_no_amp_vref",
@@ -1047,8 +1051,8 @@
     "bandgap": "81c8029fdda1178732253ec58b081664812eb9a98e2485d29e970c2fbc6042a5",
     "ldo": "8c70f6b1be869a324c9387f715a18c4dadd07a86e0368f6ee14fd7d0de40e786",
     "buck": "b0cad97c578c48cec0f17f459a4c3f9a147e4d161eae5321fcb13b1a1c347e8b",
-    "linearizer": "385dfccea041dfb9adf65dd045568d322c5c24a5f6d9e874c6446a54ad6264e7",
-    "shunt": "b3ff2a37b1a15de93785e94f2847ef1d340f594f559129d12cddd015f6b7091f",
+    "linearizer": "580f204d5f7e32f3b096546299b594b91af1b7d94d1bbca9d92493a3ae937df3",
+    "shunt": "2f6b6172e13669f178d285b56a3c775aadac403661406899bf41a113d062952e",
     "biasref": "9ad2e730c3d1ecf4608b8c3dfc18801845ca557d817127e8b52e899b0326be50",
     "gainstage": "a0b17a91770815b52213bde4fe7ca7202c1a7db0df10e88de9914d58a4af46d5",
     "passbank": "cc693d6fb95df30bed1586cf96b5bf273f6008d9d46e637edbba6e29cd10007b",
@@ -2834,7 +2838,24 @@
     "circuits/shunt/sys_shunt_segmented_208/dut.sp": "4e04ab8e8b9a920995a3bf3b29267c8f8ee95f44ebf9857ac1665b55a96a3eaf",
     "circuits/shunt/sys_shunt_segmented_24/dut.sp": "4416e448392e7fbe6315a801d2056799fa423ccb236ed7c4c4e3923748b338b3",
     "circuits/shunt/sys_shunt_segmented_64/dut.sp": "8eb27d860952ff80e77b3d29a2513fe4094276063082828c21e5d191948994e5",
-    "configs/spaces/modules.json": "622b40daeb675709823c5ecbc0f8cd4160f5fb6e6352e0771859548e559f8329"
+    "configs/spaces/modules.json": "622b40daeb675709823c5ecbc0f8cd4160f5fb6e6352e0771859548e559f8329",
+    "circuits/linearizer/bank_linearizer_distributed_272/dut.sp": "d4260fdbf462f8f4544aa402335b88f2b25d0ee920ecb517effe61fb998dfaa1",
+    "circuits/linearizer/bank_linearizer_distributed_64/dut.sp": "29c8f0a47dc3283d9fb2db7eb238c64b43176c1d7278ec86eef28d2f24a0cd9d",
+    "circuits/rdac/bank_rdac_matrix_120/dut.sp": "6ae05041e4b28361be07d47a73791a5b3a91a5b8f9f04e48d26f0af68b0cebea",
+    "circuits/rdac/bank_rdac_matrix_24/dut.sp": "79dcfeeefd45cffd3f3bd45dafc183c814549e6fe3fdb5f123a8147d23e376c5",
+    "circuits/sensorhub/bank_sensorhub_direct_104/dut.sp": "76886029b35b01617c3a25ea9a3aaa4329c64cb922b1816030be2dbc30daccfc",
+    "circuits/sensorhub/bank_sensorhub_direct_32/dut.sp": "097ac98d1169f2df1f3b7000fa4a74f5781fc303a52f4b49bf0dc3744321f836",
+    "circuits/shunt/bank_shunt_segmented_216/dut.sp": "315f018e0dcc32b11a866f46c5860e11ffa86e151522d605788d4288ccf8e656",
+    "circuits/shunt/bank_shunt_segmented_48/dut.sp": "a7c4c90bcda87d9daf136d7b24f8f1860cc0bb57737f30f9a1a57099c751cfa0",
+    "configs/spaces/module_candidates.json": "586cf89f5a20ad8cffcf83876dfa4200a257f50980d801c1d0111e1135239336",
+    "circuits/gainbank/shared/tb_port.sp": "b1621c8bd39dc50d9e1261e7b9a895a13ce9ecdf4eec4b9a1c5b31d6be7afbd6",
+    "circuits/linearizer/shared/tb_port.sp": "18a0e85b75658411c64255def1edb8836ba66b273127f8f5d4581f1d569d67d2",
+    "circuits/powergate/shared/tb_port.sp": "bf4ee2963a5e7c0b61c4b955012d8e196f87b95b9d7f0646edfba71a76d61f3d",
+    "circuits/shunt/shared/tb_port.sp": "2f839afad0c1f96bd78615896bb793f17c4e5ee80dbb6572e896f684963d4a01",
+    "circuits/currentdac/shared/tb_port.sp": "bf4ee2963a5e7c0b61c4b955012d8e196f87b95b9d7f0646edfba71a76d61f3d",
+    "circuits/flash/shared/tb_port.sp": "a5f1870b85b5e43a6bdaad385465cb14a9baf02d54864ca6ffce61b39af123c5",
+    "circuits/rdac/shared/tb_port.sp": "a5f1870b85b5e43a6bdaad385465cb14a9baf02d54864ca6ffce61b39af123c5",
+    "circuits/sensorhub/shared/tb_port.sp": "d4ae7c97f03bcc940a0e8aef19f74c150764e756c004faa9ac477bb78db1d0b0"
   },
   "origin": {
     "phase1-v2": "09fb0c469f77f44d8eb82f57d18ef763a73195c3fd8a1a8309460eeed9da3e76",
@@ -2943,7 +2964,13 @@
       "output_high_input_v",
       "midpoint_error_v",
       "supply_power_w",
-      "peak_power_w"
+      "peak_power_w",
+      "power_low_input_w",
+      "power_high_input_w",
+      "loaded_zout_1khz_ohm",
+      "loaded_zout_1mhz_ohm",
+      "output_noise_1khz_vrthz",
+      "output_noise_1mhz_vrthz"
     ],
     "shunt": [
       "dc_gain",
@@ -2952,7 +2979,13 @@
       "output_high_input_v",
       "midpoint_error_v",
       "supply_power_w",
-      "peak_power_w"
+      "peak_power_w",
+      "power_low_input_w",
+      "power_high_input_w",
+      "loaded_zout_1khz_ohm",
+      "loaded_zout_1mhz_ohm",
+      "output_noise_1khz_vrthz",
+      "output_noise_1mhz_vrthz"
     ],
     "biasref": [
       "initial_output_v",
@@ -3007,7 +3040,18 @@
       "loaded_output_v",
       "load_droop_v",
       "loaded_power_w",
-      "signal_gain"
+      "signal_gain",
+      "power_low_input_w",
+      "power_high_input_w",
+      "power_quarter_span_w",
+      "power_three_quarter_span_w",
+      "loaded_zout_1khz_ohm",
+      "loaded_zout_1mhz_ohm",
+      "output_noise_1khz_vrthz",
+      "output_noise_1mhz_vrthz",
+      "output_quarter_span_v",
+      "output_three_quarter_span_v",
+      "output_low_signal_v"
     ],
     "powergate": [
       "dc_gain",
@@ -3023,16 +3067,26 @@
       "load_droop_v",
       "loaded_power_w",
       "rail_drop_v",
-      "load_power_w"
+      "load_power_w",
+      "power_low_input_w",
+      "power_high_input_w",
+      "power_quarter_span_w",
+      "power_three_quarter_span_w",
+      "loaded_zout_1khz_ohm",
+      "loaded_zout_1mhz_ohm",
+      "output_noise_1khz_vrthz",
+      "output_noise_1mhz_vrthz",
+      "output_quarter_span_v",
+      "output_three_quarter_span_v"
     ]
   },
   "splits": {
-    "train": 670616,
-    "validation": 33104,
-    "test": 63272
+    "train": 671000,
+    "validation": 33200,
+    "test": 63368
   },
-  "designs": 766992,
-  "observations": 2300976,
+  "designs": 767568,
+  "observations": 2302704,
   "holdouts": {
     "ota": "folded_cascode",
     "opamp": "nested_miller",
@@ -3045,48 +3099,52 @@
     "freepdk3"
   ],
   "sha256": {
-    "attempts.csv": "436d3ee53c5db0fb71e805496a7820f50b8fdfe067621810ba8106cefca158cd",
+    "array_port_checks.csv": "5d4e75b9cb9b07ca4cfab009fcd8b7fe9ba3fbe2b391714809fbe7cf6e402e5e",
+    "attempts.csv": "8b3bec714c4fafb96f4d42e4b144db62398fefaa0d72a7a8da8d56c13e78b266",
     "bandgap.csv.gz": "44d9b0a96f96826bb0f227720c621127724a5902d3c189704c32ce40a5f205f8",
     "bandgap_audit.csv.gz": "5331135d3ca3f14a0981c75afb3938a5c582dd54db3cb3554a828bea2757989f",
-    "benchmark_pilot.csv": "7a7d14929ee0eb953fa3f07bf81be252f7f18571dda544ca29084cc4284bcaea",
+    "benchmark_pilot.csv": "3eb1b4be23d4bc4d295f653fa3b8ab885443f50b48cce0209fa5ab5c9e3acf46",
     "biasref.csv.gz": "1940b125a1603b5b50c232bbd3d21184aa2ead2ffe0e130b538d5cad1f46d9b8",
     "biasref_audit.csv.gz": "7d3de72990f07318dbd5d7bfebdc95d42e4f40fb00a55781798c888607e8d354",
     "buck.csv.gz": "d5a27d87fdea822bdb89d835b52a7e1d00b3a2fa09f7fe503ce437174ec63e11",
     "buck_audit.csv.gz": "78c50c31cc459d34ff7a54f732fb8c11b914c0e4a485c6d2d47f18dd6d5b6d29",
-    "cells.csv": "cdec9d805f0f0d4e749f37bf81fd4641dd732556423213a315807c8d1cb89654",
-    "conditions.json": "930a0fbaa4a38b74a2855100f31d4965377f91c3f7bd2017c90375975cd3d981",
+    "candidate_designs.csv": "440dedfafdbc46c290e82b509b2c4498e2b4e5d0406a2e366d6b068fffe90352",
+    "cells.csv": "3d3be60e2d969a1fd5c4610e046c54e8a36ccb3fe91225ff19cae81baa50e845",
+    "conditions.json": "8647e2ead61c04ac61d2a58357699e93d9ec6b4509c4eab2335c46b0bdd4584f",
     "confirmations.csv": "70d7318d4b0a4ccd661d45d8da4fe82a5dfa7c2f480a520cd65ce1ca483746bf",
     "corrections.csv": "7b3026d52aa39c774285751168cfaea12a38122f2570b74dd17ba06f84e49565",
-    "coverage.csv": "bcbe18f5b01585005c4685921dedf1f93b474a5627e044d7634af51fdaacf815",
+    "coverage.csv": "d6fcc821ec61cd5d02e46edc2dfed1d8489f99c95e4ee8059de6b7d875bbfde2",
     "dc_checks.csv": "f406446c5374de81ef55b6781f6f17e8f01e8b6ce2606d8b09d38b22cd1085c2",
     "device_curves.csv": "6e918e7f01a49c58888ea450de96ac68d630342bd62db8e3ba784caa2e89672d",
     "follower_points.csv.gz": "32690596350e71541969cfbf43f46a71f129f2eb874c25e0e3ff42cb53e119fc",
-    "gainbank.csv.gz": "7ab5dac020a3f9cd2bdbfe17cde7de92f43df2b63b7c22d1cedb7f24560b7056",
-    "gainbank_audit.csv.gz": "0739fbe68769e6b391c6def6820ebea791110b8e1842c5c6f16712ea02421aaf",
+    "gainbank.csv.gz": "4a2a2d7b02db707e5d297f47a38e2e26b7236ed909c62b02068659f7d3287a2a",
+    "gainbank_audit.csv.gz": "116aa81739a0de5585ad99fb130f061bff09d26cca18100d5c82fbceae12ebde",
     "gainstage.csv.gz": "2398844745b912ea1d42450a3b005bcf1cdb7809fe159c82bed725322dd877d5",
     "gainstage_audit.csv.gz": "c598ea0356bc6c10e69ac4d93732bd31f87e9a59c345bf03100feb774a3df3e1",
-    "graphs.json": "f3fb866bce9d9b9eabd7a5c7c110b9786eba615f2e4f97195d915e84acd2ea97",
-    "ldo.csv.gz": "bf2004aab850fd2fe0223e1931d9b0af1cb962fb8691ca84d2efd6c026746fc8",
-    "ldo_audit.csv.gz": "09a7bec49cf8ea7df82c447f2d075dbbd0b6da3e3f8daf7ac7430a4cfb9fc22c",
-    "linearizer.csv.gz": "2ab04f6a1661307831cf39b6d3eeeb64ca29d88c02a823650feac30948a23bfa",
-    "linearizer_audit.csv.gz": "7768794bddc1ae40f3b203b47e0c1eced3fa370d20bdb4c1ac4eedc803dc28b4",
+    "graphs.json": "fa892baa3098722d0112a48bafe133d11c6aa6ab917e1a8aad9949e8f6823f81",
+    "ldo.csv.gz": "aa778f758936c5de4596181b6dcfbfb2280961e74070db0611370c1a0744547c",
+    "ldo_audit.csv.gz": "f3a87e88aa529e32fc18b7f434e3bbdb6fa0154ba0ff2ec103af613ec0845019",
+    "linearizer.csv.gz": "c95f61c869c924fdabe3f907ddbd6dfd157ebe6a999007671d771d862751bc65",
+    "linearizer_audit.csv.gz": "58fea4a0d91e6c94c470735c603112e73d4327f8b6fd746186e0ba2a488f9db5",
     "models.json": "fde995257cb834d5cf3860fa7b1f9815305d0cb67537b9645e30a07fbdf8cc2c",
-    "opamp.csv.gz": "2979fddfd87dff1ddbc1473db6d58e172c57c72f9feee00502cc1c69bb45221e",
-    "opamp_audit.csv.gz": "aec438fc8c1b829e0f450dac9748d252e2aa4d26a9f9bfab0954175226f8a3db",
+    "opamp.csv.gz": "0114b45e3cd15b333737c1700de33590eb86316d857878de0661733bd586c1bf",
+    "opamp_audit.csv.gz": "ec24e06d426585eb171f0deeea4b233b66209b308c19ff5b7adc52a7f189b1f9",
     "optimization_checks.csv": "a28233089b2c551099de8196a143c1ef9493f4d554cda1106c23566e379400be",
     "ota.csv.gz": "e77ac7edc6f27a02828ae3b01fec508676be8d63bd3c9e2fd518a47ba9b8eacb",
     "ota_audit.csv.gz": "38fc7642a713ee8837c2afe1784cdab8df1a9994f67eec70dc3fcd1210f60e96",
-    "outcomes.csv": "36452eac956946108661f74db58a06ae783df566c9b814cccd2d24e28e5f4c23",
+    "outcomes.csv": "e4a6be436b4eb83afaf290006802941ba4a0156125a5fe4a40e50a3945818c37",
     "passbank.csv.gz": "326e3edfac45d92db9184d884ab63846ef7c2e62aa9da9ad79438db285f4b9d3",
     "passbank_audit.csv.gz": "cdbb3ff47b55054006e1138856fab7e42ae802945e83757c07dc4d05cd7a8471",
     "point_checks.csv": "f811215e66853f4c3d82b420da68ed112c0a934c0346ff20399d409f1bbff014",
     "point_results.csv": "bd89c469aa8997913b6b37151d23a5b2180f39be8cd8dd54cc9548a0ae7e5542",
-    "powergate.csv.gz": "22ee81c05e429e4a1bb11f9b025fe3108f56481df78f0ffadd61fb88dd8894c3",
-    "powergate_audit.csv.gz": "bfc5ba77b135bad19ccccbf81a4f4864be962ecea537295b83ba57640e66af02",
+    "powergate.csv.gz": "0a6deb6e9a1e490442ae87a32b6ebb8abcae3bf7431d732b2ce43fb04722a4ad",
+    "powergate_audit.csv.gz": "6c70adc63f1df08a68876ce958b619f21b5cd91119c845855081cf66db101acd",
     "scale_pilot.csv": "3e4e070a3eb76fa024ad3f546bc5e42be50a70c201b60c94c0428808acf4b547",
-    "shunt.csv.gz": "fcd5fa4e45259cf7f2e44c036c2ed3ba184cc67dcf981c26e17c0eed32cecce7",
-    "shunt_audit.csv.gz": "8ad0bb86db9012cd571e56225ec3e499e4e2d233f08a00d5d0933675224ad7b4",
-    "timing_checks.csv": "8e624b2b50c288ec8c525113acbda356738aee1829d1af80a5388207db4af504"
+    "shunt.csv.gz": "7e315346bf063429514dc6e3b1ef9f5268124f8bbef4636dc81256d9e6d42a30",
+    "shunt_audit.csv.gz": "0a42f67ec6d137ab7615c652e23568ccd2326afc4ec1af8b951110297c3d6628",
+    "timing_checks.csv": "8e624b2b50c288ec8c525113acbda356738aee1829d1af80a5388207db4af504",
+    "timing_review_checks.csv": "761ab31f6825e71a1c50f0f833049f92931af656b4d03408fc883b0164f76449",
+    "timing_review_samples.csv.gz": "20d5a2d1fa3982b1a988615c46a70ac3a2494ffb51045bf0f9e5dabb26a51fad"
   },
   "confirmation_run": "validity-confirm",
   "dc_range_run": "clamp-range",
@@ -4071,6 +4129,94 @@
           "rdac_dc/sys_rdac_matrix_128/asap7/FF/-40": {
             "batch": 3,
             "solver": "limited"
+          }
+        }
+      },
+      "configs/spaces/module_candidates.json": {
+        "run": "size-candidates-final",
+        "pilot": "size-candidates-pilot",
+        "reuse": [
+          "size-candidates-grid"
+        ],
+        "pilot_reuse": [],
+        "models": {
+          "sky130": {
+            ".config/nodeinfo.json": null,
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ff.pm3.spice": "abbf671996e76bf3e75ea2bb26036fa17b99f92599330e25bb814ac498b600fe",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__mismatch.corner.spice": "24a3b29d7d7f26f99098811c31eb5497950a3aed520ab83768a96f35467fe818",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ss.pm3.spice": "4a70607ef6e016b426e9b447fe75ca417cdb7e44fe98ca6d7f0319656e65ed0c",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__tt.pm3.spice": "459eca963a134574cf7c842ad6d3814e7e0752bfb5de8e581c2f483534b5ad06",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.corner.spice": "30ba71bde4024ff291a68352930bf2fc3e07f627efb090e1575b9dbd7b6e75da",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.pm3.spice": "2712f1132a4b21c608db59697c9ed284a8702b6a5a38c9e09a49fc592255d958",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__mismatch.corner.spice": "f4d560668712678ea60641de923fce7691e64acda951949f840986837c31741a",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.corner.spice": "8d8b59726b48aa7a435b8f9bf0d0ecce0cef9f6359d4bb206f0a31306712e310",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.pm3.spice": "14f5f987c67b0d1d0b0c3d0f5ea21fcee06485798661a44832cf36a9da0b80f2",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.corner.spice": "641d251a08bf9ddcfc67ba4bd4698ae1978d09447eb6ebf90055fdf3d21917ab",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.pm3.spice": "c943246ce012ea3db2777e3f4633ddccdfee7c8f1bf4dca79af9f7ff17b3d51f",
+            "libs.tech/ngspice/all.spice": "ada86dba53017af314dfa04dac253c8424e0941158cf476a7ca191c55aea3bbb",
+            "libs.tech/ngspice/corners/ff.spice": "3635cfbfc67a8375c1c9fff99cd32bac57ef04cc0a9e7372d2b55e17599a4a04",
+            "libs.tech/ngspice/corners/ss.spice": "1a1c30ec682899f9c890f21b02fa225002cc6ff7577c304c38b491687c24abb8",
+            "libs.tech/ngspice/corners/tt.spice": "961b2e4f381bb8a6306a16840afacd8772b400b42cd4dee6c284d58e03983d9d",
+            "libs.tech/ngspice/parameters/lod.spice": "6200b50c14eebb68d8009ca68e452d4c045e2d25d7438ee417c155883527fd7c",
+            "libs.tech/ngspice/sky130.lib.spice": "5efa041a988893c1a3580d0ecd57870ea3146b27741c7d42b56baaa336b9549e"
+          },
+          "gf180mcu": {
+            "models/ngspice/design.ngspice": "8d9721a5bf8f079d3fddbd03339af9a0c84d4feb06db8e06465fbd02c7500508",
+            "models/ngspice/sm141064.ngspice": "73fc67d38747d95ce03f3c2ba5f0a25c98f56a293363a9df4c971a3a28a3dcda"
+          },
+          "ihp_sg13g2": {
+            "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+            "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod.lib": "84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e",
+            "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/Common103_macrodefs.include": "14fb6781da0b440a7627aa605c3c59fbf9f755c8eca2b641765bb8d6248029e7",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_InitModel.include": "335c2b2e8d1ffc9a9c7d820cbe82308e4a91894455f6bbae0e62cdfa9049c690",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_macrodefs.include": "00d5153fe0a5f1da6523e67354e05c1ae08db2196bf711534fe44b65fb907b65",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_parlist.include": "d4350de852c966098f74adbd24f70b3e2ed8fec87c7f7d3569ee18168ece5901",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_varlist.include": "ee30317a2f4a03bfb6bdca471d72feacfa02d5f7cce664fe6ede99482fed37e7",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_macrodefs.include": "fcb3d0830353c28710645cd28c9caf7610ebc0a05ed1ef89e0ef3e0799581d2b",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_module.include": "1a37803aea033a823a472d13c9a4fcd98fd8c0e069d8b95474e01a49647cc069",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_parlist.include": "7adbc8e7010fdc6b9c906dace441f2a443c4079693733387dad0d3e3a737ec6f",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_scaling.include": "1a560ceffd722940f3aa67d64bcfc8f7925d4aa55a0c2caf0c933cf7a47dd54b",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/psp103.va": "9bab5086f8e203a820043538ede898d0812d07371b1aa6f081d806aaad95cd50"
+          },
+          "freepdk45": {
+            "ncsu_basekit/models/hspice/tran_models/models_ff/NMOS_VTG.inc": "da493d23d096fda91bea155a4403e80770a245df22c41bb50d4bda9ebcfd9139",
+            "ncsu_basekit/models/hspice/tran_models/models_ff/PMOS_VTG.inc": "3f0f6adf64860db926d44b37d2f2701a6bfbe7785740b0800c39371d4290da1c",
+            "ncsu_basekit/models/hspice/tran_models/models_nom/NMOS_VTG.inc": "3cb730470427d99b6d22ab4d029493fa949daa1040d2ed51179118263682a14c",
+            "ncsu_basekit/models/hspice/tran_models/models_nom/PMOS_VTG.inc": "a7d95a2631897134d2f52a9fa8469aef4e7c6dd2a2b5a499fc08645da3465d4a",
+            "ncsu_basekit/models/hspice/tran_models/models_ss/NMOS_VTG.inc": "8a1c18b90c489562b1f82b62c3695b98d4e89cb5196cb663c20535adee4a4fc5",
+            "ncsu_basekit/models/hspice/tran_models/models_ss/PMOS_VTG.inc": "ac491ad6f58c07458145b72eddd2f2781dd1754d5836ec29b96430a66a1f2f20"
+          },
+          "asap7": {
+            "models/hspice/7nm_FF.pm": "cdb1f67e81cbfb49cd9f570c276dcdbab860cd1f06deb1878d0e1137911c5b56",
+            "models/hspice/7nm_SS.pm": "ae06193a1a31e72d759a852dabda5b4c02b631068a34a02731e7285fa7e7b302",
+            "models/hspice/7nm_TT.pm": "684708eec0f7d5960be1df6a045de811c8dd2d6b0e1ed7d0f805a3f697f262fc"
+          },
+          "freepdk3": {
+            "hspice/models/fet.mod": "b6135e87905a218b5c4696323233d064a0dcb6545ff8e412ad0cdd7ae87960b0"
+          }
+        },
+        "candidates": "b4b99ea02df47699b5a81e96a887fd9c3bce4472535c5d5fb56920f47d0d109c",
+        "settings": {
+          "rdac_dc/bank_rdac_matrix_24/asap7/FF/-40": {
+            "batch": 3,
+            "solver": "limited"
+          },
+          "rdac_dc/bank_rdac_matrix_120/asap7/FF/-40": {
+            "batch": 3,
+            "solver": "limited"
+          },
+          "rdac_dc/bank_rdac_matrix_120/freepdk3/TT/-40": {
+            "batch": 6
+          },
+          "shunt_dc/bank_shunt_segmented_216/freepdk3/TT/-40": {
+            "batch": 6
+          },
+          "sensorhub_dc/bank_sensorhub_direct_32/asap7/FF/-40": {
+            "batch": 3
+          },
+          "sensorhub_dc/bank_sensorhub_direct_104/asap7/FF/-40": {
+            "batch": 3
           }
         }
       }
@@ -11606,8 +11752,559 @@
         ],
         "designs": 12,
         "space": "configs/spaces/modules.json"
+      },
+      "bank_linearizer_distributed_64": {
+        "category": "linearizer",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 24,
+        "space": "configs/spaces/module_candidates.json"
+      },
+      "bank_linearizer_distributed_272": {
+        "category": "linearizer",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 24,
+        "space": "configs/spaces/module_candidates.json"
+      },
+      "bank_shunt_segmented_48": {
+        "category": "shunt",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 24,
+        "space": "configs/spaces/module_candidates.json"
+      },
+      "bank_shunt_segmented_216": {
+        "category": "shunt",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 24,
+        "space": "configs/spaces/module_candidates.json"
       }
     }
   },
-  "follower_run": "input-isolated"
+  "follower_run": "input-isolated",
+  "candidate_balance": {
+    "miller_2stage": {
+      "category": "opamp",
+      "cluster": "miller_2stage",
+      "transistors": 7,
+      "scale": "small",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "shunt_trim": {
+      "category": "bandgap",
+      "cluster": "shunt_trim",
+      "transistors": 5,
+      "scale": "small",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "symmetric_mirror": {
+      "category": "ota",
+      "cluster": "symmetric_mirror",
+      "transistors": 9,
+      "scale": "small",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "current_feedback": {
+      "category": "buck",
+      "cluster": "current_feedback",
+      "transistors": 2,
+      "scale": "small",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "lead_feedback": {
+      "category": "ldo",
+      "cluster": "lead_feedback",
+      "transistors": 6,
+      "scale": "small",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "buffered_pass": {
+      "category": "ldo",
+      "cluster": "buffered_pass",
+      "transistors": 6,
+      "scale": "small",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "split_source": {
+      "category": "opamp",
+      "cluster": "split_source",
+      "transistors": 7,
+      "scale": "small",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "source_degenerated": {
+      "category": "ota",
+      "cluster": "source_degenerated",
+      "transistors": 5,
+      "scale": "small",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "ag_alfio_raffc": {
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 24,
+      "scale": "medium",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "pair_sum_7": {
+      "category": "linearizer",
+      "cluster": "linearizer_mirror",
+      "transistors": 36,
+      "scale": "medium",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "git_hd_pwm": {
+      "category": "buck",
+      "cluster": "git_hd_pwm",
+      "transistors": 26,
+      "scale": "medium",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "git_fan_smc_deg": {
+      "category": "ota",
+      "cluster": "gym_degenerated",
+      "transistors": 24,
+      "scale": "medium",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "git_hd_shunt_7": {
+      "category": "shunt",
+      "cluster": "hd_shunt",
+      "transistors": 28,
+      "scale": "medium",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "git_lead_ldo": {
+      "category": "ldo",
+      "cluster": "ag_basic",
+      "transistors": 24,
+      "scale": "medium",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "git_tobi_ptat": {
+      "category": "bandgap",
+      "cluster": "git_tobi_ptat",
+      "transistors": 30,
+      "scale": "medium",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "shunt_gated_11": {
+      "category": "shunt",
+      "cluster": "shunt_gated",
+      "transistors": 45,
+      "scale": "medium",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "bank_shunt_segmented_48": {
+      "category": "shunt",
+      "cluster": "sys_shunt",
+      "transistors": 240,
+      "scale": "large",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "bank_linearizer_distributed_64": {
+      "category": "linearizer",
+      "cluster": "sys_linearizer",
+      "transistors": 256,
+      "scale": "large",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "sys_powergate_stack_24": {
+      "category": "powergate",
+      "cluster": "sys_powergate",
+      "transistors": 344,
+      "scale": "large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_gainbank_park_24": {
+      "category": "gainbank",
+      "cluster": "sys_gainbank",
+      "transistors": 396,
+      "scale": "large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "shunt_series_171": {
+      "category": "shunt",
+      "cluster": "shunt_series",
+      "transistors": 515,
+      "scale": "large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "git_hd_linearizer_31": {
+      "category": "linearizer",
+      "cluster": "hd_linearizer",
+      "transistors": 124,
+      "scale": "large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_gainbank_open_48": {
+      "category": "gainbank",
+      "cluster": "sys_gainbank",
+      "transistors": 660,
+      "scale": "large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_powergate_stack_48": {
+      "category": "powergate",
+      "cluster": "sys_powergate",
+      "transistors": 656,
+      "scale": "large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "bank_linearizer_distributed_272": {
+      "category": "linearizer",
+      "cluster": "sys_linearizer",
+      "transistors": 1088,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "bank_shunt_segmented_216": {
+      "category": "shunt",
+      "cluster": "sys_shunt",
+      "transistors": 1080,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 16,
+        "validation": 4,
+        "test": 4
+      }
+    },
+    "sys_gainbank_park_80": {
+      "category": "gainbank",
+      "cluster": "sys_gainbank",
+      "transistors": 1236,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_powergate_header_88": {
+      "category": "powergate",
+      "cluster": "sys_powergate",
+      "transistors": 1088,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_shunt_segmented_208": {
+      "category": "shunt",
+      "cluster": "sys_shunt",
+      "transistors": 1040,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_gainbank_open_80": {
+      "category": "gainbank",
+      "cluster": "sys_gainbank",
+      "transistors": 1076,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_linearizer_distributed_256": {
+      "category": "linearizer",
+      "cluster": "sys_linearizer",
+      "transistors": 1024,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    },
+    "sys_powergate_stack_88": {
+      "category": "powergate",
+      "cluster": "sys_powergate",
+      "transistors": 1176,
+      "scale": "extra_large",
+      "per_split": {
+        "train": 8,
+        "validation": 2,
+        "test": 2
+      }
+    }
+  },
+  "array_ports": {
+    "run": "array-ports-final",
+    "pilot": "array-ports-pilot",
+    "reuse": [
+      "array-ports-grid"
+    ],
+    "pilot_reuse": [
+      "array-ports-checked",
+      "array-ports-initial"
+    ],
+    "models": {
+      "sky130": {
+        ".config/nodeinfo.json": null,
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ff.pm3.spice": "abbf671996e76bf3e75ea2bb26036fa17b99f92599330e25bb814ac498b600fe",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__mismatch.corner.spice": "24a3b29d7d7f26f99098811c31eb5497950a3aed520ab83768a96f35467fe818",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ss.pm3.spice": "4a70607ef6e016b426e9b447fe75ca417cdb7e44fe98ca6d7f0319656e65ed0c",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__tt.pm3.spice": "459eca963a134574cf7c842ad6d3814e7e0752bfb5de8e581c2f483534b5ad06",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.corner.spice": "30ba71bde4024ff291a68352930bf2fc3e07f627efb090e1575b9dbd7b6e75da",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.pm3.spice": "2712f1132a4b21c608db59697c9ed284a8702b6a5a38c9e09a49fc592255d958",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__mismatch.corner.spice": "f4d560668712678ea60641de923fce7691e64acda951949f840986837c31741a",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.corner.spice": "8d8b59726b48aa7a435b8f9bf0d0ecce0cef9f6359d4bb206f0a31306712e310",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.pm3.spice": "14f5f987c67b0d1d0b0c3d0f5ea21fcee06485798661a44832cf36a9da0b80f2",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.corner.spice": "641d251a08bf9ddcfc67ba4bd4698ae1978d09447eb6ebf90055fdf3d21917ab",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.pm3.spice": "c943246ce012ea3db2777e3f4633ddccdfee7c8f1bf4dca79af9f7ff17b3d51f",
+        "libs.tech/ngspice/all.spice": "ada86dba53017af314dfa04dac253c8424e0941158cf476a7ca191c55aea3bbb",
+        "libs.tech/ngspice/corners/ff.spice": "3635cfbfc67a8375c1c9fff99cd32bac57ef04cc0a9e7372d2b55e17599a4a04",
+        "libs.tech/ngspice/corners/ss.spice": "1a1c30ec682899f9c890f21b02fa225002cc6ff7577c304c38b491687c24abb8",
+        "libs.tech/ngspice/corners/tt.spice": "961b2e4f381bb8a6306a16840afacd8772b400b42cd4dee6c284d58e03983d9d",
+        "libs.tech/ngspice/parameters/lod.spice": "6200b50c14eebb68d8009ca68e452d4c045e2d25d7438ee417c155883527fd7c",
+        "libs.tech/ngspice/sky130.lib.spice": "5efa041a988893c1a3580d0ecd57870ea3146b27741c7d42b56baaa336b9549e"
+      },
+      "gf180mcu": {
+        "models/ngspice/design.ngspice": "8d9721a5bf8f079d3fddbd03339af9a0c84d4feb06db8e06465fbd02c7500508",
+        "models/ngspice/sm141064.ngspice": "73fc67d38747d95ce03f3c2ba5f0a25c98f56a293363a9df4c971a3a28a3dcda"
+      },
+      "ihp_sg13g2": {
+        "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+        "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod.lib": "84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e",
+        "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/Common103_macrodefs.include": "14fb6781da0b440a7627aa605c3c59fbf9f755c8eca2b641765bb8d6248029e7",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_InitModel.include": "335c2b2e8d1ffc9a9c7d820cbe82308e4a91894455f6bbae0e62cdfa9049c690",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_macrodefs.include": "00d5153fe0a5f1da6523e67354e05c1ae08db2196bf711534fe44b65fb907b65",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_parlist.include": "d4350de852c966098f74adbd24f70b3e2ed8fec87c7f7d3569ee18168ece5901",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_varlist.include": "ee30317a2f4a03bfb6bdca471d72feacfa02d5f7cce664fe6ede99482fed37e7",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_macrodefs.include": "fcb3d0830353c28710645cd28c9caf7610ebc0a05ed1ef89e0ef3e0799581d2b",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_module.include": "1a37803aea033a823a472d13c9a4fcd98fd8c0e069d8b95474e01a49647cc069",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_parlist.include": "7adbc8e7010fdc6b9c906dace441f2a443c4079693733387dad0d3e3a737ec6f",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_scaling.include": "1a560ceffd722940f3aa67d64bcfc8f7925d4aa55a0c2caf0c933cf7a47dd54b",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/psp103.va": "9bab5086f8e203a820043538ede898d0812d07371b1aa6f081d806aaad95cd50"
+      },
+      "freepdk45": {
+        "ncsu_basekit/models/hspice/tran_models/models_ff/NMOS_VTG.inc": "da493d23d096fda91bea155a4403e80770a245df22c41bb50d4bda9ebcfd9139",
+        "ncsu_basekit/models/hspice/tran_models/models_ff/PMOS_VTG.inc": "3f0f6adf64860db926d44b37d2f2701a6bfbe7785740b0800c39371d4290da1c",
+        "ncsu_basekit/models/hspice/tran_models/models_nom/NMOS_VTG.inc": "3cb730470427d99b6d22ab4d029493fa949daa1040d2ed51179118263682a14c",
+        "ncsu_basekit/models/hspice/tran_models/models_nom/PMOS_VTG.inc": "a7d95a2631897134d2f52a9fa8469aef4e7c6dd2a2b5a499fc08645da3465d4a",
+        "ncsu_basekit/models/hspice/tran_models/models_ss/NMOS_VTG.inc": "8a1c18b90c489562b1f82b62c3695b98d4e89cb5196cb663c20535adee4a4fc5",
+        "ncsu_basekit/models/hspice/tran_models/models_ss/PMOS_VTG.inc": "ac491ad6f58c07458145b72eddd2f2781dd1754d5836ec29b96430a66a1f2f20"
+      },
+      "asap7": {
+        "models/hspice/7nm_FF.pm": "cdb1f67e81cbfb49cd9f570c276dcdbab860cd1f06deb1878d0e1137911c5b56",
+        "models/hspice/7nm_SS.pm": "ae06193a1a31e72d759a852dabda5b4c02b631068a34a02731e7285fa7e7b302",
+        "models/hspice/7nm_TT.pm": "684708eec0f7d5960be1df6a045de811c8dd2d6b0e1ed7d0f805a3f697f262fc"
+      },
+      "freepdk3": {
+        "hspice/models/fet.mod": "b6135e87905a218b5c4696323233d064a0dcb6545ff8e412ad0cdd7ae87960b0"
+      }
+    }
+  },
+  "timing_review": {
+    "run": "timing-resolution",
+    "population": {
+      "ldo": "e34434e679ce878ec10f66db7a68918c62f1902c9dfabd2d3e51042e7d0eb446",
+      "opamp": "e63301dee668de386565dc6aba4e6875d97c65a8ad35dd189a5ee14b47f2ccf4"
+    },
+    "models": {
+      "sky130": {
+        ".config/nodeinfo.json": null,
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ff.pm3.spice": "abbf671996e76bf3e75ea2bb26036fa17b99f92599330e25bb814ac498b600fe",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__mismatch.corner.spice": "24a3b29d7d7f26f99098811c31eb5497950a3aed520ab83768a96f35467fe818",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ss.pm3.spice": "4a70607ef6e016b426e9b447fe75ca417cdb7e44fe98ca6d7f0319656e65ed0c",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__tt.pm3.spice": "459eca963a134574cf7c842ad6d3814e7e0752bfb5de8e581c2f483534b5ad06",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.corner.spice": "30ba71bde4024ff291a68352930bf2fc3e07f627efb090e1575b9dbd7b6e75da",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.pm3.spice": "2712f1132a4b21c608db59697c9ed284a8702b6a5a38c9e09a49fc592255d958",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__mismatch.corner.spice": "f4d560668712678ea60641de923fce7691e64acda951949f840986837c31741a",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.corner.spice": "8d8b59726b48aa7a435b8f9bf0d0ecce0cef9f6359d4bb206f0a31306712e310",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.pm3.spice": "14f5f987c67b0d1d0b0c3d0f5ea21fcee06485798661a44832cf36a9da0b80f2",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.corner.spice": "641d251a08bf9ddcfc67ba4bd4698ae1978d09447eb6ebf90055fdf3d21917ab",
+        "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.pm3.spice": "c943246ce012ea3db2777e3f4633ddccdfee7c8f1bf4dca79af9f7ff17b3d51f",
+        "libs.tech/ngspice/all.spice": "ada86dba53017af314dfa04dac253c8424e0941158cf476a7ca191c55aea3bbb",
+        "libs.tech/ngspice/corners/ff.spice": "3635cfbfc67a8375c1c9fff99cd32bac57ef04cc0a9e7372d2b55e17599a4a04",
+        "libs.tech/ngspice/corners/ss.spice": "1a1c30ec682899f9c890f21b02fa225002cc6ff7577c304c38b491687c24abb8",
+        "libs.tech/ngspice/corners/tt.spice": "961b2e4f381bb8a6306a16840afacd8772b400b42cd4dee6c284d58e03983d9d",
+        "libs.tech/ngspice/parameters/lod.spice": "6200b50c14eebb68d8009ca68e452d4c045e2d25d7438ee417c155883527fd7c",
+        "libs.tech/ngspice/sky130.lib.spice": "5efa041a988893c1a3580d0ecd57870ea3146b27741c7d42b56baaa336b9549e"
+      },
+      "gf180mcu": {
+        "models/ngspice/design.ngspice": "8d9721a5bf8f079d3fddbd03339af9a0c84d4feb06db8e06465fbd02c7500508",
+        "models/ngspice/sm141064.ngspice": "73fc67d38747d95ce03f3c2ba5f0a25c98f56a293363a9df4c971a3a28a3dcda"
+      },
+      "ihp_sg13g2": {
+        "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+        "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod.lib": "84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e",
+        "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/Common103_macrodefs.include": "14fb6781da0b440a7627aa605c3c59fbf9f755c8eca2b641765bb8d6248029e7",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_InitModel.include": "335c2b2e8d1ffc9a9c7d820cbe82308e4a91894455f6bbae0e62cdfa9049c690",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_macrodefs.include": "00d5153fe0a5f1da6523e67354e05c1ae08db2196bf711534fe44b65fb907b65",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_parlist.include": "d4350de852c966098f74adbd24f70b3e2ed8fec87c7f7d3569ee18168ece5901",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_varlist.include": "ee30317a2f4a03bfb6bdca471d72feacfa02d5f7cce664fe6ede99482fed37e7",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_macrodefs.include": "fcb3d0830353c28710645cd28c9caf7610ebc0a05ed1ef89e0ef3e0799581d2b",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_module.include": "1a37803aea033a823a472d13c9a4fcd98fd8c0e069d8b95474e01a49647cc069",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_parlist.include": "7adbc8e7010fdc6b9c906dace441f2a443c4079693733387dad0d3e3a737ec6f",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_scaling.include": "1a560ceffd722940f3aa67d64bcfc8f7925d4aa55a0c2caf0c933cf7a47dd54b",
+        "ihp-sg13g2/libs.tech/verilog-a/psp103/psp103.va": "9bab5086f8e203a820043538ede898d0812d07371b1aa6f081d806aaad95cd50"
+      },
+      "freepdk45": {
+        "ncsu_basekit/models/hspice/tran_models/models_ff/NMOS_VTG.inc": "da493d23d096fda91bea155a4403e80770a245df22c41bb50d4bda9ebcfd9139",
+        "ncsu_basekit/models/hspice/tran_models/models_ff/PMOS_VTG.inc": "3f0f6adf64860db926d44b37d2f2701a6bfbe7785740b0800c39371d4290da1c",
+        "ncsu_basekit/models/hspice/tran_models/models_nom/NMOS_VTG.inc": "3cb730470427d99b6d22ab4d029493fa949daa1040d2ed51179118263682a14c",
+        "ncsu_basekit/models/hspice/tran_models/models_nom/PMOS_VTG.inc": "a7d95a2631897134d2f52a9fa8469aef4e7c6dd2a2b5a499fc08645da3465d4a",
+        "ncsu_basekit/models/hspice/tran_models/models_ss/NMOS_VTG.inc": "8a1c18b90c489562b1f82b62c3695b98d4e89cb5196cb663c20535adee4a4fc5",
+        "ncsu_basekit/models/hspice/tran_models/models_ss/PMOS_VTG.inc": "ac491ad6f58c07458145b72eddd2f2781dd1754d5836ec29b96430a66a1f2f20"
+      },
+      "asap7": {
+        "models/hspice/7nm_FF.pm": "cdb1f67e81cbfb49cd9f570c276dcdbab860cd1f06deb1878d0e1137911c5b56",
+        "models/hspice/7nm_SS.pm": "ae06193a1a31e72d759a852dabda5b4c02b631068a34a02731e7285fa7e7b302",
+        "models/hspice/7nm_TT.pm": "684708eec0f7d5960be1df6a045de811c8dd2d6b0e1ed7d0f805a3f697f262fc"
+      },
+      "freepdk3": {
+        "hspice/models/fet.mod": "b6135e87905a218b5c4696323233d064a0dcb6545ff8e412ad0cdd7ae87960b0"
+      }
+    },
+    "interrupted": [
+      {
+        "batch_id": "pmos_input-ihp_sg13g2-FF--40-0-ldo_load-strict_half-batch",
+        "path": "incomplete/pmos_input-ihp_sg13g2-FF--40-0-ldo_load-strict_half-batch/0",
+        "sha256": {
+          "rows.csv": "cd44b1b4347e46aabb8fdd65973654a32d1d571ba6830888febe60bced26a5e5",
+          "deck.sp": "ea2e7dc4d2da9bbba8100f5bfdcb4907d877fc8442b04fa6f2b023f1e149e172",
+          "result.mt0": "f887bba78b0c432d4b17c82896c7770ad64822935731fa421a7224668c77d69c",
+          "console.log": "ac50caa749d09def5e282798cde7e7ed9dfc7450d44199bb9f8b970f188f74de",
+          "result.lis": "eb3fd50a2c97181d3413eaa20af53967cda785f3c98b34ef78eaa4811d19c7e2"
+        }
+      }
+    ]
+  }
 }

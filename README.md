@@ -15,24 +15,24 @@ The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) 
 
 The [dataset guide](docs/dataset.md) explains how to [load both datasets](docs/dataset.md#load-a-dataset-in-python), interpret [design variables](docs/dataset.md#design-variables) and calculate [performance targets](docs/dataset.md#multi-metric-performance-targets).
 
-The [balanced benchmark](docs/dataset.md#balanced-circuit-scales) uses **eight topologies per scale** across the two datasets, spanning 4–883 transistors. Each phase contributes four at each scale. Use `Dataset.balanced(category)` for the selected rows. The [initial imports](docs/benchmarks.md) add 1,530 topologies. The [Git adaptations](docs/git-circuits.md) add 31 medium and three large circuits across the 29 categories available at that stage. All original test assignments are preserved.
+Use `Dataset.balanced_candidates(category)` for **16 variants and 1,440 distinct designs at each of four sizes**, from small circuits through extra-large systems with at least 1,000 transistors. Each phase contributes eight variants and 720 designs per size across six processes. Pass `joint_source=True` for training designs on the four source processes. The [four-size selection and full counts](docs/dataset.md#four-size-design-candidates) identify the measured population and its frozen partitions.
 
-The [hierarchical expansion](docs/modules.md) adds **24 large, 12 very large and 12 extra-large circuits**. The largest have 1,024–1,532 transistors and combine distinct modules. New categories cover power gates, programmable gain banks, current DACs and sensor hubs. HSPICE supplied all 117,504 eligible DC values for these 48 schematics across six processes.
+The [historical scale benchmark](docs/dataset.md#balanced-circuit-scales) uses eight topologies per scale spanning 4–883 transistors. Its loader is `Dataset.balanced(category)`. The [hierarchical circuits](docs/modules.md) include eight additional linearizer, shunt, resistor DAC and sensor-hub schematics with 24 designs per process. Array and system targets cover the measured DC output and power curves, loaded output impedance and spot noise.
 
 | Dataset files | Categories | Topologies | Distinct designs | Observations | Targets | Measured values |
 |---|---:|---:|---:|---:|---:|---:|
-| [Phase 1 schematics](data/releases/phase1/) | 12 | 939 | 766,992 | 2,300,976 | 158 | 35,213,037 |
-| [Phase 5 systems](data/releases/phase5/) | 21 | 757 | 758,688 | 2,276,064 | 222 | 23,294,639 |
-| **Total** | **33** | **1,696** | **1,525,680** | **4,577,040** | **380** | **58,507,676** |
+| [Phase 1 schematics](data/releases/phase1/) | 12 | 943 | 767,568 | 2,302,704 | 191 | 35,474,214 |
+| [Phase 5 systems](data/releases/phase5/) | 21 | 761 | 759,264 | 2,277,792 | 254 | 23,561,183 |
+| **Total** | **33** | **1,704** | **1,526,832** | **4,580,496** | **445** | **59,035,397** |
 
-The complete tables contain **96.69%** of [eligible measurements](docs/dataset.md#measured-coverage). Each blank has a recorded [outcome](docs/dataset.md#measurement-outcomes).
+The complete tables contain **96.72%** of [eligible measurements](docs/dataset.md#measured-coverage). Each blank has a recorded [outcome](docs/dataset.md#measurement-outcomes). Rechecking 263 disputed timing values recovered 249 numeric labels.
 
 The [retuning audit](docs/dataset.md#retuning-designs) links missing metrics to the settings that produced them. On the historical grid, [35 shared settings](docs/dataset.md#targeted-parameter-optimization) covered the remaining 224,677 physical gaps. The initial imports also have [123 newly confirmed op-amp input ranges](docs/benchmarks.md#confirmed-input-ranges) and measured training alternatives for 3,640 designs. Each setting keeps its own measurements and design ID.
 
 The [joint benchmark](scripts/benchmark_performance.py) excludes ASAP7 and FreePDK3 independently of the [held-out topologies](docs/plan.md#joint-holdout). It scores the balanced and original tests separately.
 
 ```sh
-PYTHONPATH=src python3 -c 'from anakim.dataset.phases import Dataset; print(Dataset("phase1").balanced("linearizer").head())'
+PYTHONPATH=src python3 -c 'from anakim.dataset.phases import Dataset; print(Dataset("phase1").balanced_candidates("linearizer").head())'
 python3 scripts/datasets.py
 python3 scripts/benchmark_performance.py --run-id joint-performance --device cuda
 ```

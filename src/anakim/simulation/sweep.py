@@ -1,6 +1,7 @@
 """Small reference sweeps. Each subprocess gets a fresh artifact directory."""
 
 import csv
+from contextlib import contextmanager
 import hashlib
 import math
 import os
@@ -17,6 +18,20 @@ Row = dict[str, float]
 # Reuse only libraries compiled by this runner during the current invocation.
 _compiled: dict[str, Path] = {}
 _compile_lock = Lock()
+
+
+@contextmanager
+def exclusive(path):
+    """Release an interprocess file lock on close, including when the worker exits unexpectedly."""
+    with path.open("a") as lock:
+        if os.name == "nt":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
 
 
 def run_simulator(command, *, cwd, stdout, timeout):

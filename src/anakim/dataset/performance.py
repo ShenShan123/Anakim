@@ -2,7 +2,7 @@
 
 from anakim.dataset.phases import IDENTITY, Dataset
 from anakim.performance.benchmarks import METRICS as BENCHMARKS
-from anakim.performance.arrays import METRICS, ORIGINAL, SYSTEMS
+from anakim.performance.arrays import METRICS, ORIGINAL, SPAN, SYSTEMS, array_targets
 
 POWER = "supply_power_w"
 AMP = ("gain_db", "bw_hz", "gbw_hz", "unity_hz", "psrr_1khz_db")
@@ -49,17 +49,23 @@ TARGETS = {
 TARGETS.update(dict.fromkeys(ORIGINAL, METRICS))
 BALANCED = tuple(TARGETS)
 TARGETS.update(BENCHMARKS)
-TARGETS.update(SYSTEMS)
+TARGETS.update({kind: array_targets(kind) for kind in SPAN})
 SLOTS = max(map(len, TARGETS.values()))
 # Spreads over temperature belong to one design. They are stored once, at its 25 C row.
 ONCE = ("gm_span_s", "ref_span_v", "tempco_ppm_c")
 
 
+def schema_targets(kind, *, array_ports):
+    """Ordered targets for the current release or a DC-only array collection during replay."""
+    return SYSTEMS.get(kind, METRICS) if kind in SPAN and not array_ports else TARGETS[kind]
+
+
 def performance(dataset: Dataset, kind: str, *, features: bool = False):
     """Return identities, optional design variables and physical targets of one category."""
-    if dataset.targets(kind) != TARGETS[kind]:
+    targets = schema_targets(kind, array_ports="array_ports" in dataset.manifest)
+    if dataset.targets(kind) != targets:
         raise ValueError(f"performance schema mismatch for {kind}")
-    return dataset.table(kind, [*IDENTITY, *(dataset.variables(kind) if features else ()), *TARGETS[kind]])
+    return dataset.table(kind, [*IDENTITY, *(dataset.variables(kind) if features else ()), *targets])
 
 
 def outcomes(dataset: Dataset, kind: str):
@@ -67,13 +73,14 @@ def outcomes(dataset: Dataset, kind: str):
     import pandas as pd
 
     keys = ["design_id", "condition_id"]
-    rows = dataset.table(kind, [*keys, "temperature_c", *TARGETS[kind]])
+    targets = dataset.targets(kind) if kind in SPAN else TARGETS[kind]
+    rows = dataset.table(kind, [*keys, "temperature_c", *targets])
     audit = pd.read_csv(dataset.file(kind, audit=True), usecols=lambda c: c in keys or c.endswith("_reason"),
                         low_memory=False)
     if not rows[keys].equals(audit[keys]):
         raise ValueError(f"misaligned outcomes in {kind}")
     result = rows[keys].copy()
-    for metric in TARGETS[kind]:
+    for metric in targets:
         state = pd.Series("measured", index=rows.index)
         missing = rows[metric].isna()
         if metric in ONCE:

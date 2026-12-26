@@ -9,6 +9,7 @@ from anakim.design.scale import block, check_modules, mos, string, tier, transis
 from anakim.design.systems import hierarchy
 
 SPACE = "configs/spaces/modules.json"
+CANDIDATE_SPACE = "configs/spaces/module_candidates.json"
 PORTS = "vin out vdd vss"
 WIDTHS = ("width", "mir")
 # Each row contains two large implementations, a very large one and a modular extra-large one.
@@ -22,6 +23,14 @@ FAMILIES = {
     "flash": {"edge": (16, 32, 64, 128)},
     "linearizer": {"distributed": (32, 96, 144, 256)},
     "shunt": {"segmented": (24, 64, 112, 208)},
+}
+
+# Each additional branch count changes the electrical graph while retaining its family.
+CANDIDATE_FAMILIES = {
+    "linearizer": {"distributed": (64, 272)},
+    "shunt": {"segmented": (48, 216)},
+    "rdac": {"matrix": (24, 120)},
+    "sensorhub": {"direct": (32, 104)},
 }
 
 
@@ -302,17 +311,24 @@ def system_graph(kind, top, dut, cluster):
     return graph
 
 
-def generate(repo, work, download=False, check=False):
+def generate(repo, work, download=False, check=False, *, candidates=False):
     load_library(repo, work, download, members=["LICENSE", *(c + ".spice" for c in (INV, NAND, BUF))])
+    prefix = "bank_" if candidates else "sys_"
     prior = [
         g
         for phase in ("phase1", "phase5")
         for top, g in read(work / "data/releases" / phase / "graphs.json").items()
-        if not top.startswith("sys_")
+        if not top.startswith(prefix)
     ]
     seen = {connectivity(g) for g in prior}
     config = dict(seed=20261230, train=8, validation=2, test=2, minimum=101, circuits={})
     config["dc_controls"] = {"freepdk3": ["gainbank"]}
+    families = FAMILIES
+    scales = ("large", "large", "very_large", "extra_large")
+    if candidates:
+        config.update(seed=20261231, train=16, validation=4, test=4, extends=SPACE, dc_controls={})
+        families = CANDIDATE_FAMILIES
+        scales = ("large", "extra_large")
 
     def save(path, body):
         if check:
@@ -322,10 +338,10 @@ def generate(repo, work, download=False, check=False):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(body)
 
-    for kind, styles in FAMILIES.items():
+    for kind, styles in families.items():
         for style, sizes in styles.items():
-            for n, scale in zip(sizes, ("large", "large", "very_large", "extra_large"), strict=True):
-                top = f"sys_{kind}_{style}_{n}"
+            for n, scale in zip(sizes, scales, strict=True):
+                top = f"{prefix}{kind}_{style}_{n}"
                 dut, sources = netlist(kind, style, n, top)
                 cluster = f"sys_{kind}"
                 graph = system_graph(kind, top, dut, cluster)
@@ -345,5 +361,5 @@ def generate(repo, work, download=False, check=False):
                     scale=scale,
                     modules=sorted(set(graph["blocks"]) - {top}),
                 )
-    save(repo / SPACE, json.dumps(config, indent=2) + "\n")
+    save(repo / (CANDIDATE_SPACE if candidates else SPACE), json.dumps(config, indent=2) + "\n")
     return config

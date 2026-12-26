@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from anakim.dataset.performance import ONCE, TARGETS
+from anakim.dataset.performance import ONCE, TARGETS, schema_targets
 
 
 def support_mean(cell, k, seed):
@@ -44,7 +44,7 @@ def balanced_cell(cell, limits):
 
 def performance_scores(cell, pred, method, k):
     truth = cell.y[:, cell.indices("test")]
-    if cell.metrics != TARGETS[cell.kind] or pred.shape != truth.shape:
+    if cell.metrics not in (TARGETS[cell.kind], schema_targets(cell.kind, array_ports=False)) or pred.shape != truth.shape:
         raise ValueError("unexpected performance schema")
     for i, point in enumerate(cell.conditions):
         for j, metric in enumerate(cell.metrics):

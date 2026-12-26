@@ -2,19 +2,36 @@
 
 The [balanced benchmark](#balanced-circuit-scales) uses 32 topologies from the two releases. The tables retain all 60 original schematics and their frozen splits. Each of the 24 additional transistor arrays has 144 designs per topology and process. The original schematics have 4,096 each. The [initial imports](benchmarks.md) add 1,530 topologies and 75,060 observations. Of these circuits, 37 have 32 designs per process on six processes and 1,493 have 12 designs each on SKY130. The [Git adaptations](git-circuits.md) add 34 medium and large topologies across the preceding 29 categories, with 12 designs per supported topology and process.
 
-The [hierarchical systems](modules.md) add 48 schematics across eight classes, including four new classes. Each topology has 12 designs on each of six processes. The complete population now includes 35 large, 20 very large and 12 extra-large topologies. Extra-large circuits contain 1,000 or more transistors and integrate distinct functional modules. The [architecture guide](modules.md#architecture-and-sources) describes the signal paths and behavioral sources.
+The [hierarchical systems](modules.md) contribute 48 schematics with 12 designs per process and eight further [large and extra-large variants](../configs/spaces/module_candidates.json) with 24 each. All 56 cover six processes. The full inventory contains 39 circuits with 101–499 transistors, 20 with 500–999 and 16 with at least 1,000. Extra-large circuits integrate distinct functional modules. The [architecture guide](modules.md#architecture-and-sources) describes the signal paths and behavioral sources.
 
 | Complete dataset | Train | Validation | Test | Distinct designs | HSPICE observations |
 |---|---:|---:|---:|---:|---:|
-| Phase 1 | 670,616 | 33,104 | 63,272 | 766,992 | 2,300,976 |
-| Phase 5 | 696,920 | 21,200 | 40,568 | 758,688 | 2,276,064 |
-| **Total** | **1,367,536** | **54,304** | **103,840** | **1,525,680** | **4,577,040** |
+| Phase 1 | 671,000 | 33,200 | 63,368 | 767,568 | 2,302,704 |
+| Phase 5 | 697,304 | 21,296 | 40,664 | 759,264 | 2,277,792 |
+| **Total** | **1,368,304** | **54,496** | **104,032** | **1,526,832** | **4,580,496** |
 
 [Read the data](#read-the-complete-collections) · [Design variables](#design-variables) · [Performance metrics](#multi-metric-performance-targets) · [Retuning](#retuning-designs) · [Splits](#splits-and-holdouts) · [Audit fields](#execution-and-provenance)
 
+## Four-size design candidates
+
+Both release manifests list a measured candidate population under `candidate_balance`. Use `Dataset.balanced_candidates(category)` for its performance rows, `Dataset.candidate_roster` for its size and topology assignments, and `joint_source=True` for source-process training rows. Every size has the same number of topologies and designs within each phase, process and split. All three PVT observations accompany each selected design.
+
+| Flattened transistor count | All topologies | All designs | Selected topologies | Selected designs | Selected PVT observations |
+|---|---:|---:|---:|---:|---:|
+| Small, 1–19 | 60 | 1,474,560 | 16 | 1,440 | 4,320 |
+| Medium, 21–100 | 1,419 | 31,284 | 16 | 1,440 | 4,320 |
+| Large, 101–999 | 59 | 17,208 | 16 | 1,440 | 4,320 |
+| Extra-large, 1,000 or more | 16 | 1,440 | 16 | 1,440 | 4,320 |
+| Historical boundary at 20 | 150 | 2,340 | 0 | 0 | 0 |
+| **Total** | **1,704** | **1,526,832** | **64** | **5,760** | **17,280** |
+
+The selection uses every eligible extra-large schematic and matches its per-topology sampling depth in the other three bands. Within each phase and process, two topologies per band contribute 16 train, four validation and four test designs each. Six more contribute eight, two and two. This gives 80 train, 20 validation and 20 test designs per size per phase per process. The joint-source selection contributes 640 training designs per size across both phases. The selected variants span 16 distinct topology clusters at small scale, 16 at medium, 12 at large and eight at extra-large. Related variants retain their shared cluster and geometry assignments.
+
+Selection uses the original splits, capacity on all six PDKs, cluster membership and a deterministic topology hash. It excludes the clusters of both historical holdout rosters. Within each eligible split it selects by design ID. Use the original held-out intersections for joint-transfer scoring. Both releases retain their full measured tables and frozen evaluation sets. Run `python3 scripts/circuit_scale.py --candidates` to reproduce the [roster and split budgets](candidate-topologies.csv) and `--populations` for the [phase-by-size counts](candidate-scales.csv).
+
 ## Balanced circuit scales
 
-Run `python3 scripts/circuit_scale.py` to reproduce the [class statistics](scale-classes.csv) for all 1,696 topologies. Add `--roster` to list only the balanced selection. Use `Dataset.roster` for the [selected topologies](scale-topologies.csv) and `Dataset.balanced(category)` for their rows. Count MOS and bipolar instances after expanding subcircuits. Exclude benches, passives, sources and parallel multiplicity. The requested ranges leave 20 unassigned and overlap at 500. The selector rejects 20 and counts 500 in the very large tier. Extra-large systems remain outside this frozen selection.
+Run `python3 scripts/circuit_scale.py` to reproduce the [class statistics](scale-classes.csv) for all 1,704 topologies. Add `--roster` for the historical balanced benchmark. Use `Dataset.roster` for those [selected topologies](scale-topologies.csv) and `Dataset.balanced(category)` for their rows. Count MOS and bipolar instances after expanding subcircuits. Exclude benches, passives, sources and parallel multiplicity. The historical selection assigns 500 to the very large tier and leaves 20 unassigned.
 
 | Scale | Transistors observed | Phase 1 | Phase 5 | Distinct designs | Observations | Source topologies | Held-out topologies |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -39,11 +56,11 @@ The [generator](../src/anakim/design/scale.py) implements eight families at thre
 
 Each [DC test](../src/anakim/performance/arrays.py) uses a 10 MΩ output load. The resistor DAC uses an ideal normalized-code input to generate digital controls. The flash bank exposes the analog sum before binary encoding. The **three-point DC measurements** do not establish converter resolution, full-code linearity, noise, speed or settling.
 
-The seven targets in order are signed endpoint slope `dc_gain` (V/V), output at the three increasing input levels (`output_low_input_v`, `output_mid_input_v`, `output_high_input_v`), `midpoint_error_v` (central output minus endpoint mean), `supply_power_w` at the central input and `peak_power_w` over the three inputs. VDD power excludes stimulus and ideal control sources. Functionality requires a monotone response with at least 1% VDD endpoint swing, decreasing for shunt and increasing otherwise. Retain every confirmed measurement, including nonfunctional cases. Specification status stays `not_run`.
+The original seven DC targets in order are signed endpoint slope `dc_gain` (V/V), output at the three increasing input levels (`output_low_input_v`, `output_mid_input_v`, `output_high_input_v`), `midpoint_error_v` (central output minus endpoint mean), `supply_power_w` at the central input and `peak_power_w` over the three inputs. VDD power excludes stimulus and ideal control sources. Functionality requires a monotone response with at least 1% VDD endpoint swing, decreasing for shunt and increasing otherwise. Retain every confirmed measurement, including nonfunctional cases. Specification status stays `not_run`.
 
 The 24 arrays contributed 20,736 designs and **62,208 HSPICE observations**, with all 435,456 DC values measured. Of those observations, 568 failed the response check, including 504 shunt, 60 linearizer and four flash cases. The [class and process audit](training-audit.csv) gives the breakdown. HSPICE reported model warnings on FreePDK45 and FreePDK3 and sometimes retried operating points. Paired sweeps check repeatability. The [simulator limits](#numerical-checks) still apply.
 
-The [joint benchmark](../scripts/benchmark_performance.py) reserves `nmos_pass`, `equalized_latch`, the entire degenerated linearizer family and the entire two-stage flash family. Exclude ASAP7 and FreePDK3 independently. This gives 24 × 4 × 132 = **12,672 source designs** and 8 × 2 × 8 = **128 test designs**. Report these in `scale_scores.csv`. Separately, `scores.csv` evaluates the original 9,408 test designs with the same model. The balanced test has 3,154 measured values out of 3,264 eligible. The reports share 32 simple queries. Never add them together.
+The [joint benchmark](../scripts/benchmark_performance.py) reserves `nmos_pass`, `equalized_latch`, the entire degenerated linearizer family and the entire two-stage flash family. Exclude ASAP7 and FreePDK3 independently. This gives 24 × 4 × 132 = **12,672 source designs** and 8 × 2 × 8 = **128 test designs**. Report these in `scale_scores.csv`. Separately, `scores.csv` evaluates the original 9,408 test designs with the same model. The 128-design test has 4,882 measured values out of 4,992 eligible after adding power, impedance and noise. The reports share 32 simple queries. Never add them together.
 
 ```python
 from anakim.dataset.phases import Dataset
@@ -80,7 +97,7 @@ from anakim.dataset.phases import Dataset
 from anakim.dataset.performance import TARGETS, outcomes, performance
 
 phase1 = Dataset("phase1")                       # verifies every file once
-assert phase1.designs == 766992 and phase1.observation_count == 2300976
+assert phase1.designs == 767568 and phase1.observation_count == 2302704
 
 amps = performance(phase1, "opamp", features=True)
 x = amps[list(phase1.variables("opamp"))]        # design variables
@@ -111,11 +128,14 @@ assert amps.loc[added, "input_range_v"].count() == 20016
 | `conditions.json` | Look up `condition_id` for PVT and `testbench_rev`. For arrays, the pinned bench defines the stimulus and load. |
 | `device_curves.csv` | Match the condition’s `device_condition_id` to the curve’s `condition_id`, then match `model` and single-device `size`. `id_a` is drain current in A, positive for on-current. |
 | `cells.csv` | Split sizes, functional counts and failure reasons for every topology and process. |
+| `candidate_designs.csv` | Frozen membership of the four-size selection. Join on `design_id` to retrieve all three PVT observations. Each phase lists 2,880 designs with their topology, size, PDK and original split. |
 | `coverage.csv` | Eligible, measured and missing values for every metric and process. |
 | `outcomes.csv` | Number of eligible blanks per category, process, metric and reason. The individual codes are in the audit tables. |
 | `dc_checks.csv` | HSPICE checks of wider DC ranges, including hashes of the deck, row map, raw measurements and listing. The manifest identifies `dc_range_run`. |
 | `optimization_checks.csv` | Simulation hashes, versions and row counts for the targeted sizing and extended timing experiments. |
 | `timing_checks.csv` | Training-only diagnostics by design, condition and metric. `duration_s` is present only for repeatable crossings. |
+| `array_port_checks.csv` | Port pilot and production runs with HSPICE version and hashes of the deck, row map, listing and raw results. Each accepted forward sweep also binds the ordered design and condition IDs to its published values. |
+| `timing_review_checks.csv`, `timing_review_samples.csv.gz` (Phase 1) | Original-condition LDO and op-amp rechecks. Join the samples to a design, condition and metric, then resolve the batch ID to its step setting, order and source hashes. |
 | `confirmations.csv` | Targeted HSPICE rechecks with solver setting and sweep order in the batch ID, plus deck, row map, raw result and listing hashes. |
 | `point_checks.csv` | HSPICE versions, run and batch IDs, counts and hashes for the [operating-point checks](#observation-audit-and-corrections). |
 | `point_results.csv` | Original and confirmed values, keyed by design, condition and field. |
@@ -173,9 +193,9 @@ Each original systems category uses `width` for the shared MOS size before insta
 
 ## Multi-metric performance targets
 
-The two datasets provide **380 category–metric pairs** across 33 categories. Use the [ordered labels and holdouts](plan.md#output-labels) for regression. Keep internal nodes, currents, simulator flags, functionality, sample history and validity masks for query outcomes out of both model inputs and accuracy metrics. Report MAE in physical units for each target with valid and missing counts. Preserve valid outcomes on nonfunctional designs.
+The two datasets provide **445 category–metric pairs** across 33 categories. Use the [ordered labels and holdouts](plan.md#output-labels) for regression. Keep internal nodes, currents, simulator flags, functionality, sample history and validity masks for query outcomes out of both model inputs and accuracy metrics. Report MAE in physical units for each target with valid and missing counts. Preserve valid outcomes on nonfunctional designs.
 
-A blank marks a metric that is ineligible, undefined or unconfirmed for that observation. A measured zero is valid. The next two sections define the functional and small-signal metrics. The [stability, noise, linearity and large-signal metrics](#stability-noise-linearity-and-large-signal-targets) follow for the original 15 categories. The [four array categories](#balanced-circuit-scales) use the DC protocol above. The [four new system classes](modules.md#dc-targets) use five control points and a heavier load. The [charge pump and nine SKY130 response categories](benchmarks.md#simulation-scope) have their own transient protocols. The [historical benchmark](endpoint-scaling.md) used one endpoint per category.
+A blank marks a metric that is ineligible, undefined or unconfirmed for that observation. A measured zero is valid. The next two sections define the functional and small-signal metrics. The [stability, noise, linearity and large-signal metrics](#stability-noise-linearity-and-large-signal-targets) follow for the original 15 categories. All eight array and system classes include [two-frequency loaded impedance and output noise](modules.md#dc-operating-points-output-impedance-and-noise). The four original array categories also publish the complete three-point output and supply-power curves. The [four new system classes](modules.md#dc-targets) use five control points and a heavier load. The [charge pump and nine SKY130 response categories](benchmarks.md#simulation-scope) have their own transient protocols. The [historical benchmark](endpoint-scaling.md) used one endpoint per category.
 
 ### Phase 1 targets
 
@@ -271,24 +291,24 @@ In the original classes, Phase 1 `idd_a` is current drawn from VDD and Phase 5 `
 
 ### Measured coverage
 
-Both datasets include all 4,577,040 scheduled observations. Of the 380 category–metric pairs, 278 cover all six processes. The other 102 are [SKY130 response measurements](benchmarks.md#sky130-response-targets). **58,507,676 of 60,510,168 eligible values are available (96.69%).** The two PVT spans and the bandgap temperature coefficient count once per design. A missing value means the specified measurement was undefined or could not be confirmed. Common examples are an absent unity crossing and a response that never settled in the measurement window.
+Both datasets include all 4,580,496 scheduled observations. Of the 445 category–metric pairs, 343 cover all six processes. The other 102 are [SKY130 response measurements](benchmarks.md#sky130-response-targets). **59,035,397 of 61,037,640 eligible values are available (96.72%).** The two PVT spans and the bandgap temperature coefficient count once per design. A missing value means the specified measurement was undefined or could not be confirmed. Common examples are an absent unity crossing and a response that never settled in the measurement window.
 
 The tables count missing values individually. The nonfunctional counts use the circuit checks, including the updated OTA check. A nonfunctional observation can supply valid measurements. The [initial import audit](benchmark-coverage.csv), [Git circuit audit](git-coverage.csv) and [hierarchical system audit](module-coverage.csv) count rejected production attempts separately. [Independent DC solves](benchmarks.md#confirmed-input-ranges) confirmed the last 123 missing op-amp input ranges. The original swing readings remain unchanged. The four rejected OTA static sweeps on IHP were replaced by two pairs of forward and reverse sweeps with stricter current balance.
 
 | Category | Metrics | Eligible | Measured | Missing | Nonfunctional observations |
 |---|---:|---:|---:|---:|---:|
 | `ota` | 20 | 8,560,800 | 7,815,678 | 745,122 | 155,942 |
-| `opamp` | 21 | 9,710,064 | 9,015,459 | 694,605 | 269,947 |
+| `opamp` | 21 | 9,710,064 | 9,015,462 | 694,602 | 269,947 |
 | `bandgap` | 12 | 4,720,896 | 4,674,147 | 46,749 | 146,911 |
-| `ldo` | 19 | 8,430,984 | 8,215,485 | 215,499 | 231,732 |
+| `ldo` | 19 | 8,430,984 | 8,215,731 | 215,253 | 231,732 |
 | `buck` | 11 | 4,868,424 | 4,868,424 | 0 | 189,460 |
-| `linearizer` | 7 | 117,936 | 117,936 | 0 | 551 |
-| `shunt` | 7 | 117,936 | 117,936 | 0 | 504 |
+| `linearizer` | 13 | 230,256 | 230,256 | 0 | 857 |
+| `shunt` | 13 | 230,256 | 230,256 | 0 | 504 |
 | `biasref` | 11 | 97,020 | 97,020 | 0 | 5,112 |
 | `gainstage` | 11 | 73,656 | 73,656 | 0 | 4,170 |
 | `passbank` | 12 | 170,640 | 170,640 | 0 | 8,896 |
-| `powergate` | 14 | 24,192 | 24,192 | 0 | 0 |
-| `gainbank` | 13 | 22,464 | 22,464 | 0 | 124 |
+| `powergate` | 24 | 41,472 | 41,472 | 0 | 0 |
+| `gainbank` | 24 | 41,472 | 41,472 | 0 | 124 |
 | `sensor` | 11 | 2,435,400 | 2,433,638 | 1,762 | 32,012 |
 | `differential` | 13 | 2,878,200 | 2,864,642 | 13,558 | 105,559 |
 | `filter` | 10 | 2,214,000 | 2,214,000 | 0 | 56,658 |
@@ -299,8 +319,8 @@ The tables count missing values individually. The nonfunctional counts use the c
 | `mux` | 12 | 2,656,800 | 2,656,800 | 0 | 158,992 |
 | `comparator` | 7 | 1,549,800 | 1,394,740 | 155,060 | 69,496 |
 | `delay` | 7 | 1,549,800 | 1,503,560 | 46,240 | 53,082 |
-| `flash` | 7 | 117,936 | 117,936 | 0 | 4 |
-| `rdac` | 7 | 116,424 | 116,424 | 0 | 0 |
+| `flash` | 13 | 219,024 | 219,024 | 0 | 4 |
+| `rdac` | 13 | 227,448 | 227,448 | 0 | 0 |
 | `clockbank` | 11 | 11,880 | 11,880 | 0 | 1,044 |
 | `currentstage` | 12 | 864 | 864 | 0 | 44 |
 | `lcstage` | 11 | 99,000 | 99,000 | 0 | 8,446 |
@@ -308,26 +328,26 @@ The tables count missing values individually. The nonfunctional counts use the c
 | `slicer` | 11 | 3,960 | 3,960 | 0 | 263 |
 | `tuning` | 11 | 1,980 | 1,980 | 0 | 144 |
 | `chargepump` | 9 | 7,128 | 7,128 | 0 | 23 |
-| `currentdac` | 14 | 24,192 | 24,192 | 0 | 4 |
-| `sensorhub` | 13 | 22,464 | 22,464 | 0 | 0 |
-| **Total** | 380 | 60,510,168 | 58,507,676 | 2,002,492 | 1,888,947 |
+| `currentdac` | 24 | 41,472 | 41,472 | 0 | 4 |
+| `sensorhub` | 23 | 59,616 | 59,616 | 0 | 0 |
+| **Total** | 445 | 61,037,640 | 59,035,397 | 2,002,243 | 1,889,253 |
 
 | Process | Pool | Eligible | Measured | Missing | Nonfunctional observations |
 |---|---|---:|---:|---:|---:|
-| `sky130` | Real | 10,603,968 | 10,199,706 | 404,262 | 436,814 |
-| `gf180mcu` | Real | 9,981,240 | 9,635,427 | 345,813 | 310,102 |
-| `ihp_sg13g2` | Real | 9,981,240 | 9,651,025 | 330,215 | 309,701 |
-| `freepdk45` | Predictive | 9,981,240 | 9,742,436 | 238,804 | 277,505 |
-| `asap7` | Predictive | 9,981,240 | 9,697,914 | 283,326 | 269,915 |
-| `freepdk3` | Predictive | 9,981,240 | 9,581,168 | 400,072 | 284,910 |
+| `sky130` | Real | 10,691,880 | 10,287,749 | 404,131 | 436,936 |
+| `gf180mcu` | Real | 10,069,152 | 9,723,352 | 345,800 | 310,181 |
+| `ihp_sg13g2` | Real | 10,069,152 | 9,738,938 | 330,214 | 309,740 |
+| `freepdk45` | Predictive | 10,069,152 | 9,830,448 | 238,704 | 277,512 |
+| `asap7` | Predictive | 10,069,152 | 9,785,826 | 283,326 | 269,923 |
+| `freepdk3` | Predictive | 10,069,152 | 9,669,084 | 400,068 | 284,961 |
 
-For the breakdown by category, process and metric, see [Phase 1 coverage](../data/releases/phase1/coverage.csv) and [Phase 5 coverage](../data/releases/phase5/coverage.csv). The [Phase 1](../data/releases/phase1/cells.csv) and [Phase 5](../data/releases/phase5/cells.csv) cell counts separate functionality and failed attempts for all 2,666 topology–process pairs. In `coverage.csv`, the test columns include the original intersections and the additional array intersections. At the original 30 joint holdouts, 178,988 of 188,928 validation values and 358,131 of 377,856 test values are measured.
+For the breakdown by category, process and metric, see [Phase 1 coverage](../data/releases/phase1/coverage.csv) and [Phase 5 coverage](../data/releases/phase5/coverage.csv). The [Phase 1](../data/releases/phase1/cells.csv) and [Phase 5](../data/releases/phase5/cells.csv) cell counts separate functionality and failed attempts for all 2,714 topology–process pairs. In `coverage.csv`, the test columns include the original intersections and the additional array intersections. At the original 30 joint holdouts, 178,988 of 188,928 validation values and 358,131 of 377,856 test values are measured.
 
 ### Observation audit and corrections
 
 The pre-import audit corrected **70,095 regression values in 70,053 observations**. These included 63,237 train, 2,280 validation and 4,536 test observations. Some LDO observations needed both a dropout and a line-regulation correction. All design IDs, variables, PVTs, splits and missing-value masks stayed fixed. Recompute benchmark scores that used the earlier labels before comparing models.
 
-Run `python3 scripts/datasets.py --audit-training runs/training-audit.csv` to verify both releases and regenerate the [category and process report](training-audit.csv). The [audit](../src/anakim/dataset/trainability.py) checks each design's PVT siblings, sizing, split and geometry group. It builds the feature and device arrays for all 2,666 topology–process pairs, checks timing windows and metric domains, and recomputes the original functionality and probe-derived labels. Each observation must have a finite target. Counts under `train_rows` and `train_values` refer to the train partitions before applying the joint holdouts.
+Run `python3 scripts/datasets.py --audit-training runs/training-audit.csv` to verify both releases and regenerate the [category and process report](training-audit.csv). The [audit](../src/anakim/dataset/trainability.py) checks each design's PVT siblings, sizing, split and geometry group. It builds the feature and device arrays for all 2,714 topology–process pairs, checks timing windows and metric domains, and recomputes the original functionality and probe-derived labels. Each observation must have a finite target. Counts under `train_rows` and `train_values` refer to the train partitions before applying the joint holdouts.
 
 **Supply thresholds.** The old interpolation used the magnitude of the deviation from nominal. This could select an upward excursion as dropout, or interpolate across the fold at nominal. Follow the sweep from nominal toward lower supply and interpolate the signed output at 98% of nominal for LDO dropout. The bandgap accepts either edge of its ±5% band. Replaying both sweep orders for all 442,368 observations per category corrected 70,000 dropout values, with a maximum change of 0.936 V. The original readings are in `original_dropout_v` in the LDO audit. The bandgap values, eligibility masks and optimized LDO results were unchanged within stored precision.
 
@@ -346,11 +366,28 @@ python3 scripts/datasets.py --repair check-final --jobs 5
 
 ### Measurement outcomes
 
-Confirmation restored 31,800 values and [wider DC sweeps](#extending-the-dc-sweeps) restored 101,061. The pre-import tables still have **1,930,164 eligible blanks**. This analysis excludes the benchmark imports. Of these, 1,928,435 fail a physical criterion, 1,466 have insufficient DC signal and 263 have conflicting solver readings. See the [Phase 1](../data/releases/phase1/outcomes.csv) and [Phase 5](../data/releases/phase5/outcomes.csv) counts.
+Confirmation restored 31,800 values and [wider DC sweeps](#extending-the-dc-sweeps) restored 101,061. Before the latest timing review the pre-import tables had 1,930,164 eligible blanks. At that point 1,928,435 failed a physical criterion, 1,466 had insufficient DC signal and 263 had conflicting solver readings. See the [Phase 1](../data/releases/phase1/outcomes.csv) and [Phase 5](../data/releases/phase5/outcomes.csv) counts.
+
+The targeted timing review repeated all 250 disputed regulator recovery measurements and 13 follower slew measurements at the original sizing, PVT, load and measurement deadline. Each batch included a training control. HSPICE ran both sweep orders plus the first affected design alone. Regulator step limits began at 0.5 and 0.25 ns with forced breakpoints during the first 100 ns after the load edge. Persistent disagreements received 0.05 and 0.025 ns limits. The last checks used Gear and trapezoidal integration at 0.0125 and 0.00625 ns limits with relative tolerance 10⁻⁶. A zero recovery time requires extrema inside the 1% band throughout the post-trigger interval. A later measured recovery requires reproducible band crossings before the original deadline.
+
+Follower checks matched the absolute 20% and 80% crossings in the simulator listing to the same input transition. They compared 0.0125 and 0.00625 ns limits, then independently repeated each case with tight error control using Gear and trapezoidal integration. Each accepted duration and derived slew rate had to agree within 0.1% with absolute floors of 1 fs and 10⁻⁶ V/s. The sample register retains each reading and batch ID for replay. [Review implementation](../src/anakim/dataset/timing_review.py)
+
+| Originally disputed metric | Reviewed | Confirmed numeric values | No qualifying crossing in the window | Continuing solver disagreement |
+|---|---:|---:|---:|---:|
+| `ldo.recovery_time_s` | 250 | 246 | 2 | 2 |
+| `opamp.slew_fall_vps` | 11 | 1 | 2 | 8 |
+| `opamp.slew_rise_vps` | 2 | 2 | 0 | 0 |
+| **Total** | 263 | 249 | 4 | 10 |
+
+The before-and-after comparison preserved all previously measured values and every design and condition ID. The review register links every resolved or still-masked value to its original observation. [Recorded timing samples](../data/releases/phase1/timing_review_samples.csv.gz) · [Run evidence](../data/releases/phase1/timing_review_checks.csv)
+
+One interrupted IHP regulator batch completed on repeat with identical deck and row-map hashes. Both attempts are recorded in the Phase 1 manifest. Two cold FreePDK45 standalone runs were repeated with the original integer sizing literals so their decks and row maps could be verified exactly.
 
 `outcomes(dataset, category)` follows `performance()` row order. Verified zeros count as `measured`. Off-nominal PVT spans and temperature coefficients are `nominal_only` and excluded from coverage. Each eligible blank has an audit `<metric>_reason`. For example, `late_band_crossing` means the last crossing fell in the final 5% of the window.
 
-The [training audit](training-audit.csv) separates nonfunctional observations from failed simulations across all 33 categories. The [historical retuning report](measurement-coverage.csv) covers the 15 original categories. In that report, `recovered` includes `dc_recovered`. The fields `solver`, `dc_weak` and `dc_grid` count numerical failures, `validation` and `test` count measured joint holdout values, and `train_missing` through `full_functional` count training designs.
+All 4,580,496 final observations completed, including 1,889,253 that failed a circuit functionality check. The audit retains 558 earlier failed cell attempts, three rejected port attempts, 22 interrupted port attempts and one interrupted timing attempt. The 153 category–process entries report coverage, failures and recovered timing values. [Training audit](training-audit.csv)
+
+The [historical retuning report](measurement-coverage.csv) covers the 15 original categories. In that report, `recovered` includes `dc_recovered`. The fields `solver`, `dc_weak` and `dc_grid` count numerical failures, `validation` and `test` count measured joint holdout values, and `train_missing` through `full_functional` count training designs.
 
 ### Extending the DC sweeps
 

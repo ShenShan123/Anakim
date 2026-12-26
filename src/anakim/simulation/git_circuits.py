@@ -78,7 +78,19 @@ def draw(repo, config, graph, pdk, model, params):
     sid = key([config["seed"], cluster, pdk, grid, bias, split])
     rng = random.Random(sid)
     result = []
-    for s, geometry in zip(split, rng.sample(list(product(*grid.values())), len(split))):
+    geometries = list(product(*grid.values()))
+    if "extends" in config:
+        parent = read(repo / config["extends"])
+        prior = draw(repo, parent, graph, pdk, model, params)
+        used = set(prior[list(grid)].itertuples(index=False, name=None))
+        geometries = [g for g in geometries if g not in used]
+        result.extend(prior.to_dict("records"))
+        split = []
+        for name in ("train", "validation", "test"):
+            if config[name] < parent[name]:
+                raise ValueError(f"cannot remove the frozen {name} designs")
+            split.extend([name] * (config[name] - parent[name]))
+    for s, geometry in zip(split, rng.sample(geometries, len(split)), strict=True):
         values = dict(zip(grid, geometry))
         if "vb" in params:
             values["vb"] = round(rng.uniform(*bias), 6)

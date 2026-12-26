@@ -354,6 +354,8 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
     analysis = analysis_for(kind)
     if kind.endswith("_functional"):
         label += "-functional"
+    elif kind.endswith("_port"):
+        label += "-port"
     elif kind in ADDITIONAL:
         label += f"-{analysis}"
     elif kind in FULL_TESTS:
@@ -433,6 +435,8 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
         expected = {}
         for tag, subset in variants(inputs).items():
             result = run(tag, subset)
+            if raised_gmin(used[tag]):
+                raise ValueError(f"raised GMINDC during qualification in {used[tag].name}")
             if len(subset) == 1:
                 expected.update(result)
             elif any(not agrees(expected[i], result[i], floors) for i in subset):

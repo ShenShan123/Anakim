@@ -16,11 +16,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--download", action="store_true")
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--modules", action="store_true", help="Build or check the hierarchical systems")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--modules", action="store_true", help="Build or check the hierarchical systems")
+    source.add_argument("--module-candidates", action="store_true", help="Additional large and extra-large sizes")
     args = parser.parse_args()
     work = Path(os.environ.get("ANAKIM_WORKDIR") or REPO).resolve()
-    build = generate_modules if args.modules else generate
-    config = build(REPO, work, args.download, args.check)
+    if args.modules or args.module_candidates:
+        config = generate_modules(REPO, work, args.download, args.check, candidates=args.module_candidates)
+    else:
+        config = generate(REPO, work, args.download, args.check)
     print(len(config["circuits"]), "distinct circuits")
 
 

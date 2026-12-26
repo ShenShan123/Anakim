@@ -2,7 +2,7 @@
 
 The [roster](../configs/spaces/modules.json) contains **48 schematics from 12 architectures in eight circuit classes**. Four classes are new. Each architecture has two large implementations (101–499 transistors), one very large implementation (500–999) and one extra-large implementation (1,000 or more). A design also needs different functional modules to qualify as extra large. The [graph checks](../src/anakim/design/scale.py) require at least two distinct subcircuit types beyond the library gates and an instance path through at least two subcircuit calls. The [generator](../src/anakim/design/modules.py) applies this check to all 48 circuits.
 
-The [complete inventory](scale-classes.csv) now has **35 large, 20 very large and 12 extra-large topologies**. The [balanced benchmark](dataset.md#balanced-circuit-scales) remains fixed at four scales. All new observations are in the standard Phase 1 and Phase 5 tables.
+The [eight added variants](../configs/spaces/module_candidates.json) bring the [complete inventory](scale-classes.csv) to 39 large, 20 very large and 16 extra-large topologies. The [four-size candidate selection](dataset.md#four-size-design-candidates) includes every extra-large schematic. All observations are in the standard Phase 1 and Phase 5 tables.
 
 ## Architecture and sources
 
@@ -35,7 +35,7 @@ Each class shares a topology cluster across sizes and styles. All members use th
 
 ## DC targets
 
-The [linearizer, shunt, flash and resistor DAC fixtures](dataset.md#balanced-circuit-scales) retain their seven targets, three control values and 10 MΩ load. The flash output here is the selected reference level.
+The [linearizer, shunt, flash and resistor DAC fixtures](dataset.md#balanced-circuit-scales) measure three control values with a 10 MΩ load. The flash output here is the selected reference level.
 
 The four new classes use five normalized controls at ¼, ⅜, ½, ⅝ and ¾ of VDD. A sixth point returns to the midpoint and doubles load conductance. The gain bank adds a seventh point at the midpoint with the normal load. It changes the analog input from 0.7 to 0.3 VDD. Each control selects a code or channel. The [target registry and calculations](../src/anakim/performance/arrays.py) preserve signed output differences.
 
@@ -51,11 +51,21 @@ The four new classes use five normalized controls at ¼, ⅜, ½, ⅝ and ¾ of 
 | [Current DAC](../circuits/currentdac/shared/tb_dc.sp) | `midscale_current_a` and `current_span_a` divide the midpoint voltage and endpoint difference by 5,000 Ω. |
 | [Sensor hub](../circuits/sensorhub/shared/tb_dc.sp) | `readout_error_v` is the maximum absolute difference between the output with a 100 kΩ load and the ideal unloaded response VDD × (0.5 + 0.75 × (q − 0.5)) for normalized address q. |
 
-Functionality requires nondecreasing outputs at the five controls and at least 1% VDD endpoint swing. The gain bank also needs positive signal gain. Retain all valid measurements on nonfunctional rows. No specifications were evaluated. These DC tests leave settling, switching losses, noise, full-code converter linearity and timing uncharacterized.
+Functionality requires nondecreasing outputs at the five controls and at least 1% VDD endpoint swing. The gain bank also needs positive signal gain. Each metric has its own validity mask. A missing load-current reading leaves the output-based functionality check usable. Specification evaluation, settling, switching energy and exhaustive code sweeps remain open for these systems.
+
+### DC operating points, output impedance and noise
+
+All eight classes publish `power_low_input_w` and `power_high_input_w`, using −VDD × I(Vsup) at the normal load. The four five-point systems also publish `power_quarter_span_w`, `power_three_quarter_span_w`, `output_quarter_span_v` and `output_three_quarter_span_v` at ⅜ and ⅝ of VDD. The gain bank exposes `output_low_signal_v` at 0.3 VDD analog input. Together with the original output, midpoint power and heavy-load columns these preserve the full measured DC curves. Power is signed and covers the modeled VDD source.
+
+The port fixtures inject a noiseless 1 A small-signal current at the output with all controls held at their DC midpoint. The gain bank holds its analog input at 0.7 VDD. The load is 10 MΩ for the original four array classes, 5 kΩ for the power gate and current DAC, and 100 kΩ for the gain bank and sensor hub. Output magnitude gives `loaded_zout_1khz_ohm` and `loaded_zout_1mhz_ohm`. Output-referred noise density, including load-resistor noise, gives `output_noise_1khz_vrthz` and `output_noise_1mhz_vrthz` in V/√Hz. These are measurements at two frequencies. [Analytic fixture](../circuits/smoke/loaded_port.sp) · [Gain-bank fixture](../circuits/gainbank/shared/tb_port.sp)
+
+HSPICE measured all four port values at **77,544 observations** from 87 topologies on six processes. Qualification covered three independent nominal training designs and both batch orders at every topology–process pair. All 1,566 standalone cases matched production within 0.1% relative tolerance or the absolute floors of 1 µΩ and 1 pV/√Hz. The 3,726 production batches each passed in forward and reverse order. Together with the DC probes, these runs supplied 498,096 additional values in 65 category–metric pairs. HSPICE and ngspice also reproduced the impedance and thermal noise of the analytic RC fixture at both frequencies.
+
+Three FreePDK3 gain-bank pilot attempts failed with the solver settings used for their DC control sweeps. The port fixture converged with current-balance checking, a 300-iteration limit and a 0.1 V Newton step. Repeating the standalone and reordered runs confirmed the repair. The registers also identify 22 interrupted production attempts whose replacements passed. The `port_run_id`, `port_batch` and `port_row_id` fields join a published observation to its accepted sweep. [Phase 1 port evidence](../data/releases/phase1/array_port_checks.csv) · [Phase 5 port evidence](../data/releases/phase5/array_port_checks.csv)
 
 ## Measured results
 
-The [class and process audit](module-coverage.csv) covers 288 topology–process combinations, 3,456 designs and **10,368 observations**. HSPICE supplied **117,504 of 117,504 eligible DC target values**. Phase 1 and Phase 5 each gained 24 topologies, 1,728 designs, 5,184 observations and 58,752 values. Of the observations, 9,945 passed the response checks and 423 failed them.
+The initial DC collection covered 288 topology–process combinations, 3,456 designs and **10,368 observations**. HSPICE supplied **117,504 of 117,504 original DC target values**. Phase 1 and Phase 5 each gained 24 topologies, 1,728 designs, 5,184 observations and 58,752 values. Of the observations, 9,945 passed the response checks and 423 failed them. Both tables below describe that initial DC run. The [current class and process audit](module-coverage.csv) includes the subsequent output, power, noise and impedance targets.
 
 | Process group | Designs | Observations | Measured | Missing | Functional | Nonfunctional |
 |---|---:|---:|---:|---:|---:|---:|
@@ -85,6 +95,22 @@ The first flash prototype let the selected switch load the comparison ladder. So
 The [Phase 1](../data/releases/phase1/attempts.csv) and [Phase 5](../data/releases/phase5/attempts.csv) registers include deck, row, raw measurement and listing hashes. Model and solver warnings affected 743 production runs. In particular the simulator ignored the FreePDK3 `prwg` parameter and warned about small FreePDK45 `Acde` values. Reproducible sweep order does not establish model accuracy. The SKY130 installation lacked optional node metadata. The simulation files matched the pinned hashes.
 
 ## Reproduction
+
+The size extension adds two implementations of each of four architectures. The distributed linearizers have 256 and 1,088 transistors, the segmented shunts 240 and 1,080, the matrix DACs 236 and 1,052, and the direct sensor hubs 368 and 1,124. All eight preserve their family’s first 12 sizing and split assignments. Seed 20261231 selects 12 additional settings per process from the remaining legal grid. At 24 settings, six processes and three conditions, this contributes 1,152 distinct designs and 3,456 observations. All 53,568 eligible target values were measured, including the observations from 306 nonfunctional responses. The standalone DC readings and functionality checks matched production on 144 nominal designs. [Extension audit by class and process](module-candidate-coverage.csv)
+
+From the preceding release and its pinned source checkout, verify the generated schematics, qualify the standalone and reordered runs, then append the DC measurements. Omit `--check` from the import command to regenerate the schematics and configuration. After DC publication, the port collector reads the full population from both release manifests. The timing review uses the original disputed rows and can run independently. Use fresh run names for a new collection.
+
+```sh
+python3 scripts/import_git.py --module-candidates --check
+python3 scripts/collect_benchmarks.py --module-candidates --pilot --run-id candidates-pilot --jobs 8
+python3 scripts/collect_benchmarks.py --module-candidates --run-id candidates-grid --settings configs/module_candidate_batches.json --jobs 8
+python3 scripts/datasets.py --benchmarks candidates-grid candidates-pilot --jobs 8
+python3 scripts/check_measures.py --run-id port-fixtures
+python3 scripts/collect_benchmarks.py --array-ports --pilot --run-id ports-pilot --jobs 8
+python3 scripts/collect_benchmarks.py --array-ports --run-id ports-grid --jobs 8
+python3 scripts/confirm_measurements.py --disputed-only --run-id timing-check --jobs 8
+python3 scripts/datasets.py --array-ports ports-grid ports-pilot --timing-review timing-check --jobs 8
+```
 
 Follow the [workspace and qualification instructions](dataset.md#add-or-reproduce-metrics). The checks below verify an existing checkout. Use `--download` once to obtain missing source files.
 

@@ -1,4 +1,4 @@
-"""Run the analytic HSPICE fixtures behind margins, noise and settling. Requires HSPICE."""
+"""Check HSPICE measurements of loop margins, impedance, noise and settling against analytic values."""
 
 import argparse
 import math
@@ -32,8 +32,14 @@ def peak_loop() -> tuple[float, float, float]:
 
 
 FIRST, LAST, CROSS = peak_loop()
+PORT_CHECKS = []
+for label, frequency in (("1k", 1e3), ("1meg", 1e6)):
+    attenuation = math.hypot(1., 2 * math.pi * frequency * 5000 * 200e-12)
+    PORT_CHECKS.extend([("z" + label, 5000 / attenuation, 1e-4),
+                        ("noise" + label, math.sqrt(4 * KT * 5000) / attenuation, 1e-3)])
 # Fixture, analysis, temperature, then (field, expected value, relative tolerance).
 FIXTURES = (
+    ("loaded_port", "ac", 27, PORT_CHECKS),
     ("loop_margin", "ac", 25, (("phase", pole_margin(100, 1), 1e-3), ("unity", 1e3 * math.sqrt(1e4 - 1), 2e-3),
                                ("dc_db", 40., 1e-4))),
     ("loop_wrap", "ac", 25, (("phase", pole_margin(20, 4), 2e-3), ("cross_db", 20 * math.log10(5), 5e-3))),

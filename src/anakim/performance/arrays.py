@@ -1,4 +1,4 @@
-"""DC measurements for transistor arrays and hierarchical analog systems."""
+"""DC operating points, loaded output impedance and noise targets for arrays and analog systems."""
 
 import numpy as np
 import pandas as pd
@@ -23,6 +23,43 @@ SYSTEMS = {
     "sensorhub": (*LOADED, "readout_error_v"),
 }
 SPAN = {**ORIGINAL, **dict.fromkeys(SYSTEMS, 0.5)}
+PORT = {
+    "z1k": "loaded_zout_1khz_ohm",
+    "z1meg": "loaded_zout_1mhz_ohm",
+    "noise1k": "output_noise_1khz_vrthz",
+    "noise1meg": "output_noise_1mhz_vrthz",
+}
+END_POWER = {"i_minus": "power_low_input_w", "i_plus": "power_high_input_w"}
+INNER_POWER = {"i_q1": "power_quarter_span_w", "i_q3": "power_three_quarter_span_w"}
+INNER_OUTPUT = {"vq1": "output_quarter_span_v", "vq3": "output_three_quarter_span_v"}
+
+
+def sweep_power(kind, raw, vd):
+    """Signed VDD power at each normal-load control setting other than the stored midpoint."""
+    names = END_POWER | (INNER_POWER if kind in SYSTEMS else {})
+    return -raw[list(names)].rename(columns=names).mul(vd, axis=0)
+
+
+def dc_points(kind, raw, vd):
+    """Return the DC power and output points absent from the original target table."""
+    points = sweep_power(kind, raw, vd)
+    if kind in SYSTEMS:
+        points = points.join(raw[list(INNER_OUTPUT)].rename(columns=INNER_OUTPUT))
+    if kind == "gainbank":
+        points["output_low_signal_v"] = raw.vsignal
+    return points
+
+
+def array_targets(kind):
+    extra = list(END_POWER.values())
+    if kind in SYSTEMS:
+        extra.extend(INNER_POWER.values())
+    extra.extend(PORT.values())
+    if kind in SYSTEMS:
+        extra.extend(INNER_OUTPUT.values())
+    if kind == "gainbank":
+        extra.append("output_low_signal_v")
+    return (*SYSTEMS.get(kind, METRICS), *extra)
 
 
 def probe_names(kind):
@@ -40,7 +77,7 @@ def transfer(kind, raw, vd):
         currents += ["i_q1", "i_q3"]
     power = -raw[currents].mul(vd, axis=0)
     direction = -1 if kind == "shunt" else 1
-    valid = lo.notna() & mid.notna() & hi.notna()
+    valid = np.isfinite(lo) & np.isfinite(mid) & np.isfinite(hi)
     monotone = ((mid - lo) * direction >= 0) & ((hi - mid) * direction >= 0)
     swing = (hi - lo) * direction >= 0.01 * vd
     result = pd.DataFrame(
@@ -56,7 +93,7 @@ def transfer(kind, raw, vd):
     )
     if kind in SYSTEMS:
         voltages = raw[["vminput", "vq1", "vcenter", "vq3", "vpinput"]].to_numpy()
-        valid = np.isfinite(raw[list(probe_names(kind))]).all(axis=1)
+        valid = np.isfinite(voltages).all(axis=1)
         result["minimum_step_v"] = np.diff(voltages, axis=1).min(axis=1)
         monotone = result.minimum_step_v >= 0
         chord = np.linspace(lo, hi, 5, axis=1)
@@ -72,6 +109,7 @@ def transfer(kind, raw, vd):
             result["current_span_a"] = (hi - lo) / 5000
         elif kind == "gainbank":
             result["signal_gain"] = (mid - raw.vsignal) / (0.4 * vd)
+            valid &= np.isfinite(raw.vsignal)
             monotone &= result.signal_gain > 0
         elif kind == "sensorhub":
             # Unloaded bridge followed by the nominal differential gain of 1.5.
@@ -88,3 +126,9 @@ def check_transfer(kind, rows):
         result[fields], rows[fields], equal_nan=True, rtol=1e-12, atol=1e-18
     ) or not result.functionality.equals(rows.functionality):
         raise ValueError(f"{kind} DC targets or functionality disagree with probes")
+    if "power_low_input_w" in rows:
+        points = dc_points(kind, rows, rows.vdd_v)
+        ports = rows[list(PORT.values())]
+        if (not np.array_equal(rows[points.columns], points, equal_nan=True)
+                or not np.isfinite(ports).all().all() or ports.le(0).any().any()):
+            raise ValueError(f"invalid {kind} power, impedance or noise measurements")

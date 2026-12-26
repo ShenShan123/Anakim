@@ -13,7 +13,7 @@ from anakim.dataset.ota import key
 from anakim.dataset.release import read
 from anakim.design.benchmarks import graph_of
 from anakim.design.git_circuits import SPACE as GIT_SPACE, PINS, graph_for_git
-from anakim.design.modules import SPACE as MODULE_SPACE, system_graph
+from anakim.design.modules import SPACE as MODULE_SPACE, CANDIDATE_SPACE, system_graph
 from anakim.performance.arrays import SPAN
 from anakim.performance.benchmarks import RESPONSE
 from anakim.simulation.git_circuits import BASES, primary, draw, bind_response
@@ -118,8 +118,9 @@ def connections(top, spec):
     return "\n".join([*lines, "Xdut " + " ".join([*pins, top])])
 
 
-def prepare(repo, work, run, pilot, replay=False, sky=False, git=False, modules=False):
-    space = MODULE_SPACE if modules else GIT_SPACE if git else SKY_SPACE if sky else SPACE
+def prepare(repo, work, run, pilot, replay=False, sky=False, git=False, modules=False, module_candidates=False):
+    space = CANDIDATE_SPACE if module_candidates else MODULE_SPACE if modules else GIT_SPACE if git else SKY_SPACE if sky else SPACE
+    modules = modules or module_candidates
     config = read(repo / space)
     folder = work / "runs/hspice" / run
     if not replay:
@@ -131,6 +132,8 @@ def prepare(repo, work, run, pilot, replay=False, sky=False, git=False, modules=
     paths = {repo / space, repo / "configs/spaces/transient.json", *(repo / "configs/spaces/ota_5t").glob("*.json")}
     if modules:
         paths.update((repo / PINS, repo / "configs/spaces/scale.json"))
+        if module_candidates:
+            paths.add(repo / MODULE_SPACE)
     elif git:
         paths.update(repo / path for path in (PINS, SPACE, "configs/spaces/scale.json",
                      "configs/spaces/phase5.json", "configs/spaces/phase5-v2.json", "configs/spaces/phase5-v3.json"))
@@ -295,8 +298,10 @@ def refinements(tasks, settings):
         raise ValueError(f"unmatched retries {settings.keys()-matched}")
 
 
-def run_sweeps(repo, work, run, jobs, pilot, reuse, sky=False, settings=None, git=False, modules=False):
-    folder, tasks, pins, _ = prepare(repo, work, run, pilot, sky=sky, git=git, modules=modules)
+def run_sweeps(repo, work, run, jobs, pilot, reuse, sky=False, settings=None, git=False, modules=False,
+               module_candidates=False):
+    folder, tasks, pins, _ = prepare(repo, work, run, pilot, sky=sky, git=git, modules=modules,
+                                     module_candidates=module_candidates)
     if settings and pilot:
         raise ValueError("use the unmodified pilot for qualification")
     tasks = list(refinements(tasks, settings or {}))
@@ -312,7 +317,7 @@ def run_sweeps(repo, work, run, jobs, pilot, reuse, sky=False, settings=None, gi
             print("FAILED", failure, flush=True)
             return failure
     tasks.sort(key=lambda t: (t[1][1] != "ihp_sg13g2" or t[0] != "opamp_open", t[0] not in ("opamp_step", "chargepump_functional")))
-    if modules:
+    if modules or module_candidates:
         tasks.sort(key=lambda t: (t[1][1] not in ("ihp_sg13g2", "freepdk3"), -len(t[4])))
     with ThreadPoolExecutor(jobs) as pool:
         failures = [e for e in pool.map(execute, tasks) if e]

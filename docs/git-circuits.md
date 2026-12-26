@@ -1,10 +1,10 @@
 # Git circuit adaptations
 
-This campaign adds **34 distinct schematics across the 29 categories available at the time**. Each addition is medium (31 circuits) or large (three). The smallest has 22 transistors and the largest has 186. The [roster](../configs/spaces/git_circuits.json) identifies each source member, topology cluster, device count and scale. The [class and process audit](git-coverage.csv) gives measured values and failure counts.
+This campaign adds **34 distinct schematics across the 29 categories available at the time**. Each addition is medium (31 circuits) or large (three). The smallest has 22 transistors and the largest has 186. The [roster](../configs/spaces/git_circuits.json) identifies each source member, topology cluster, device count and scale. Including the subsequent array power and port measurements, this cohort has 70,013 of 73,944 eligible values. The counts below describe the original collection. [Current audit by class and process](git-coverage.csv)
 
 The [two datasets](dataset.md) contain 1,908 new designs at 159 topology–process combinations. Three operating conditions per design give 5,724 HSPICE observations. Phase 1 gained 14 topologies and 828 designs. Phase 5 gained 20 topologies and 1,080 designs.
 
-HSPICE yielded **60,941 of 64,872 eligible values (93.94%)**. All 326 category–metric pairs in this campaign have measurements. Twenty categories have complete coverage. The 3,931 remaining blanks have explicit reasons, including 714 small steps, 584 missing loop-unity crossings and 372 responses without 1 dB compression. Every scheduled observation completed. Specification compliance was not assessed.
+The original HSPICE campaign yielded **60,941 of 64,872 eligible values (93.94%)**. All 326 category–metric pairs in this campaign have measurements. Twenty categories have complete coverage. The 3,931 remaining blanks have explicit reasons, including 714 small steps, 584 missing loop-unity crossings and 372 responses without 1 dB compression. Every scheduled observation completed. Specification compliance was not assessed.
 
 | Process group | Designs | Observations | Eligible | Measured | Missing | Functional | Nonfunctional |
 |---|---:|---:|---:|---:|---:|---:|---:|

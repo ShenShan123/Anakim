@@ -1,0 +1,169 @@
+{
+  "seed": 20261231,
+  "train": 16,
+  "validation": 4,
+  "test": 4,
+  "minimum": 101,
+  "circuits": {
+    "bank_linearizer_distributed_64": {
+      "category": "linearizer",
+      "source": "modules",
+      "members": [
+        "inv_1.spice"
+      ],
+      "cluster": "sys_linearizer",
+      "style": "distributed",
+      "paths": 64,
+      "transistors": 256,
+      "scale": "large",
+      "modules": [
+        "combiner",
+        "hd_inv_1",
+        "tapcell"
+      ]
+    },
+    "bank_linearizer_distributed_272": {
+      "category": "linearizer",
+      "source": "modules",
+      "members": [
+        "inv_1.spice"
+      ],
+      "cluster": "sys_linearizer",
+      "style": "distributed",
+      "paths": 272,
+      "transistors": 1088,
+      "scale": "extra_large",
+      "modules": [
+        "combiner",
+        "hd_inv_1",
+        "tapcell"
+      ]
+    },
+    "bank_shunt_segmented_48": {
+      "category": "shunt",
+      "source": "modules",
+      "members": [
+        "nand2_1.spice"
+      ],
+      "cluster": "sys_shunt",
+      "style": "segmented",
+      "paths": 48,
+      "transistors": 240,
+      "scale": "large",
+      "modules": [
+        "combiner",
+        "hd_nand2_1",
+        "tapcell"
+      ]
+    },
+    "bank_shunt_segmented_216": {
+      "category": "shunt",
+      "source": "modules",
+      "members": [
+        "nand2_1.spice"
+      ],
+      "cluster": "sys_shunt",
+      "style": "segmented",
+      "paths": 216,
+      "transistors": 1080,
+      "scale": "extra_large",
+      "modules": [
+        "combiner",
+        "hd_nand2_1",
+        "tapcell"
+      ]
+    },
+    "bank_rdac_matrix_24": {
+      "category": "rdac",
+      "source": "modules",
+      "members": [
+        "inv_1.spice",
+        "nand2_1.spice",
+        "buf_1.spice"
+      ],
+      "cluster": "sys_rdac",
+      "style": "matrix",
+      "paths": 24,
+      "transistors": 236,
+      "scale": "large",
+      "modules": [
+        "contact",
+        "hd_buf_1",
+        "hd_inv_1",
+        "hd_nand2_1",
+        "predecode",
+        "selectunit"
+      ]
+    },
+    "bank_rdac_matrix_120": {
+      "category": "rdac",
+      "source": "modules",
+      "members": [
+        "inv_1.spice",
+        "nand2_1.spice",
+        "buf_1.spice"
+      ],
+      "cluster": "sys_rdac",
+      "style": "matrix",
+      "paths": 120,
+      "transistors": 1052,
+      "scale": "extra_large",
+      "modules": [
+        "contact",
+        "hd_buf_1",
+        "hd_inv_1",
+        "hd_nand2_1",
+        "predecode",
+        "selectunit"
+      ]
+    },
+    "bank_sensorhub_direct_32": {
+      "category": "sensorhub",
+      "source": "modules",
+      "members": [
+        "inv_1.spice",
+        "nand2_1.spice",
+        "buf_1.spice"
+      ],
+      "cluster": "sys_sensorhub",
+      "style": "direct",
+      "paths": 32,
+      "transistors": 368,
+      "scale": "large",
+      "modules": [
+        "hd_buf_1",
+        "hd_inv_1",
+        "hd_nand2_1",
+        "instrument",
+        "isolate",
+        "predecode",
+        "selectunit"
+      ]
+    },
+    "bank_sensorhub_direct_104": {
+      "category": "sensorhub",
+      "source": "modules",
+      "members": [
+        "inv_1.spice",
+        "nand2_1.spice",
+        "buf_1.spice"
+      ],
+      "cluster": "sys_sensorhub",
+      "style": "direct",
+      "paths": 104,
+      "transistors": 1124,
+      "scale": "extra_large",
+      "modules": [
+        "hd_buf_1",
+        "hd_inv_1",
+        "hd_nand2_1",
+        "instrument",
+        "isolate",
+        "predecode",
+        "selectunit"
+      ]
+    }
+  },
+  "dc_controls": {},
+  "extends": "configs/spaces/modules.json"
+}

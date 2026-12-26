@@ -1,0 +1,8 @@
+{
+  "rdac_dc/bank_rdac_matrix_24/asap7/FF/-40": {"batch": 3, "solver": "limited"},
+  "rdac_dc/bank_rdac_matrix_120/asap7/FF/-40": {"batch": 3, "solver": "limited"},
+  "rdac_dc/bank_rdac_matrix_120/freepdk3/TT/-40": {"batch": 6},
+  "shunt_dc/bank_shunt_segmented_216/freepdk3/TT/-40": {"batch": 6},
+  "sensorhub_dc/bank_sensorhub_direct_32/asap7/FF/-40": {"batch": 3},
+  "sensorhub_dc/bank_sensorhub_direct_104/asap7/FF/-40": {"batch": 3}
+}

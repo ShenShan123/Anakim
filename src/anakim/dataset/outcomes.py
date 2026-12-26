@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from anakim.dataset.performance import ONCE, TARGETS
+from anakim.dataset.performance import ONCE, TARGETS, schema_targets
 
 # A single failed prerequisite is identifiable from the mask alone for these targets.
 AMPLIFIER = dict(bw_hz="no_half_power_fall", gbw_hz="no_half_power_fall", unity_hz="no_unity_fall",
@@ -114,7 +114,8 @@ def validate_reasons(kind, rows, audit):
     """Validate each individual reason, including the two off-nominal rows of design-wide metrics."""
     records = []
     expected = set()
-    for metric in TARGETS[kind]:
+    metrics = schema_targets(kind, array_ports="power_low_input_w" in rows)
+    for metric in metrics:
         missing = rows[metric].isna()
         if metric in ONCE:
             missing &= rows.temperature_c.eq(25)

@@ -10,6 +10,18 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def verify_simulation_pins(pins, models):
+    """Compare the simulation inputs to the release. SKY130 node metadata is optional for SPICE."""
+    if set(pins) != set(models):
+        raise ValueError("incomplete simulation model inventory")
+    for kit, model in models.items():
+        files = dict(pins[kit])
+        if kit == "sky130" and files.get(".config/nodeinfo.json") is None:
+            files[".config/nodeinfo.json"] = model["sha256"][".config/nodeinfo.json"]
+        if files != model["sha256"]:
+            raise ValueError(f"unmatched simulation model files for {kit}")
+
+
 def inventory(repo: Path, pilot: dict, *, spice_only: bool = False) -> tuple[dict, dict[str, Path]]:
     local = repo / "configs/local/pdks.json"
     paths = json.loads(local.read_text()) if local.exists() else {}

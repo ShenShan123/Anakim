@@ -1,12 +1,13 @@
 """Joint holdout loader for historical endpoints and multi-metric performance."""
 
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from anakim.dataset.archive import SOURCES
-from anakim.dataset.performance import BALANCED, TARGETS, SLOTS, performance
+from anakim.dataset.performance import BALANCED, TARGETS, SLOTS, performance, schema_targets
 from anakim.dataset.phases import IDENTITY, PHASES, Dataset
 from anakim.dataset.quality import connectivity as signature
 from anakim.dataset.transfer import (PARAMS, PORTS, SIZES, Cell, connectivity,
@@ -66,13 +67,15 @@ class EndpointCell(Cell):
         return (self.y / self.unit).astype(np.float32)
 
 
+@dataclass
 class PerformanceCell(EndpointCell):
     """Slot names are category specific. Pad missing and inapplicable labels with NaN."""
     numeric_only = True
+    target_names: tuple[str, ...] = ()
 
     @property
     def metrics(self) -> tuple[str, ...]:
-        return TARGETS[self.kind]
+        return self.target_names or TARGETS[self.kind]
 
     @property
     def unit(self) -> np.ndarray:
@@ -156,9 +159,10 @@ def load_endpoints(root: Path, *, multi: bool = False) -> list[EndpointCell]:
     for kind in BALANCED if multi else ENDPOINTS:
         dataset = owner[kind]
         if multi:
-            fields = [*IDENTITY, *dataset.variables(kind), *TARGETS[kind]]
-            if dataset.targets(kind) != TARGETS[kind]:
+            names = dataset.targets(kind)
+            if names != schema_targets(kind, array_ports="array_ports" in dataset.manifest):
                 raise ValueError(f"performance schema mismatch for {kind}")
+            fields = [*IDENTITY, *dataset.variables(kind), *names]
             # The full historical targets are also scored, including the two simple scale targets.
             chunks = []
             if any(spec["category"] == kind for spec in dataset.roster.values()):
@@ -197,7 +201,7 @@ def load_endpoints(root: Path, *, multi: bool = False) -> list[EndpointCell]:
                 devices.append(device_inputs(rows, graph, model, lut.loc[pt["device_condition_id"]]))
             if multi:
                 y = np.full((3, len(ids), SLOTS), np.nan)
-                y[..., :len(TARGETS[kind])] = frame[list(TARGETS[kind])].to_numpy().reshape(3, len(ids), -1)
+                y[..., :len(names)] = frame[list(names)].to_numpy().reshape(3, len(ids), -1)
             else:
                 y = frame[metric].to_numpy().reshape(3, len(ids), 1)
             if not np.isfinite(y).any(-1).all() or len({p["vdd_v"] for p in conditions}) != 1:
@@ -205,8 +209,9 @@ def load_endpoints(root: Path, *, multi: bool = False) -> list[EndpointCell]:
             cls = PerformanceCell if multi else EndpointCell
             if top not in circuits:
                 circuits[top] = connectivity(graph, ALL_PORTS)
+            options = {"target_names": names} if multi else {}
             cells.append(cls(kind, top, pdk, model["pool"], ids, splits, conditions,
-                             circuits[top], np.stack(inputs), np.stack(devices), y, top in targets))
+                             circuits[top], np.stack(inputs), np.stack(devices), y, top in targets, **options))
     expected = {(t, p) for p in models for t in (targets if p in TEST_PDKS else sources)}
     if {(c.topology, c.pdk) for c in cells} != expected or len(cells) != len(expected):
         raise ValueError("incomplete or duplicate collection")

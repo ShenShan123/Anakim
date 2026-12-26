@@ -19,6 +19,7 @@ if find_spec("pandas"):
     import numpy as np
     import pandas as pd
     from anakim.dataset.endpoints import ALL_PORTS, TEST_PDKS, PerformanceCell, coordinates
+    from anakim.dataset.performance import SLOTS
     from anakim.dataset.scale import verify_scale
     from anakim.dataset.transfer import device_inputs, device_table, connectivity
     from anakim.evaluation.performance import balanced_cell
@@ -147,7 +148,7 @@ class ArrayTests(unittest.TestCase):
         self.assertFalse(np.array_equal(feat[:, index.index("Xs0.1")], feat[:, index.index("Xs0.3")]))
         cell = PerformanceCell("flash", "flash_preamp_6b", "asap7", "expansion",
                                rows.design_id.to_numpy(), rows.split.to_numpy(), [], connectivity(graph, ALL_PORTS),
-                               np.zeros((3, 144, 86)), np.stack([feat]*3), np.zeros((3, 144, 21)), True)
+                               np.zeros((3, 144, 86)), np.stack([feat]*3), np.zeros((3, 144, SLOTS)), True)
         trimmed = balanced_cell(cell, {"train": 100, "test": 5, "validation": 2})
         self.assertFalse(set(trimmed.support(7)) & set(trimmed.indices("test")))
         self.assertEqual(len(trimmed.indices("test")), 5)

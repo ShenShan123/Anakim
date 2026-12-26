@@ -18,16 +18,16 @@ from anakim.dataset.scale import append
 from anakim.dataset.updates import batch_records, correction_records, derive, finish, order_hash, physical, write_table
 from anakim.design.benchmarks import graph_of
 from anakim.design.git_circuits import SPACE as GIT_SPACE, graph_for_git
-from anakim.design.modules import SPACE as MODULE_SPACE, system_graph
+from anakim.design.modules import SPACE as MODULE_SPACE, CANDIDATE_SPACE, system_graph
 from anakim.design.retune import retune
 from anakim.design.scale import tier, transistor_count
 from anakim.pdk.catalog import digest
-from anakim.performance.arrays import SPAN, SYSTEMS, transfer
+from anakim.performance.arrays import METRICS as ARRAY_DC, SPAN, SYSTEMS, probe_names, transfer
 from anakim.performance.benchmarks import METRICS, PUMP, RESPONSE, response
 from anakim.performance.interfaces import metrics
 from anakim.simulation.benchmarks import SKY_SPACE, SPACE, candidates, inputs, prepare, refinements, tests
 from anakim.simulation.git_circuits import primary as primary_test, draw
-from anakim.simulation.performance import collect, raised_gmin, verify_inputs
+from anakim.simulation.performance import agrees, collect, floor, raised_gmin, verify_inputs
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import render_sweep
 
@@ -110,8 +110,9 @@ def rejected_dc_batches(folder, prior_runs, task):
                        warnings=sum("warning" in line.lower() for line in listing.splitlines()))
 
 
-def replay_run(repo, work, run, pilot, sky, git=False, modules=False):
-    folder, tasks, pins, graphs = prepare(repo, work, run, pilot, replay=True, sky=sky, git=git, modules=modules)
+def replay_run(repo, work, run, pilot, sky, git=False, modules=False, module_candidates=False):
+    folder, tasks, pins, graphs = prepare(repo, work, run, pilot, replay=True, sky=sky, git=git, modules=modules,
+                                          module_candidates=module_candidates)
     record = read(folder / "run.json")
     if not record["complete"] or record["errors"] or any(record[k] != v for k, v in pins.items()):
         raise ValueError(f"incomplete or changed collection {run}")
@@ -122,7 +123,7 @@ def replay_run(repo, work, run, pilot, sky, git=False, modules=False):
         probes = defaultdict(list)
         settings = {k: v for k, v in record.get("settings", {}).items()
                     if k.split("/", 1)[1] == "/".join(map(str, group[:4]))}
-        if modules and not pilot and settings:
+        if (modules or module_candidates) and not pilot and settings:
             for task in sweep:
                 evidence.extend(rejected_dc_batches(folder, record["reuse"], task))
         for test, _, params, batch, deck, start, point in refinements(sweep, settings):
@@ -179,7 +180,8 @@ def add_category(ds, folder, kind, parts, attempts, corrections):
     if kind in SYSTEMS:
         m["variables"][kind] = dict(width="size_unit", mir="size_unit", rk="kohm")
     variables = m["variables"][kind]
-    table = [*IDENTITY, *variables, *TARGETS[kind], "functionality"]
+    metrics = SYSTEMS.get(kind, ARRAY_DC) if kind in SPAN and "array_ports" not in m else TARGETS[kind]
+    table = [*IDENTITY, *variables, *metrics, "functionality"]
     targets = rows[table]
     audit = rows[[*COLUMNS, *(name for name in rows if name not in table)]]
     if any(c.endswith("_reason") for c in audit):
@@ -239,16 +241,36 @@ def inventory(repo, phase, models, spaces=(SPACE, SKY_SPACE)):
     return rows
 
 
+def compare_dc_pilot(folder, trials, parts):
+    """Cross-check standalone qualification against the actual design and load in production."""
+    for kind, blocks in parts.items():
+        rows = pd.concat(blocks).set_index(COLUMNS, verify_integrity=True)
+        subset = trials[trials["class"].eq(kind) & trials.rows.eq(1)]
+        probes = probe_names(kind)
+        floors = {p: floor(p, kind + "_dc") for p in probes}
+        for trial in subset.itertuples():
+            path = folder / trial.run_id / trial.batch_id
+            mapping, = pd.read_csv(path / "rows.csv").to_dict("records")
+            measured = read(path / "attempt.json")["results"][str(mapping["row_id"])]
+            row = rows.loc[(mapping["design_id"], mapping["condition_id"])]
+            label = transfer(kind, pd.DataFrame([measured]), row.vdd_v).functionality.iat[0]
+            if not agrees(measured, row[list(probes)].to_dict(), floors) or label != row.functionality:
+                raise ValueError(f"standalone and production DC responses disagree in {path}")
+
+
 def publish(repo, work, run, check, staged, jobs, followers=None):
     """Install one qualified campaign at a time. Both phases are always staged together."""
     pins = read(work / "runs/hspice" / run / "run.json")["inputs"]
     # The earlier Git campaign also pins its parent benchmark space.
-    space = next(s for s in (MODULE_SPACE, GIT_SPACE, SKY_SPACE, SPACE) if s in pins)
-    mode = dict(sky=space == SKY_SPACE, git=space == GIT_SPACE, modules=space == MODULE_SPACE)
+    space = next(s for s in (CANDIDATE_SPACE, MODULE_SPACE, GIT_SPACE, SKY_SPACE, SPACE) if s in pins)
+    mode = dict(sky=space == SKY_SPACE, git=space == GIT_SPACE, modules=space == MODULE_SPACE,
+                module_candidates=space == CANDIDATE_SPACE)
     _, _, trials, _, _, qualification = replay_run(repo, work, check, True, **mode)
     parts, points, history, fixes, additions, record = replay_run(repo, work, run, False, **mode)
     if any(record[k] != qualification[k] for k in ("models", "inputs", "candidates")):
         raise ValueError("pilot and production inputs differ")
+    if space == CANDIDATE_SPACE:
+        compare_dc_pilot(work / "runs/hspice", trials, parts)
     campaign = dict(run=run, pilot=check, reuse=record["reuse"], pilot_reuse=qualification["reuse"],
                     models=record["models"], candidates=key(record["candidates"]), settings=record.get("settings", {}))
     sources = record["inputs"].copy()
@@ -281,6 +303,10 @@ def publish(repo, work, run, check, staged, jobs, followers=None):
         append(folder / "corrections.csv", fixes[fixes.topology.isin(new)])
         for kind in sorted({s["category"] for s in new.values()}):
             add_category(ds, folder, kind, parts[kind], attempts, fixes)
+        if space == CANDIDATE_SPACE:
+            from anakim.dataset.candidate_balance import roster
+            m["candidate_balance"] = roster(graphs, pd.read_csv(folder / "cells.csv"), ds.load("models"),
+                                            m["holdouts"], ds.roster, new)
         if followers and phase == "phase1":
             from anakim.dataset.followers import restore
             restore(repo, work, followers, folder, m, jobs)
@@ -291,9 +317,19 @@ def verify_benchmarks(repo, ds):
     """Recreate the design draw, bindings, PVT and HSPICE identifiers without simulator access."""
     graphs, models, points = (ds.load(k) for k in ("graphs", "models", "conditions"))
     record = ds.manifest["benchmarks"]
-    if not record["campaigns"] or set(record["campaigns"]) - {SPACE, SKY_SPACE, GIT_SPACE, MODULE_SPACE}:
+    if not record["campaigns"] or set(record["campaigns"]) - {SPACE, SKY_SPACE, GIT_SPACE, MODULE_SPACE, CANDIDATE_SPACE}:
         raise ValueError("unexpected benchmark source")
     new = inventory(repo, ds.phase, models, record["campaigns"])
+    if CANDIDATE_SPACE in record["campaigns"]:
+        from anakim.dataset.candidate_balance import design_index, roster
+        additions = {t for t, s in new.items() if s["space"] == CANDIDATE_SPACE}
+        expected = roster(graphs, pd.read_csv(ds.folder / "cells.csv"), models, ds.manifest["holdouts"],
+                          ds.roster, additions)
+        if ds.candidate_roster != expected:
+            raise ValueError("changed four-size candidate selection")
+        if "array_ports" in ds.manifest or "candidate_designs.csv" in ds.manifest["sha256"]:
+            index = pd.read_csv(ds.folder / "candidate_designs.csv")
+            pd.testing.assert_frame_equal(index, design_index(ds.folder, expected, models))
     if record["topologies"] != new or set(new).intersection(ds.roster):
         raise ValueError("benchmark roster or historical test population changed")
     configs = {s: read(repo / s) for s in record["campaigns"]}
@@ -375,8 +411,8 @@ def verify_benchmarks(repo, ds):
             config = configs[info["space"]]
             spec = config["circuits"][top]
             dut = (repo / "circuits" / kind / top / "dut.sp").read_text()
-            modules = info["space"] == MODULE_SPACE
-            git = info["space"] in (GIT_SPACE, MODULE_SPACE)
+            modules = info["space"] in (MODULE_SPACE, CANDIDATE_SPACE)
+            git = modules or info["space"] == GIT_SPACE
             parse = system_graph if modules else graph_for_git if git else graph_of
             graph = parse(kind, top, dut, spec["cluster"])
             if modules and (spec["transistors"] < 101 or tier(spec["transistors"]) != spec["scale"]

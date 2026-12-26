@@ -13,7 +13,7 @@ sys.path.insert(0, str(REPO / "src"))
 from anakim.dataset.performance import ONCE
 from anakim.dataset.phases import Dataset, PHASES
 from anakim.design.git_circuits import SPACE
-from anakim.design.modules import SPACE as MODULE_SPACE
+from anakim.design.modules import SPACE as MODULE_SPACE, CANDIDATE_SPACE
 
 
 def report(ds, kind, names, failures):
@@ -40,12 +40,15 @@ def main():
     source.add_argument("--git", dest="space", action="store_const", const=SPACE, help="Select the Git adaptations")
     source.add_argument("--modules", dest="space", action="store_const", const=MODULE_SPACE,
                         help="Select the hierarchical designs")
+    source.add_argument("--module-candidates", dest="space", action="store_const", const=CANDIDATE_SPACE,
+                        help="Select the additional large and extra-large schematics")
     parser.add_argument("--jobs", type=int, default=5)
     args = parser.parse_args()
     with ProcessPoolExecutor(args.jobs) as pool:
         jobs = []
         for ds in map(Dataset, PHASES):
-            spaces = {args.space} if args.space else ds.manifest["benchmarks"]["campaigns"].keys() - {SPACE, MODULE_SPACE}
+            spaces = {args.space} if args.space else ds.manifest["benchmarks"]["campaigns"].keys() - {
+                SPACE, MODULE_SPACE, CANDIDATE_SPACE}
             selected = {t: s for t, s in ds.imported.items() if s["space"] in spaces}
             cells = pd.read_csv(ds.folder / "cells.csv")
             failures = cells[cells.topology.isin(selected)].groupby(["category", "pdk"]).failed_attempts.sum()

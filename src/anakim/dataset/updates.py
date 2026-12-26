@@ -117,7 +117,14 @@ def check_audit(folder, kind, rows, manifest):
     if manifest.get("point_run"):
         from anakim.dataset.repair import check_points
         check_points(folder, kind, rows, audit, manifest)
-    check_confirmations(folder, kind, rows, audit, manifest["confirmation_run"])
+    original_rows, original_audit = rows, audit
+    if kind in manifest.get("timing_review", {}).get("population", {}):
+        from anakim.dataset.timing_review import verify_review
+        original_rows, original_audit = verify_review(folder, manifest["timing_review"], kind, rows, audit)
+        # The optimization campaign chose its trial settings before these measurements.
+        links = retune(kind, original_rows, manifest["variables"][kind])
+        original_audit[links.columns] = links
+    check_confirmations(folder, kind, original_rows, original_audit, manifest["confirmation_run"])
     check_dc_range(folder, kind, rows, audit, manifest.get("dc_range_run"))
     if "retune_design_id" in audit or any(audit[c].notna().any() for c in audit if c.endswith("_reason")):
         links = retune(kind, rows, manifest["variables"][kind])
@@ -125,7 +132,7 @@ def check_audit(folder, kind, rows, manifest):
             raise ValueError(f"inconsistent training retunes in {kind}")
     if manifest.get("optimization_run"):
         from anakim.dataset.optimization import check_optimization
-        check_optimization(folder, manifest, kind, rows, audit)
+        check_optimization(folder, manifest, kind, original_rows, original_audit)
     return reasons
 
 
@@ -216,6 +223,10 @@ def check_sweeps(dataset):
 def finish(folder, manifest, jobs=5):
     """Derive counts and checksums from the written tables, then store the manifest."""
     kinds = list(manifest["topologies"])
+    if "candidate_balance" in manifest and not (folder / "candidate_designs.csv").exists():
+        from anakim.dataset.candidate_balance import design_index
+        index = design_index(folder, manifest["candidate_balance"], read(folder / "models.json"))
+        index.to_csv(folder / "candidate_designs.csv", index=False)
     with ProcessPoolExecutor(max_workers=jobs) as pool:
         parts = list(pool.map(summarize, [folder] * len(kinds), [manifest] * len(kinds), kinds))
     pd.DataFrame([row for p in parts for row in p[3]]).to_csv(folder / "coverage.csv", index=False)
