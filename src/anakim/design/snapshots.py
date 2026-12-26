@@ -84,9 +84,8 @@ def loadbench(root, spec):
         list(pool.map(unpack, spec["archives"].items()))
 
 
-def acquire(folder, pins, download):
-    """Finish and verify all five downloads before accepting any selection."""
-    for name, entry in pins["files"].items():
+def acquire_files(folder, files, download):
+    for name, entry in files.items():
         target = folder / name
         if not target.exists() and download:
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -98,6 +97,11 @@ def acquire(folder, pins, download):
                 path.rename(target)
         if digest(target) != entry["sha256"]:
             raise ValueError(f"changed snapshot {name}")
+
+
+def acquire(folder, pins, download):
+    """Finish and verify all five downloads before accepting any selection."""
+    acquire_files(folder, pins["files"], download)
     for name, subdir, action in (("analoggym", pins["analoggym"]["commit"], gym),
                                  ("loadbench", "circuits", loadbench)):
         target = folder / name / subdir

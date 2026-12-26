@@ -6,7 +6,8 @@ import math
 import numpy as np
 import pandas as pd
 
-from anakim.dataset.endpoints import ALL_PORTS, coordinates
+from anakim.dataset.candidate_balance import held_clusters
+from anakim.dataset.endpoints import ALL_PORTS, ENDPOINTS, TEST_PDKS, coordinates
 from anakim.dataset.performance import ONCE, TARGETS, schema_targets
 from anakim.dataset.phases import Dataset, PHASES
 from anakim.dataset.transfer import connectivity, device_inputs, device_table
@@ -113,6 +114,41 @@ def check_designs(rows, variables, targets):
         raise ValueError("unusable regression row")
     if not rows.status.eq("completed").all() or not rows.specification.eq("not_run").all():
         raise ValueError("unexpected attempt or specification status")
+    return designs
+
+
+def partition_index(rows, designs, variables, graphs):
+    """Compare physical sizing independently of stored group IDs and PVT row order."""
+    families = rows.get("family_group_id", rows.group_id).fillna(rows.group_id)
+    assignments = rows[["design_id"]].assign(family=families).drop_duplicates()
+    if not assignments.design_id.is_unique:
+        raise ValueError("family assignment changes between operating conditions")
+    index = designs.join(assignments.set_index("design_id"), on="design_id")
+    index["cluster"] = index.topology.map({t: g["cluster"] for t, g in graphs.items()})
+    if index.cluster.isna().any():
+        raise ValueError("missing topology cluster")
+    # Bias-only changes are near duplicates. Compare effective OTA widths, including multiplicity.
+    geometry = [v for v in variables if v != "vb"]
+    for name in ("inp", "mir", "tail"):
+        if "m" + name in variables:
+            index[name] *= index["m" + name]
+            geometry.remove("m" + name)
+    if index.duplicated(["topology", "pdk", *geometry]).any():
+        raise ValueError("duplicate geometry within a topology")
+    if index.groupby(["cluster", "pdk", *geometry], sort=False).split.nunique().gt(1).any():
+        raise ValueError("related geometries cross design splits")
+    return index[["design_id", "group_id", "family", "cluster", "split"]]
+
+
+def check_partitions(indices):
+    """Check the union, so two individually valid category tables cannot reuse a design."""
+    designs = pd.concat(indices, ignore_index=True)
+    if not designs.design_id.is_unique or not designs.group_id.is_unique:
+        raise ValueError("design or geometry ID reused across categories")
+    families = designs[["family", "cluster", "split"]].drop_duplicates()
+    if not families.family.is_unique:
+        raise ValueError("family crosses clusters or partitions")
+    return len(designs), len(families)
 
 
 def correction_counts(rows, targets, points):
@@ -140,12 +176,13 @@ def audit_category(ds, kind):
     originals = {"original_" + m for m in ds.manifest.get("supply_corrections", {}) if m in targets}
     audit = pd.read_csv(ds.file(kind, audit=True), float_precision="round_trip", low_memory=False,
                         usecols=lambda c: c in {"design_id", "condition_id", "status", "specification", "group_id",
-                                                 "idd_a", "i_vdd", *PROBES.get(kind, "").split(), *originals})
+                                                 "family_group_id", "idd_a", "i_vdd", *PROBES.get(kind, "").split(),
+                                                 *originals})
     keys = ["design_id", "condition_id"]
     if not rows[keys].equals(audit[keys]):
         raise ValueError(f"misaligned {kind} probes")
     rows = rows.join(audit.drop(columns=keys))
-    check_designs(rows, variables, targets)
+    designs = check_designs(rows, variables, targets)
     check_domains(kind, rows)
     check_probes(kind, rows)
     points = pd.DataFrame()
@@ -154,6 +191,7 @@ def audit_category(ds, kind):
         points = points[points.category.eq(kind)]
     rows["corrected"], rows["flipped"] = correction_counts(rows, targets, points)
     graphs, models, points = (ds.load(k) for k in ("graphs", "models", "conditions"))
+    partitions = partition_index(rows, designs, variables, graphs)
     curves = device_table(ds)
     for (top, pdk), cell in rows.groupby(["topology", "pdk"]):
         graph, model = graphs[top], models[pdk]
@@ -162,7 +200,8 @@ def audit_category(ds, kind):
         connectivity(graph, ALL_PORTS)
         for cid, part in cell.groupby("condition_id"):
             pt = points[cid]
-            if (pt["pdk"] != pdk or pt["revision"] != model["revision"]
+            if (pt["condition_id"] != cid or pt.get("circuit_class", kind) != kind
+                    or pt.get("topology", top) != top or pt["pdk"] != pdk or pt["revision"] != model["revision"]
                     or any(not part[c].eq(pt[c]).all() for c in ("corner", "temperature_c", "vdd_v"))):
                 raise ValueError(f"mismatched PVT or model for {cid}")
             coordinates(part, model, pt, kind, multi=True)
@@ -221,11 +260,26 @@ def audit_category(ds, kind):
                            corrected_designs=part.loc[changed, "design_id"].nunique(), corrected_rows=changed.sum(),
                            corrected_targets=part.corrected.sum(), corrected_train_rows=(changed & train).sum(),
                            functionality_changes=part.flipped.sum()))
-    return report
+    return report, partitions
 
 
 def audit_training(root, jobs):
-    cases = [(ds, k) for phase in PHASES for ds in [Dataset(phase, root)] for k in ds.categories]
+    datasets = [Dataset(phase, root) for phase in PHASES]
+    cases = [(ds, k) for ds in datasets for k in ds.categories]
+    clusters = {}
+    for ds in datasets:
+        expected = {k: ENDPOINTS[k][0] for k in ds.categories if k in ENDPOINTS}
+        if ds.manifest["holdouts"] != expected or ds.manifest["test_pdks"] != list(TEST_PDKS):
+            raise ValueError("historical joint holdout changed")
+        graphs = ds.load("graphs")
+        held = held_clusters(graphs, expected, ds.roster)
+        if held.intersection(s["cluster"] for s in ds.candidate_roster.values()):
+            raise ValueError("candidate population overlaps a held-out family")
+        for graph in graphs.values():
+            if clusters.setdefault(graph["cluster"], graph["class"]) != graph["class"]:
+                raise ValueError("ambiguous cluster across categories")
     with ProcessPoolExecutor(jobs) as pool:
-        parts = pool.map(audit_category, *zip(*cases))
-        return pd.DataFrame([r for part in parts for r in part])
+        reports, indices = zip(*pool.map(audit_category, *zip(*cases)))
+    designs, families = check_partitions(indices)
+    print(f"Verified {designs:,} designs in {families:,} geometry groups across both releases")
+    return pd.DataFrame([r for report in reports for r in report])

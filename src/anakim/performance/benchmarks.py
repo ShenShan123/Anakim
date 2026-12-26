@@ -36,6 +36,11 @@ def response(kind, raw, vd):
                                   supply_power_w=-vd * raw.i_sup))
         ok = (raw.i_up > 1e-9) & (raw.i_down < -1e-9)
     else:
+        # Late averages and extrema are inside the broader post-stimulus window.
+        if not (raw.v_early.between(raw.v_bottom, raw.v_top)
+                & raw.v_post.between(raw.v_min, raw.v_max)
+                & raw.v_min.ge(raw.v_bottom) & raw.v_max.le(raw.v_top)).all():
+            raise ValueError(f"inconsistent {kind} transient windows")
         delta = raw.v_post - raw.v_pre
         frame = pd.DataFrame(dict(initial_output_v=raw.v_pre, early_output_v=raw.v_early,
                                   final_output_v=raw.v_post, minimum_output_v=raw.v_bottom,

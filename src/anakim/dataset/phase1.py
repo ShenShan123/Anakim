@@ -6,18 +6,13 @@ from pathlib import Path
 import re
 import tempfile
 
+from anakim.dataset.files import check_files
 from anakim.dataset.ota import pilot_conditions
 from anakim.dataset.qualification import CIRCUIT
 from anakim.dataset.release import audit_point, read, write_table
 from anakim.design.transient import load_circuit, measure_names, tran_condition, transient_designs
 from anakim.pdk.catalog import digest
 from anakim.simulation.qualification import write_json
-
-
-def check_files(root: Path, manifest: dict) -> None:
-    for name, checksum in manifest["sha256"].items():
-        if digest(root / name) != checksum:
-            raise ValueError(f"checksum mismatch: {name}")
 
 
 def attempt_record(work: Path, run: str, kind: str, cid: str, a: dict) -> dict:

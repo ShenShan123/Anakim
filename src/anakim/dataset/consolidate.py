@@ -12,7 +12,7 @@ import pandas as pd
 from anakim.dataset.archive import SOURCES, Archive
 from anakim.dataset.endpoints import ENDPOINTS, PARAMETERS, WIDTHS
 from anakim.dataset.performance import TARGETS
-from anakim.dataset.phases import IDENTITY
+from anakim.dataset.phases import IDENTITY, variable_units
 from anakim.dataset.quality import combined_coverage
 from anakim.dataset.release import read
 from anakim.dataset.updates import batch_records, derive, finish, order_hash, write_table
@@ -22,7 +22,6 @@ from anakim.simulation.performance import category
 # The first supplementary measurements, archived beside the source exports.
 SUPPLEMENT = ("performance-v1", "b067e2a2b0aa6180a39f08005d73a68c25daeb2c0f930b12353f08aa5601bec0")
 SAMPLING = ["group_id", "space_id", "stage", "seed"]
-UNITS = dict(vb="VDD", ccpf="pF", rbk="kohm", kptat="1", luh="uH", cpf="pF", gainfb="1", minp="1", mmir="1", mtail="1")
 
 
 def ownership(source: Archive, kind: str, graphs: dict, models: dict) -> tuple[pd.DataFrame, dict]:
@@ -46,6 +45,8 @@ def ownership(source: Archive, kind: str, graphs: dict, models: dict) -> tuple[p
                     or d["length_nm"] != model["length_nm"] or d["units"]["width"] != model["size_unit"]):
                 raise ValueError(f"unexpected device binding for {d['design_id']}")
             units = {k: v for k, v in d["units"].items() if k != "width"}
+            if units != variable_units(units):
+                raise ValueError(f"unexpected units for {d['design_id']}")
             records.append({k: d[k] for k in ("design_id", "pdk", "topology_id", "split", *SAMPLING)} | d["parameters"])
     return pd.DataFrame.from_records(records).set_index("design_id"), units
 
@@ -81,7 +82,7 @@ def build_category(source: Archive, kind: str, output: Path) -> tuple[str, dict,
     write_table(rows[table], output / f"{kind}.csv.gz")
     write_table(rows[["design_id", "condition_id", *SAMPLING, *probes]], output / f"{kind}_audit.csv.gz")
     print(kind, len(rows), f"{(output / f'{kind}.csv.gz').stat().st_size / 1e6:.1f} MB", flush=True)
-    return kind, {v: units.get(v, UNITS.get(v, "size_unit")) for v in variables}, order_hash(rows, variables)
+    return kind, variable_units(variables), order_hash(rows, variables)
 
 
 def sweeps(source: Archive, kinds: tuple[str, ...]) -> pd.DataFrame:

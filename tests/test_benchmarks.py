@@ -3,6 +3,7 @@
 from collections import Counter
 import csv
 from importlib.util import find_spec
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -70,9 +71,68 @@ M3 d g s s pfet
         self.assertEqual(sum(r["outcome"] == "evaluation_only" for r in data), 29)
         self.assertTrue(all(int(r["transistors"]) < 20 for r in data if r["outcome"] == "small"))
 
+    def test_building_blocks_are_distinct_qualified_cores_or_driven_pairs(self):
+        from anakim.design.blocks import DRIVER, NATIVE, REGISTER, SPACE, original_devices
+
+        original = original_devices("M1 (out input tail vss) nmos4\nM1 (out input vdd vdd) pmos4")
+        self.assertEqual(original[0], ("nmos", dict(d="out", g="input", s="tail", b="vss")))
+        self.assertEqual(original[1][0], "pmos")
+        with self.assertRaises(ValueError):
+            original_devices("M1 (out input vss) nmos4")
+        pins = json.loads((ROOT / NATIVE).read_text())["sha256"]
+        config = json.loads((ROOT / SPACE).read_text())
+        with (ROOT / REGISTER).open() as stream:
+            adapted = [row for row in csv.DictReader(stream) if row["outcome"] == "adapted"]
+        self.assertEqual(Counter(row["variant"] for row in adapted), dict(core=1540, output=129, clock=460))
+        circuits = config["circuits"]
+        self.assertEqual(len(circuits), len(adapted))
+        self.assertEqual({s["member"] for s in circuits.values() if s["source"] == "analogtobi"},
+                         {f"analogtobi_{int(n):04}" for n in pins})
+        for row in adapted:
+            top, variant = row["topology"], row["variant"]
+            spec = circuits[top]
+            self.assertEqual((spec["sha256"], spec["member"]), (row["sha256"], row["base"]))
+            if variant == "core":
+                self.assertTrue(0 < spec["transistors"] < 20)
+                self.assertIsNone(spec["driver"])
+            else:
+                core = circuits[top.removesuffix("_" + variant)]
+                self.assertEqual((spec["cluster"], spec["ports"]), (core["cluster"], core["ports"]))
+                self.assertEqual(spec["driver"], DRIVER)
+                self.assertEqual(spec["transistors"] - core["transistors"], 8 if variant == "clock" else 4)
+                self.assertTrue(21 <= spec["transistors"] <= 100)
+
+    def test_output_is_driven_and_clocks_are_buffered(self):
+        for kind, top in (("samplebank", "blk_at_0801_clock"), ("gainstage", "blk_at_0628_output")):
+            dut = (ROOT / "circuits" / kind / top / "dut.sp").read_text()
+            graph = graph_of(kind, top, dut, kind)
+            devices = graph["instances"]
+            gates = Counter(d["terminals"]["g"] for d in devices.values() if "model" in d)
+            if kind == "samplebank":
+                self.assertEqual((gates["vclk1"], gates["vclk2"]), (2, 2))
+                self.assertNotIn("vout1 vout1 1p", dut)
+            else:
+                self.assertEqual(sum(n.startswith("R") for n in devices), 3)
+                self.assertEqual(sum("vout1" in d["terminals"].values() for d in devices.values()), 3)
+
 
 @unittest.skipUnless(find_spec("pandas"), "install training dependencies")
 class Measurements(unittest.TestCase):
+    def test_response_must_fit_the_measured_windows(self):
+        import pandas as pd
+        from anakim.performance.benchmarks import response
+        from anakim.simulation.performance import check_response_labels
+
+        raw = pd.DataFrame(dict(v_pre=[.4], v_early=.55, v_post=.61, v_bottom=.41, v_top=.65,
+                                v_min=.60, v_max=.62, i_pre=-1e-6, i_post=-2e-6, p_avg=3e-6))
+        self.assertAlmostEqual(response("gainstage", raw, 1.).step_gain[0], 2.1)
+        for key, value in (("v_early", .39), ("v_post", .63), ("v_max", .8), ("v_min", .64)):
+            with self.subTest(probe=key), self.assertRaisesRegex(ValueError, "transient windows"):
+                response("gainstage", raw.assign(**{key: value}), 1.)
+        first = raw.assign(v_pre=.6, v_post=.6100001).iloc[0].to_dict()
+        with self.assertRaisesRegex(ValueError, "functionality"):
+            check_response_labels("gainstage_functional", 1., {1: first}, {1: dict(first, v_post=.6099999)})
+
     def test_targeted_retry_preserves_frozen_design_and_offset(self):
         import pandas as pd
         from anakim.simulation.benchmarks import refinements
@@ -158,4 +218,4 @@ class Measurements(unittest.TestCase):
             self.assertFalse(set(imports).intersection(ds.roster))
             total += len(imports)
             observations += ds.observation_count - 2242944
-        self.assertEqual((total, observations), (1620, 94608))
+        self.assertEqual((total, observations), (3749, 171252))

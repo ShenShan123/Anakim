@@ -1,0 +1,33 @@
+* Adapted from Analog Circuits SKY130. analogtobi_2766, clock. See docs/blocks.md.
+.subckt blk_at_2766_clock vb1 vb2 vclk1 vclk2 vdd vin1 vout1 vss
+${prefix}1 vout1 n17 vdd vdd ${pmos} ${mir}
+${prefix}2 n17 n17 vdd vdd ${pmos} ${mir}
+${prefix}3 n19 n14 n15 n18 ${pmos} ${mir}
+${prefix}4 n16 vss n15 n18 ${pmos} ${mir}
+${prefix}5 n15 n11 vdd vdd ${pmos} ${mir}
+${prefix}6 vout1 n19 vss vss ${nmos} ${width}
+${prefix}7 n17 n16 vss vss ${nmos} ${width}
+${prefix}8 n19 n19 vss vss ${nmos} ${width}
+${prefix}9 n16 n16 vss vss ${nmos} ${width}
+${prefix}10 n11 vb1 vss vss ${nmos} ${width}
+${prefix}11 vb1 vb1 vss vss ${nmos} ${width}
+${prefix}12 n11 n11 vdd vdd ${pmos} ${mir}
+${prefix}13 vb1 n12 vdd vdd ${pmos} ${mir}
+${prefix}14 n12 vb2 vss vss ${nmos} ${width}
+${prefix}15 n10 vb2 vss vss ${nmos} ${width}
+${prefix}16 n12 n12 vdd vdd ${pmos} ${mir}
+${prefix}17 vb2 n12 vdd vdd ${pmos} ${mir}
+R18 vb2 n10 10k
+${prefix}19 vin1 n20 n13 vss ${nmos} ${width}
+${prefix}20 n13 n21 n14 vss ${nmos} ${width}
+C21 n14 vout1 1p
+C22 n13 vss 1p
+${prefix}23 vss n8 n20 vss ${nmos} ${width}
+${prefix}24 n8 vclk1 vdd vdd ${pmos} ${mir}
+${prefix}25 n8 vclk1 vss vss ${nmos} ${width}
+${prefix}26 vdd n8 n20 vdd ${pmos} ${mir}
+${prefix}27 vss n9 n21 vss ${nmos} ${width}
+${prefix}28 n9 vclk2 vdd vdd ${pmos} ${mir}
+${prefix}29 n9 vclk2 vss vss ${nmos} ${width}
+${prefix}30 vdd n9 n21 vdd ${pmos} ${mir}
+.ends blk_at_2766_clock

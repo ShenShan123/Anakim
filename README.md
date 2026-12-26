@@ -15,38 +15,40 @@ The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) 
 
 The [dataset guide](docs/dataset.md) explains how to [load both datasets](docs/dataset.md#load-a-dataset-in-python), interpret [design variables](docs/dataset.md#design-variables) and calculate [performance targets](docs/dataset.md#multi-metric-performance-targets).
 
+Use `from anakim.dataset import load_samples` to load a category from either release. For example, `load_samples("samplebank", scale="medium", joint_source=True)` returns aligned inputs, physical targets, a measurement mask and design keys. The [small and medium expansion](docs/blocks.md) adds 1,540 small cores and 589 driven variants on SKY130.
+
 Use `Dataset.balanced_candidates(category)` for **16 variants and 1,440 distinct designs at each of four sizes**, from small circuits through extra-large systems with at least 1,000 transistors. Each phase contributes eight variants and 720 designs per size across six processes. Pass `joint_source=True` for training designs on the four source processes. The [four-size selection and full counts](docs/dataset.md#four-size-design-candidates) identify the measured population and its frozen partitions.
 
 The [historical scale benchmark](docs/dataset.md#balanced-circuit-scales) uses eight topologies per scale spanning 4–883 transistors. Its loader is `Dataset.balanced(category)`. The [hierarchical circuits](docs/modules.md) include eight additional linearizer, shunt, resistor DAC and sensor-hub schematics with 24 designs per process. Array and system targets cover the measured DC output and power curves, loaded output impedance and spot noise.
 
 | Dataset files | Categories | Topologies | Distinct designs | Observations | Targets | Measured values |
 |---|---:|---:|---:|---:|---:|---:|
-| [Phase 1 schematics](data/releases/phase1/) | 12 | 943 | 767,568 | 2,302,704 | 191 | 35,474,214 |
-| [Phase 5 systems](data/releases/phase5/) | 21 | 761 | 759,264 | 2,277,792 | 254 | 23,561,183 |
-| **Total** | **33** | **1,704** | **1,526,832** | **4,580,496** | **445** | **59,035,397** |
+| [Phase 1 schematics](data/releases/phase1/) | 12 | 2,064 | 781,020 | 2,343,060 | 191 | 35,920,146 |
+| [Phase 5 systems](data/releases/phase5/) | 21 | 1,769 | 771,360 | 2,314,080 | 254 | 23,994,623 |
+| **Total** | **33** | **3,833** | **1,552,380** | **4,657,140** | **445** | **59,914,769** |
 
-The complete tables contain **96.72%** of [eligible measurements](docs/dataset.md#measured-coverage). Each blank has a recorded [outcome](docs/dataset.md#measurement-outcomes). Rechecking 263 disputed timing values recovered 249 numeric labels.
+The complete tables contain **96.77%** of [eligible measurements](docs/dataset.md#measured-coverage). Each blank has a recorded [outcome](docs/measurements.md#measurement-outcomes). Rechecking 263 disputed timing values recovered 249 numeric labels.
 
-The [retuning audit](docs/dataset.md#retuning-designs) links missing metrics to the settings that produced them. On the historical grid, [35 shared settings](docs/dataset.md#targeted-parameter-optimization) covered the remaining 224,677 physical gaps. The initial imports also have [123 newly confirmed op-amp input ranges](docs/benchmarks.md#confirmed-input-ranges) and measured training alternatives for 3,640 designs. Each setting keeps its own measurements and design ID.
+The [retuning audit](docs/measurements.md#retuning-designs) links missing metrics to the settings that produced them. On the historical grid, [35 shared settings](docs/measurements.md#targeted-parameter-optimization) covered the remaining 224,677 physical gaps. The initial imports also have [123 newly confirmed op-amp input ranges](docs/benchmarks.md#confirmed-input-ranges) and measured training alternatives for 3,640 designs. Each setting keeps its own measurements and design ID.
 
 The [joint benchmark](scripts/benchmark_performance.py) excludes ASAP7 and FreePDK3 independently of the [held-out topologies](docs/plan.md#joint-holdout). It scores the balanced and original tests separately.
 
 ```sh
-PYTHONPATH=src python3 -c 'from anakim.dataset.phases import Dataset; print(Dataset("phase1").balanced_candidates("linearizer").head())'
+PYTHONPATH=src python3 -c 'from anakim.dataset import load_samples; print(load_samples("gainstage", scale="small", split="train").inputs.head())'
 python3 scripts/datasets.py
 python3 scripts/benchmark_performance.py --run-id joint-performance --device cuda
 ```
 
-The first command uses pandas. The second verifies both datasets offline. The benchmark also requires PyTorch. See the [simulation instructions](docs/dataset.md#add-or-reproduce-metrics) before adding metrics.
+The first command uses pandas. The second verifies both datasets offline. The benchmark also requires PyTorch. See the [simulation instructions](docs/measurements.md#add-or-reproduce-metrics) before adding metrics.
 
-For a [row-by-row training audit](docs/dataset.md#observation-audit-and-corrections), run `python3 scripts/datasets.py --audit-training runs/training-audit.csv`. The [report](docs/training-audit.csv) counts corrected values, usable targets, missing measurements and nonfunctional observations by category and process.
+For a [row-by-row training audit](docs/measurements.md#observation-audit-and-corrections), run `python3 scripts/datasets.py --audit-training runs/training-audit.csv`. The [report](docs/training-audit.csv) counts corrected values, usable targets, missing measurements and nonfunctional observations by category and process.
 
-**Transient accuracy is provisional.** Smaller timesteps changed some measurements and functionality labels. Review the [numerical limits](docs/dataset.md#numerical-checks) before interpreting results.
+**Transient accuracy is provisional.** Smaller timesteps changed some measurements and functionality labels. Review the [numerical limits](docs/measurements.md#numerical-checks) before interpreting results.
 
 Run these checks from the repository root. The row stream and the Phase 1 audit use the standard library. The Phase 5 audit also needs the [sampling dependencies](pyproject.toml). The two audits replay the original collection records. All three run offline without a simulator or PDK.
 
 ```sh
-PYTHONPATH=src python3 -c 'from anakim.dataset.phases import observations; print(next(observations("phase1", "ota")))'
+PYTHONPATH=src python3 -c 'from anakim.dataset import observations; print(next(observations("phase1", "ota")))'
 python3 scripts/audit_phase1.py --portable
 python3 scripts/phase5.py --verify
 ```
@@ -163,7 +165,7 @@ For a qualification run, open `runs/experiments/<run_id>/manifest.json`. The run
 
 ### Reproduce the five-class pilot
 
-For the original grids, the [Phase 1 collector](scripts/expand_phase1.py) extends the pilot and the [Phase 5 collector](scripts/phase5.py) measures the original systems. Follow the [hierarchical collection instructions](docs/modules.md#reproduction) for the 48 larger schematics in both phases.
+For the original grids, the [Phase 1 collector](scripts/expand_phase1.py) extends the pilot and the [Phase 5 collector](scripts/phase5.py) measures the original systems. Follow the [hierarchical collection instructions](docs/modules.md#reproduction) for the 56 larger schematics and the [block collection instructions](docs/blocks.md#reproduction) for the SKY130 cores and driven circuits.
 
 The five-class pilot used HSPICE V-2023.12-SP1, Python 3.11, SciPy 1.17.1 and NumPy 2.4.6. The [Git circuit campaign](docs/git-circuits.md#reproduction) used HSPICE N-2017.12-SP2. Run the [qualification checks](#phase-1-qualification) for the installed PDKs first. FreePDK3 supplies only TT. Use the default TT check on that kit. The collectors use the [sampling and split rules](docs/plan.md#13-prune-the-design-space-with-an-llm-agent-and-sample-adaptively) and require HSPICE. Both release commands run offline. Choose fresh IDs for a replay.
 
@@ -186,11 +188,11 @@ The intermediate OTA release under `data/releases/<run_id>/` contains the follow
 | `splits.json` | One assignment per design with its geometry group. All three observations inherit that split. |
 | `manifest.json` | Domain versions, checksums, sampling environment, coverage and failures by process and condition. |
 
-Use `size_unit` to distinguish nm from fin counts. Multiply `vb` by `vdd_v` to recover tail gate voltage. The [DC bench](circuits/ota/ota_5t/tb_dc.sp) measures supply power as VDD × IDD. Keep query measurements, functionality, status, warnings, sampling stage and artifact metadata out of model inputs. All released DC metrics are present, including those on nonfunctional designs. Specification checks remain `not_run`. Review the [FreePDK45 model warning](docs/dataset.md#numerical-checks) before combining predictions across simulators.
+Use `size_unit` to distinguish nm from fin counts. Multiply `vb` by `vdd_v` to recover tail gate voltage. The [DC bench](circuits/ota/ota_5t/tb_dc.sp) measures supply power as VDD × IDD. Keep query measurements, functionality, status, warnings, sampling stage and artifact metadata out of model inputs. All released DC metrics are present, including those on nonfunctional designs. Specification checks remain `not_run`. Review the [FreePDK45 model warning](docs/measurements.md#numerical-checks) before combining predictions across simulators.
 
 ### Trace a result
 
-The [data model](docs/plan.md#161-keep-four-independently-verifiable-datasets) defines the keys. For the Phase 1 and Phase 5 datasets, use the [provenance guide](docs/dataset.md#execution-and-provenance). The steps below trace the pilot.
+The [data model](docs/plan.md#161-keep-four-independently-verifiable-datasets) defines the keys. For the Phase 1 and Phase 5 datasets, use the [provenance guide](docs/measurements.md#execution-and-provenance). The steps below trace the pilot.
 
 1. Open `data/releases/<release_id>/manifest.json` to identify the OTA and transient run IDs, checksums and coverage. Use `splits.csv` for design assignments. The original workspace retains `data/<domain>/<run_id>/` and the simulator artifacts.
 2. In `performance/`, look up `condition_id` for the actual PVT combination and testbench settings. Find the accepted attempt by design, condition and analysis. Follow its artifact path to `runs/<simulator>/<run_id>/<batch_id>/`. Match `row_id` in `rows.csv` to the deck and raw output.

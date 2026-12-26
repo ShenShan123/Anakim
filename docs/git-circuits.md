@@ -16,7 +16,7 @@ No new differential-chain, gain-stage or slicer observation passed the functiona
 
 HSPICE N-2017.12-SP2 passed 543 nominal qualification tests with 2,715 single and batch runs. Production covered 1,617 test and condition combinations. The 3,569 accepted runs include 3,234 forward and reverse sweeps, 333 isolated repeats after matrix rebuilds and two finer sweeps to reconcile a FreePDK3 comparator result at 25 °C. The earlier pilot failed 31 license checkouts and 17 IHP compilation attempts. Reducing concurrency and supplying the compiler paths resolved them. Only the 995 verified pilot runs reused in qualification enter the release.
 
-The [training grid search](dataset.md#retuning-designs) found alternative settings with measurements for 1,167 of the 2,598 training gaps in this campaign. The original settings retain their masks. The remaining 666 validation and 667 test gaps were outside the search.
+The [training grid search](measurements.md#retuning-designs) found alternative settings with measurements for 1,167 of the 2,598 training gaps in this campaign. The original settings retain their masks. The remaining 666 validation and 667 test gaps were outside the search.
 
 The [hierarchical expansion](modules.md) reuses the pinned SkyWater cells. Its measurements and qualification runs are counted separately.
 
@@ -51,7 +51,7 @@ The [sampling code](../src/anakim/simulation/git_circuits.py) draws 12 distinct 
 
 Use [category variables](dataset.md#design-variables) and each graph instance's `size` and `multiplicity` fields. For the new sensor and differential circuits, `rtk` and `rlk` specify input and feedback resistance in kΩ. OTA instance multipliers are one. Bias fractions apply only where a corresponding control is connected. Ideal stimulus sources, smooth comparators, weighted sums and simple junction models remain explicit in the templates.
 
-Run the full [metric list](dataset.md#multi-metric-performance-targets) for each category. The two PVT spans and bandgap temperature coefficient count once per design. Nine [response categories](benchmarks.md#sky130-response-targets) use SKY130 only. The other 25 schematics use all six pinned PDKs. Preserve the actual corner, supply and temperature recorded under `condition_id`. Each qualifying test uses three individual training designs at 25 °C and compares both orders of the three-row batch. Production compares both orders of each full sweep. Discard affected matrix-rebuild readings and isolate rows when neither order is usable. The [numerical limits](dataset.md#numerical-checks) still apply.
+Run the full [metric list](dataset.md#multi-metric-performance-targets) for each category. The two PVT spans and bandgap temperature coefficient count once per design. Nine [response categories](benchmarks.md#sky130-response-targets) use SKY130 only. The other 25 schematics use all six pinned PDKs. Preserve the actual corner, supply and temperature recorded under `condition_id`. Each qualifying test uses three individual training designs at 25 °C and compares both orders of the three-row batch. Production compares both orders of each full sweep. Discard affected matrix-rebuild readings and isolate rows when neither order is usable. The [numerical limits](measurements.md#numerical-checks) still apply.
 
 ## Reproduction
 
@@ -67,7 +67,7 @@ python3 scripts/circuit_scale.py > runs/scale-classes.csv
 
 For source verification, run `python3 scripts/import_git.py --download --check`. Omit `--download` when the pinned files are under `data/sources/git-circuits/` in the workspace. The generator reads the ported AnalogGym DUTs in this repository. Omit `--check` to regenerate the 34 DUTs and their sizing roster.
 
-To reproduce the addition, begin with the [initial imports](benchmarks.md#reproduction) before point recovery and use fresh run IDs. Configure the [PDKs and HSPICE environment](dataset.md#add-or-reproduce-metrics) and choose a worker count within the license allocation.
+To reproduce the addition, begin with the [initial imports](benchmarks.md#reproduction) before point recovery and use fresh run IDs. Configure the [PDKs and HSPICE environment](measurements.md#add-or-reproduce-metrics) and choose a worker count within the license allocation.
 
 ```sh
 python3 scripts/collect_followers.py --run-id input-isolated --jobs 6

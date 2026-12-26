@@ -11,7 +11,8 @@ if find_spec("pandas"):
     import numpy as np
     import pandas as pd
     from anakim.dataset.repair import apply_points, confirmed_values
-    from anakim.dataset.trainability import check_designs, check_probes, correction_counts
+    from anakim.dataset.trainability import (check_designs, check_partitions, check_probes, correction_counts,
+                                             partition_index)
     from anakim.performance.metrics import convert, lowest_supply
 
 
@@ -54,6 +55,28 @@ class TrainingAuditTests(unittest.TestCase):
             rows.loc[0, field] = value
             with self.subTest(field=field), self.assertRaises(ValueError):
                 check_designs(rows, ["vb", "inp"], ["gm_s", "offset_v"])
+
+    def test_geometry_and_family_ids_cannot_hide_split_overlap(self):
+        graphs = {"t": {"cluster": "pair"}, "u": {"cluster": "pair"}}
+        variables = ("vb", "inp", "minp")
+
+        def index(rows):
+            return partition_index(rows, check_designs(rows, variables, ["gm_s"]), variables, graphs)
+
+        first = self.rows.assign(minp=2, family_group_id="family")
+        other = first.assign(topology="u", inp=10, minp=1, vb=.3, design_id="e", group_id="h")
+        self.assertEqual(check_partitions([index(first), index(other)]), (2, 1))
+        with self.assertRaisesRegex(ValueError, "family crosses"):
+            check_partitions([index(first), index(other.assign(split="test"))])
+        with self.assertRaisesRegex(ValueError, "related geometries"):
+            index(pd.concat([first, other.assign(split="test", family_group_id="invented")], ignore_index=True))
+        with self.assertRaisesRegex(ValueError, "duplicate geometry"):
+            index(pd.concat([first, other.assign(topology="t")], ignore_index=True))
+        with self.assertRaisesRegex(ValueError, "assignment changes"):
+            index(first.assign(family_group_id=["family", "family", "other"]))
+        for field in ("design_id", "group_id"):
+            with self.assertRaisesRegex(ValueError, "ID reused"):
+                check_partitions([index(first), index(other.assign(**{field: first[field]}))])
 
     def test_count_overlapping_repairs_once_per_row_and_skip_unchanged_rechecks(self):
         rows = self.rows.assign(condition_id=["cold", "nom", "hot"], original_dropout_v=[.2, np.nan, np.nan])

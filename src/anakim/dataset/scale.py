@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from anakim.dataset.ota import key
-from anakim.dataset.phases import Dataset, IDENTITY, PHASES
+from anakim.dataset.phases import Dataset, IDENTITY, PHASES, variable_units
 from anakim.dataset.quality import connectivity
 from anakim.dataset.release import read
 from anakim.dataset.updates import batch_records, correction_records, finish, order_hash, write_table
@@ -108,7 +108,7 @@ def publish(repo, work, run, pilot, staged, jobs):
             write_table(rows[table], folder / f"{kind}.csv.gz")
             write_table(rows[audit], folder / f"{kind}_audit.csv.gz")
             m["topologies"][kind] = sorted(rows.topology.unique())
-            m["variables"][kind] = dict(width="size_unit", mir="size_unit", rk="kohm")
+            m["variables"][kind] = variable_units(PARAMS)
             m["rows_sha256"][kind] = order_hash(rows, PARAMS)
             for (top, pdk), cell in rows.groupby(["topology", "pdk"]):
                 attempts_here = attempts[attempts.condition_id.isin(cell.condition_id)]
@@ -161,7 +161,7 @@ def verify_scale(repo, ds):
     pvts = {p["device_condition_id"]: (p["pdk"], p["corner"], p["temperature_c"], p["vdd_v"])
             for p in points.values() if p.get("circuit_class") not in SPAN}
     for kind in set(ds.categories).intersection(ORIGINAL):
-        if ds.manifest["variables"][kind] != dict(width="size_unit", mir="size_unit", rk="kohm"):
+        if ds.variables(kind) != tuple(PARAMS):
             raise ValueError(f"unexpected array units for {kind}")
         fields = [*IDENTITY, *PARAMS, "group_id", "family_group_id", "seed", "space_id", "run_id", "batch", "row_id"]
         rows = ds.table(kind, fields)

@@ -267,6 +267,17 @@ def graph_of(kind, top, dut, cluster):
             graph["port_roles"]["vin1"] = "vdd"
         if "vin2" in graph["ports"]:
             graph["port_roles"]["vin2"] = "im"
+        if top.startswith("blk_"):
+            # Classify the actual drive in the shared bench, including additional DC controls.
+            for pin in graph["ports"]:
+                if pin == "vin1" and kind in ("lcstage", "passbank"):
+                    graph["port_roles"][pin] = "vdd"
+                elif pin.startswith("vin") and pin not in ("vin1", "vin2"):
+                    graph["port_roles"][pin] = "bias"
+                elif pin.startswith("vcont") and not (pin == "vcont1" and kind in ("tuning", "lcstage")):
+                    graph["port_roles"][pin] = "bias"
+            if not any("control_nets" in p for p in graph["instances"].values()):
+                graph["behavioral"] = []
     return graph
 
 

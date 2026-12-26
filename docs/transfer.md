@@ -4,7 +4,7 @@ This page records the first experiment. See [revised pretraining](pretraining.md
 
 **Ten simulated designs helped most when the model had seen the circuit class before.** At that budget, the frozen regressor beat TabPFN on average supply-current error for a new process and for new variants within familiar classes. When the entire class was new, even a support mean gave lower error on average. At 100 designs TabPFN beat the frozen model in every comparison below.
 
-These are measurements from one training seed and one nested support sequence per target. They describe the released HSPICE measurements. The [timestep and model limitations](dataset.md#numerical-checks) still apply.
+These are measurements from one training seed and one nested support sequence per target. They describe the released HSPICE measurements. The [timestep and model limitations](measurements.md#numerical-checks) still apply.
 
 ## Results
 

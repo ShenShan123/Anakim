@@ -73,7 +73,7 @@ These populations overlap across experiments. The signal-chain and converter cat
 
 **Verification and cost.** All 57,600 cell, split, budget and draw checks returned bit-identical predictions after changing all hidden labels from missing to a sentinel. The 120 fits took 2,021.2 summed training seconds and 83.3 evaluation seconds including label checks and scoring on shared RTX 5090s. Runs overlapped. Fitting and scoring the test baselines took 2.6 seconds for Gaussian processes, 19.8 for Extra Trees and 148.2 for TabPFN. Timings exclude data and checkpoint loading.
 
-**Limits.** These results concern two predictive PDKs and one selected schematic per category. The support sets, PVTs and training seeds are repeated evaluations of the same circuits. They are not independent samples of new circuit families. ASAP7 changes temperature and corner together. FreePDK3 uses TT throughout. [Transient solver sensitivity](dataset.md#numerical-checks) remains unresolved. The category indicator for an excluded family has no positive training examples. The family evaluation therefore also tests an unfamiliar bench and target definition.
+**Limits.** These results concern two predictive PDKs and one selected schematic per category. The support sets, PVTs and training seeds are repeated evaluations of the same circuits. They are not independent samples of new circuit families. ASAP7 changes temperature and corner together. FreePDK3 uses TT throughout. [Transient solver sensitivity](measurements.md#numerical-checks) remains unresolved. The category indicator for an excluded family has no positive training examples. The family evaluation therefore also tests an unfamiliar bench and target definition.
 
 ## Category errors
 

@@ -2,15 +2,53 @@
 
 from collections.abc import Iterator, Sequence
 import csv
+from dataclasses import dataclass
 import gzip
 import os
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from anakim.dataset.phase1 import check_files
-from anakim.dataset.release import read
+from anakim.dataset.files import check_files, read
+
+if TYPE_CHECKING:
+    from pandas import DataFrame
 
 PHASES = ("phase1", "phase5")
 IDENTITY = ("topology", "pdk", "design_id", "condition_id", "split", "corner", "temperature_c", "vdd_v")
+KEYS = ("design_id", "condition_id", "split")
+CONTEXT = tuple(c for c in IDENTITY if c not in KEYS)
+INPUT_UNITS = {
+    **dict.fromkeys("inp mir tail drive sink biasw branch highw loww width".split(), "size_unit"),
+    **dict.fromkeys("damp gainfb kptat minp mmir mtail slope".split(), "1"),
+    **dict.fromkeys("ccpf cpf flypf outpf".split(), "pF"),
+    **dict.fromkeys("rbk rk rlk rsk rtk".split(), "kohm"),
+    "vb": "VDD", "luh": "uH", "av": "V/V", "gmu": "uS", "leakmeg": "Mohm", "cff": "fF", "outff": "fF",
+}
+
+
+def variable_units(names):
+    """Keep one meaning per sizing column across all categories. Width units depend on the PDK."""
+    return {name: INPUT_UNITS[name] for name in names}
+
+
+def release_root(root=None):
+    if root is not None:
+        return Path(root)
+    return Path(os.environ.get("ANAKIM_WORKDIR") or Path.cwd()).expanduser() / "data/releases"
+
+
+@dataclass(frozen=True)
+class Samples:
+    """Aligned physical values for one category. Keys and split stay outside the predictors."""
+
+    inputs: "DataFrame"
+    targets: "DataFrame"
+    keys: "DataFrame"
+
+    @property
+    def target_mask(self):
+        """True for a measured value, including zero, on either functionality label."""
+        return self.targets.notna()
 
 
 class Dataset:
@@ -19,14 +57,18 @@ class Dataset:
     def __init__(self, phase: str, root: Path | None = None) -> None:
         if phase not in PHASES:
             raise ValueError(f"unknown dataset {phase!r}, expected phase1 or phase5")
-        if root is None:
-            root = Path(os.environ.get("ANAKIM_WORKDIR") or Path.cwd()).expanduser() / "data/releases"
-        self.phase, self.folder = phase, root / phase
+        self.phase, self.folder = phase, release_root(root) / phase
         self.manifest = read(self.folder / "manifest.json")
         if self.manifest["dataset"] != phase:
             raise ValueError(f"wrong manifest in {self.folder}")
         check_files(self.folder, self.manifest)
         self.categories = tuple(self.manifest["topologies"])
+        if any(set(self.categories) != self.manifest[name].keys() for name in ("variables", "targets")):
+            raise ValueError(f"incomplete input or target schema in {phase}")
+        for category in self.categories:
+            inputs = self.variables(category)
+            if set(inputs).intersection(self.targets(category)):
+                raise ValueError(f"overlapping inputs and targets for {category}")
         self.designs, self.observation_count = self.manifest["designs"], self.manifest["observations"]
         self.splits = self.manifest["splits"]
 
@@ -84,10 +126,50 @@ class Dataset:
         return self.folder / f"{category}{'_audit' if audit else ''}.csv.gz"
 
     def variables(self, category: str) -> tuple[str, ...]:
-        return tuple(self.manifest["variables"][category])
+        units = self.manifest["variables"][category]
+        if not units or units.keys() - INPUT_UNITS.keys() or units != variable_units(units):
+            raise ValueError(f"unexpected sizing units for {category}")
+        return tuple(units)
 
     def targets(self, category: str) -> tuple[str, ...]:
         return tuple(self.manifest["targets"][category])
+
+    def samples(self, category: str, *, split=None, scale=None, pdk=None, joint_source=False) -> Samples:
+        """Read all matching designs and their PVT rows. Preserve category-specific target order."""
+        from anakim.dataset.candidate_balance import SCALES, held_clusters
+        from anakim.dataset.performance import performance
+        from anakim.design.scale import size_band, transistor_count
+
+        if category not in self.categories:
+            raise ValueError(f"unknown {self.phase} category {category!r}")
+        if split is not None and split not in self.splits:
+            raise ValueError(f"unknown split {split!r}")
+        if scale is not None and scale not in (*SCALES, "unassigned_20"):
+            raise ValueError(f"unknown scale {scale!r}")
+        if pdk is not None and pdk not in self.load("models"):
+            raise ValueError(f"unknown process {pdk!r}")
+        if joint_source and (split not in (None, "train") or pdk in self.manifest["test_pdks"]):
+            raise ValueError("joint_source requires training designs on source processes")
+        rows = performance(self, category, features=True)
+        if joint_source:
+            split = "train"
+        if split:
+            rows = rows[rows.split.eq(split)]
+        if pdk:
+            rows = rows[rows.pdk.eq(pdk)]
+        if scale or joint_source:
+            graphs = self.load("graphs")
+            tops = set(self.manifest["topologies"][category])
+            if scale:
+                tops = {t for t in tops if size_band(transistor_count(graphs[t])) == scale}
+            if joint_source:
+                held = held_clusters(graphs, self.manifest["holdouts"], self.roster)
+                tops = {t for t in tops if graphs[t]["cluster"] not in held}
+                rows = rows[~rows.pdk.isin(self.manifest["test_pdks"])]
+            rows = rows[rows.topology.isin(tops)]
+        rows = rows.reset_index(drop=True)
+        return Samples(rows[[*CONTEXT, *self.variables(category)]], rows[list(self.targets(category))],
+                       rows[list(KEYS)])
 
     def load(self, name: str) -> dict:
         """Shared catalogs: graphs, models or conditions."""
@@ -121,3 +203,13 @@ class Dataset:
 def observations(phase: str, category: str, root: Path | None = None) -> Iterator[dict[str, str]]:
     """Read a single category as dictionaries of strings."""
     return Dataset(phase, root).rows(category)
+
+
+def load_samples(category: str, *, root: Path | None = None, split=None, scale=None, pdk=None,
+                 joint_source=False) -> Samples:
+    """Find a category in the two manifests and verify its owning release once."""
+    root = release_root(root)
+    owners = [p for p in PHASES if category in read(root / p / "manifest.json")["topologies"]]
+    if len(owners) != 1:
+        raise ValueError(f"unknown or ambiguous category {category!r}")
+    return Dataset(owners[0], root).samples(category, split=split, scale=scale, pdk=pdk, joint_source=joint_source)

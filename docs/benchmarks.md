@@ -65,7 +65,7 @@ The [conversion functions](../src/anakim/performance/benchmarks.py) define signs
 
 ## Reproduction
 
-Start with the two collections through the [array expansion](dataset.md#reproduce-the-expansion), the [pinned PDKs](../pdks/README.md), HSPICE and its license. Install the `benchmarks` extra for source regeneration. Omit `--download` to use the verified snapshots. Continue with the [point confirmations and Git circuits](git-circuits.md#reproduction). On an expanded checkout, run the last command alone to audit the published data.
+Start with the two collections through the [array expansion](measurements.md#reproduce-the-expansion), the [pinned PDKs](../pdks/README.md), HSPICE and its license. Install the `benchmarks` extra for source regeneration. Omit `--download` to use the verified snapshots. Continue with the [point confirmations and Git circuits](git-circuits.md#reproduction). On an expanded checkout, run the last command alone to audit the published data.
 
 ```sh
 python3 scripts/import_circuits.py --download
@@ -105,7 +105,7 @@ Require two [solver settings](../src/anakim/simulation/followers.py) per input, 
 
 The remaining 65,755 op-amp blanks and 2,642 LDO blanks have physical reasons. The most frequent were small steps (19,436), missing rise or fall crossings within the window (24,733 combined) and missing loop-unity crossings (9,077). These criteria depend on the original design, stimulus and observation window. Increasing a deadline or changing the bias would answer a different measurement question.
 
-The [training grid search](dataset.md#retuning-designs) evaluated 4,366 affected training designs. It found a setting with all eligible values for 1,175 designs and partial improvement for 2,465. For 726 designs no setting met the constraints. Each alternative has the same topology and PDK, retains every available metric and preserves every functional PVT. Across the 51,198 training gaps, these links lead to 12,657 measured op-amp values and 709 measured LDO values at other settings. Multiple sources may refer to one setting. No link changes a source label or uses a validation or test design.
+The [training grid search](measurements.md#retuning-designs) evaluated 4,366 affected training designs. It found a setting with all eligible values for 1,175 designs and partial improvement for 2,465. For 726 designs no setting met the constraints. Each alternative has the same topology and PDK, retains every available metric and preserves every functional PVT. Across the 51,198 training gaps, these links lead to 12,657 measured op-amp values and 709 measured LDO values at other settings. Multiple sources may refer to one setting. No link changes a source label or uses a validation or test design.
 
 Run `python3 scripts/audit_imports.py` for the [initial coverage report](benchmark-coverage.csv). Use `python3 scripts/audit_retunes.py --imports --csv runs/imported-retunes.csv` and exclude `git_` topologies to reproduce the initial training counts.
 

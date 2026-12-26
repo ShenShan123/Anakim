@@ -3,25 +3,30 @@
 from collections import Counter
 
 from anakim.dataset.ota import key
-from anakim.design.scale import check_modules, tier, transistor_count
+from anakim.design.scale import check_modules, size_band, transistor_count
 
 SCALES = ("small", "medium", "large", "extra_large")
 BASE = {"train": 8, "validation": 2, "test": 2}
 FIELDS = ["topology", "pdk", "split", "design_id"]
 
 
-def roster(graphs, cells, models, holdouts, historical, additions):
-    """Use each phase's extra-large population to set the same sizing budget at every scale."""
+def held_clusters(graphs, holdouts, historical):
+    """Exclude both the original endpoint families and the historical scale holdouts."""
     excluded = {graphs[t]["cluster"] for t in holdouts.values()}
     excluded.update(s["cluster"] for s in historical.values() if s["holdout"])
+    return excluded
+
+
+def roster(graphs, cells, models, holdouts, historical, additions):
+    """Use each phase's extra-large population to set the same sizing budget at every scale."""
+    excluded = held_clusters(graphs, holdouts, historical)
     pools = {s: {} for s in SCALES}
     for top, cell in cells.groupby("topology"):
         g = graphs[top]
         count = transistor_count(g)
         if count == 20 or g["cluster"] in excluded or set(cell.pdk) != set(models) or cell.pdk.duplicated().any():
             continue
-        band = tier(count)
-        scale = {"simple": "small", "very_large": "large"}.get(band, band)
+        scale = size_band(count)
         if scale == "extra_large":
             check_modules(g)
         capacity = min(int(cell[k].min()) // n for k, n in BASE.items())

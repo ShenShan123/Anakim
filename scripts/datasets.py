@@ -30,7 +30,12 @@ def verify(root, jobs, *, archive=False):
     datasets = [Dataset(phase, root) for phase in PHASES]
     if not archive and any("scale" in ds.manifest for ds in datasets):
         from anakim.dataset.quality import connectivity
-        graphs = [graph for ds in datasets for graph in ds.load("graphs").values()]
+        graphs = [ds.load("graphs") for ds in datasets]
+        if (any(datasets[0].manifest["sha256"][f] != datasets[1].manifest["sha256"][f]
+                for f in ("models.json", "device_curves.csv"))
+                or set(datasets[0].categories).intersection(datasets[1].categories)
+                or graphs[0].keys() & graphs[1].keys()):
+            raise ValueError("inconsistent device inputs or ambiguous category/topology across releases")
         required = set(BALANCED)
         for ds in datasets:
             required.update(s["category"] for s in ds.manifest.get("benchmarks", {}).get("topologies", {}).values())
@@ -39,8 +44,9 @@ def verify(root, jobs, *, archive=False):
                 datasets[1].manifest.get("benchmarks", {}).get("campaigns")
                 or any("scale" not in ds.manifest for ds in datasets)
                 or {k for ds in datasets for k in ds.categories} != required
-                or len({connectivity(g) for g in graphs}) != len(graphs)):
+                or len({connectivity(g) for phase in graphs for g in phase.values()}) != sum(map(len, graphs))):
             raise ValueError("incomplete scale expansion or duplicate circuit connectivity")
+    frozen = {}
     with ProcessPoolExecutor(max_workers=jobs) as pool:
         for ds in datasets:
             kinds = ds.categories
@@ -58,7 +64,8 @@ def verify(root, jobs, *, archive=False):
                     verify_ports(ds)
                 if "benchmarks" in ds.manifest:
                     from anakim.dataset.benchmarks import verify_benchmarks
-                    verify_benchmarks(REPO, ds)
+                    for space, draws in verify_benchmarks(REPO, ds).items():
+                        frozen.setdefault(space, {}).update(draws)
                 if "scale" in ds.manifest:
                     from anakim.dataset.scale import verify_scale
                     verify_scale(REPO, ds)
@@ -80,6 +87,11 @@ def verify(root, jobs, *, archive=False):
             print(f"{ds.phase}: {ds.designs:,} designs, {ds.observation_count:,} observations, "
                   f"{sum(map(len, ds.manifest['targets'].values()))} metrics, {stored.measured.sum():,} of "
                   f"{stored.eligible.sum():,} values, {stored.test_measured.sum():,} held-out test values", flush=True)
+    if frozen:
+        from anakim.dataset.ota import key
+        for space, campaign in datasets[0].manifest["benchmarks"]["campaigns"].items():
+            if key(frozen.get(space)) != campaign["candidates"]:
+                raise ValueError(f"changed pre-simulation design draw in {space}")
 
 
 def replace(staged, releases, backup):

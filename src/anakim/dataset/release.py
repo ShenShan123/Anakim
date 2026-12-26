@@ -2,11 +2,11 @@
 
 from collections import Counter, defaultdict
 import csv
-import json
 from pathlib import Path
 import re
 import shutil
 
+from anakim.dataset.files import read
 from anakim.dataset.ota import nominal_point, pilot_conditions, point_label, topology
 from anakim.dataset.qualification import CIRCUIT
 from anakim.design.ota import geometry, sample
@@ -15,10 +15,6 @@ from anakim.performance.interfaces import agrees, metrics
 from anakim.performance.ota import compare_ota, ota_metrics
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import measurements
-
-
-def read(path: Path) -> dict | list:
-    return json.loads(path.read_text())
 
 
 def write_table(path: Path, rows: list[dict]) -> None:

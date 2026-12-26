@@ -1,6 +1,7 @@
 """Publish new topologies in the existing category files after replaying their HSPICE sweeps."""
 
 from collections import defaultdict
+import csv
 from itertools import groupby
 import json
 import re
@@ -12,20 +13,21 @@ import pandas as pd
 from anakim.dataset.ota import key
 from anakim.dataset.outcomes import annotate, diagnostics, validate_reasons
 from anakim.dataset.performance import TARGETS
-from anakim.dataset.phases import Dataset, IDENTITY, PHASES
+from anakim.dataset.phases import Dataset, IDENTITY, PHASES, variable_units
 from anakim.dataset.release import read
 from anakim.dataset.scale import append
 from anakim.dataset.updates import batch_records, correction_records, derive, finish, order_hash, physical, write_table
 from anakim.design.benchmarks import graph_of
+from anakim.design.blocks import SPACE as BLOCK_SPACE
 from anakim.design.git_circuits import SPACE as GIT_SPACE, graph_for_git
 from anakim.design.modules import SPACE as MODULE_SPACE, CANDIDATE_SPACE, system_graph
 from anakim.design.retune import retune
 from anakim.design.scale import tier, transistor_count
-from anakim.pdk.catalog import digest
+from anakim.pdk.catalog import digest, verify_simulation_pins
 from anakim.performance.arrays import METRICS as ARRAY_DC, SPAN, SYSTEMS, probe_names, transfer
-from anakim.performance.benchmarks import METRICS, PUMP, RESPONSE, response
+from anakim.performance.benchmarks import METRICS, PROBES, PUMP, RESPONSE, response
 from anakim.performance.interfaces import metrics
-from anakim.simulation.benchmarks import SKY_SPACE, SPACE, candidates, inputs, prepare, refinements, tests
+from anakim.simulation.benchmarks import SKY_SPACE, SPACE, SPACES, candidates, inputs, prepare, refinements, tests
 from anakim.simulation.git_circuits import primary as primary_test, draw
 from anakim.simulation.performance import agrees, collect, floor, raised_gmin, verify_inputs
 from anakim.simulation.qualification import write_json
@@ -110,9 +112,8 @@ def rejected_dc_batches(folder, prior_runs, task):
                        warnings=sum("warning" in line.lower() for line in listing.splitlines()))
 
 
-def replay_run(repo, work, run, pilot, sky, git=False, modules=False, module_candidates=False):
-    folder, tasks, pins, graphs = prepare(repo, work, run, pilot, replay=True, sky=sky, git=git, modules=modules,
-                                          module_candidates=module_candidates)
+def replay_run(repo, work, run, pilot, space):
+    folder, tasks, pins, graphs = prepare(repo, work, run, pilot, replay=True, space=space)
     record = read(folder / "run.json")
     if not record["complete"] or record["errors"] or any(record[k] != v for k, v in pins.items()):
         raise ValueError(f"incomplete or changed collection {run}")
@@ -123,7 +124,7 @@ def replay_run(repo, work, run, pilot, sky, git=False, modules=False, module_can
         probes = defaultdict(list)
         settings = {k: v for k, v in record.get("settings", {}).items()
                     if k.split("/", 1)[1] == "/".join(map(str, group[:4]))}
-        if (modules or module_candidates) and not pilot and settings:
+        if space in (MODULE_SPACE, CANDIDATE_SPACE) and not pilot and settings:
             for task in sweep:
                 evidence.extend(rejected_dc_batches(folder, record["reuse"], task))
         for test, _, params, batch, deck, start, point in refinements(sweep, settings):
@@ -175,10 +176,10 @@ def add_category(ds, folder, kind, parts, attempts, corrections):
     rows["status"] = "completed"
     if kind in METRICS:
         rows = rows.join(response(kind, rows, rows.vdd_v))
-        m["variables"][kind] = (dict(inp="size_unit", mir="size_unit", tail="size_unit") if kind == PUMP
-                                else dict(width="size_unit", mir="size_unit", vb="VDD"))
+        names = ("inp", "mir", "tail") if kind == PUMP else ("width", "mir", "vb")
+        m["variables"][kind] = variable_units(names)
     if kind in SYSTEMS:
-        m["variables"][kind] = dict(width="size_unit", mir="size_unit", rk="kohm")
+        m["variables"][kind] = variable_units(("width", "mir", "rk"))
     variables = m["variables"][kind]
     metrics = SYSTEMS.get(kind, ARRAY_DC) if kind in SPAN and "array_ports" not in m else TARGETS[kind]
     table = [*IDENTITY, *variables, *metrics, "functionality"]
@@ -241,36 +242,48 @@ def inventory(repo, phase, models, spaces=(SPACE, SKY_SPACE)):
     return rows
 
 
-def compare_dc_pilot(folder, trials, parts):
+def compare_pilot(folder, trials, parts):
     """Cross-check standalone qualification against the actual design and load in production."""
     for kind, blocks in parts.items():
         rows = pd.concat(blocks).set_index(COLUMNS, verify_integrity=True)
         subset = trials[trials["class"].eq(kind) & trials.rows.eq(1)]
-        probes = probe_names(kind)
-        floors = {p: floor(p, kind + "_dc") for p in probes}
+        probes = PROBES[kind].split() if kind in RESPONSE else probe_names(kind)
+        floors = {p: floor(p, primary_test(kind)) for p in probes}
+        nominal = rows[rows.split.eq("train") & rows.temperature_c.eq(25)]
+        wanted = nominal.groupby(["topology", "pdk"]).head(3)
+        records = []
         for trial in subset.itertuples():
             path = folder / trial.run_id / trial.batch_id
-            mapping, = pd.read_csv(path / "rows.csv").to_dict("records")
-            measured = read(path / "attempt.json")["results"][str(mapping["row_id"])]
-            row = rows.loc[(mapping["design_id"], mapping["condition_id"])]
-            label = transfer(kind, pd.DataFrame([measured]), row.vdd_v).functionality.iat[0]
-            if not agrees(measured, row[list(probes)].to_dict(), floors) or label != row.functionality:
-                raise ValueError(f"standalone and production DC responses disagree in {path}")
+            with (path / "rows.csv").open() as stream:
+                mapping, = csv.DictReader(stream)
+            measured = read(path / "attempt.json")["results"][mapping["row_id"]]
+            records.append({**measured, **{name: mapping[name] for name in COLUMNS}})
+        if len(records) != len(wanted) or len(wanted) != 3 * nominal.groupby(["topology", "pdk"]).ngroups:
+            raise ValueError(f"incomplete standalone measurements for {kind}")
+        pilot = pd.DataFrame(records).set_index(COLUMNS, verify_integrity=True)
+        if set(pilot.index) != set(wanted.index):
+            raise ValueError(f"wrong standalone design or condition for {kind}")
+        grid = wanted.loc[pilot.index]
+        derive_labels = response if kind in RESPONSE else transfer
+        if not derive_labels(kind, pilot, grid.vdd_v).functionality.equals(
+                derive_labels(kind, grid, grid.vdd_v).functionality):
+            raise ValueError(f"standalone and production functionality disagree in {kind}")
+        for trial, a, b in zip(subset.itertuples(), pilot.to_dict("records"), grid[list(probes)].to_dict("records")):
+            if not agrees(a, b, floors):
+                path = folder / trial.run_id / trial.batch_id
+                raise ValueError(f"standalone and production responses disagree in {path}")
 
 
 def publish(repo, work, run, check, staged, jobs, followers=None):
     """Install one qualified campaign at a time. Both phases are always staged together."""
     pins = read(work / "runs/hspice" / run / "run.json")["inputs"]
-    # The earlier Git campaign also pins its parent benchmark space.
-    space = next(s for s in (CANDIDATE_SPACE, MODULE_SPACE, GIT_SPACE, SKY_SPACE, SPACE) if s in pins)
-    mode = dict(sky=space == SKY_SPACE, git=space == GIT_SPACE, modules=space == MODULE_SPACE,
-                module_candidates=space == CANDIDATE_SPACE)
-    _, _, trials, _, _, qualification = replay_run(repo, work, check, True, **mode)
-    parts, points, history, fixes, additions, record = replay_run(repo, work, run, False, **mode)
+    space = next(s for s in SPACES if s in pins)
+    _, _, trials, _, _, qualification = replay_run(repo, work, check, True, space)
+    parts, points, history, fixes, additions, record = replay_run(repo, work, run, False, space)
     if any(record[k] != qualification[k] for k in ("models", "inputs", "candidates")):
         raise ValueError("pilot and production inputs differ")
-    if space == CANDIDATE_SPACE:
-        compare_dc_pilot(work / "runs/hspice", trials, parts)
+    if space in (CANDIDATE_SPACE, BLOCK_SPACE):
+        compare_pilot(work / "runs/hspice", trials, parts)
     campaign = dict(run=run, pilot=check, reuse=record["reuse"], pilot_reuse=qualification["reuse"],
                     models=record["models"], candidates=key(record["candidates"]), settings=record.get("settings", {}))
     sources = record["inputs"].copy()
@@ -317,7 +330,7 @@ def verify_benchmarks(repo, ds):
     """Recreate the design draw, bindings, PVT and HSPICE identifiers without simulator access."""
     graphs, models, points = (ds.load(k) for k in ("graphs", "models", "conditions"))
     record = ds.manifest["benchmarks"]
-    if not record["campaigns"] or set(record["campaigns"]) - {SPACE, SKY_SPACE, GIT_SPACE, MODULE_SPACE, CANDIDATE_SPACE}:
+    if not record["campaigns"] or record["campaigns"].keys() - set(SPACES):
         raise ValueError("unexpected benchmark source")
     new = inventory(repo, ds.phase, models, record["campaigns"])
     if CANDIDATE_SPACE in record["campaigns"]:
@@ -334,13 +347,7 @@ def verify_benchmarks(repo, ds):
         raise ValueError("benchmark roster or historical test population changed")
     configs = {s: read(repo / s) for s in record["campaigns"]}
     for space in configs:
-        runs = record["campaigns"][space]
-        for pdk, model in models.items():
-            files = dict(runs["models"][pdk])
-            if pdk == "sky130" and files.get(".config/nodeinfo.json") is None:
-                files[".config/nodeinfo.json"] = model["sha256"][".config/nodeinfo.json"]
-            if files != model["sha256"]:
-                raise ValueError(f"unmatched model files for {pdk}")
+        verify_simulation_pins(record["campaigns"][space]["models"], models)
     trials = pd.read_csv(ds.folder / "benchmark_pilot.csv")
     events = pd.read_csv(ds.folder / "attempts.csv", low_memory=False)
     events = events[events.topology.isin(new)]
@@ -379,6 +386,7 @@ def verify_benchmarks(repo, ds):
         from anakim.dataset.followers import verify
         expected_masks = verify(ds, expected_masks)
     seen, wanted = set(), set()
+    draws = defaultdict(dict)
     for kind in sorted({s["category"] for s in new.values()}):
         fields = [*IDENTITY, *ds.variables(kind), "group_id", "family_group_id", "seed", "space_id", "run_id",
                   "batch_id", "row_id", "status", "specification", "stage"]
@@ -413,12 +421,20 @@ def verify_benchmarks(repo, ds):
             dut = (repo / "circuits" / kind / top / "dut.sp").read_text()
             modules = info["space"] in (MODULE_SPACE, CANDIDATE_SPACE)
             git = modules or info["space"] == GIT_SPACE
+            block = info["space"] == BLOCK_SPACE
             parse = system_graph if modules else graph_for_git if git else graph_of
             graph = parse(kind, top, dut, spec["cluster"])
             if modules and (spec["transistors"] < 101 or tier(spec["transistors"]) != spec["scale"]
                             or sorted(set(graph["blocks"]) - {top}) != spec["modules"]):
                 raise ValueError(f"unexpected system hierarchy or scale for {top}")
-            if graphs[top] != graph or transistor_count(graph) != spec["transistors"] or spec["transistors"] < (21 if git else 20):
+            count = transistor_count(graph)
+            if block:
+                if (kind not in RESPONSE or tier(count) != spec["scale"] or spec["scale"] not in ("simple", "medium")
+                        or list(spec["ports"]) != graph["ports"] or graph["cluster"] != kind):
+                    raise ValueError(f"invalid building block {top}")
+            elif count < (21 if git else 20):
+                raise ValueError(f"undersized imported topology {top}")
+            if graphs[top] != graph or count != spec["transistors"]:
                 raise ValueError(f"unexpected imported graph {top}")
             base_test = primary_test(kind)
             path = inputs(repo, kind)[base_test]
@@ -427,10 +443,11 @@ def verify_benchmarks(repo, ds):
                 cell = grouped.get_group((top, pdk))
                 if git:
                     frozen = draw(repo, config, graph, pdk, models[pdk], params)
-                    if "family_group_id" not in audit_fields:
-                        frozen = frozen.drop(columns="family_group_id")
                 else:
                     _, frozen = candidates(repo, config, graph, pdk, models[pdk])
+                draws[info["space"]][top + "/" + pdk] = key(frozen.to_dict("records"))
+                if "family_group_id" not in audit_fields:
+                    frozen = frozen.drop(columns="family_group_id")
                 if cell.condition_id.nunique() != 3 or set(cell.temperature_c) != {-40, 25, 125}:
                     raise ValueError(f"missing conditions in {top} {pdk}")
                 for cid, part in cell.groupby("condition_id"):
@@ -439,12 +456,14 @@ def verify_benchmarks(repo, ds):
                             or point["circuit_class"] != kind or point["analysis"] != ("dc" if base_test.endswith("_dc") else "tran")
                             or point.get("base_resistance_ohm", {}) != dict.fromkeys(spec.get("ballast", []), 10000)
                             or point.get("initialization") != ("zero_energy" if spec.get("startup") else None)
+                            or (point.get("runlvl"), point.get("delmax_s")) != (
+                                (6, 5e-10) if spec.get("refined") else (None, None))
                             or point["testbench_rev"] != digest(path)
                             or pvts.get(point["device_condition_id"]) != (pdk, point["corner"], point["temperature_c"], point["vdd_v"])
                             or cid != key({k: v for k, v in point.items() if k != "condition_id"})):
                         raise ValueError(f"unverified benchmark condition {cid}")
                     pair = (spec["source"], kind, pdk, spec.get("startup", False), top in ("ag_active", "ag_qu_lec"))
-                    if point["temperature_c"] == 25 and (git or pair not in seen):
+                    if point["temperature_c"] == 25 and (git or block or pair not in seen):
                         seen.add(pair)
                         for test in tests(kind):
                             for suffix in ("single-1", "single-2", "single-3", "batch", "reverse"):
@@ -463,3 +482,4 @@ def verify_benchmarks(repo, ds):
                "single-" + e.batch_id.split("-")[-1], e.rows) for e in trials.itertuples()}
     if actual != wanted or len(trials) != len(wanted) or not trials.status.eq("completed").all():
         raise ValueError("incomplete single-run, batch or reverse qualification")
+    return draws

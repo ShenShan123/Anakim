@@ -1,11 +1,11 @@
 phase,scale,topologies,designs,selected_topologies,selected_designs
-phase1,small,30,737280,8,720
-phase1,medium,794,19416,8,720
+phase1,small,1022,749184,8,720
+phase1,medium,923,20964,8,720
 phase1,large,30,8640,8,720
 phase1,extra_large,8,720,8,720
 phase1,unassigned_20,81,1512,0,0
-phase5,small,30,737280,8,720
-phase5,medium,625,11868,8,720
+phase5,small,578,743856,8,720
+phase5,medium,1085,17388,8,720
 phase5,large,29,8568,8,720
 phase5,extra_large,8,720,8,720
 phase5,unassigned_20,69,828,0,0

@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO / "src"))
 
 from anakim.dataset.phases import PHASES, Dataset
 from anakim.dataset.quality import connectivity
-from anakim.design.scale import check_modules, tier, transistor_count
+from anakim.design.scale import check_modules, size_band, tier, transistor_count
 
 
 def populations(ds):
@@ -26,8 +26,7 @@ def populations(ds):
     output = {}
     for top, n in totals.items():
         count = transistor_count(graphs[top])
-        scale = "unassigned_20" if count == 20 else tier(count)
-        scale = {"simple": "small", "very_large": "large"}.get(scale, scale)
+        scale = size_band(count)
         row = output.setdefault(scale, dict(phase=ds.phase, scale=scale, topologies=0, designs=0,
                                            selected_topologies=0, selected_designs=0))
         row["topologies"] += 1

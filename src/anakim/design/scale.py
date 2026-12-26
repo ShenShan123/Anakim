@@ -31,6 +31,14 @@ def transistor_count(graph):
                for name, part in graph["instances"].items())
 
 
+def size_band(count):
+    """Four user-facing sizes. Preserve the historical boundary at exactly 20."""
+    if count == 20:
+        return "unassigned_20"
+    name = tier(count)
+    return {"simple": "small", "very_large": "large"}.get(name, name)
+
+
 def mos(index, drain, gate, source, p=False):
     body, model, size = ("vdd", "pmos", "mir") if p else ("vss", "nmos", "width")
     return f"${{prefix}}{index} {drain} {gate} {source} {body} ${{{model}}} ${{{size}}}"

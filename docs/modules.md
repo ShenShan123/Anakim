@@ -112,7 +112,7 @@ python3 scripts/confirm_measurements.py --disputed-only --run-id timing-check --
 python3 scripts/datasets.py --array-ports ports-grid ports-pilot --timing-review timing-check --jobs 8
 ```
 
-Follow the [workspace and qualification instructions](dataset.md#add-or-reproduce-metrics). The checks below verify an existing checkout. Use `--download` once to obtain missing source files.
+Follow the [workspace and qualification instructions](measurements.md#add-or-reproduce-metrics). The checks below verify an existing checkout. Use `--download` once to obtain missing source files.
 
 ```sh
 python3 scripts/import_git.py --modules --download --check

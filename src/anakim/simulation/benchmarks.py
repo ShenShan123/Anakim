@@ -12,6 +12,7 @@ import pandas as pd
 from anakim.dataset.ota import key
 from anakim.dataset.release import read
 from anakim.design.benchmarks import graph_of
+from anakim.design.blocks import NATIVE, REGISTER, SPACE as BLOCK_SPACE
 from anakim.design.git_circuits import SPACE as GIT_SPACE, PINS, graph_for_git
 from anakim.design.modules import SPACE as MODULE_SPACE, CANDIDATE_SPACE, system_graph
 from anakim.performance.arrays import SPAN
@@ -19,12 +20,14 @@ from anakim.performance.benchmarks import RESPONSE
 from anakim.simulation.git_circuits import BASES, primary, draw, bind_response
 from anakim.design.transient import render_dut
 from anakim.pdk.catalog import digest, inventory, model_lines
-from anakim.simulation.performance import (FULL_TESTS, TESTS, NOMINAL, bench, break_loop, category, collect, header)
+from anakim.simulation.performance import (FULL_TESTS, TESTS, NOMINAL, bench, break_loop, category, collect, finer, header)
 from anakim.simulation.qualification import write_json
 from anakim.simulation.scale import snapshot
 
 SPACE = "configs/spaces/benchmarks.json"
 SKY_SPACE = "configs/spaces/sky_circuits.json"
+# Some campaigns pin their parent spaces too. Select the most specific match first.
+SPACES = (BLOCK_SPACE, CANDIDATE_SPACE, MODULE_SPACE, GIT_SPACE, SKY_SPACE, SPACE)
 BASE = {"opamp": "miller_2stage", "ldo": "pmos_feedback", "chargepump": "shared"}
 
 
@@ -118,9 +121,12 @@ def connections(top, spec):
     return "\n".join([*lines, "Xdut " + " ".join([*pins, top])])
 
 
-def prepare(repo, work, run, pilot, replay=False, sky=False, git=False, modules=False, module_candidates=False):
-    space = CANDIDATE_SPACE if module_candidates else MODULE_SPACE if modules else GIT_SPACE if git else SKY_SPACE if sky else SPACE
-    modules = modules or module_candidates
+def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
+    if space not in SPACES:
+        raise ValueError(f"unknown benchmark space {space}")
+    sky = space in (SKY_SPACE, BLOCK_SPACE)
+    git = space == GIT_SPACE
+    modules = space in (MODULE_SPACE, CANDIDATE_SPACE)
     config = read(repo / space)
     folder = work / "runs/hspice" / run
     if not replay:
@@ -130,9 +136,11 @@ def prepare(repo, work, run, pilot, replay=False, sky=False, git=False, modules=
     devices = {p["device_condition_id"]: p for p in read(prior / "conditions.json").values()}
     catalog = read(prior / "models.json")
     paths = {repo / space, repo / "configs/spaces/transient.json", *(repo / "configs/spaces/ota_5t").glob("*.json")}
-    if modules:
+    if space == BLOCK_SPACE:
+        paths.update(repo / p for p in (PINS, SKY_SPACE, NATIVE, REGISTER, "configs/benchmark_sources.json"))
+    elif modules:
         paths.update((repo / PINS, repo / "configs/spaces/scale.json"))
-        if module_candidates:
+        if space == CANDIDATE_SPACE:
             paths.add(repo / MODULE_SPACE)
     elif git:
         paths.update(repo / path for path in (PINS, SPACE, "configs/spaces/scale.json",
@@ -178,7 +186,7 @@ def prepare(repo, work, run, pilot, replay=False, sky=False, git=False, modules=
             frozen[top + "/" + kit] = key(rows.to_dict("records"))
             startup = spec.get("startup", False)
             pair = (spec["source"], kind, kit, startup, top in ("ag_active", "ag_qu_lec"))
-            if pilot and not (git or modules) and pair in qualified:
+            if pilot and space in (SPACE, SKY_SPACE) and pair in qualified:
                 continue
             qualified.add(pair)
             for cid, p in devices.items():
@@ -191,6 +199,8 @@ def prepare(repo, work, run, pilot, replay=False, sky=False, git=False, modules=
                     point["base_resistance_ohm"] = dict.fromkeys(spec["ballast"], 10000)
                 if startup:
                     point["initialization"] = "zero_energy"
+                if spec.get("refined"):
+                    point.update(runlvl=6, delmax_s=5e-10)
                 point["condition_id"] = key(point)
                 group = (top, kit, p["corner"], p["temperature_c"], p["vdd_v"])
                 batch = rows.assign(topology=top, **{k: point[k] for k in
@@ -208,6 +218,10 @@ def prepare(repo, work, run, pilot, replay=False, sky=False, git=False, modules=
                         text = text.replace("$connections", bind_response(kind, top) if git else connections(top, spec))
                         if startup:
                             text = text.replace("500n SWEEP", "500n UIC SWEEP")
+                        if spec.get("refined"):
+                            text = finer(text)
+                            if ".option runlvl=6 delmax=0.5n" not in text:
+                                raise ValueError(f"unexpected transient controls for {top}")
                     elif test.endswith("_functional"):
                         text = text.replace(BASE.get(kind, BASES.get(kind, "shared")) + "\n", top + "\n")
                     if text.split(".DATA candidates rid ")[1].splitlines()[0].split() != params:
@@ -298,10 +312,8 @@ def refinements(tasks, settings):
         raise ValueError(f"unmatched retries {settings.keys()-matched}")
 
 
-def run_sweeps(repo, work, run, jobs, pilot, reuse, sky=False, settings=None, git=False, modules=False,
-               module_candidates=False):
-    folder, tasks, pins, _ = prepare(repo, work, run, pilot, sky=sky, git=git, modules=modules,
-                                     module_candidates=module_candidates)
+def run_sweeps(repo, work, run, jobs, pilot, reuse, *, space=SPACE, settings=None):
+    folder, tasks, pins, _ = prepare(repo, work, run, pilot, space=space)
     if settings and pilot:
         raise ValueError("use the unmodified pilot for qualification")
     tasks = list(refinements(tasks, settings or {}))
@@ -317,7 +329,7 @@ def run_sweeps(repo, work, run, jobs, pilot, reuse, sky=False, settings=None, gi
             print("FAILED", failure, flush=True)
             return failure
     tasks.sort(key=lambda t: (t[1][1] != "ihp_sg13g2" or t[0] != "opamp_open", t[0] not in ("opamp_step", "chargepump_functional")))
-    if modules or module_candidates:
+    if space in (MODULE_SPACE, CANDIDATE_SPACE):
         tasks.sort(key=lambda t: (t[1][1] not in ("ihp_sg13g2", "freepdk3"), -len(t[4])))
     with ThreadPoolExecutor(jobs) as pool:
         failures = [e for e in pool.map(execute, tasks) if e]

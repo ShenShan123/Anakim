@@ -472,13 +472,15 @@ def generate(repo, work, download=False, check=False):
     source = load_library(repo, work, download)
     Circuit.gym = read(repo / "configs/spaces/benchmarks.json")["circuits"]
     config = dict(seed=20261229, train=8, validation=2, test=2, minimum=21, circuits={})
-    previous = [
-        g
+    # The 34 Git adaptations cover the categories available before the two
+    # hierarchical campaigns. Check collisions against every later addition too.
+    previous = {
+        name: g
         for phase in ("phase1", "phase5")
         for name, g in read(work / "data/releases" / phase / "graphs.json").items()
-        if not name.startswith(("git_", "sys_"))
-    ]
-    seen = {connectivity(g) for g in previous}
+        if not name.startswith("git_")
+    }
+    seen = {connectivity(g) for g in previous.values()}
 
     def save(path, body):
         if check:
@@ -506,7 +508,8 @@ def generate(repo, work, download=False, check=False):
             scale=tier(count),
             startup=c.kind == "tuning",
         )
-    if {g["class"] for g in previous} != {s["category"] for s in config["circuits"].values()}:
+    original = {g["class"] for t, g in previous.items() if not t.startswith(("sys_", "bank_", "blk_"))}
+    if original != {s["category"] for s in config["circuits"].values()}:
         raise ValueError("incomplete category roster")
     save(repo / SPACE, json.dumps(config, indent=2) + "\n")
     return config

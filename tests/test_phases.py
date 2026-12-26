@@ -1,6 +1,7 @@
 """Two datasets, one table per category, and an archive that only audits may read."""
 
 from collections import Counter
+from importlib.util import find_spec
 from pathlib import Path
 import re
 import sys
@@ -12,15 +13,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from anakim.dataset.archive import SOURCES, Archive
-from anakim.dataset.phases import PHASES, Dataset, observations
+from anakim.dataset import Dataset, Samples, load_samples, observations
+from anakim.dataset.phases import PHASES
 from anakim.dataset.quality import combined_coverage
 
 
 class DatasetTests(unittest.TestCase):
     def test_complete_phase_streams_preserve_design_groups_and_splits(self) -> None:
         expected = {
-            "phase1": (12, {"train": 671000, "validation": 33200, "test": 63368}, "ota"),
-            "phase5": (21, {"train": 697304, "validation": 21296, "test": 40664}, "sampler"),
+            "phase1": (12, {"train": 679968, "validation": 35442, "test": 65610}, "ota"),
+            "phase5": (21, {"train": 705368, "validation": 23312, "test": 42680}, "sampler"),
         }
         for phase, (categories, splits, example) in expected.items():
             with self.subTest(phase=phase):
@@ -45,6 +47,44 @@ class DatasetTests(unittest.TestCase):
                     data.file("coverage")
                 with self.assertRaises(ValueError):
                     data.file("ota" if phase == "phase5" else "sampler")
+
+    @unittest.skipUnless(find_spec("pandas"), "install training dependencies")
+    def test_samples_in_both_phases_keep_labels_and_ids_out_of_inputs(self):
+        from anakim.dataset.performance import TARGETS
+
+        for kind, scale, expected in (("gainstage", "small", 853), ("samplebank", "medium", 460)):
+            batch = load_samples(kind, root=ROOT / "data/releases", scale=scale, pdk="sky130", joint_source=True)
+            self.assertIsInstance(batch, Samples)
+            self.assertEqual(tuple(batch.inputs), ("topology", "pdk", "corner", "temperature_c", "vdd_v",
+                                                  "width", "mir", "vb"))
+            self.assertEqual(tuple(batch.targets), TARGETS[kind])
+            self.assertEqual(tuple(batch.keys), ("design_id", "condition_id", "split"))
+            self.assertTrue(batch.keys.split.eq("train").all() and batch.inputs.pdk.eq("sky130").all())
+            self.assertTrue(batch.keys.groupby("design_id").size().eq(3).all())
+            chosen = batch.inputs.topology.str.startswith("blk_")
+            self.assertEqual(chosen.sum(), expected * 8 * 3)
+            self.assertTrue(batch.target_mask[chosen].all().all())
+
+    @unittest.skipUnless(find_spec("pandas"), "install training dependencies")
+    def test_sample_masks_and_joint_source_exclusions(self):
+        ds = Dataset("phase1", ROOT / "data/releases")
+        batch = ds.samples("ota", joint_source=True)
+        self.assertFalse(batch.inputs.pdk.isin(ds.manifest["test_pdks"]).any())
+        self.assertFalse(batch.inputs.topology.isin(ds.manifest["holdouts"].values()).any())
+        self.assertTrue(batch.keys.split.eq("train").all())
+        self.assertTrue(batch.target_mask.gm_span_s.equals(batch.inputs.temperature_c.eq(25)))
+        zeros = batch.targets.eq(0)
+        self.assertTrue(zeros.any().any())
+        self.assertFalse((zeros & ~batch.target_mask).any().any())
+        for kwargs in ({"scale": "tiny"}, {"split": "all"}, {"pdk": "fake"},
+                       {"joint_source": True, "split": "test"}, {"joint_source": True, "pdk": "asap7"}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                ds.samples("ota", **kwargs)
+        with self.assertRaises(ValueError):
+            load_samples("unknown", root=ROOT / "data/releases")
+        ds.manifest["variables"]["ota"]["vb"] = "V"
+        with self.assertRaisesRegex(ValueError, "sizing units"):
+            ds.samples("ota")
 
     def test_changed_manifest_cannot_silently_redefine_a_phase(self) -> None:
         with TemporaryDirectory() as tmp:

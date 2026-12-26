@@ -14,6 +14,7 @@ from anakim.design.expansion import circuit
 from anakim.design.systems import configuration, system
 from anakim.design.transient import render_dut
 from anakim.performance.arrays import SPAN
+from anakim.performance.benchmarks import RESPONSE, response
 from anakim.pdk.catalog import digest, inventory, model_lines
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import measurements, render_sweep, simulate, variants
@@ -184,6 +185,8 @@ def windowed_slew(path, results):
 
 def floor(name, kind=None):
     """Absolute replay tolerance in the unit of a raw measurement."""
+    if kind and kind.endswith("_functional"):
+        return 1e-11 if name.startswith(("i_", "p_")) else 1e-6
     if kind in ("adc_tone", "dac_tone") and re.fullmatch(r"s\d+", name):
         return 1e-4  # about 0.1% of a 3-bit step, for samples whose ideal value is zero
     if name.startswith("noise"):
@@ -211,6 +214,19 @@ def disputed(a, b, floors=None):
 
 def agrees(a, b, floors=None):
     return not disputed(a, b, floors)
+
+
+def check_response_labels(test, vd, first, second):
+    """Even a numerically small difference must not move a design across a functional threshold."""
+    kind = category(test)
+    if kind not in RESPONSE:
+        return
+    changed = [i for i, r in second.items() if r is not None and first[i] != r]
+    if changed:
+        pairs = pd.DataFrame([s[i] for i in changed for s in (first, second)])
+        labels = response(kind, pairs, vd).functionality.to_numpy().reshape(-1, 2)
+        if (labels[:, 0] != labels[:, 1]).any():
+            raise ValueError(f"order-dependent {kind} functionality in rows {changed}")
 
 
 def staged_deck(deck, path):
@@ -363,9 +379,8 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
     fields = re.findall(rf"^\.measure {analysis} (\w+)", deck, re.M)[1:]
     requested = fields
     absent = optional(deck)
-    floors = {f: floor(f, kind) for f in fields} if kind in (*FULL_TESTS, "ota_dc") or category(kind) in SPAN else None
-    if kind.endswith("_functional"):
-        floors = {f: 1e-11 if f.startswith(("i_", "p_")) else 1e-6 for f in fields}
+    explicit = kind.endswith("_functional") or kind in (*FULL_TESTS, "ota_dc") or category(kind) in SPAN
+    floors = {f: floor(f, kind) for f in fields} if explicit else None
     if kind in NOMINAL:
         temp = None  # HSPICE reports no fixed temperature when the bench sweeps it.
     if pilot:
@@ -441,6 +456,8 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
                 expected.update(result)
             elif any(not agrees(expected[i], result[i], floors) for i in subset):
                 raise ValueError(f"order dependence in {label}-{tag}")
+            else:
+                check_response_labels(kind, vd, expected, result)
     else:
         outcome = resolve(inputs, deck, run, used, "", floors)
         if outcome is None:
@@ -472,6 +489,7 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
             result = "measured swing only" if single_range else "measured with checked current balance"
             print(label, result, flush=True)
         final, confirming, sweeps, bad, blank = outcome
+        check_response_labels(kind, vd, final, confirming)
         if evidence is not None:
             for i in inputs:
                 first, second = (s[i] for s in sweeps)

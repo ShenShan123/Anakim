@@ -1,0 +1,9 @@
+phase,category,pdk,designs,observations,topologies,eligible,measured,missing,nonfunctional,rejected_attempts
+phase1,biasref,sky130,996,2988,83,32868,32868,0,2191,0
+phase1,gainstage,sky130,11784,35352,982,388872,388872,0,14390,0
+phase1,passbank,sky130,672,2016,56,24192,24192,0,1517,0
+phase5,currentstage,sky130,24,72,2,864,864,0,72,0
+phase5,lcstage,sky130,252,756,21,8316,8316,0,736,0
+phase5,samplebank,sky130,11400,34200,950,410400,410400,0,33779,0
+phase5,slicer,sky130,300,900,25,9900,9900,0,775,0
+phase5,tuning,sky130,120,360,10,3960,3960,0,348,0
