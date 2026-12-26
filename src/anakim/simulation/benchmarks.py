@@ -13,6 +13,7 @@ from anakim.dataset.ota import key
 from anakim.dataset.release import read
 from anakim.design.benchmarks import graph_of
 from anakim.design.git_circuits import SPACE as GIT_SPACE, PINS, graph_for_git
+from anakim.design.modules import SPACE as MODULE_SPACE, system_graph
 from anakim.performance.arrays import SPAN
 from anakim.performance.benchmarks import RESPONSE
 from anakim.simulation.git_circuits import BASES, primary, draw, bind_response
@@ -117,8 +118,8 @@ def connections(top, spec):
     return "\n".join([*lines, "Xdut " + " ".join([*pins, top])])
 
 
-def prepare(repo, work, run, pilot, replay=False, sky=False, git=False):
-    space = GIT_SPACE if git else SKY_SPACE if sky else SPACE
+def prepare(repo, work, run, pilot, replay=False, sky=False, git=False, modules=False):
+    space = MODULE_SPACE if modules else GIT_SPACE if git else SKY_SPACE if sky else SPACE
     config = read(repo / space)
     folder = work / "runs/hspice" / run
     if not replay:
@@ -128,7 +129,9 @@ def prepare(repo, work, run, pilot, replay=False, sky=False, git=False):
     devices = {p["device_condition_id"]: p for p in read(prior / "conditions.json").values()}
     catalog = read(prior / "models.json")
     paths = {repo / space, repo / "configs/spaces/transient.json", *(repo / "configs/spaces/ota_5t").glob("*.json")}
-    if git:
+    if modules:
+        paths.update((repo / PINS, repo / "configs/spaces/scale.json"))
+    elif git:
         paths.update(repo / path for path in (PINS, SPACE, "configs/spaces/scale.json",
                      "configs/spaces/phase5.json", "configs/spaces/phase5-v2.json", "configs/spaces/phase5-v3.json"))
         paths.update(repo / m for spec in config["circuits"].values() for m in spec["members"] if m.startswith("circuits/"))
@@ -157,13 +160,14 @@ def prepare(repo, work, run, pilot, replay=False, sky=False, git=False):
         kind = spec["category"]
         path = repo / "circuits" / kind / top / "dut.sp"
         dut = path.read_text()
-        graph = graphs[top] = (graph_for_git if git else graph_of)(kind, top, dut, spec["cluster"])
+        parse = system_graph if modules else graph_for_git if git else graph_of
+        graph = graphs[top] = parse(kind, top, dut, spec["cluster"])
         files = inputs(repo, kind)
         paths.update([path, *files.values()])
         for kit, model in models.items():
             if (sky or kind in RESPONSE) and kit != "sky130":
                 continue
-            if git:
+            if git or modules:
                 params = files[primary(kind)].read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
                 rows = draw(repo, config, graph, kit, model, params)
             else:
@@ -171,7 +175,7 @@ def prepare(repo, work, run, pilot, replay=False, sky=False, git=False):
             frozen[top + "/" + kit] = key(rows.to_dict("records"))
             startup = spec.get("startup", False)
             pair = (spec["source"], kind, kit, startup, top in ("ag_active", "ag_qu_lec"))
-            if pilot and not git and pair in qualified:
+            if pilot and not (git or modules) and pair in qualified:
                 continue
             qualified.add(pair)
             for cid, p in devices.items():
@@ -192,6 +196,11 @@ def prepare(repo, work, run, pilot, replay=False, sky=False, git=False):
                     if test in NOMINAL and group[3] != 25:
                         continue
                     text = file.read_text().replace("$top", top)
+                    if modules and kind in config["dc_controls"].get(kit, []):
+                        # Avoid repeated pseudo-transient fallbacks at high-gain operating points.
+                        text = re.sub(r"^\.option kcltest=1 .*",
+                                      ".option kcltest=1 itl1=300 absvdc=1e-10 relvdc=1e-9 "
+                                      "dv=0.025 converge=1 absi=1e-14 reli=1e-7", text, flags=re.M)
                     if kind in RESPONSE:
                         text = text.replace("$connections", bind_response(kind, top) if git else connections(top, spec))
                         if startup:
@@ -217,6 +226,9 @@ def prepare(repo, work, run, pilot, replay=False, sky=False, git=False):
 def solver_deck(test, deck, solver):
     if solver is None:
         return deck
+    if solver == "limited" and test == "rdac_dc" and "itl1=120 " in deck:
+        return deck.replace("itl1=120 absvdc=1e-10 relvdc=1e-9",
+                            "itl1=300 absvdc=1e-10 relvdc=1e-9 dv=0.1")
     if solver == "tight":
         option = ".option kcltest=1 itl1=500 absvdc=1e-12 relvdc=1e-11 dv=0.0125 absi=1e-14 reli=1e-7 converge=1"
         deck, count = re.subn(r"^\.option kcltest=1 .*", option, deck, flags=re.M)
@@ -283,8 +295,8 @@ def refinements(tasks, settings):
         raise ValueError(f"unmatched retries {settings.keys()-matched}")
 
 
-def run_sweeps(repo, work, run, jobs, pilot, reuse, sky=False, settings=None, git=False):
-    folder, tasks, pins, _ = prepare(repo, work, run, pilot, sky=sky, git=git)
+def run_sweeps(repo, work, run, jobs, pilot, reuse, sky=False, settings=None, git=False, modules=False):
+    folder, tasks, pins, _ = prepare(repo, work, run, pilot, sky=sky, git=git, modules=modules)
     if settings and pilot:
         raise ValueError("use the unmodified pilot for qualification")
     tasks = list(refinements(tasks, settings or {}))
@@ -300,6 +312,8 @@ def run_sweeps(repo, work, run, jobs, pilot, reuse, sky=False, settings=None, gi
             print("FAILED", failure, flush=True)
             return failure
     tasks.sort(key=lambda t: (t[1][1] != "ihp_sg13g2" or t[0] != "opamp_open", t[0] not in ("opamp_step", "chargepump_functional")))
+    if modules:
+        tasks.sort(key=lambda t: (t[1][1] not in ("ihp_sg13g2", "freepdk3"), -len(t[4])))
     with ThreadPoolExecutor(jobs) as pool:
         failures = [e for e in pool.map(execute, tasks) if e]
     write_json(folder / "run.json", dict(record, complete=not failures, errors=failures))

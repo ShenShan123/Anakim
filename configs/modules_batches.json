@@ -1,0 +1,44 @@
+{
+  "flash_dc/sys_flash_edge_64/freepdk3/TT/-40": {
+    "batch": 3
+  },
+  "flash_dc/sys_flash_edge_64/freepdk3/TT/25": {
+    "batch": 3
+  },
+  "flash_dc/sys_flash_edge_64/freepdk3/TT/125": {
+    "batch": 3
+  },
+  "flash_dc/sys_flash_edge_128/freepdk3/TT/-40": {
+    "batch": 2
+  },
+  "flash_dc/sys_flash_edge_128/freepdk3/TT/25": {
+    "batch": 2
+  },
+  "flash_dc/sys_flash_edge_128/freepdk3/TT/125": {
+    "batch": 2
+  },
+  "gainbank_dc/sys_gainbank_park_80/freepdk3/TT/-40": {
+    "batch": 2
+  },
+  "gainbank_dc/sys_gainbank_open_80/freepdk3/TT/-40": {
+    "batch": 2
+  },
+  "gainbank_dc/sys_gainbank_park_48/freepdk3/TT/-40": {
+    "batch": 2
+  },
+  "gainbank_dc/sys_gainbank_open_48/freepdk3/TT/-40": {
+    "batch": 2
+  },
+  "rdac_dc/sys_rdac_matrix_40/asap7/FF/-40": {
+    "batch": 3,
+    "solver": "limited"
+  },
+  "rdac_dc/sys_rdac_matrix_72/asap7/FF/-40": {
+    "batch": 3,
+    "solver": "limited"
+  },
+  "rdac_dc/sys_rdac_matrix_128/asap7/FF/-40": {
+    "batch": 3,
+    "solver": "limited"
+  }
+}

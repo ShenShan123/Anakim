@@ -12,7 +12,7 @@ from anakim.dataset.phases import Dataset, PHASES
 from anakim.dataset.transfer import connectivity, device_inputs, device_table
 from anakim.performance.benchmarks import PROBES as IMPORTED_PROBES, check_response
 from anakim.performance.interfaces import metrics
-from anakim.performance.arrays import SPAN, PROBES as ARRAY_PROBES, check_transfer
+from anakim.performance.arrays import SPAN, check_transfer, probe_names
 
 PROBES = {
     "opamp": "before_v after_v low_v high_v",
@@ -31,7 +31,7 @@ PROBES = {
 }
 PROBES.update(IMPORTED_PROBES)
 PROBES["dac"] = PROBES["adc"]
-PROBES.update(dict.fromkeys(SPAN, " ".join(ARRAY_PROBES)))
+PROBES.update({kind: " ".join(probe_names(kind)) for kind in SPAN})
 
 
 def check_domains(kind, rows):

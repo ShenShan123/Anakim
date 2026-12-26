@@ -92,7 +92,11 @@
       "pair_sum_29",
       "pair_sum_7",
       "git_hd_linearizer_31",
-      "git_hd_linearizer_7"
+      "git_hd_linearizer_7",
+      "sys_linearizer_distributed_144",
+      "sys_linearizer_distributed_256",
+      "sys_linearizer_distributed_32",
+      "sys_linearizer_distributed_96"
     ],
     "shunt": [
       "shunt_gated_11",
@@ -102,7 +106,11 @@
       "shunt_series_171",
       "shunt_series_63",
       "git_hd_shunt_31",
-      "git_hd_shunt_7"
+      "git_hd_shunt_7",
+      "sys_shunt_segmented_112",
+      "sys_shunt_segmented_208",
+      "sys_shunt_segmented_24",
+      "sys_shunt_segmented_64"
     ],
     "biasref": [
       "sky_analoggym_vref_bandgap_no_amp_vref",
@@ -935,6 +943,26 @@
       "sky_at_2627",
       "sky_at_2630",
       "git_lead_passbank"
+    ],
+    "gainbank": [
+      "sys_gainbank_open_24",
+      "sys_gainbank_open_48",
+      "sys_gainbank_open_8",
+      "sys_gainbank_open_80",
+      "sys_gainbank_park_24",
+      "sys_gainbank_park_48",
+      "sys_gainbank_park_8",
+      "sys_gainbank_park_80"
+    ],
+    "powergate": [
+      "sys_powergate_header_24",
+      "sys_powergate_header_48",
+      "sys_powergate_header_8",
+      "sys_powergate_header_88",
+      "sys_powergate_stack_24",
+      "sys_powergate_stack_48",
+      "sys_powergate_stack_8",
+      "sys_powergate_stack_88"
     ]
   },
   "variables": {
@@ -1001,6 +1029,16 @@
       "width": "size_unit",
       "mir": "size_unit",
       "vb": "VDD"
+    },
+    "gainbank": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "rk": "kohm"
+    },
+    "powergate": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "rk": "kohm"
     }
   },
   "rows_sha256": {
@@ -1009,11 +1047,13 @@
     "bandgap": "81c8029fdda1178732253ec58b081664812eb9a98e2485d29e970c2fbc6042a5",
     "ldo": "8c70f6b1be869a324c9387f715a18c4dadd07a86e0368f6ee14fd7d0de40e786",
     "buck": "b0cad97c578c48cec0f17f459a4c3f9a147e4d161eae5321fcb13b1a1c347e8b",
-    "linearizer": "5a27fd919dd1017bfcb86555c2a7884d5827241c4cc0d6dcc9a6bb6f48535b3c",
-    "shunt": "30372c09b012bb814dddeb2beb88ae2ecabaed11a12bace6b97ad90103fc891c",
+    "linearizer": "385dfccea041dfb9adf65dd045568d322c5c24a5f6d9e874c6446a54ad6264e7",
+    "shunt": "b3ff2a37b1a15de93785e94f2847ef1d340f594f559129d12cddd015f6b7091f",
     "biasref": "9ad2e730c3d1ecf4608b8c3dfc18801845ca557d817127e8b52e899b0326be50",
     "gainstage": "a0b17a91770815b52213bde4fe7ca7202c1a7db0df10e88de9914d58a4af46d5",
-    "passbank": "cc693d6fb95df30bed1586cf96b5bf273f6008d9d46e637edbba6e29cd10007b"
+    "passbank": "cc693d6fb95df30bed1586cf96b5bf273f6008d9d46e637edbba6e29cd10007b",
+    "gainbank": "48481dd08b197bb39c239f8d721eafb169666e2e06b0b3ed602e4b140a0e4b3b",
+    "powergate": "231db97900b3efe8c9847d7532297b274d626655141183715ba8d861dd1ab485"
   },
   "benches": {
     "circuits/ota/diode_load/dut.sp": "d4d7bb226bfeed9dc9ca5701afc0316bbc838686c3b3ed2e1fd6c96755d63669",
@@ -2741,7 +2781,60 @@
     "configs/spaces/git_circuits.json": "ed23dc92a6114dfd8d005283d87ad0cdd9501e5a39a798f3b1c925e6bc34ba79",
     "configs/spaces/phase5-v2.json": "19295b35b5b9ac49d67ad7eb1474bc8400e301506e89b06857411f800a80dea4",
     "configs/spaces/phase5-v3.json": "9c41953d15081ed32ac3d34b8fb9c2611d04fbf4d4daf2955a9aa963b22550bc",
-    "configs/spaces/phase5.json": "5651c21a1ac9cfb0d06653d48e908332987b7260a8d76a3ee37ac9015af94479"
+    "configs/spaces/phase5.json": "5651c21a1ac9cfb0d06653d48e908332987b7260a8d76a3ee37ac9015af94479",
+    "circuits/currentdac/shared/tb_dc.sp": "a42b353439a13e3bfe42ad41e227a848aae3e11277eb5698f0c2548efcb4dd17",
+    "circuits/currentdac/sys_currentdac_gate_24/dut.sp": "a4be15bede40733985de88ab2728bd5e7aba3f83be9ecf282d09ffc8b05b075d",
+    "circuits/currentdac/sys_currentdac_gate_48/dut.sp": "db274e92284289be05d83fde6b1a25248f1784d4b470c404ba8b871043218ece",
+    "circuits/currentdac/sys_currentdac_gate_8/dut.sp": "8092dfc462d5c2f82bfb9b451ce9f2251ce9439e3737f2b397a4093351ff5777",
+    "circuits/currentdac/sys_currentdac_gate_80/dut.sp": "4a8dee2ec552a338ca05bffdd8e8624e9b024f10cc55628ab464d108a9bcd585",
+    "circuits/currentdac/sys_currentdac_steer_24/dut.sp": "504820091641f76c8e17e6a9e7474994e97610c1f55a1d6fbde1ceff5cec9190",
+    "circuits/currentdac/sys_currentdac_steer_48/dut.sp": "d432525689df8c26e8c0032fa854d144801846b0353768dd537b799946ab81b8",
+    "circuits/currentdac/sys_currentdac_steer_8/dut.sp": "2428f7cc0f10f61e25598f4d31d406ba2bbe6bdaa727540bfb99cb505926f3b7",
+    "circuits/currentdac/sys_currentdac_steer_80/dut.sp": "e45235c5d70e80ab0d07323b99d3661e048be20bc85cfb15a732c3e4acf69c09",
+    "circuits/flash/sys_flash_edge_128/dut.sp": "14729ccce678864b41c9204507f8152ad55b5c50a75115136ca2516d0984aeba",
+    "circuits/flash/sys_flash_edge_16/dut.sp": "85fce7dcd551529269d6839b27a5b60a715e7200c9f219896acd8c8cc2ba2f9f",
+    "circuits/flash/sys_flash_edge_32/dut.sp": "e45c15b41a0b0baa1cf60b33e6487fc2dcfeee78bf838d1e5984b31ae74d3127",
+    "circuits/flash/sys_flash_edge_64/dut.sp": "1aa5d665f6efd917a0a9301dcba0acf4220c63fca46aa0e4e8f5befe09072272",
+    "circuits/gainbank/shared/tb_dc.sp": "7bc5f9f7d402808dc553b4e70433ad93ea3c68e1dec615a85286f792c71d1ac5",
+    "circuits/gainbank/sys_gainbank_open_24/dut.sp": "f778d0145bac8e140c150a812138e79a59e2136994c46b82a267e92419e435f3",
+    "circuits/gainbank/sys_gainbank_open_48/dut.sp": "b4a80cc0c74d09101172223d7ddf1ea83c04a5bcd2b3d0fe1ebbc29d722199e5",
+    "circuits/gainbank/sys_gainbank_open_8/dut.sp": "f8fe55f044bd67e861a91d81aab86d2cc36564e2e76d5c9030b5ef34434c5ef7",
+    "circuits/gainbank/sys_gainbank_open_80/dut.sp": "791ed91c7a1f6599ce87c7638967a7e09755a95b39bd598b09a50901851c2976",
+    "circuits/gainbank/sys_gainbank_park_24/dut.sp": "e049b23bb79e982202a13f876e61ff876b5b37c37bb82fded3d7376e00d21318",
+    "circuits/gainbank/sys_gainbank_park_48/dut.sp": "8d1dc760b3a7c6efd8f206f37c0b41a9cbd23cf5e59d072f5d6c0621c682b578",
+    "circuits/gainbank/sys_gainbank_park_8/dut.sp": "66d654ab2e25f5e5646942c0aaa656a0210df0e7d578f6bddf1e298d50acf073",
+    "circuits/gainbank/sys_gainbank_park_80/dut.sp": "db4a0a5e2b3bba47e13682e91a2167f34993b91248ed618dc85883dcd5740f75",
+    "circuits/linearizer/sys_linearizer_distributed_144/dut.sp": "a6b976f74cbd35da0f52eedb479a7263b4cdec410d3e28b46085be3a7ae1d95e",
+    "circuits/linearizer/sys_linearizer_distributed_256/dut.sp": "ae731f1c4faa14b1737c5a63feb7d7301f8b4fa7687dba0f4a1d67e5c4523aff",
+    "circuits/linearizer/sys_linearizer_distributed_32/dut.sp": "4f284d34fa80b08ed60e7b3c4cb94e7570817bae766ee17d5812d65efc07c1fc",
+    "circuits/linearizer/sys_linearizer_distributed_96/dut.sp": "193f8dcff17d85d04886a24b2655dddbb5dcbc4d014a772318235fcf04ed9332",
+    "circuits/powergate/shared/tb_dc.sp": "f056826b4898c6741f345061a2502ecffce061177eec43fc4dce3ae581a258f4",
+    "circuits/powergate/sys_powergate_header_24/dut.sp": "8d1f130db0cccf872bc4dd88e1b708758650496c2ed997b32b35c51b73cc7093",
+    "circuits/powergate/sys_powergate_header_48/dut.sp": "3af1d3851ac251ed8c6b87bb3d6ed64a21d0eb108796426aabd2186362b0691a",
+    "circuits/powergate/sys_powergate_header_8/dut.sp": "a8705eefbe3f2fb94434c4a4b9f9493a06f0152f53b1cd41bd67d0c6aac069cd",
+    "circuits/powergate/sys_powergate_header_88/dut.sp": "34f7c58ec285daff5bb654b44ae316cf64b964708963ef5f0b10df8a98b758ae",
+    "circuits/powergate/sys_powergate_stack_24/dut.sp": "c6b9c18216613855064ea193257ab5b10fa675dc81a291a42fe249cdaf0f835a",
+    "circuits/powergate/sys_powergate_stack_48/dut.sp": "3b9e2c9d308f566d1147013401356dd84943a4d32f88868e66a71db02914f083",
+    "circuits/powergate/sys_powergate_stack_8/dut.sp": "b89786de7fc2d23884670c641a734cff4a25842db51f74192ee480962dfe6f4e",
+    "circuits/powergate/sys_powergate_stack_88/dut.sp": "38fc99471bb5aa9ad199c60a5c4036c70573405a4090b2c18f5c385f56921b0e",
+    "circuits/rdac/sys_rdac_matrix_128/dut.sp": "b986d44138bf1ff605cbf3aedf87efa834822bd4922398bb50ff51300d038818",
+    "circuits/rdac/sys_rdac_matrix_16/dut.sp": "4afa08b64d51f0a8061962c45ee8eca0e6cecf76977a12bf89ee984ae572b5f1",
+    "circuits/rdac/sys_rdac_matrix_40/dut.sp": "b9e121d285c7a5cff4f1dc4e637695223ebb3d8c0a0028e7345f6e6fde1575da",
+    "circuits/rdac/sys_rdac_matrix_72/dut.sp": "d1cbfb3c015649446654a54b02579ab957edc9fa56694559949e884c900cd35d",
+    "circuits/sensorhub/shared/tb_dc.sp": "ead0c6abc08248d81b0eac04719f755df58017b1b304e9ec59248be8f4a69983",
+    "circuits/sensorhub/sys_sensorhub_direct_24/dut.sp": "c6729a6ade1b43fc601f2b6fe3387c95d3db185235cf494481ad924f85fa09b8",
+    "circuits/sensorhub/sys_sensorhub_direct_48/dut.sp": "7d124fd31106a820be8c4e9e2572ec299a82c531110fe74779eba5e668bc58cf",
+    "circuits/sensorhub/sys_sensorhub_direct_8/dut.sp": "1b9b155701df85c987b844a66a95d55e322b0c0825507f2e74ea9aa28686a310",
+    "circuits/sensorhub/sys_sensorhub_direct_96/dut.sp": "eb3043ed602d195f0ea5031368f720289681dedb3675fcde9d356259015844fc",
+    "circuits/sensorhub/sys_sensorhub_guard_24/dut.sp": "f3bc92eeb23025dc8ec7fe0cddab6737ed943dffe78672efef657da28feaab03",
+    "circuits/sensorhub/sys_sensorhub_guard_40/dut.sp": "e747bdf265df7584cfb7dbaae891513a24cd71363e0d9cccba86484ba803b25f",
+    "circuits/sensorhub/sys_sensorhub_guard_64/dut.sp": "3dd101dd6f7fb1d4d9c37fe4f45418d9a7b9f6af2202f9b593470f78e77c91be",
+    "circuits/sensorhub/sys_sensorhub_guard_8/dut.sp": "e955061754ede9d4a6df910c0352073f428be01087386344f8fb1573c595d65a",
+    "circuits/shunt/sys_shunt_segmented_112/dut.sp": "b9dfb4c28c9f93da01a29f200b69031b74bc960e288b98153e9a3f1da516a24d",
+    "circuits/shunt/sys_shunt_segmented_208/dut.sp": "4e04ab8e8b9a920995a3bf3b29267c8f8ee95f44ebf9857ac1665b55a96a3eaf",
+    "circuits/shunt/sys_shunt_segmented_24/dut.sp": "4416e448392e7fbe6315a801d2056799fa423ccb236ed7c4c4e3923748b338b3",
+    "circuits/shunt/sys_shunt_segmented_64/dut.sp": "8eb27d860952ff80e77b3d29a2513fe4094276063082828c21e5d191948994e5",
+    "configs/spaces/modules.json": "622b40daeb675709823c5ecbc0f8cd4160f5fb6e6352e0771859548e559f8329"
   },
   "origin": {
     "phase1-v2": "09fb0c469f77f44d8eb82f57d18ef763a73195c3fd8a1a8309460eeed9da3e76",
@@ -2900,15 +2993,46 @@
       "supply_power_w",
       "load_regulation_v",
       "droop_v"
+    ],
+    "gainbank": [
+      "dc_gain",
+      "output_low_input_v",
+      "output_mid_input_v",
+      "output_high_input_v",
+      "midpoint_error_v",
+      "supply_power_w",
+      "peak_power_w",
+      "minimum_step_v",
+      "max_line_error_v",
+      "loaded_output_v",
+      "load_droop_v",
+      "loaded_power_w",
+      "signal_gain"
+    ],
+    "powergate": [
+      "dc_gain",
+      "output_low_input_v",
+      "output_mid_input_v",
+      "output_high_input_v",
+      "midpoint_error_v",
+      "supply_power_w",
+      "peak_power_w",
+      "minimum_step_v",
+      "max_line_error_v",
+      "loaded_output_v",
+      "load_droop_v",
+      "loaded_power_w",
+      "rail_drop_v",
+      "load_power_w"
     ]
   },
   "splits": {
-    "train": 669464,
-    "validation": 32816,
-    "test": 62984
+    "train": 670616,
+    "validation": 33104,
+    "test": 63272
   },
-  "designs": 765264,
-  "observations": 2295792,
+  "designs": 766992,
+  "observations": 2300976,
   "holdouts": {
     "ota": "folded_cascode",
     "opamp": "nested_miller",
@@ -2921,29 +3045,31 @@
     "freepdk3"
   ],
   "sha256": {
-    "attempts.csv": "504db2c4f9d2874668829b88e61b727ccf11effad8adaf7a07b3a95b6190891b",
+    "attempts.csv": "436d3ee53c5db0fb71e805496a7820f50b8fdfe067621810ba8106cefca158cd",
     "bandgap.csv.gz": "44d9b0a96f96826bb0f227720c621127724a5902d3c189704c32ce40a5f205f8",
     "bandgap_audit.csv.gz": "5331135d3ca3f14a0981c75afb3938a5c582dd54db3cb3554a828bea2757989f",
-    "benchmark_pilot.csv": "8f30528e75db6b3824ff7f757104a3385a86cdfea92abf1de1a074afe76b9448",
+    "benchmark_pilot.csv": "7a7d14929ee0eb953fa3f07bf81be252f7f18571dda544ca29084cc4284bcaea",
     "biasref.csv.gz": "1940b125a1603b5b50c232bbd3d21184aa2ead2ffe0e130b538d5cad1f46d9b8",
     "biasref_audit.csv.gz": "7d3de72990f07318dbd5d7bfebdc95d42e4f40fb00a55781798c888607e8d354",
     "buck.csv.gz": "d5a27d87fdea822bdb89d835b52a7e1d00b3a2fa09f7fe503ce437174ec63e11",
     "buck_audit.csv.gz": "78c50c31cc459d34ff7a54f732fb8c11b914c0e4a485c6d2d47f18dd6d5b6d29",
-    "cells.csv": "6626cbe76894be55994137fda94f3b3911405c8e960bd8dff5fd2e64a2aba5be",
-    "conditions.json": "9fa498933b9891e34f50680b6dbafa27a854568def4b21c9e3c3c65a252f723e",
+    "cells.csv": "cdec9d805f0f0d4e749f37bf81fd4641dd732556423213a315807c8d1cb89654",
+    "conditions.json": "930a0fbaa4a38b74a2855100f31d4965377f91c3f7bd2017c90375975cd3d981",
     "confirmations.csv": "70d7318d4b0a4ccd661d45d8da4fe82a5dfa7c2f480a520cd65ce1ca483746bf",
     "corrections.csv": "7b3026d52aa39c774285751168cfaea12a38122f2570b74dd17ba06f84e49565",
-    "coverage.csv": "e456290b534be17469d12cde549ff32a9ff6bdc67a0e1126b0f2cdda45ba4884",
+    "coverage.csv": "bcbe18f5b01585005c4685921dedf1f93b474a5627e044d7634af51fdaacf815",
     "dc_checks.csv": "f406446c5374de81ef55b6781f6f17e8f01e8b6ce2606d8b09d38b22cd1085c2",
     "device_curves.csv": "6e918e7f01a49c58888ea450de96ac68d630342bd62db8e3ba784caa2e89672d",
     "follower_points.csv.gz": "32690596350e71541969cfbf43f46a71f129f2eb874c25e0e3ff42cb53e119fc",
+    "gainbank.csv.gz": "7ab5dac020a3f9cd2bdbfe17cde7de92f43df2b63b7c22d1cedb7f24560b7056",
+    "gainbank_audit.csv.gz": "0739fbe68769e6b391c6def6820ebea791110b8e1842c5c6f16712ea02421aaf",
     "gainstage.csv.gz": "2398844745b912ea1d42450a3b005bcf1cdb7809fe159c82bed725322dd877d5",
     "gainstage_audit.csv.gz": "c598ea0356bc6c10e69ac4d93732bd31f87e9a59c345bf03100feb774a3df3e1",
-    "graphs.json": "463ca1acee247b8d7beff9ad5e77b03cf12ca13284066330e4e5f16eeee3e189",
+    "graphs.json": "f3fb866bce9d9b9eabd7a5c7c110b9786eba615f2e4f97195d915e84acd2ea97",
     "ldo.csv.gz": "bf2004aab850fd2fe0223e1931d9b0af1cb962fb8691ca84d2efd6c026746fc8",
     "ldo_audit.csv.gz": "09a7bec49cf8ea7df82c447f2d075dbbd0b6da3e3f8daf7ac7430a4cfb9fc22c",
-    "linearizer.csv.gz": "cefa7a9f160588b65d80993c36795704e31362e34d01f83c8b585f3d9452ef73",
-    "linearizer_audit.csv.gz": "864dee3035648973276f7de9e93451c1aaa9a4c13c4533a825443ce2b85170ad",
+    "linearizer.csv.gz": "2ab04f6a1661307831cf39b6d3eeeb64ca29d88c02a823650feac30948a23bfa",
+    "linearizer_audit.csv.gz": "7768794bddc1ae40f3b203b47e0c1eced3fa370d20bdb4c1ac4eedc803dc28b4",
     "models.json": "fde995257cb834d5cf3860fa7b1f9815305d0cb67537b9645e30a07fbdf8cc2c",
     "opamp.csv.gz": "2979fddfd87dff1ddbc1473db6d58e172c57c72f9feee00502cc1c69bb45221e",
     "opamp_audit.csv.gz": "aec438fc8c1b829e0f450dac9748d252e2aa4d26a9f9bfab0954175226f8a3db",
@@ -2955,9 +3081,11 @@
     "passbank_audit.csv.gz": "cdbb3ff47b55054006e1138856fab7e42ae802945e83757c07dc4d05cd7a8471",
     "point_checks.csv": "f811215e66853f4c3d82b420da68ed112c0a934c0346ff20399d409f1bbff014",
     "point_results.csv": "bd89c469aa8997913b6b37151d23a5b2180f39be8cd8dd54cc9548a0ae7e5542",
+    "powergate.csv.gz": "22ee81c05e429e4a1bb11f9b025fe3108f56481df78f0ffadd61fb88dd8894c3",
+    "powergate_audit.csv.gz": "bfc5ba77b135bad19ccccbf81a4f4864be962ecea537295b83ba57640e66af02",
     "scale_pilot.csv": "3e4e070a3eb76fa024ad3f546bc5e42be50a70c201b60c94c0428808acf4b547",
-    "shunt.csv.gz": "b32c04515a7d7bd73622582bab4d750cf1994208140dba16f67fe1ce5eef8b24",
-    "shunt_audit.csv.gz": "0dd9f993551e0c95d30f382472baa506cdfbe655231fc2dd646dc024db9cc25e",
+    "shunt.csv.gz": "fcd5fa4e45259cf7f2e44c036c2ed3ba184cc67dcf981c26e17c0eed32cecce7",
+    "shunt_audit.csv.gz": "8ad0bb86db9012cd571e56225ec3e499e4e2d233f08a00d5d0933675224ad7b4",
     "timing_checks.csv": "8e624b2b50c288ec8c525113acbda356738aee1829d1af80a5388207db4af504"
   },
   "confirmation_run": "validity-confirm",
@@ -3828,6 +3956,123 @@
         },
         "candidates": "5054763350379dd18891adc744f41c5380d759daed7d91649dca19cf65f9ac74",
         "settings": {}
+      },
+      "configs/spaces/modules.json": {
+        "run": "modules-final",
+        "pilot": "modules-verified",
+        "reuse": [
+          "modules-matrix",
+          "modules-resume",
+          "modules-cold-pairs",
+          "modules-grid"
+        ],
+        "pilot_reuse": [
+          "modules-check",
+          "modules-qualified",
+          "modules-pilot"
+        ],
+        "models": {
+          "sky130": {
+            ".config/nodeinfo.json": null,
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ff.pm3.spice": "abbf671996e76bf3e75ea2bb26036fa17b99f92599330e25bb814ac498b600fe",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__mismatch.corner.spice": "24a3b29d7d7f26f99098811c31eb5497950a3aed520ab83768a96f35467fe818",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ss.pm3.spice": "4a70607ef6e016b426e9b447fe75ca417cdb7e44fe98ca6d7f0319656e65ed0c",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__tt.pm3.spice": "459eca963a134574cf7c842ad6d3814e7e0752bfb5de8e581c2f483534b5ad06",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.corner.spice": "30ba71bde4024ff291a68352930bf2fc3e07f627efb090e1575b9dbd7b6e75da",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.pm3.spice": "2712f1132a4b21c608db59697c9ed284a8702b6a5a38c9e09a49fc592255d958",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__mismatch.corner.spice": "f4d560668712678ea60641de923fce7691e64acda951949f840986837c31741a",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.corner.spice": "8d8b59726b48aa7a435b8f9bf0d0ecce0cef9f6359d4bb206f0a31306712e310",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.pm3.spice": "14f5f987c67b0d1d0b0c3d0f5ea21fcee06485798661a44832cf36a9da0b80f2",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.corner.spice": "641d251a08bf9ddcfc67ba4bd4698ae1978d09447eb6ebf90055fdf3d21917ab",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.pm3.spice": "c943246ce012ea3db2777e3f4633ddccdfee7c8f1bf4dca79af9f7ff17b3d51f",
+            "libs.tech/ngspice/all.spice": "ada86dba53017af314dfa04dac253c8424e0941158cf476a7ca191c55aea3bbb",
+            "libs.tech/ngspice/corners/ff.spice": "3635cfbfc67a8375c1c9fff99cd32bac57ef04cc0a9e7372d2b55e17599a4a04",
+            "libs.tech/ngspice/corners/ss.spice": "1a1c30ec682899f9c890f21b02fa225002cc6ff7577c304c38b491687c24abb8",
+            "libs.tech/ngspice/corners/tt.spice": "961b2e4f381bb8a6306a16840afacd8772b400b42cd4dee6c284d58e03983d9d",
+            "libs.tech/ngspice/parameters/lod.spice": "6200b50c14eebb68d8009ca68e452d4c045e2d25d7438ee417c155883527fd7c",
+            "libs.tech/ngspice/sky130.lib.spice": "5efa041a988893c1a3580d0ecd57870ea3146b27741c7d42b56baaa336b9549e"
+          },
+          "gf180mcu": {
+            "models/ngspice/design.ngspice": "8d9721a5bf8f079d3fddbd03339af9a0c84d4feb06db8e06465fbd02c7500508",
+            "models/ngspice/sm141064.ngspice": "73fc67d38747d95ce03f3c2ba5f0a25c98f56a293363a9df4c971a3a28a3dcda"
+          },
+          "ihp_sg13g2": {
+            "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+            "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod.lib": "84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e",
+            "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/Common103_macrodefs.include": "14fb6781da0b440a7627aa605c3c59fbf9f755c8eca2b641765bb8d6248029e7",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_InitModel.include": "335c2b2e8d1ffc9a9c7d820cbe82308e4a91894455f6bbae0e62cdfa9049c690",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_macrodefs.include": "00d5153fe0a5f1da6523e67354e05c1ae08db2196bf711534fe44b65fb907b65",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_parlist.include": "d4350de852c966098f74adbd24f70b3e2ed8fec87c7f7d3569ee18168ece5901",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_varlist.include": "ee30317a2f4a03bfb6bdca471d72feacfa02d5f7cce664fe6ede99482fed37e7",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_macrodefs.include": "fcb3d0830353c28710645cd28c9caf7610ebc0a05ed1ef89e0ef3e0799581d2b",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_module.include": "1a37803aea033a823a472d13c9a4fcd98fd8c0e069d8b95474e01a49647cc069",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_parlist.include": "7adbc8e7010fdc6b9c906dace441f2a443c4079693733387dad0d3e3a737ec6f",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_scaling.include": "1a560ceffd722940f3aa67d64bcfc8f7925d4aa55a0c2caf0c933cf7a47dd54b",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/psp103.va": "9bab5086f8e203a820043538ede898d0812d07371b1aa6f081d806aaad95cd50"
+          },
+          "freepdk45": {
+            "ncsu_basekit/models/hspice/tran_models/models_ff/NMOS_VTG.inc": "da493d23d096fda91bea155a4403e80770a245df22c41bb50d4bda9ebcfd9139",
+            "ncsu_basekit/models/hspice/tran_models/models_ff/PMOS_VTG.inc": "3f0f6adf64860db926d44b37d2f2701a6bfbe7785740b0800c39371d4290da1c",
+            "ncsu_basekit/models/hspice/tran_models/models_nom/NMOS_VTG.inc": "3cb730470427d99b6d22ab4d029493fa949daa1040d2ed51179118263682a14c",
+            "ncsu_basekit/models/hspice/tran_models/models_nom/PMOS_VTG.inc": "a7d95a2631897134d2f52a9fa8469aef4e7c6dd2a2b5a499fc08645da3465d4a",
+            "ncsu_basekit/models/hspice/tran_models/models_ss/NMOS_VTG.inc": "8a1c18b90c489562b1f82b62c3695b98d4e89cb5196cb663c20535adee4a4fc5",
+            "ncsu_basekit/models/hspice/tran_models/models_ss/PMOS_VTG.inc": "ac491ad6f58c07458145b72eddd2f2781dd1754d5836ec29b96430a66a1f2f20"
+          },
+          "asap7": {
+            "models/hspice/7nm_FF.pm": "cdb1f67e81cbfb49cd9f570c276dcdbab860cd1f06deb1878d0e1137911c5b56",
+            "models/hspice/7nm_SS.pm": "ae06193a1a31e72d759a852dabda5b4c02b631068a34a02731e7285fa7e7b302",
+            "models/hspice/7nm_TT.pm": "684708eec0f7d5960be1df6a045de811c8dd2d6b0e1ed7d0f805a3f697f262fc"
+          },
+          "freepdk3": {
+            "hspice/models/fet.mod": "b6135e87905a218b5c4696323233d064a0dcb6545ff8e412ad0cdd7ae87960b0"
+          }
+        },
+        "candidates": "2f4ad53c3f952e76c316dac203620d54431c1a0cda810be449e4f1872ceb1725",
+        "settings": {
+          "flash_dc/sys_flash_edge_64/freepdk3/TT/-40": {
+            "batch": 3
+          },
+          "flash_dc/sys_flash_edge_64/freepdk3/TT/25": {
+            "batch": 3
+          },
+          "flash_dc/sys_flash_edge_64/freepdk3/TT/125": {
+            "batch": 3
+          },
+          "flash_dc/sys_flash_edge_128/freepdk3/TT/-40": {
+            "batch": 2
+          },
+          "flash_dc/sys_flash_edge_128/freepdk3/TT/25": {
+            "batch": 2
+          },
+          "flash_dc/sys_flash_edge_128/freepdk3/TT/125": {
+            "batch": 2
+          },
+          "gainbank_dc/sys_gainbank_park_80/freepdk3/TT/-40": {
+            "batch": 2
+          },
+          "gainbank_dc/sys_gainbank_open_80/freepdk3/TT/-40": {
+            "batch": 2
+          },
+          "gainbank_dc/sys_gainbank_park_48/freepdk3/TT/-40": {
+            "batch": 2
+          },
+          "gainbank_dc/sys_gainbank_open_48/freepdk3/TT/-40": {
+            "batch": 2
+          },
+          "rdac_dc/sys_rdac_matrix_40/asap7/FF/-40": {
+            "batch": 3,
+            "solver": "limited"
+          },
+          "rdac_dc/sys_rdac_matrix_72/asap7/FF/-40": {
+            "batch": 3,
+            "solver": "limited"
+          },
+          "rdac_dc/sys_rdac_matrix_128/asap7/FF/-40": {
+            "batch": 3,
+            "solver": "limited"
+          }
+        }
       }
     },
     "topologies": {
@@ -11049,6 +11294,318 @@
         ],
         "designs": 12,
         "space": "configs/spaces/git_circuits.json"
+      },
+      "sys_powergate_header_8": {
+        "category": "powergate",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_powergate_header_24": {
+        "category": "powergate",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_powergate_header_48": {
+        "category": "powergate",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_powergate_header_88": {
+        "category": "powergate",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_powergate_stack_8": {
+        "category": "powergate",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_powergate_stack_24": {
+        "category": "powergate",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_powergate_stack_48": {
+        "category": "powergate",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_powergate_stack_88": {
+        "category": "powergate",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_gainbank_open_8": {
+        "category": "gainbank",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_gainbank_open_24": {
+        "category": "gainbank",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_gainbank_open_48": {
+        "category": "gainbank",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_gainbank_open_80": {
+        "category": "gainbank",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_gainbank_park_8": {
+        "category": "gainbank",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_gainbank_park_24": {
+        "category": "gainbank",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_gainbank_park_48": {
+        "category": "gainbank",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_gainbank_park_80": {
+        "category": "gainbank",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_linearizer_distributed_32": {
+        "category": "linearizer",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_linearizer_distributed_96": {
+        "category": "linearizer",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_linearizer_distributed_144": {
+        "category": "linearizer",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_linearizer_distributed_256": {
+        "category": "linearizer",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_shunt_segmented_24": {
+        "category": "shunt",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_shunt_segmented_64": {
+        "category": "shunt",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_shunt_segmented_112": {
+        "category": "shunt",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_shunt_segmented_208": {
+        "category": "shunt",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
       }
     }
   },

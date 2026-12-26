@@ -3,6 +3,7 @@
 from collections import defaultdict
 from itertools import groupby
 import json
+import re
 import shutil
 
 import numpy as np
@@ -17,18 +18,21 @@ from anakim.dataset.scale import append
 from anakim.dataset.updates import batch_records, correction_records, derive, finish, order_hash, physical, write_table
 from anakim.design.benchmarks import graph_of
 from anakim.design.git_circuits import SPACE as GIT_SPACE, graph_for_git
+from anakim.design.modules import SPACE as MODULE_SPACE, system_graph
 from anakim.design.retune import retune
-from anakim.design.scale import transistor_count
+from anakim.design.scale import tier, transistor_count
 from anakim.pdk.catalog import digest
-from anakim.performance.arrays import SPAN, transfer
+from anakim.performance.arrays import SPAN, SYSTEMS, transfer
 from anakim.performance.benchmarks import METRICS, PUMP, RESPONSE, response
 from anakim.performance.interfaces import metrics
 from anakim.simulation.benchmarks import SKY_SPACE, SPACE, candidates, inputs, prepare, refinements, tests
 from anakim.simulation.git_circuits import primary as primary_test, draw
-from anakim.simulation.performance import collect, raised_gmin
+from anakim.simulation.performance import collect, raised_gmin, verify_inputs
 from anakim.simulation.qualification import write_json
+from anakim.simulation.sweep import render_sweep
 
-FIRST = {"ota", "buck", "bandgap", "linearizer", "shunt", "opamp", "ldo", "gainstage", "biasref", "passbank"}
+FIRST = {"ota", "buck", "bandgap", "linearizer", "shunt", "opamp", "ldo", "gainstage", "biasref", "passbank",
+         "powergate", "gainbank"}
 COLUMNS = ["design_id", "condition_id"]
 
 
@@ -37,6 +41,8 @@ def convert(kind, rows, probes):
     vd = rows.vdd_v.iloc[0]
     base = probes[primary_test(kind)]
     if kind in SPAN:
+        if not np.isfinite(base.to_numpy()).all():
+            raise ValueError(f"incomplete DC measurements for {kind}")
         return rows.join(base).join(transfer(kind, base, vd))
     if kind in METRICS:
         return rows.join(base)
@@ -75,8 +81,37 @@ def convert(kind, rows, probes):
     return frame.join(audit)
 
 
-def replay_run(repo, work, run, pilot, sky, git=False):
-    folder, tasks, pins, graphs = prepare(repo, work, run, pilot, replay=True, sky=sky, git=git)
+def rejected_dc_batches(folder, prior_runs, task):
+    """Keep failed full DC sweeps when the same inputs are retried in shorter batches."""
+    test, group, params, rows, deck, start, point = task
+    top, pdk, corner, temp, _ = group
+    ids = dict(enumerate(rows[COLUMNS].to_dict("records"), 1))
+    inputs = dict(enumerate(rows[params].to_dict("records"), 1))
+    for run in prior_runs:
+        for order, batch in (("batch", inputs), ("reverse", dict(reversed(inputs.items())))):
+            path = folder.parent / run / f"{top}-{pdk}-{corner}-{temp}-{start}-{order}"
+            if not (path / "attempt.json").is_file():
+                continue
+            attempt = read(path / "attempt.json")
+            if attempt["status"] != "failed" or attempt["row_ids"] != list(batch):
+                continue
+            verify_inputs(path, render_sweep(deck, batch), batch, "dc", ids, attempt)
+            raw = path / "result.ms0"
+            log = path / "result.lis"
+            listing = log.read_text(errors="replace")
+            version = re.search(r"HSPICE -- (\S+ \S+) ", listing)[1]
+            data = raw.read_text()
+            if f"VERSION='{version}'" not in data or "failed" not in data.split():
+                raise ValueError(f"no failed DC measurement in {path}")
+            yield dict(kind=test, run_id=run, batch_id=path.name, rows=len(batch), status="rejected",
+                       version=version, condition_id=point["condition_id"], elapsed_s=attempt["elapsed_s"],
+                       deck_sha256=digest(path / "deck.sp"), mapping_sha256=digest(path / "rows.csv"),
+                       raw_sha256=digest(raw), listing_sha256=digest(log),
+                       warnings=sum("warning" in line.lower() for line in listing.splitlines()))
+
+
+def replay_run(repo, work, run, pilot, sky, git=False, modules=False):
+    folder, tasks, pins, graphs = prepare(repo, work, run, pilot, replay=True, sky=sky, git=git, modules=modules)
     record = read(folder / "run.json")
     if not record["complete"] or record["errors"] or any(record[k] != v for k, v in pins.items()):
         raise ValueError(f"incomplete or changed collection {run}")
@@ -85,9 +120,12 @@ def replay_run(repo, work, run, pilot, sky, git=False):
         sweep = list(sweep)
         rows = sweep[0][3].copy()
         probes = defaultdict(list)
-        for test, _, params, batch, deck, start, point in refinements(sweep, {
-                k: v for k, v in record.get("settings", {}).items()
-                if k.split("/", 1)[1] == "/".join(map(str, group[:4]))}):
+        settings = {k: v for k, v in record.get("settings", {}).items()
+                    if k.split("/", 1)[1] == "/".join(map(str, group[:4]))}
+        if modules and not pilot and settings:
+            for task in sweep:
+                evidence.extend(rejected_dc_batches(folder, record["reuse"], task))
+        for test, _, params, batch, deck, start, point in refinements(sweep, settings):
             proof = []
             raw = collect(folder, test, group, params, batch, deck, start, pilot,
                           [*record["reuse"], run], evidence=proof, corrections=corrections, recover_swing=True)
@@ -138,19 +176,21 @@ def add_category(ds, folder, kind, parts, attempts, corrections):
         rows = rows.join(response(kind, rows, rows.vdd_v))
         m["variables"][kind] = (dict(inp="size_unit", mir="size_unit", tail="size_unit") if kind == PUMP
                                 else dict(width="size_unit", mir="size_unit", vb="VDD"))
+    if kind in SYSTEMS:
+        m["variables"][kind] = dict(width="size_unit", mir="size_unit", rk="kohm")
     variables = m["variables"][kind]
     table = [*IDENTITY, *variables, *TARGETS[kind], "functionality"]
     targets = rows[table]
     audit = rows[[*COLUMNS, *(name for name in rows if name not in table)]]
     if any(c.endswith("_reason") for c in audit):
         audit = audit.join(retune(kind, targets, variables))
+    if kind in SPAN:
+        audit = audit.rename(columns={"batch_id": "batch"}).drop(columns="batch_warning_count")
     if kind in ds.categories:
         prior = ds.table(kind)
         # Preserve the existing compressed members where the tabular schema is unchanged.
         # The verified copy in the staging area is independent of the live release.
         original = pd.read_csv(ds.file(kind, audit=True), nrows=0)
-        if kind in SPAN:
-            audit = audit.rename(columns={"batch_id": "batch"}).drop(columns="batch_warning_count")
         if "family_group_id" not in original and kind != "ota":
             # Single-topology families use group_id directly.
             if rows.topology.nunique() != 1:
@@ -202,10 +242,11 @@ def inventory(repo, phase, models, spaces=(SPACE, SKY_SPACE)):
 def publish(repo, work, run, check, staged, jobs, followers=None):
     """Install one qualified campaign at a time. Both phases are always staged together."""
     pins = read(work / "runs/hspice" / run / "run.json")["inputs"]
-    git, sky = GIT_SPACE in pins, SKY_SPACE in pins
-    space = GIT_SPACE if git else SKY_SPACE if sky else SPACE
-    _, _, trials, _, _, qualification = replay_run(repo, work, check, True, sky, git)
-    parts, points, history, fixes, additions, record = replay_run(repo, work, run, False, sky, git)
+    # The earlier Git campaign also pins its parent benchmark space.
+    space = next(s for s in (MODULE_SPACE, GIT_SPACE, SKY_SPACE, SPACE) if s in pins)
+    mode = dict(sky=space == SKY_SPACE, git=space == GIT_SPACE, modules=space == MODULE_SPACE)
+    _, _, trials, _, _, qualification = replay_run(repo, work, check, True, **mode)
+    parts, points, history, fixes, additions, record = replay_run(repo, work, run, False, **mode)
     if any(record[k] != qualification[k] for k in ("models", "inputs", "candidates")):
         raise ValueError("pilot and production inputs differ")
     campaign = dict(run=run, pilot=check, reuse=record["reuse"], pilot_reuse=qualification["reuse"],
@@ -250,7 +291,7 @@ def verify_benchmarks(repo, ds):
     """Recreate the design draw, bindings, PVT and HSPICE identifiers without simulator access."""
     graphs, models, points = (ds.load(k) for k in ("graphs", "models", "conditions"))
     record = ds.manifest["benchmarks"]
-    if not record["campaigns"] or set(record["campaigns"]) - {SPACE, SKY_SPACE, GIT_SPACE}:
+    if not record["campaigns"] or set(record["campaigns"]) - {SPACE, SKY_SPACE, GIT_SPACE, MODULE_SPACE}:
         raise ValueError("unexpected benchmark source")
     new = inventory(repo, ds.phase, models, record["campaigns"])
     if record["topologies"] != new or set(new).intersection(ds.roster):
@@ -269,7 +310,9 @@ def verify_benchmarks(repo, ds):
     events = events[events.topology.isin(new)]
     for history in (events, trials):
         hashes = ("deck_sha256", "rows_sha256", "listing_sha256", "raw_sha256")
-        if (history.batch_id.duplicated().any() or not history.engine.eq("hspice").all()
+        if (history.duplicated(["run_id", "batch_id"]).any()
+                or history.loc[history.status.eq("completed"), "batch_id"].duplicated().any()
+                or not history.engine.eq("hspice").all()
                 or not history.version.notna().all() or set(history.version) != set(events.version)
                 or any(not history[c].str.fullmatch("[0-9a-f]{64}", na=False).all() for c in hashes)):
             raise ValueError("incomplete benchmark sweep evidence")
@@ -332,8 +375,13 @@ def verify_benchmarks(repo, ds):
             config = configs[info["space"]]
             spec = config["circuits"][top]
             dut = (repo / "circuits" / kind / top / "dut.sp").read_text()
-            git = info["space"] == GIT_SPACE
-            graph = (graph_for_git if git else graph_of)(kind, top, dut, spec["cluster"])
+            modules = info["space"] == MODULE_SPACE
+            git = info["space"] in (GIT_SPACE, MODULE_SPACE)
+            parse = system_graph if modules else graph_for_git if git else graph_of
+            graph = parse(kind, top, dut, spec["cluster"])
+            if modules and (spec["transistors"] < 101 or tier(spec["transistors"]) != spec["scale"]
+                            or sorted(set(graph["blocks"]) - {top}) != spec["modules"]):
+                raise ValueError(f"unexpected system hierarchy or scale for {top}")
             if graphs[top] != graph or transistor_count(graph) != spec["transistors"] or spec["transistors"] < (21 if git else 20):
                 raise ValueError(f"unexpected imported graph {top}")
             base_test = primary_test(kind)

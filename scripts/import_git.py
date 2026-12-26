@@ -9,15 +9,18 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from anakim.design.git_circuits import generate
+from anakim.design.modules import generate as generate_modules
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--download", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--modules", action="store_true", help="Build or check the hierarchical systems")
     args = parser.parse_args()
     work = Path(os.environ.get("ANAKIM_WORKDIR") or REPO).resolve()
-    config = generate(REPO, work, args.download, args.check)
+    build = generate_modules if args.modules else generate
+    config = build(REPO, work, args.download, args.check)
     print(len(config["circuits"]), "distinct circuits")
 
 

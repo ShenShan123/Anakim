@@ -22,7 +22,7 @@ The first milestone is a reproducible multi-process dataset. The [pilot configur
 
 ## Part II. Phase 1 — Dataset construction
 
-**Current checkpoint.** The [Phase 1 dataset](dataset.md#phase-1-schematics) spans 915 topologies on up to six processes. All 765,264 designs have HSPICE measurements at three conditions each. The [Phase 5 systems](#phase-5-build-complex-analog-and-mixed-signal-design-collections) have a separate release. The [dataset guide](dataset.md) defines measurements and release joins for both phases. The [sensitivity audit](dataset.md#numerical-checks) found substantial timestep dependence in transient simulations. Qualification fixtures, device checks, replays and diagnostics are outside the design counts.
+**Current checkpoint.** The [Phase 1 dataset](dataset.md#phase-1-schematics) spans 939 topologies on up to six processes. All 766,992 designs have HSPICE measurements at three conditions each. The [Phase 5 systems](#phase-5-build-complex-analog-and-mixed-signal-design-collections) have a separate release. The [dataset guide](dataset.md) defines measurements and release joins for both phases. The [sensitivity audit](dataset.md#numerical-checks) found substantial timestep dependence in transient simulations. Qualification fixtures, device checks, replays and diagnostics are outside the design counts.
 
 ### 1.1 Validate processes before allocating the simulation budget
 
@@ -52,7 +52,9 @@ The original 60 schematics all have fewer than 20 transistors. Add [eight array 
 
 The [initial benchmark import](benchmarks.md) contributes 1,530 further topologies across the two phases. Keep complete circuits with at least 20 transistors after flattening. Separate reused connectivity, unresolved interfaces and evaluation-only references before measurement. The new collections sample 32 designs per process for ported circuits and 12 per SKY130-only circuit to prioritize breadth. They do not change the frozen benchmark. Track the cluster shared by related designs when constructing future transfer experiments.
 
-The [Git adaptations](git-circuits.md) cover all 29 categories with 31 medium and three large circuits. Require at least 21 transistors and a distinct connectivity signature for this expansion. Test 25 topologies on six processes and nine on SKY130. Freeze eight training, two validation and two test designs per cell. Pin both the upstream file and the adapted fixture. Reuse the earlier family split when adding a close variant. Keep these small samples outside the balanced benchmark.
+The [Git adaptations](git-circuits.md) cover the preceding 29 categories with 31 medium and three large circuits. Require at least 21 transistors and a distinct connectivity signature for this expansion. Test 25 topologies on six processes and nine on SKY130. Freeze eight training, two validation and two test designs per cell. Pin both the upstream file and the adapted fixture. Reuse the earlier family split when adding a close variant. Keep these small samples outside the balanced benchmark.
+
+The [hierarchical expansion](modules.md) adds 12 architectures in eight categories. Require two large sizes (101–499 transistors), one very large size (500–999) and one extra-large size per architecture. Extra-large designs combine at least 1,000 transistors with distinct functional modules and nested subcircuit calls. Preserve block definitions, pin bindings, control nets and instance paths. Group the sizes and related styles of each category in one cluster. Draw eight training, two validation and two test settings per cluster and process. Leave the balanced four-scale population fixed.
 
 The pilot has one original schematic per [circuit class](#15-determine-functionality-and-collect-metrics), with 20% of distinct designs per class. It tests breadth across processes. The complete grid also supports a [within-class topology diagnostic](transfer.md#results).
 
@@ -141,7 +143,7 @@ A production model needs the metrics that a designer of each circuit class would
 | Undefined for the circuit as built | Leave out and state why | ADC sampling rate, buck loop margin, filter noise |
 | Needs new conditions or variables | Defer to a new design campaign | Supply and load sweeps, mismatch, channel length |
 
-The two datasets cover 326 category–metric pairs. The [imported categories](benchmarks.md#simulation-scope) add 111 targets to the 215 below. The four [array classes](dataset.md#balanced-circuit-scales) add 28 DC targets to the previous 187. The original benchmark used 86. Consolidating the tables added differential GBW and sampler pedestal from stored measurements. The 34 additional benches and a second conversion of the static DAC levels supply the remaining 99. Keep every design, split and operating condition fixed. Recompute the affected targets, PVT spans and OTA functionality after correcting an operating point. Keep the original source exports available for audit. The [dataset guide](dataset.md#stability-noise-linearity-and-large-signal-targets) defines each stimulus, window and mask.
+The two datasets cover 380 category–metric pairs. The four [new system categories](modules.md#dc-targets) add 54 DC targets, including loaded response and class-specific measurements. The [imported categories](benchmarks.md#simulation-scope) add 111 targets to the 215 below. The four [array classes](dataset.md#balanced-circuit-scales) add 28 DC targets to the previous 187. The original benchmark used 86. Consolidating the tables added differential GBW and sampler pedestal from stored measurements. The 34 additional benches and a second conversion of the static DAC levels supply the remaining 99. Keep every design, split and operating condition fixed. Recompute the affected targets, PVT spans and OTA functionality after correcting an operating point. Keep the original source exports available for audit. The [dataset guide](dataset.md#stability-noise-linearity-and-large-signal-targets) defines each stimulus, window and mask.
 
 **Observation audit.** Check [every design and PVT](dataset.md#observation-audit-and-corrections) for valid inputs and at least one usable regression target before applying the joint holdout. Interpolate supply thresholds on signed voltage. For LDO dropout, use the 2% decrease only. Confirm discrepant operating points at unchanged parameters and PVT in isolated, forward and reverse HSPICE runs. Keep original readings in the audit and propagate corrections to dependent targets and functionality.
 
@@ -185,7 +187,7 @@ Keep the 1,474,560 original designs fixed. The [sizing audit](dataset.md#targete
 | Scope | Fixed in original designs | Proposed variable |
 |---|---|---|
 | All categories | One channel length per PDK | Length per matched group, at least for mirrors and input pairs |
-| All Phase 5 systems | One `width` for every transistor | Separate widths for input pair, tail, load and switches. Separate PMOS and NMOS widths in inverters |
+| Original Phase 5 systems | One `width` for every transistor | Separate widths for input pair, tail, load and switches. Separate PMOS and NMOS widths in inverters |
 | All categories | Load, supply and paired corner/temperature | Load resistance and capacitance, 90–110% VDD, temperature independent of corner |
 | OTA and op-amp | Cascode bias at 0.30, 0.64 or 0.78 VDD, source resistors of 5 kΩ or 2 kΩ, nulling resistor of 10 kΩ, inner Miller ratio of 0.3 | Cascode bias fraction, degeneration, nulling resistance, inner capacitor |
 | Bandgap | Emitter ratio 1:8, output filter 10 kΩ and 2 pF, ballast 20 kΩ, trim 500 kΩ, summer gain 0.40 | Emitter ratio, filter, ballast, trim and gain |
@@ -246,12 +248,13 @@ Phase 1 grew from five to 78 topologies on six processes plus 823 SKY130-only to
 | Imported on SKY130 | 823 | 12 | 9,876 | 29,628 |
 | Git adaptations across six processes | 11 | 12 | 792 | 2,376 |
 | Git adaptations on SKY130 | 3 | 12 | 36 | 108 |
-| Complete Phase 1 | 915 | Mixed | 765,264 | 2,295,792 |
+| Hierarchical designs across six processes | 24 | 12 | 1,728 | 5,184 |
+| Complete Phase 1 | 939 | Mixed | 766,992 | 2,300,976 |
 | Balanced Phase 1 subset | 16 | 144 | 13,824 | 41,472 |
 
-Phase 5 has 756,960 designs and 2,270,880 observations. Its balanced subset has the same counts as the Phase 1 subset. The [array draw](../configs/spaces/scale.json) fixes 132 train, four validation and eight test designs for every topology–process combination. This supports 100 context examples and 32 training queries without replacement. Freeze the draw across sizes of a family. Check single-design HSPICE results against both sweep orders at nominal temperature before the full forward and reverse collection.
+Phase 5 has 758,688 designs and 2,276,064 observations. Its balanced subset has the same counts as the Phase 1 subset. The [array draw](../configs/spaces/scale.json) fixes 132 train, four validation and eight test designs for every topology–process combination. This supports 100 context examples and 32 training queries without replacement. Freeze the draw across sizes of a family. Check single-design HSPICE results against both sweep orders at nominal temperature before the full forward and reverse collection.
 
-Together the two releases have 1,648 topologies and [58,390,172 measured values](dataset.md#measured-coverage). The [initial imports](benchmarks.md) supplied 988,995 values across 75,060 observations after confirming 123 input ranges. Of those observations, 17,799 passed functionality checks. The [Git adaptations](git-circuits.md) supplied another 60,941 values across 5,724 observations, with 3,145 functional responses. Before increasing the number of designs per imported topology, check the bias and load ranges on training designs and qualify longer windows for switching and oscillation. Keep the current measurements and the frozen test splits.
+Together the two releases have 1,696 topologies and [58,507,676 measured values](dataset.md#measured-coverage). The [initial imports](benchmarks.md) supplied 988,995 values across 75,060 observations after confirming 123 input ranges. Of those observations, 17,799 passed functionality checks. The [Git adaptations](git-circuits.md) supplied another 60,941 values across 5,724 observations, with 3,145 functional responses. The [hierarchical designs](modules.md#measured-results) supplied all 117,504 eligible DC values across 10,368 observations, with 9,945 functional responses. Before increasing the number of designs per imported topology, check the bias and load ranges on training designs and qualify longer windows for switching and oscillation. Keep the current measurements and the frozen test splits.
 
 Before expanding again, verify source hashes, device bindings, physical units, split integrity, coverage and replay agreement. Keep the 14 undefined buck power ratios masked. The [solver checks](dataset.md#numerical-checks) show that fixed-setting replay alone cannot establish numerical convergence. Qualify switching and settling measurements before making physical accuracy claims.
 
@@ -344,7 +347,7 @@ Project the 118 values to width W and add the projected support context. The fou
 
 #### Output labels
 
-The frozen benchmark retains its 19 categories and 86 input features. The full collection uses a 29-way category indicator and 96 features. Batches that include diodes have a tenth device type. The [target registry](../src/anakim/dataset/performance.py) defines the additional slots. All 29 categories fit in the 21-output readout.
+The frozen benchmark retains its 19 categories and 86 input features. The full collection uses a 33-way category indicator and 100 features. Batches that include diodes have a tenth device type. The [target registry](../src/anakim/dataset/performance.py) defines the additional slots. All 33 categories fit in the 21-output readout.
 
 Use the slots below in order for the historical population. The [dataset guide](dataset.md#multi-metric-performance-targets) specifies stimuli and units for 215 category–metric pairs. The two PVT spans and the bandgap temperature coefficient count only at nominal conditions. Before masks, there are 59,270,400 possible targets, including 188,928 validation and 377,856 test values at the 30 original intersections. The [coverage audit](dataset.md#measured-coverage) found 57,340,236 usable values, including 178,988 validation and 358,131 test values at those intersections. Preserve the original [single-output results](endpoint-scaling.md) separately. The delay task now measures propagation time.
 
@@ -407,7 +410,7 @@ For a summary curve, divide each metric’s MAE by its own ten-support mean-pred
 
 ### Phase 5. Build complex analog and mixed-signal design collections
 
-The [Phase 5 dataset](dataset.md#phase-5-systems) covers 19 categories, 733 topologies, 756,960 designs and 2,270,880 observations. The original array expansion added six flash banks and six resistor-string DACs with three-point DC tests. The Git circuits add two flash banks and one six-bit R-2R DAC to those two categories. Preserve the four [corrected training observations](dataset.md#execution-and-provenance) and their accepted condition IDs.
+The [Phase 5 dataset](dataset.md#phase-5-systems) covers 21 categories, 757 topologies, 758,688 designs and 2,276,064 observations. The original array expansion added six flash banks and six resistor-string DACs with three-point DC tests. The Git circuits add two flash banks and one six-bit R-2R DAC to those two categories. The [hierarchical systems](modules.md) add four edge-encoded flash circuits, four matrix resistor DACs, eight current DACs and eight sensor hubs in Phase 5. Preserve the four [corrected training observations](dataset.md#execution-and-provenance) and their accepted condition IDs.
 
 Hold out [shared block families](dataset.md#splits-and-holdouts) and target processes independently. Review [timestep sensitivity](dataset.md#numerical-checks) before extending the benchmark. Device mismatch and clocked converters remain open. Keep RF outside scope and restrict commercial-process experiments to authorized environments.
 
@@ -415,4 +418,4 @@ Hold out [shared block families](dataset.md#splits-and-holdouts) and target proc
 
 1. Resolve timestep sensitivity in switching, regulation and settling measurements. Review model warnings and switching energy windows. Add independent supply and temperature variation before drawing broader process conclusions. Sample the [missing design variables](#152-missing-design-variables) in the next design campaign.
 2. Improve coverage of bandgap failures and validate native bipolar devices where available. Keep the existing holdouts fixed. Check numerical sensitivity to startup, transient timestep and integration method.
-3. Increase the number of independent large-circuit families and measure dynamic behavior beyond the three DC points. Validate the [multi-output protocol](#output-labels) before repeating [endpoint scaling](endpoint-scaling.md) with more independent schematics, test designs and compute budgets. Preserve independent schematic and process exclusions. Compare fine-tuning and target-only neural training separately.
+3. Qualify settling, switching energy and full-code response for the hierarchical systems. Check the behavioral comparators, reference buffers and sensor amplifiers against transistor-level alternatives before drawing power or speed conclusions. Validate the [multi-output protocol](#output-labels) before repeating [endpoint scaling](endpoint-scaling.md) with more independent schematics, test designs and compute budgets. Preserve independent schematic and process exclusions. Compare fine-tuning and target-only neural training separately.

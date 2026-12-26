@@ -441,13 +441,14 @@ def switched():
     yield c
 
 
-def generate(repo, work, download=False, check=False):
+def load_library(repo, work, download=False, *, members=None):
     source = work / "data/sources/git-circuits"
     source.mkdir(parents=True, exist_ok=True)
     Circuit.repo = repo
     Circuit.library = {}
-    Circuit.gym = read(repo / "configs/spaces/benchmarks.json")["circuits"]
-    for name, pin in read(repo / PINS).items():
+    pins = read(repo / PINS)
+    for name in pins if members is None else members:
+        pin = pins[name]
         path = source / name
         if not path.exists() and download:
             with urlopen(pin["url"], timeout=90) as stream:
@@ -464,12 +465,18 @@ def generate(repo, work, download=False, check=False):
                     mos = {"sky130_fd_pr__nfet_01v8": "nmos", "sky130_fd_pr__pfet_01v8_hvt": "pmos"}[model]
                     devices.append(((d, g, s, b), mos))
             Circuit.library[path.stem] = ports, devices
+    return source
+
+
+def generate(repo, work, download=False, check=False):
+    source = load_library(repo, work, download)
+    Circuit.gym = read(repo / "configs/spaces/benchmarks.json")["circuits"]
     config = dict(seed=20261229, train=8, validation=2, test=2, minimum=21, circuits={})
     previous = [
         g
         for phase in ("phase1", "phase5")
         for name, g in read(work / "data/releases" / phase / "graphs.json").items()
-        if not name.startswith("git_")
+        if not name.startswith(("git_", "sys_"))
     ]
     seen = {connectivity(g) for g in previous}
 

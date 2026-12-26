@@ -2,7 +2,7 @@
 
 from anakim.dataset.phases import IDENTITY, Dataset
 from anakim.performance.benchmarks import METRICS as BENCHMARKS
-from anakim.performance.arrays import METRICS, SPAN
+from anakim.performance.arrays import METRICS, ORIGINAL, SYSTEMS
 
 POWER = "supply_power_w"
 AMP = ("gain_db", "bw_hz", "gbw_hz", "unity_hz", "psrr_1khz_db")
@@ -46,9 +46,10 @@ TARGETS = {
                    "kickback_v"),
     "delay": (*TIMING, POWER, "rise_time_s", "fall_time_s", "supply_sensitivity_spv", "static_power_w"),
 }
-TARGETS.update(dict.fromkeys(SPAN, METRICS))
+TARGETS.update(dict.fromkeys(ORIGINAL, METRICS))
 BALANCED = tuple(TARGETS)
 TARGETS.update(BENCHMARKS)
+TARGETS.update(SYSTEMS)
 SLOTS = max(map(len, TARGETS.values()))
 # Spreads over temperature belong to one design. They are stored once, at its 25 C row.
 ONCE = ("gm_span_s", "ref_span_v", "tempco_ppm_c")

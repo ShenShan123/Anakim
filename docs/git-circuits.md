@@ -1,10 +1,10 @@
 # Git circuit adaptations
 
-This campaign adds **34 distinct schematics across all 29 categories**. Each addition is medium (31 circuits) or large (three). The smallest has 22 transistors and the largest has 186. The [roster](../configs/spaces/git_circuits.json) identifies each source member, topology cluster, device count and scale. The [class and process audit](git-coverage.csv) gives measured values and failure counts.
+This campaign adds **34 distinct schematics across the 29 categories available at the time**. Each addition is medium (31 circuits) or large (three). The smallest has 22 transistors and the largest has 186. The [roster](../configs/spaces/git_circuits.json) identifies each source member, topology cluster, device count and scale. The [class and process audit](git-coverage.csv) gives measured values and failure counts.
 
 The [two datasets](dataset.md) contain 1,908 new designs at 159 topology–process combinations. Three operating conditions per design give 5,724 HSPICE observations. Phase 1 gained 14 topologies and 828 designs. Phase 5 gained 20 topologies and 1,080 designs.
 
-HSPICE yielded **60,941 of 64,872 eligible values (93.94%)**. All 326 category–metric pairs have measurements. Twenty categories have complete coverage. The 3,931 remaining blanks have explicit reasons, including 714 small steps, 584 missing loop-unity crossings and 372 responses without 1 dB compression. Every scheduled observation completed. Specification compliance was not assessed.
+HSPICE yielded **60,941 of 64,872 eligible values (93.94%)**. All 326 category–metric pairs in this campaign have measurements. Twenty categories have complete coverage. The 3,931 remaining blanks have explicit reasons, including 714 small steps, 584 missing loop-unity crossings and 372 responses without 1 dB compression. Every scheduled observation completed. Specification compliance was not assessed.
 
 | Process group | Designs | Observations | Eligible | Measured | Missing | Functional | Nonfunctional |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -17,6 +17,8 @@ No new differential-chain, gain-stage or slicer observation passed the functiona
 HSPICE N-2017.12-SP2 passed 543 nominal qualification tests with 2,715 single and batch runs. Production covered 1,617 test and condition combinations. The 3,569 accepted runs include 3,234 forward and reverse sweeps, 333 isolated repeats after matrix rebuilds and two finer sweeps to reconcile a FreePDK3 comparator result at 25 °C. The earlier pilot failed 31 license checkouts and 17 IHP compilation attempts. Reducing concurrency and supplying the compiler paths resolved them. Only the 995 verified pilot runs reused in qualification enter the release.
 
 The [training grid search](dataset.md#retuning-designs) found alternative settings with measurements for 1,167 of the 2,598 training gaps in this campaign. The original settings retain their masks. The remaining 666 validation and 667 test gaps were outside the search.
+
+The [hierarchical expansion](modules.md) reuses the pinned SkyWater cells. Its measurements and qualification runs are counted separately.
 
 ## Sources and changes
 

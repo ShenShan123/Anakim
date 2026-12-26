@@ -7,7 +7,7 @@ Anakim aims to build a **large pretrained foundation model for analog circuit pe
 
 Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim uses simulated designs as examples at prediction time. Our central experiment asks how far a few examples can take us when both the topology and the process are new. For instance, can ten simulated amplifier designs help predict the performance of an eleventh **without updating the model’s weights**?
 
-The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) to encode topology, a shared Transformer for in-context prediction and one linear readout. The [plan](docs/plan.md#model-inputs-and-dimensions) defines the inputs and multi-output readout. The [dataset guide](docs/dataset.md#multi-metric-performance-targets) defines the final metrics for all 29 categories.
+The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) to encode topology, a shared Transformer for in-context prediction and one linear readout. The [plan](docs/plan.md#model-inputs-and-dimensions) defines the inputs and multi-output readout. The [dataset guide](docs/dataset.md#multi-metric-performance-targets) defines the final metrics for all 33 categories.
 
 **[Historical single-output scaling on ASAP7 and FreePDK3](docs/endpoint-scaling.md).** Both PDKs and one schematic per category are excluded independently. At ten support designs the 1.55M-parameter model achieved 0.209 times the support-mean error when related variants were available and 1.018 times when whole families were withheld. Scaling to 10.84M parameters did not improve either result. See the [scaling curves](docs/assets/endpoint-scaling.svg) and [physical errors by category](docs/assets/endpoint-parameters.svg).
 
@@ -15,15 +15,17 @@ The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) 
 
 The [dataset guide](docs/dataset.md) explains how to [load both datasets](docs/dataset.md#load-a-dataset-in-python), interpret [design variables](docs/dataset.md#design-variables) and calculate [performance targets](docs/dataset.md#multi-metric-performance-targets).
 
-The [balanced benchmark](docs/dataset.md#balanced-circuit-scales) uses **eight topologies per scale** across the two datasets, spanning 4–883 transistors. Each phase contributes four at each scale. Use `Dataset.balanced(category)` for the selected rows. The [initial imports](docs/benchmarks.md) add 1,530 topologies. The [Git adaptations](docs/git-circuits.md) add 31 medium and three large circuits across all 29 categories. Both expansions preserve the original test assignments.
+The [balanced benchmark](docs/dataset.md#balanced-circuit-scales) uses **eight topologies per scale** across the two datasets, spanning 4–883 transistors. Each phase contributes four at each scale. Use `Dataset.balanced(category)` for the selected rows. The [initial imports](docs/benchmarks.md) add 1,530 topologies. The [Git adaptations](docs/git-circuits.md) add 31 medium and three large circuits across the 29 categories available at that stage. All original test assignments are preserved.
+
+The [hierarchical expansion](docs/modules.md) adds **24 large, 12 very large and 12 extra-large circuits**. The largest have 1,024–1,532 transistors and combine distinct modules. New categories cover power gates, programmable gain banks, current DACs and sensor hubs. HSPICE supplied all 117,504 eligible DC values for these 48 schematics across six processes.
 
 | Dataset files | Categories | Topologies | Distinct designs | Observations | Targets | Measured values |
 |---|---:|---:|---:|---:|---:|---:|
-| [Phase 1 schematics](data/releases/phase1/) | 10 | 915 | 765,264 | 2,295,792 | 131 | 35,154,285 |
-| [Phase 5 systems](data/releases/phase5/) | 19 | 733 | 756,960 | 2,270,880 | 195 | 23,235,887 |
-| **Total** | **29** | **1,648** | **1,522,224** | **4,566,672** | **326** | **58,390,172** |
+| [Phase 1 schematics](data/releases/phase1/) | 12 | 939 | 766,992 | 2,300,976 | 158 | 35,213,037 |
+| [Phase 5 systems](data/releases/phase5/) | 21 | 757 | 758,688 | 2,276,064 | 222 | 23,294,639 |
+| **Total** | **33** | **1,696** | **1,525,680** | **4,577,040** | **380** | **58,507,676** |
 
-The complete tables contain **96.68%** of [eligible measurements](docs/dataset.md#measured-coverage). Each blank has a recorded [outcome](docs/dataset.md#measurement-outcomes).
+The complete tables contain **96.69%** of [eligible measurements](docs/dataset.md#measured-coverage). Each blank has a recorded [outcome](docs/dataset.md#measurement-outcomes).
 
 The [retuning audit](docs/dataset.md#retuning-designs) links missing metrics to the settings that produced them. On the historical grid, [35 shared settings](docs/dataset.md#targeted-parameter-optimization) covered the remaining 224,677 physical gaps. The initial imports also have [123 newly confirmed op-amp input ranges](docs/benchmarks.md#confirmed-input-ranges) and measured training alternatives for 3,640 designs. Each setting keeps its own measurements and design ID.
 
@@ -161,7 +163,7 @@ For a qualification run, open `runs/experiments/<run_id>/manifest.json`. The run
 
 ### Reproduce the five-class pilot
 
-For the full grids, the [Phase 1 collector](scripts/expand_phase1.py) extends the pilot and the [Phase 5 collector](scripts/phase5.py) measures the hierarchical systems.
+For the original grids, the [Phase 1 collector](scripts/expand_phase1.py) extends the pilot and the [Phase 5 collector](scripts/phase5.py) measures the original systems. Follow the [hierarchical collection instructions](docs/modules.md#reproduction) for the 48 larger schematics in both phases.
 
 The five-class pilot used HSPICE V-2023.12-SP1, Python 3.11, SciPy 1.17.1 and NumPy 2.4.6. The [Git circuit campaign](docs/git-circuits.md#reproduction) used HSPICE N-2017.12-SP2. Run the [qualification checks](#phase-1-qualification) for the installed PDKs first. FreePDK3 supplies only TT. Use the default TT check on that kit. The collectors use the [sampling and split rules](docs/plan.md#13-prune-the-design-space-with-an-llm-agent-and-sample-adaptively) and require HSPICE. Both release commands run offline. Choose fresh IDs for a replay.
 

@@ -13,7 +13,7 @@ from anakim.dataset.release import read
 from anakim.dataset.updates import batch_records, correction_records, finish, order_hash, write_table
 from anakim.design.scale import circuits, roster
 from anakim.pdk.catalog import digest
-from anakim.performance.arrays import METRICS, SPAN, transfer
+from anakim.performance.arrays import METRICS, ORIGINAL, SPAN, transfer
 from anakim.simulation.performance import collect, raised_gmin
 from anakim.simulation.qualification import write_json
 from anakim.simulation.scale import PARAMS, batches, candidates, prepare
@@ -160,7 +160,7 @@ def verify_scale(repo, ds):
     templates = {t: g for t, g, _ in circuits(repo, config)}
     pvts = {p["device_condition_id"]: (p["pdk"], p["corner"], p["temperature_c"], p["vdd_v"])
             for p in points.values() if p.get("circuit_class") not in SPAN}
-    for kind in set(ds.categories).intersection(SPAN):
+    for kind in set(ds.categories).intersection(ORIGINAL):
         if ds.manifest["variables"][kind] != dict(width="size_unit", mir="size_unit", rk="kohm"):
             raise ValueError(f"unexpected array units for {kind}")
         fields = [*IDENTITY, *PARAMS, "group_id", "family_group_id", "seed", "space_id", "run_id", "batch", "row_id"]

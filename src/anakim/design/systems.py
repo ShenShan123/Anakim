@@ -29,6 +29,9 @@ def hierarchy(kind: str, spec: dict, dut: str) -> dict:
             elif "v(" in definition:
                 instance["control_nets"] = sorted({s for pair in re.findall(r"v\(([^)]+)\)", definition)
                                                    for s in pair.split(",")})
+            elif ident.startswith("E") and len(definition.split()) == 6:
+                # A linear VCVS has two explicit sense terminals before its gain.
+                instance["control_nets"] = definition.split()[3:5]
         blocks[name] = {k: block[k] for k in ("ports", "instances")}
     top = spec["topology"]
     leaves, used = {}, set()

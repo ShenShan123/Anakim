@@ -2,13 +2,28 @@
 
 from pathlib import Path
 
+from anakim.dataset.quality import connectivity
 from anakim.design.systems import hierarchy
 
 
 def tier(count):
+    """Count band only. Extra-large circuits must also pass the module check."""
     if count < 1 or count == 20:
         raise ValueError(f"unassigned transistor count: {count}")
-    return "simple" if count < 20 else "medium" if count <= 100 else "large" if count < 500 else "very_large"
+    for limit, name in ((20, "simple"), (101, "medium"), (500, "large"), (1000, "very_large")):
+        if count < limit:
+            return name
+    return "extra_large"
+
+
+def check_modules(graph):
+    """Require distinct functional blocks in addition to nested gate-level circuitry."""
+    children = {device["block"] for block in graph.get("blocks", {}).values()
+                for device in block["instances"].values() if "block" in device}
+    # Ignore library gates and count repeated copies of the same module once.
+    stages = {connectivity(graph["blocks"][name]) for name in children if not name.startswith("hd_")}
+    if len(stages) < 2 or not any(path.count(".") >= 2 for path in graph["instances"]):
+        raise ValueError(f"missing functional hierarchy in {graph['topology_id']}")
 
 
 def transistor_count(graph):

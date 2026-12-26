@@ -11,7 +11,7 @@ sys.path.insert(0, str(REPO / "src"))
 
 from anakim.dataset.phases import PHASES, Dataset
 from anakim.dataset.quality import connectivity
-from anakim.design.scale import tier, transistor_count
+from anakim.design.scale import check_modules, tier, transistor_count
 
 
 def inventory(ds, selected):
@@ -29,11 +29,14 @@ def inventory(ds, selected):
         return
     for kind, names in ds.manifest["topologies"].items():
         counts = [transistor_count(graphs[t]) for t in names]
+        for name, count in zip(names, counts):
+            if count >= 1000:
+                check_modules(graphs[name])
         held = [t for t in names if ds.roster.get(t, {}).get("holdout")]
         yield dict(phase=ds.phase, category=kind, topologies=len(names), minimum=min(counts),
                    median=median(counts), maximum=max(counts),
                    **{size: sum(n != 20 and tier(n) == size for n in counts)
-                      for size in ("simple", "medium", "large", "very_large")},
+                      for size in ("simple", "medium", "large", "very_large", "extra_large")},
                    unassigned_20=counts.count(20), balanced=sum(t in ds.roster for t in names), balanced_test=len(held),
                    original_test=ds.manifest["holdouts"].get(kind, ""))
 

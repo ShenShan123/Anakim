@@ -21,6 +21,7 @@ def main():
     parser.add_argument("--reuse", nargs="+", default=[])
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--git", action="store_true", help="Git-based medium and larger adaptations")
+    source.add_argument("--modules", action="store_true", help="Hierarchical large and extra-large designs")
     source.add_argument("--sky", action="store_true", help="SKY130 external control and load-response circuits")
     parser.add_argument("--settings", type=Path, help="Targeted solver and batching retries as JSON")
     args = parser.parse_args()
@@ -28,7 +29,7 @@ def main():
         parser.error("use plain run IDs and a positive job count")
     root = Path(os.environ.get("ANAKIM_WORKDIR") or REPO).resolve()
     run_sweeps(REPO, root, args.run_id, args.jobs, args.pilot, args.reuse, args.sky,
-               json.loads(args.settings.read_text()) if args.settings else None, git=args.git)
+               json.loads(args.settings.read_text()) if args.settings else None, git=args.git, modules=args.modules)
 
 
 if __name__ == "__main__":

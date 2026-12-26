@@ -1,0 +1,230 @@
+* Anakim linearizer distributed, 96 paths. See docs/modules.md.
+* Adapted SkyWater gates. Copyright 2020 The SkyWater PDK Authors, Apache-2.0.
+.subckt hd_inv_1 a y vdd vss
+${prefix}h0_0 vss a y vss ${nmos} ${width}
+${prefix}h0_1 vdd a y vdd ${pmos} ${mir}
+.ends hd_inv_1
+
+.subckt tapcell sig ref bus vdd vss
+Ri sig x 'rk*10k'
+Rf x y 'rk*12k'
+Rb x ref 'rk*20k'
+Xpre x y vdd vss hd_inv_1
+Xbuf y bit vdd vss hd_inv_1
+Rsum bit bus 'rk*8k'
+.ends tapcell
+
+.subckt combiner bus out vss
+Rcombine bus out 'rk*100'
+Rterm bus vss 'rk*200k'
+.ends combiner
+
+.subckt sys_linearizer_distributed_96 vin out vdd vss
+Rtap0 vss ref1 'rk*1k'
+Rtap1 ref1 ref2 'rk*1k'
+Rtap2 ref2 ref3 'rk*1k'
+Rtap3 ref3 ref4 'rk*1k'
+Rtap4 ref4 ref5 'rk*1k'
+Rtap5 ref5 ref6 'rk*1k'
+Rtap6 ref6 ref7 'rk*1k'
+Rtap7 ref7 ref8 'rk*1k'
+Rtap8 ref8 ref9 'rk*1k'
+Rtap9 ref9 ref10 'rk*1k'
+Rtap10 ref10 ref11 'rk*1k'
+Rtap11 ref11 ref12 'rk*1k'
+Rtap12 ref12 ref13 'rk*1k'
+Rtap13 ref13 ref14 'rk*1k'
+Rtap14 ref14 ref15 'rk*1k'
+Rtap15 ref15 ref16 'rk*1k'
+Rtap16 ref16 ref17 'rk*1k'
+Rtap17 ref17 ref18 'rk*1k'
+Rtap18 ref18 ref19 'rk*1k'
+Rtap19 ref19 ref20 'rk*1k'
+Rtap20 ref20 ref21 'rk*1k'
+Rtap21 ref21 ref22 'rk*1k'
+Rtap22 ref22 ref23 'rk*1k'
+Rtap23 ref23 ref24 'rk*1k'
+Rtap24 ref24 ref25 'rk*1k'
+Rtap25 ref25 ref26 'rk*1k'
+Rtap26 ref26 ref27 'rk*1k'
+Rtap27 ref27 ref28 'rk*1k'
+Rtap28 ref28 ref29 'rk*1k'
+Rtap29 ref29 ref30 'rk*1k'
+Rtap30 ref30 ref31 'rk*1k'
+Rtap31 ref31 ref32 'rk*1k'
+Rtap32 ref32 ref33 'rk*1k'
+Rtap33 ref33 ref34 'rk*1k'
+Rtap34 ref34 ref35 'rk*1k'
+Rtap35 ref35 ref36 'rk*1k'
+Rtap36 ref36 ref37 'rk*1k'
+Rtap37 ref37 ref38 'rk*1k'
+Rtap38 ref38 ref39 'rk*1k'
+Rtap39 ref39 ref40 'rk*1k'
+Rtap40 ref40 ref41 'rk*1k'
+Rtap41 ref41 ref42 'rk*1k'
+Rtap42 ref42 ref43 'rk*1k'
+Rtap43 ref43 ref44 'rk*1k'
+Rtap44 ref44 ref45 'rk*1k'
+Rtap45 ref45 ref46 'rk*1k'
+Rtap46 ref46 ref47 'rk*1k'
+Rtap47 ref47 ref48 'rk*1k'
+Rtap48 ref48 ref49 'rk*1k'
+Rtap49 ref49 ref50 'rk*1k'
+Rtap50 ref50 ref51 'rk*1k'
+Rtap51 ref51 ref52 'rk*1k'
+Rtap52 ref52 ref53 'rk*1k'
+Rtap53 ref53 ref54 'rk*1k'
+Rtap54 ref54 ref55 'rk*1k'
+Rtap55 ref55 ref56 'rk*1k'
+Rtap56 ref56 ref57 'rk*1k'
+Rtap57 ref57 ref58 'rk*1k'
+Rtap58 ref58 ref59 'rk*1k'
+Rtap59 ref59 ref60 'rk*1k'
+Rtap60 ref60 ref61 'rk*1k'
+Rtap61 ref61 ref62 'rk*1k'
+Rtap62 ref62 ref63 'rk*1k'
+Rtap63 ref63 ref64 'rk*1k'
+Rtap64 ref64 ref65 'rk*1k'
+Rtap65 ref65 ref66 'rk*1k'
+Rtap66 ref66 ref67 'rk*1k'
+Rtap67 ref67 ref68 'rk*1k'
+Rtap68 ref68 ref69 'rk*1k'
+Rtap69 ref69 ref70 'rk*1k'
+Rtap70 ref70 ref71 'rk*1k'
+Rtap71 ref71 ref72 'rk*1k'
+Rtap72 ref72 ref73 'rk*1k'
+Rtap73 ref73 ref74 'rk*1k'
+Rtap74 ref74 ref75 'rk*1k'
+Rtap75 ref75 ref76 'rk*1k'
+Rtap76 ref76 ref77 'rk*1k'
+Rtap77 ref77 ref78 'rk*1k'
+Rtap78 ref78 ref79 'rk*1k'
+Rtap79 ref79 ref80 'rk*1k'
+Rtap80 ref80 ref81 'rk*1k'
+Rtap81 ref81 ref82 'rk*1k'
+Rtap82 ref82 ref83 'rk*1k'
+Rtap83 ref83 ref84 'rk*1k'
+Rtap84 ref84 ref85 'rk*1k'
+Rtap85 ref85 ref86 'rk*1k'
+Rtap86 ref86 ref87 'rk*1k'
+Rtap87 ref87 ref88 'rk*1k'
+Rtap88 ref88 ref89 'rk*1k'
+Rtap89 ref89 ref90 'rk*1k'
+Rtap90 ref90 ref91 'rk*1k'
+Rtap91 ref91 ref92 'rk*1k'
+Rtap92 ref92 ref93 'rk*1k'
+Rtap93 ref93 ref94 'rk*1k'
+Rtap94 ref94 ref95 'rk*1k'
+Rtap95 ref95 ref96 'rk*1k'
+Rtap96 ref96 vdd 'rk*1k'
+Xcell0 vin ref1 bus0 vdd vss tapcell
+Xcell1 vin ref2 bus0 vdd vss tapcell
+Xcell2 vin ref3 bus0 vdd vss tapcell
+Xcell3 vin ref4 bus0 vdd vss tapcell
+Xcell4 vin ref5 bus0 vdd vss tapcell
+Xcell5 vin ref6 bus0 vdd vss tapcell
+Xcell6 vin ref7 bus0 vdd vss tapcell
+Xcell7 vin ref8 bus0 vdd vss tapcell
+Xcell8 vin ref9 bus1 vdd vss tapcell
+Xcell9 vin ref10 bus1 vdd vss tapcell
+Xcell10 vin ref11 bus1 vdd vss tapcell
+Xcell11 vin ref12 bus1 vdd vss tapcell
+Xcell12 vin ref13 bus1 vdd vss tapcell
+Xcell13 vin ref14 bus1 vdd vss tapcell
+Xcell14 vin ref15 bus1 vdd vss tapcell
+Xcell15 vin ref16 bus1 vdd vss tapcell
+Xcell16 vin ref17 bus2 vdd vss tapcell
+Xcell17 vin ref18 bus2 vdd vss tapcell
+Xcell18 vin ref19 bus2 vdd vss tapcell
+Xcell19 vin ref20 bus2 vdd vss tapcell
+Xcell20 vin ref21 bus2 vdd vss tapcell
+Xcell21 vin ref22 bus2 vdd vss tapcell
+Xcell22 vin ref23 bus2 vdd vss tapcell
+Xcell23 vin ref24 bus2 vdd vss tapcell
+Xcell24 vin ref25 bus3 vdd vss tapcell
+Xcell25 vin ref26 bus3 vdd vss tapcell
+Xcell26 vin ref27 bus3 vdd vss tapcell
+Xcell27 vin ref28 bus3 vdd vss tapcell
+Xcell28 vin ref29 bus3 vdd vss tapcell
+Xcell29 vin ref30 bus3 vdd vss tapcell
+Xcell30 vin ref31 bus3 vdd vss tapcell
+Xcell31 vin ref32 bus3 vdd vss tapcell
+Xcell32 vin ref33 bus4 vdd vss tapcell
+Xcell33 vin ref34 bus4 vdd vss tapcell
+Xcell34 vin ref35 bus4 vdd vss tapcell
+Xcell35 vin ref36 bus4 vdd vss tapcell
+Xcell36 vin ref37 bus4 vdd vss tapcell
+Xcell37 vin ref38 bus4 vdd vss tapcell
+Xcell38 vin ref39 bus4 vdd vss tapcell
+Xcell39 vin ref40 bus4 vdd vss tapcell
+Xcell40 vin ref41 bus5 vdd vss tapcell
+Xcell41 vin ref42 bus5 vdd vss tapcell
+Xcell42 vin ref43 bus5 vdd vss tapcell
+Xcell43 vin ref44 bus5 vdd vss tapcell
+Xcell44 vin ref45 bus5 vdd vss tapcell
+Xcell45 vin ref46 bus5 vdd vss tapcell
+Xcell46 vin ref47 bus5 vdd vss tapcell
+Xcell47 vin ref48 bus5 vdd vss tapcell
+Xcell48 vin ref49 bus6 vdd vss tapcell
+Xcell49 vin ref50 bus6 vdd vss tapcell
+Xcell50 vin ref51 bus6 vdd vss tapcell
+Xcell51 vin ref52 bus6 vdd vss tapcell
+Xcell52 vin ref53 bus6 vdd vss tapcell
+Xcell53 vin ref54 bus6 vdd vss tapcell
+Xcell54 vin ref55 bus6 vdd vss tapcell
+Xcell55 vin ref56 bus6 vdd vss tapcell
+Xcell56 vin ref57 bus7 vdd vss tapcell
+Xcell57 vin ref58 bus7 vdd vss tapcell
+Xcell58 vin ref59 bus7 vdd vss tapcell
+Xcell59 vin ref60 bus7 vdd vss tapcell
+Xcell60 vin ref61 bus7 vdd vss tapcell
+Xcell61 vin ref62 bus7 vdd vss tapcell
+Xcell62 vin ref63 bus7 vdd vss tapcell
+Xcell63 vin ref64 bus7 vdd vss tapcell
+Xcell64 vin ref65 bus8 vdd vss tapcell
+Xcell65 vin ref66 bus8 vdd vss tapcell
+Xcell66 vin ref67 bus8 vdd vss tapcell
+Xcell67 vin ref68 bus8 vdd vss tapcell
+Xcell68 vin ref69 bus8 vdd vss tapcell
+Xcell69 vin ref70 bus8 vdd vss tapcell
+Xcell70 vin ref71 bus8 vdd vss tapcell
+Xcell71 vin ref72 bus8 vdd vss tapcell
+Xcell72 vin ref73 bus9 vdd vss tapcell
+Xcell73 vin ref74 bus9 vdd vss tapcell
+Xcell74 vin ref75 bus9 vdd vss tapcell
+Xcell75 vin ref76 bus9 vdd vss tapcell
+Xcell76 vin ref77 bus9 vdd vss tapcell
+Xcell77 vin ref78 bus9 vdd vss tapcell
+Xcell78 vin ref79 bus9 vdd vss tapcell
+Xcell79 vin ref80 bus9 vdd vss tapcell
+Xcell80 vin ref81 bus10 vdd vss tapcell
+Xcell81 vin ref82 bus10 vdd vss tapcell
+Xcell82 vin ref83 bus10 vdd vss tapcell
+Xcell83 vin ref84 bus10 vdd vss tapcell
+Xcell84 vin ref85 bus10 vdd vss tapcell
+Xcell85 vin ref86 bus10 vdd vss tapcell
+Xcell86 vin ref87 bus10 vdd vss tapcell
+Xcell87 vin ref88 bus10 vdd vss tapcell
+Xcell88 vin ref89 bus11 vdd vss tapcell
+Xcell89 vin ref90 bus11 vdd vss tapcell
+Xcell90 vin ref91 bus11 vdd vss tapcell
+Xcell91 vin ref92 bus11 vdd vss tapcell
+Xcell92 vin ref93 bus11 vdd vss tapcell
+Xcell93 vin ref94 bus11 vdd vss tapcell
+Xcell94 vin ref95 bus11 vdd vss tapcell
+Xcell95 vin ref96 bus11 vdd vss tapcell
+Xsum0 bus0 out vss combiner
+Xsum1 bus1 out vss combiner
+Xsum2 bus2 out vss combiner
+Xsum3 bus3 out vss combiner
+Xsum4 bus4 out vss combiner
+Xsum5 bus5 out vss combiner
+Xsum6 bus6 out vss combiner
+Xsum7 bus7 out vss combiner
+Xsum8 bus8 out vss combiner
+Xsum9 bus9 out vss combiner
+Xsum10 bus10 out vss combiner
+Xsum11 bus11 out vss combiner
+Rhi vdd out 'rk*20k'
+Rlo out vss 'rk*20k'
+.ends sys_linearizer_distributed_96

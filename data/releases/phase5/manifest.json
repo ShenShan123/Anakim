@@ -69,7 +69,11 @@
       "flash_preamp_4b",
       "flash_preamp_6b",
       "git_hd_flash_31",
-      "git_hd_flash_7"
+      "git_hd_flash_7",
+      "sys_flash_edge_128",
+      "sys_flash_edge_16",
+      "sys_flash_edge_32",
+      "sys_flash_edge_64"
     ],
     "rdac": [
       "string_stack_3b",
@@ -78,7 +82,11 @@
       "string_tree_4b",
       "string_tree_6b",
       "string_tree_7b",
-      "git_hd_r2r_6b"
+      "git_hd_r2r_6b",
+      "sys_rdac_matrix_128",
+      "sys_rdac_matrix_16",
+      "sys_rdac_matrix_40",
+      "sys_rdac_matrix_72"
     ],
     "clockbank": [
       "sky_at_0808",
@@ -771,6 +779,26 @@
     "chargepump": [
       "ag_quench",
       "git_pump_buffer"
+    ],
+    "currentdac": [
+      "sys_currentdac_gate_24",
+      "sys_currentdac_gate_48",
+      "sys_currentdac_gate_8",
+      "sys_currentdac_gate_80",
+      "sys_currentdac_steer_24",
+      "sys_currentdac_steer_48",
+      "sys_currentdac_steer_8",
+      "sys_currentdac_steer_80"
+    ],
+    "sensorhub": [
+      "sys_sensorhub_direct_24",
+      "sys_sensorhub_direct_48",
+      "sys_sensorhub_direct_8",
+      "sys_sensorhub_direct_96",
+      "sys_sensorhub_guard_24",
+      "sys_sensorhub_guard_40",
+      "sys_sensorhub_guard_64",
+      "sys_sensorhub_guard_8"
     ]
   },
   "variables": {
@@ -874,6 +902,16 @@
       "inp": "size_unit",
       "mir": "size_unit",
       "tail": "size_unit"
+    },
+    "currentdac": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "rk": "kohm"
+    },
+    "sensorhub": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "rk": "kohm"
     }
   },
   "rows_sha256": {
@@ -887,15 +925,17 @@
     "mux": "15d57c1f932f7b0f9b029444a67b7536e9f4694150875bcf19a785f13340e80f",
     "comparator": "f6c2650d64f5dd5cfa56d7c01c5786d2fc77af7fbdb1477573f0b9688f323480",
     "delay": "cdcdf3335cff6cffc16ab2061eb5e8c5ff332f126d57b76cf0d106e6cc0ddcc0",
-    "flash": "1d847c3ccf9abe1da207d9dc969dae10e556b8480bf6ce9c452ac65c378d4ac6",
-    "rdac": "31dd7f193f9014da92938716ec5fb1a18ed33254b8c482fd8b00766424016186",
+    "flash": "6b2355ed8bd3e26dab0218e5924ead08fad05f8e561ddefcff077ca24ba589d5",
+    "rdac": "7c8984985f128985d41f3210078f784f0d1581ad9b3345949ff9427ec973a856",
     "clockbank": "2118de93c4163993e1dc4daf25c504f86d8d65048223639dfa01a98cd8be4b5b",
     "currentstage": "cfb22e6c7097c91ee8e51c09830dddf9bd0cc1637269d90e7d964bda6813869a",
     "lcstage": "e99d73d97ed615d54e17a85be0b87a9d528be3909a2efd832fa5a7f02b7f1221",
     "samplebank": "cc23f39df823979756c73f1fd82f0ceeaa5a3352c911298d80f43e830ba8aa83",
     "slicer": "009c6c059769c5006f166c83eb5befcfe586b0bb2e6dbc90017cdd2e93508dd6",
     "tuning": "9582397b7d2c16c8cd32a948818554043fbbd8d373233f4fd577c8b4c4ee4ddd",
-    "chargepump": "e633bdbb02354753b0b6b6946941251d1a80efa97c9ca7075d1e62933ec15752"
+    "chargepump": "e633bdbb02354753b0b6b6946941251d1a80efa97c9ca7075d1e62933ec15752",
+    "currentdac": "13af62be0b2d5aea653701d0d88d2c06b3b7264c53124b075676239cf038ec44",
+    "sensorhub": "2f3b0892806cb80b207347b11f648667291e79361e10584a12aea728fb297829"
   },
   "benches": {
     "circuits/filter/gm_c_biquad/dut.sp": "2c40461894b0acda32776fe6e36b06d6e46aaf2b78c87486e34d18219d39efcb",
@@ -2624,7 +2664,60 @@
     "configs/spaces/git_circuits.json": "ed23dc92a6114dfd8d005283d87ad0cdd9501e5a39a798f3b1c925e6bc34ba79",
     "configs/spaces/phase5-v2.json": "19295b35b5b9ac49d67ad7eb1474bc8400e301506e89b06857411f800a80dea4",
     "configs/spaces/phase5-v3.json": "9c41953d15081ed32ac3d34b8fb9c2611d04fbf4d4daf2955a9aa963b22550bc",
-    "configs/spaces/phase5.json": "5651c21a1ac9cfb0d06653d48e908332987b7260a8d76a3ee37ac9015af94479"
+    "configs/spaces/phase5.json": "5651c21a1ac9cfb0d06653d48e908332987b7260a8d76a3ee37ac9015af94479",
+    "circuits/currentdac/shared/tb_dc.sp": "a42b353439a13e3bfe42ad41e227a848aae3e11277eb5698f0c2548efcb4dd17",
+    "circuits/currentdac/sys_currentdac_gate_24/dut.sp": "a4be15bede40733985de88ab2728bd5e7aba3f83be9ecf282d09ffc8b05b075d",
+    "circuits/currentdac/sys_currentdac_gate_48/dut.sp": "db274e92284289be05d83fde6b1a25248f1784d4b470c404ba8b871043218ece",
+    "circuits/currentdac/sys_currentdac_gate_8/dut.sp": "8092dfc462d5c2f82bfb9b451ce9f2251ce9439e3737f2b397a4093351ff5777",
+    "circuits/currentdac/sys_currentdac_gate_80/dut.sp": "4a8dee2ec552a338ca05bffdd8e8624e9b024f10cc55628ab464d108a9bcd585",
+    "circuits/currentdac/sys_currentdac_steer_24/dut.sp": "504820091641f76c8e17e6a9e7474994e97610c1f55a1d6fbde1ceff5cec9190",
+    "circuits/currentdac/sys_currentdac_steer_48/dut.sp": "d432525689df8c26e8c0032fa854d144801846b0353768dd537b799946ab81b8",
+    "circuits/currentdac/sys_currentdac_steer_8/dut.sp": "2428f7cc0f10f61e25598f4d31d406ba2bbe6bdaa727540bfb99cb505926f3b7",
+    "circuits/currentdac/sys_currentdac_steer_80/dut.sp": "e45235c5d70e80ab0d07323b99d3661e048be20bc85cfb15a732c3e4acf69c09",
+    "circuits/flash/sys_flash_edge_128/dut.sp": "14729ccce678864b41c9204507f8152ad55b5c50a75115136ca2516d0984aeba",
+    "circuits/flash/sys_flash_edge_16/dut.sp": "85fce7dcd551529269d6839b27a5b60a715e7200c9f219896acd8c8cc2ba2f9f",
+    "circuits/flash/sys_flash_edge_32/dut.sp": "e45c15b41a0b0baa1cf60b33e6487fc2dcfeee78bf838d1e5984b31ae74d3127",
+    "circuits/flash/sys_flash_edge_64/dut.sp": "1aa5d665f6efd917a0a9301dcba0acf4220c63fca46aa0e4e8f5befe09072272",
+    "circuits/gainbank/shared/tb_dc.sp": "7bc5f9f7d402808dc553b4e70433ad93ea3c68e1dec615a85286f792c71d1ac5",
+    "circuits/gainbank/sys_gainbank_open_24/dut.sp": "f778d0145bac8e140c150a812138e79a59e2136994c46b82a267e92419e435f3",
+    "circuits/gainbank/sys_gainbank_open_48/dut.sp": "b4a80cc0c74d09101172223d7ddf1ea83c04a5bcd2b3d0fe1ebbc29d722199e5",
+    "circuits/gainbank/sys_gainbank_open_8/dut.sp": "f8fe55f044bd67e861a91d81aab86d2cc36564e2e76d5c9030b5ef34434c5ef7",
+    "circuits/gainbank/sys_gainbank_open_80/dut.sp": "791ed91c7a1f6599ce87c7638967a7e09755a95b39bd598b09a50901851c2976",
+    "circuits/gainbank/sys_gainbank_park_24/dut.sp": "e049b23bb79e982202a13f876e61ff876b5b37c37bb82fded3d7376e00d21318",
+    "circuits/gainbank/sys_gainbank_park_48/dut.sp": "8d1dc760b3a7c6efd8f206f37c0b41a9cbd23cf5e59d072f5d6c0621c682b578",
+    "circuits/gainbank/sys_gainbank_park_8/dut.sp": "66d654ab2e25f5e5646942c0aaa656a0210df0e7d578f6bddf1e298d50acf073",
+    "circuits/gainbank/sys_gainbank_park_80/dut.sp": "db4a0a5e2b3bba47e13682e91a2167f34993b91248ed618dc85883dcd5740f75",
+    "circuits/linearizer/sys_linearizer_distributed_144/dut.sp": "a6b976f74cbd35da0f52eedb479a7263b4cdec410d3e28b46085be3a7ae1d95e",
+    "circuits/linearizer/sys_linearizer_distributed_256/dut.sp": "ae731f1c4faa14b1737c5a63feb7d7301f8b4fa7687dba0f4a1d67e5c4523aff",
+    "circuits/linearizer/sys_linearizer_distributed_32/dut.sp": "4f284d34fa80b08ed60e7b3c4cb94e7570817bae766ee17d5812d65efc07c1fc",
+    "circuits/linearizer/sys_linearizer_distributed_96/dut.sp": "193f8dcff17d85d04886a24b2655dddbb5dcbc4d014a772318235fcf04ed9332",
+    "circuits/powergate/shared/tb_dc.sp": "f056826b4898c6741f345061a2502ecffce061177eec43fc4dce3ae581a258f4",
+    "circuits/powergate/sys_powergate_header_24/dut.sp": "8d1f130db0cccf872bc4dd88e1b708758650496c2ed997b32b35c51b73cc7093",
+    "circuits/powergate/sys_powergate_header_48/dut.sp": "3af1d3851ac251ed8c6b87bb3d6ed64a21d0eb108796426aabd2186362b0691a",
+    "circuits/powergate/sys_powergate_header_8/dut.sp": "a8705eefbe3f2fb94434c4a4b9f9493a06f0152f53b1cd41bd67d0c6aac069cd",
+    "circuits/powergate/sys_powergate_header_88/dut.sp": "34f7c58ec285daff5bb654b44ae316cf64b964708963ef5f0b10df8a98b758ae",
+    "circuits/powergate/sys_powergate_stack_24/dut.sp": "c6b9c18216613855064ea193257ab5b10fa675dc81a291a42fe249cdaf0f835a",
+    "circuits/powergate/sys_powergate_stack_48/dut.sp": "3b9e2c9d308f566d1147013401356dd84943a4d32f88868e66a71db02914f083",
+    "circuits/powergate/sys_powergate_stack_8/dut.sp": "b89786de7fc2d23884670c641a734cff4a25842db51f74192ee480962dfe6f4e",
+    "circuits/powergate/sys_powergate_stack_88/dut.sp": "38fc99471bb5aa9ad199c60a5c4036c70573405a4090b2c18f5c385f56921b0e",
+    "circuits/rdac/sys_rdac_matrix_128/dut.sp": "b986d44138bf1ff605cbf3aedf87efa834822bd4922398bb50ff51300d038818",
+    "circuits/rdac/sys_rdac_matrix_16/dut.sp": "4afa08b64d51f0a8061962c45ee8eca0e6cecf76977a12bf89ee984ae572b5f1",
+    "circuits/rdac/sys_rdac_matrix_40/dut.sp": "b9e121d285c7a5cff4f1dc4e637695223ebb3d8c0a0028e7345f6e6fde1575da",
+    "circuits/rdac/sys_rdac_matrix_72/dut.sp": "d1cbfb3c015649446654a54b02579ab957edc9fa56694559949e884c900cd35d",
+    "circuits/sensorhub/shared/tb_dc.sp": "ead0c6abc08248d81b0eac04719f755df58017b1b304e9ec59248be8f4a69983",
+    "circuits/sensorhub/sys_sensorhub_direct_24/dut.sp": "c6729a6ade1b43fc601f2b6fe3387c95d3db185235cf494481ad924f85fa09b8",
+    "circuits/sensorhub/sys_sensorhub_direct_48/dut.sp": "7d124fd31106a820be8c4e9e2572ec299a82c531110fe74779eba5e668bc58cf",
+    "circuits/sensorhub/sys_sensorhub_direct_8/dut.sp": "1b9b155701df85c987b844a66a95d55e322b0c0825507f2e74ea9aa28686a310",
+    "circuits/sensorhub/sys_sensorhub_direct_96/dut.sp": "eb3043ed602d195f0ea5031368f720289681dedb3675fcde9d356259015844fc",
+    "circuits/sensorhub/sys_sensorhub_guard_24/dut.sp": "f3bc92eeb23025dc8ec7fe0cddab6737ed943dffe78672efef657da28feaab03",
+    "circuits/sensorhub/sys_sensorhub_guard_40/dut.sp": "e747bdf265df7584cfb7dbaae891513a24cd71363e0d9cccba86484ba803b25f",
+    "circuits/sensorhub/sys_sensorhub_guard_64/dut.sp": "3dd101dd6f7fb1d4d9c37fe4f45418d9a7b9f6af2202f9b593470f78e77c91be",
+    "circuits/sensorhub/sys_sensorhub_guard_8/dut.sp": "e955061754ede9d4a6df910c0352073f428be01087386344f8fb1573c595d65a",
+    "circuits/shunt/sys_shunt_segmented_112/dut.sp": "b9dfb4c28c9f93da01a29f200b69031b74bc960e288b98153e9a3f1da516a24d",
+    "circuits/shunt/sys_shunt_segmented_208/dut.sp": "4e04ab8e8b9a920995a3bf3b29267c8f8ee95f44ebf9857ac1665b55a96a3eaf",
+    "circuits/shunt/sys_shunt_segmented_24/dut.sp": "4416e448392e7fbe6315a801d2056799fa423ccb236ed7c4c4e3923748b338b3",
+    "circuits/shunt/sys_shunt_segmented_64/dut.sp": "8eb27d860952ff80e77b3d29a2513fe4094276063082828c21e5d191948994e5",
+    "configs/spaces/modules.json": "622b40daeb675709823c5ecbc0f8cd4160f5fb6e6352e0771859548e559f8329"
   },
   "origin": {
     "phase5-v4": "78fda6f9a69793b1508a73a0ba5e63c0bc214612b35870907660c3e0a2444db1",
@@ -2863,15 +2956,46 @@
       "mean_source_a",
       "mean_sink_a",
       "supply_power_w"
+    ],
+    "currentdac": [
+      "dc_gain",
+      "output_low_input_v",
+      "output_mid_input_v",
+      "output_high_input_v",
+      "midpoint_error_v",
+      "supply_power_w",
+      "peak_power_w",
+      "minimum_step_v",
+      "max_line_error_v",
+      "loaded_output_v",
+      "load_droop_v",
+      "loaded_power_w",
+      "midscale_current_a",
+      "current_span_a"
+    ],
+    "sensorhub": [
+      "dc_gain",
+      "output_low_input_v",
+      "output_mid_input_v",
+      "output_high_input_v",
+      "midpoint_error_v",
+      "supply_power_w",
+      "peak_power_w",
+      "minimum_step_v",
+      "max_line_error_v",
+      "loaded_output_v",
+      "load_droop_v",
+      "loaded_power_w",
+      "readout_error_v"
     ]
   },
   "splits": {
-    "train": 695768,
-    "validation": 20912,
-    "test": 40280
+    "train": 696920,
+    "validation": 21200,
+    "test": 40568
   },
-  "designs": 756960,
-  "observations": 2270880,
+  "designs": 758688,
+  "observations": 2276064,
   "holdouts": {
     "sensor": "half_bridge",
     "differential": "cascode_chain",
@@ -2891,21 +3015,23 @@
   "sha256": {
     "adc.csv.gz": "d835c2a5b6ab75a1f0b0ebcd06af65bdaf124d3eda4c3163643b67423655b2ea",
     "adc_audit.csv.gz": "9e532eb1d98c6b64fd8f26b693b6f4ab472238d041407a87bd4ffbcd558ab81b",
-    "attempts.csv": "ac7ebb6bc0b58549269396668141ec1d14724aad13f0d378833952345f4247c8",
-    "benchmark_pilot.csv": "e099999f61293ff4eb16141b8d189f12a8211a842f3697f5d906c777c2ee07ab",
-    "cells.csv": "f1e7ef801844422817e67eef0935b37957d61efa11856e30af668b2cfd0fd5c6",
+    "attempts.csv": "7151eae0733974fc64a8e24f24b0d53218714278e905cc33acfcb4adb8534860",
+    "benchmark_pilot.csv": "88f1aff988349a253dd0fa58e4f502c04cb52faa6706c028df2c188ef6ec5a17",
+    "cells.csv": "38f3694610ab8f3dc457ec324f47f0b3c73b359ab688b9a468c03502cb32d577",
     "chargepump.csv.gz": "688453bfe16e838de5a1c6cab2ec6cdf1f71cf0b17ede127f58c86ad1604186f",
     "chargepump_audit.csv.gz": "c3c438a939f3a22d3b634184db78ea78045dee2ae84fdcf38d96ca3c23d278f4",
     "clockbank.csv.gz": "543c31e09dc9a73b26fe125cab9f8ad8d64f6f9a522f455f15352ea361453ee7",
     "clockbank_audit.csv.gz": "7fb139620a3edc449b97928b7f725bc94ef94fbada832054c47573203259fd8e",
     "comparator.csv.gz": "3f6499cdd1bc0ac78c0d7d1d56598b94f66ce8a8484f1bd8e47a64fba20c2575",
     "comparator_audit.csv.gz": "afe1606e155f10f68268f06a703b8c251d0e708d0c0badde63404a4cae83030e",
-    "conditions.json": "e0720a35aba77674a8f91b7ebc97fec78af9c33e60e28e335f1f5c871b59e75d",
+    "conditions.json": "46f3ac834cdf561de5da793e2fe428fc906e59da5706e5501295ad473dbe2574",
     "confirmations.csv": "5f21626ba501df8c77a79b6fa591fc60247bc941b145f2db91d099e95bc09b86",
     "converter.csv.gz": "5642a5995f5e01ab735eb11d945ce618a64b389aeac8344646ca411d8dbb7e24",
     "converter_audit.csv.gz": "3c8ee47d3922cc150c0af00de033708add9195e193fcaf7abf0f559174c426c2",
     "corrections.csv": "5cbc1bb5a32acdb9006c3b2bc910e404c1c8d07e8baef421938932aef3dd2403",
-    "coverage.csv": "8188c6427003748ad62f607eb0e94c23ca6a2149d9475d7556d780e488fcc7a3",
+    "coverage.csv": "8549ceae2c1fe0c8446ed0cba8c7364c3304519c61689857aaa6aa5cbcf1b6bf",
+    "currentdac.csv.gz": "9842cc69f87c18a429472152785a9ade1c06ff12cfdf686609ea76a3e671b708",
+    "currentdac_audit.csv.gz": "601d91a2026c7f590d05a303328b30188a56c57be71480f84d3f5522cde46d8f",
     "currentstage.csv.gz": "682e0a5e810796626c5d32dc2d24443eb4e70f8949c35cae055fadc37580b5ac",
     "currentstage_audit.csv.gz": "904d5590692c666b7ac085cbe182e188b3416d987aee89f023edec0d06492cba",
     "dac.csv.gz": "79fbb4c0b8bf8d59ed6d97ec4d721757aad517a2e846c97d15baec955a2a84d1",
@@ -2918,9 +3044,9 @@
     "differential_audit.csv.gz": "d6fe62277d0d4c37e3e483bf19965728ac44a380fa5cb8a56e790d6277814388",
     "filter.csv.gz": "f5ee0d292589e29e1aa2c7df6004bbd870263801e8ac0e0bf874b6cc8aac19b5",
     "filter_audit.csv.gz": "b75e90374936ce2a2bb597702a33d38fec9635b69aaa6b7aa6a0c3e967e45faa",
-    "flash.csv.gz": "4eb9879b00c7641375fb78b7ad0a61a02bbe7c3e190f9c403671eca029b28257",
-    "flash_audit.csv.gz": "a453f9e7e27baa3f32d83dcf2e992606ee924da42cfc53f9b1ce799bec9fc41b",
-    "graphs.json": "0b8599ee9d3a67cb2dd0fbe44e6e527b8653892364bdf9d7bdb3b451838d95e1",
+    "flash.csv.gz": "bed730d63ee8b8f5524039b1b3c46797e94ec0ec1679ab2a80cdf4dc73909679",
+    "flash_audit.csv.gz": "bdb090b2ff2ce580953216f7ca44c5b644a1a188b9f4c490a74eb5dd903c7b6b",
+    "graphs.json": "2873fdc75dbfda4fa31a4c77d182c166ad50007b2817e789296ad894e581854a",
     "lcstage.csv.gz": "2828b96a4ceb59341ff760037b3580213efaca8b031290ec812514d734eaaf95",
     "lcstage_audit.csv.gz": "943f49a205c3ac8786c77e44c81b9ae4595ce7fe75d9ced70c6d31515e6d5f9f",
     "models.json": "fde995257cb834d5cf3860fa7b1f9815305d0cb67537b9645e30a07fbdf8cc2c",
@@ -2930,8 +3056,8 @@
     "outcomes.csv": "261cb04bcf47a4ff0e40ca8b41b4673037274c81367c4159cc2aa7af5ae09aa5",
     "point_checks.csv": "4c2cf47fe51974b713f2e4855c2ca412db2d356d7fd299483c8b0f5870265bd9",
     "point_results.csv": "6c0462ef2c22adb0bc17b53c02d47006942fffb2e3f07bb30054c19e769781e5",
-    "rdac.csv.gz": "e6e709e69f70b7abc60a9e640290e5dc2fc3160f3ab0221b11e27c1fc3585f9b",
-    "rdac_audit.csv.gz": "8d6acc0d12491a4bd5a796e7b375827e7639569024bfd62e3825ff663d3523a3",
+    "rdac.csv.gz": "2d71fabd33467cf92d099306ae5daddaba2217398a1a84066d9fe875f0b884c7",
+    "rdac_audit.csv.gz": "4f4e69ce4fc3f38fd7d7e6c08919d37361c7b9cd574872e1d7149373ed1f32ad",
     "samplebank.csv.gz": "4bd35e64c240de34995d25f0f5e80fc93b7758792a5c983f8b50d645eab2decb",
     "samplebank_audit.csv.gz": "6e96ffc7f5d91503f93227e2e561e98fceff4b2dd2e703f667d69ab2791a3c96",
     "sampler.csv.gz": "ce637939945ccfc0231188b83389aba6479e4c9dc79dc6ffb6ebe4c49b6dad3c",
@@ -2939,6 +3065,8 @@
     "scale_pilot.csv": "e386618cf6a47322e5003aa01faa58c5620ef3df33bcfe3a11c4466f54e450d0",
     "sensor.csv.gz": "d36ac486392f195623442f5ccffda7d0a7dbf996b344dc6b0997bdd97a88292b",
     "sensor_audit.csv.gz": "0f0fb505068a60e8954ab72ec01e5de464288fd5a09d0a62f73b3604f727f92d",
+    "sensorhub.csv.gz": "9dcfcb9d0c80a53342b9918cf1f00e1c4ba071a2e942bbad1cf1ac683ac44d1f",
+    "sensorhub_audit.csv.gz": "9deff7ff7a56d6a67eedb56066a58d2ee0210537422071f12ad6013ac41bc320",
     "slicer.csv.gz": "c772cba48ba7c0f91239b48c1fa2127d2b43f968af2b4858da44325eec300d95",
     "slicer_audit.csv.gz": "9aa7e4e64780d4dc51a68ff41ac88bb26d655b368c7f747d668f414ac28fd062",
     "timing_checks.csv": "a01eed51b1941165487b394b7ca9a9367a4b16307a68e74efda1ef3ea79afb14",
@@ -3802,6 +3930,123 @@
         },
         "candidates": "5054763350379dd18891adc744f41c5380d759daed7d91649dca19cf65f9ac74",
         "settings": {}
+      },
+      "configs/spaces/modules.json": {
+        "run": "modules-final",
+        "pilot": "modules-verified",
+        "reuse": [
+          "modules-matrix",
+          "modules-resume",
+          "modules-cold-pairs",
+          "modules-grid"
+        ],
+        "pilot_reuse": [
+          "modules-check",
+          "modules-qualified",
+          "modules-pilot"
+        ],
+        "models": {
+          "sky130": {
+            ".config/nodeinfo.json": null,
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ff.pm3.spice": "abbf671996e76bf3e75ea2bb26036fa17b99f92599330e25bb814ac498b600fe",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__mismatch.corner.spice": "24a3b29d7d7f26f99098811c31eb5497950a3aed520ab83768a96f35467fe818",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ss.pm3.spice": "4a70607ef6e016b426e9b447fe75ca417cdb7e44fe98ca6d7f0319656e65ed0c",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__tt.pm3.spice": "459eca963a134574cf7c842ad6d3814e7e0752bfb5de8e581c2f483534b5ad06",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.corner.spice": "30ba71bde4024ff291a68352930bf2fc3e07f627efb090e1575b9dbd7b6e75da",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.pm3.spice": "2712f1132a4b21c608db59697c9ed284a8702b6a5a38c9e09a49fc592255d958",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__mismatch.corner.spice": "f4d560668712678ea60641de923fce7691e64acda951949f840986837c31741a",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.corner.spice": "8d8b59726b48aa7a435b8f9bf0d0ecce0cef9f6359d4bb206f0a31306712e310",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.pm3.spice": "14f5f987c67b0d1d0b0c3d0f5ea21fcee06485798661a44832cf36a9da0b80f2",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.corner.spice": "641d251a08bf9ddcfc67ba4bd4698ae1978d09447eb6ebf90055fdf3d21917ab",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.pm3.spice": "c943246ce012ea3db2777e3f4633ddccdfee7c8f1bf4dca79af9f7ff17b3d51f",
+            "libs.tech/ngspice/all.spice": "ada86dba53017af314dfa04dac253c8424e0941158cf476a7ca191c55aea3bbb",
+            "libs.tech/ngspice/corners/ff.spice": "3635cfbfc67a8375c1c9fff99cd32bac57ef04cc0a9e7372d2b55e17599a4a04",
+            "libs.tech/ngspice/corners/ss.spice": "1a1c30ec682899f9c890f21b02fa225002cc6ff7577c304c38b491687c24abb8",
+            "libs.tech/ngspice/corners/tt.spice": "961b2e4f381bb8a6306a16840afacd8772b400b42cd4dee6c284d58e03983d9d",
+            "libs.tech/ngspice/parameters/lod.spice": "6200b50c14eebb68d8009ca68e452d4c045e2d25d7438ee417c155883527fd7c",
+            "libs.tech/ngspice/sky130.lib.spice": "5efa041a988893c1a3580d0ecd57870ea3146b27741c7d42b56baaa336b9549e"
+          },
+          "gf180mcu": {
+            "models/ngspice/design.ngspice": "8d9721a5bf8f079d3fddbd03339af9a0c84d4feb06db8e06465fbd02c7500508",
+            "models/ngspice/sm141064.ngspice": "73fc67d38747d95ce03f3c2ba5f0a25c98f56a293363a9df4c971a3a28a3dcda"
+          },
+          "ihp_sg13g2": {
+            "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+            "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod.lib": "84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e",
+            "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/Common103_macrodefs.include": "14fb6781da0b440a7627aa605c3c59fbf9f755c8eca2b641765bb8d6248029e7",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_InitModel.include": "335c2b2e8d1ffc9a9c7d820cbe82308e4a91894455f6bbae0e62cdfa9049c690",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_macrodefs.include": "00d5153fe0a5f1da6523e67354e05c1ae08db2196bf711534fe44b65fb907b65",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_parlist.include": "d4350de852c966098f74adbd24f70b3e2ed8fec87c7f7d3569ee18168ece5901",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_varlist.include": "ee30317a2f4a03bfb6bdca471d72feacfa02d5f7cce664fe6ede99482fed37e7",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_macrodefs.include": "fcb3d0830353c28710645cd28c9caf7610ebc0a05ed1ef89e0ef3e0799581d2b",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_module.include": "1a37803aea033a823a472d13c9a4fcd98fd8c0e069d8b95474e01a49647cc069",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_parlist.include": "7adbc8e7010fdc6b9c906dace441f2a443c4079693733387dad0d3e3a737ec6f",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_scaling.include": "1a560ceffd722940f3aa67d64bcfc8f7925d4aa55a0c2caf0c933cf7a47dd54b",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/psp103.va": "9bab5086f8e203a820043538ede898d0812d07371b1aa6f081d806aaad95cd50"
+          },
+          "freepdk45": {
+            "ncsu_basekit/models/hspice/tran_models/models_ff/NMOS_VTG.inc": "da493d23d096fda91bea155a4403e80770a245df22c41bb50d4bda9ebcfd9139",
+            "ncsu_basekit/models/hspice/tran_models/models_ff/PMOS_VTG.inc": "3f0f6adf64860db926d44b37d2f2701a6bfbe7785740b0800c39371d4290da1c",
+            "ncsu_basekit/models/hspice/tran_models/models_nom/NMOS_VTG.inc": "3cb730470427d99b6d22ab4d029493fa949daa1040d2ed51179118263682a14c",
+            "ncsu_basekit/models/hspice/tran_models/models_nom/PMOS_VTG.inc": "a7d95a2631897134d2f52a9fa8469aef4e7c6dd2a2b5a499fc08645da3465d4a",
+            "ncsu_basekit/models/hspice/tran_models/models_ss/NMOS_VTG.inc": "8a1c18b90c489562b1f82b62c3695b98d4e89cb5196cb663c20535adee4a4fc5",
+            "ncsu_basekit/models/hspice/tran_models/models_ss/PMOS_VTG.inc": "ac491ad6f58c07458145b72eddd2f2781dd1754d5836ec29b96430a66a1f2f20"
+          },
+          "asap7": {
+            "models/hspice/7nm_FF.pm": "cdb1f67e81cbfb49cd9f570c276dcdbab860cd1f06deb1878d0e1137911c5b56",
+            "models/hspice/7nm_SS.pm": "ae06193a1a31e72d759a852dabda5b4c02b631068a34a02731e7285fa7e7b302",
+            "models/hspice/7nm_TT.pm": "684708eec0f7d5960be1df6a045de811c8dd2d6b0e1ed7d0f805a3f697f262fc"
+          },
+          "freepdk3": {
+            "hspice/models/fet.mod": "b6135e87905a218b5c4696323233d064a0dcb6545ff8e412ad0cdd7ae87960b0"
+          }
+        },
+        "candidates": "2f4ad53c3f952e76c316dac203620d54431c1a0cda810be449e4f1872ceb1725",
+        "settings": {
+          "flash_dc/sys_flash_edge_64/freepdk3/TT/-40": {
+            "batch": 3
+          },
+          "flash_dc/sys_flash_edge_64/freepdk3/TT/25": {
+            "batch": 3
+          },
+          "flash_dc/sys_flash_edge_64/freepdk3/TT/125": {
+            "batch": 3
+          },
+          "flash_dc/sys_flash_edge_128/freepdk3/TT/-40": {
+            "batch": 2
+          },
+          "flash_dc/sys_flash_edge_128/freepdk3/TT/25": {
+            "batch": 2
+          },
+          "flash_dc/sys_flash_edge_128/freepdk3/TT/125": {
+            "batch": 2
+          },
+          "gainbank_dc/sys_gainbank_park_80/freepdk3/TT/-40": {
+            "batch": 2
+          },
+          "gainbank_dc/sys_gainbank_open_80/freepdk3/TT/-40": {
+            "batch": 2
+          },
+          "gainbank_dc/sys_gainbank_park_48/freepdk3/TT/-40": {
+            "batch": 2
+          },
+          "gainbank_dc/sys_gainbank_open_48/freepdk3/TT/-40": {
+            "batch": 2
+          },
+          "rdac_dc/sys_rdac_matrix_40/asap7/FF/-40": {
+            "batch": 3,
+            "solver": "limited"
+          },
+          "rdac_dc/sys_rdac_matrix_72/asap7/FF/-40": {
+            "batch": 3,
+            "solver": "limited"
+          },
+          "rdac_dc/sys_rdac_matrix_128/asap7/FF/-40": {
+            "batch": 3,
+            "solver": "limited"
+          }
+        }
       }
     },
     "topologies": {
@@ -9407,6 +9652,318 @@
         ],
         "designs": 12,
         "space": "configs/spaces/git_circuits.json"
+      },
+      "sys_currentdac_steer_8": {
+        "category": "currentdac",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_currentdac_steer_24": {
+        "category": "currentdac",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_currentdac_steer_48": {
+        "category": "currentdac",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_currentdac_steer_80": {
+        "category": "currentdac",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_currentdac_gate_8": {
+        "category": "currentdac",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_currentdac_gate_24": {
+        "category": "currentdac",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_currentdac_gate_48": {
+        "category": "currentdac",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_currentdac_gate_80": {
+        "category": "currentdac",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_sensorhub_direct_8": {
+        "category": "sensorhub",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_sensorhub_direct_24": {
+        "category": "sensorhub",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_sensorhub_direct_48": {
+        "category": "sensorhub",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_sensorhub_direct_96": {
+        "category": "sensorhub",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_sensorhub_guard_8": {
+        "category": "sensorhub",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_sensorhub_guard_24": {
+        "category": "sensorhub",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_sensorhub_guard_40": {
+        "category": "sensorhub",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_sensorhub_guard_64": {
+        "category": "sensorhub",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_rdac_matrix_16": {
+        "category": "rdac",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_rdac_matrix_40": {
+        "category": "rdac",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_rdac_matrix_72": {
+        "category": "rdac",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_rdac_matrix_128": {
+        "category": "rdac",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_flash_edge_16": {
+        "category": "flash",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_flash_edge_32": {
+        "category": "flash",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_flash_edge_64": {
+        "category": "flash",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
+      },
+      "sys_flash_edge_128": {
+        "category": "flash",
+        "pdks": [
+          "asap7",
+          "freepdk3",
+          "freepdk45",
+          "gf180mcu",
+          "ihp_sg13g2",
+          "sky130"
+        ],
+        "designs": 12,
+        "space": "configs/spaces/modules.json"
       }
     }
   }
