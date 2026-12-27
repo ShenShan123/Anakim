@@ -7,25 +7,25 @@ import numpy as np
 from anakim.dataset.performance import ONCE, TARGETS, schema_targets
 
 
-def support_mean(cell, k, seed):
+def support_mean(cell, k, seed, split="test"):
     ids = cell.support(seed)[:k]
-    if not k or len(ids) != k or np.intersect1d(ids, cell.indices("test")).size:
+    if not k or len(ids) != k or np.intersect1d(ids, cell.indices(split)).size:
         raise ValueError("invalid measured support")
     examples = cell.y[:, ids]
     count = np.isfinite(examples).sum(1, keepdims=True)
     mean = np.divide(np.nansum(examples, axis=1, keepdims=True), count,
                      out=np.full(count.shape, np.nan), where=count > 0)
-    return np.broadcast_to(mean, cell.y[:, cell.indices("test")].shape)
+    return np.broadcast_to(mean, (3, len(cell.indices(split)), cell.y.shape[-1]))
 
 
-def fixed_topology(cell, k, seed, method, regressor=None):
+def fixed_topology(cell, k, seed, method, regressor=None, split="test", timings=None):
     """Fit each metric to the same support IDs, dropping only missing observations."""
     from anakim.evaluation.transfer import baseline
 
-    pred = np.full((3, len(cell.indices("test")), cell.y.shape[-1]), np.nan)
+    pred = np.full((3, len(cell.indices(split)), cell.y.shape[-1]), np.nan)
     for j in range(len(cell.metrics)):
         scalar = replace(cell, y=cell.y[..., j:j+1])
-        pred[..., j:j+1] = baseline(scalar, k, method, regressor, seed)
+        pred[..., j:j+1] = baseline(scalar, k, method, regressor, seed, split, timings=timings)
     return pred
 
 
@@ -42,8 +42,8 @@ def balanced_cell(cell, limits):
                    devices=cell.devices[:, selected], y=cell.y[:, selected])
 
 
-def performance_scores(cell, pred, method, k):
-    truth = cell.y[:, cell.indices("test")]
+def performance_scores(cell, pred, method, k, split="test"):
+    truth = cell.y[:, cell.indices(split)]
     if cell.metrics not in (TARGETS[cell.kind], schema_targets(cell.kind, array_ports=False)) or pred.shape != truth.shape:
         raise ValueError("unexpected performance schema")
     for i, point in enumerate(cell.conditions):

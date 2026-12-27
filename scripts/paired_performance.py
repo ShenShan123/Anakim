@@ -1,0 +1,144 @@
+"""Run or resume matched training on both releases with two held-out predictive kits."""
+
+import argparse
+from dataclasses import asdict
+import json
+import os
+from pathlib import Path
+import sys
+
+import torch
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+
+from anakim.dataset.asap7 import FOLDS, all_asap7, paired_selection
+from anakim.dataset.files import read
+from anakim.dataset.phases import PHASES
+from anakim.dataset.transfer import BUDGETS
+from anakim.evaluation.paired import evaluate
+from anakim.evaluation.transfer import TABPFN_SHA256, tabpfn
+from anakim.pdk.catalog import digest
+from anakim.simulation.qualification import write_json
+from anakim.training.normalization import MODES, Normalization, fit_inputs
+from anakim.training.paired import (CAPS, GRAPH_TIERS, METHODS, WIDTHS, Experiment, episodes, source_ids,
+                                    train, training_cells)
+from anakim.training.transfer import Grid
+
+
+def execute(out, cells, held, schema, job, plan, counts, stats, pretrained, args, grid):
+    out = out / job.name
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / "resume.pt"
+    phases = {p: sum(len(c.ids) for c in cells if schema["phases"][c.kind] == p) for p in PHASES}
+    if not all(phases.values()):
+        raise ValueError("both releases must contribute")
+    settings = dict(job=asdict(job), sources=source_ids(cells), **counts, phases=phases,
+                    calibration=stats, budgets=list(args.budgets), draws=list(args.draws),
+                    initialization=TABPFN_SHA256 if job.method == "tabpfn_init" else None)
+    contract = json.loads(json.dumps(dict(schema=schema, settings=settings)))
+    if (out / "result.json").is_file():
+        old = read(out / "result.json")
+        if (read(out / "contract.json") != contract or any(digest(out / name) != old[field] for name, field in
+                [("resume.pt", "checkpoint"), ("contract.json", "contract"), ("scores.csv.gz", "scores")])):
+            raise ValueError(f"incompatible existing fit in {out}")
+        print("verified", job.name, flush=True)
+        return grid
+    if (out / "contract.json").exists():
+        if read(out / "contract.json") != contract:
+            raise ValueError(f"changed configuration in {out}")
+    else:
+        write_json(out / "contract.tmp", contract)
+        (out / "contract.tmp").replace(out / "contract.json")
+    print("fitting", job.name, phases, counts, flush=True)
+    if grid is None:
+        grid = Grid(cells, args.device, relative=True)
+    torch.manual_seed(job.seed)
+    model = job.model(grid.x.size(-1), pretrained)
+    params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    norm = Normalization(job.mode, stats, args.device)
+    torch.manual_seed(job.seed + 2)
+    result = train(model, grid, norm, plan, job, path, contract, interval=args.interval)
+    saved = torch.load(path, map_location="cpu", weights_only=True)
+    if saved["contract"] != contract or saved["step"] != job.steps:
+        raise ValueError("inconsistent final checkpoint")
+    model.load_state_dict(saved["model"])
+    del saved
+    scores, checks = evaluate(model, norm, held, args.budgets, args.draws, args.device)
+    scores.to_csv(out / "scores.csv.gz", index=False, compression={"method": "gzip", "compresslevel": 1})
+    result.update(checks, parameters=params, width=job.width, torch=str(torch.__version__),
+                  device=args.device, checkpoint=digest(path), contract=digest(out / "contract.json"),
+                  scores=digest(out / "scores.csv.gz"))
+    write_json(out / "result.tmp", result)
+    (out / "result.tmp").replace(out / "result.json")
+    print("finished", job.name, result["train_seconds"], checks, flush=True)
+    return grid
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--device", default="cpu")
+    parser.add_argument("--methods", nargs="+", choices=METHODS, required=True)
+    parser.add_argument("--tabpfn-checkpoint", type=Path, default=Path.home() / ".cache/tabpfn/tabpfn-v2-regressor.ckpt")
+    parser.add_argument("--folds", nargs="+", type=int, choices=range(-1, FOLDS), default=[-1])
+    parser.add_argument("--caps", nargs="+", type=int, choices=CAPS, default=[0], help="0 uses every train design")
+    parser.add_argument("--depths", nargs="+", type=int, choices=(*WIDTHS, *GRAPH_TIERS), default=[2],
+                        help="TabPFN depth or equivalent parameter tier. Graph-only widths 768 and 1536 use 41 and 165.")
+    parser.add_argument("--modes", nargs="+", choices=MODES, default=["asinh"])
+    parser.add_argument("--seeds", nargs="+", type=int, default=[20261221])
+    parser.add_argument("--draws", nargs="+", type=int, default=[17])
+    parser.add_argument("--budgets", nargs="+", type=int, choices=BUDGETS, default=BUDGETS)
+    parser.add_argument("--batch", type=int, default=24)
+    parser.add_argument("--steps", type=int, default=9600)
+    parser.add_argument("--peak-lr", type=float, default=.0002)
+    parser.add_argument("--interval", type=int, default=600)
+    parser.add_argument("--sweep", action="store_true",
+                        help="vary one axis at a time, rotate folds and repeat seeds at the full-data anchor")
+    args = parser.parse_args()
+    if not args.run_id or args.run_id == ".." or Path(args.run_id).name != args.run_id:
+        parser.error("invalid run ID")
+    if (min(args.steps, args.batch, args.interval, args.peak_lr) <= 0 or args.steps % len(BUDGETS)
+            or len(set(args.budgets)) != len(args.budgets) or len(set(args.draws)) != len(args.draws)):
+        parser.error("use positive settings, complete cycles and distinct budgets and draws")
+    if args.sweep and 2 not in args.depths:
+        parser.error("the sweep requires depth 2 as its anchor")
+    if GRAPH_TIERS.keys() & set(args.depths) and args.methods != ["graph"]:
+        parser.error("extended tiers require --methods graph")
+    if args.device.startswith("cuda"):
+        torch.cuda.set_device(args.device if ":" in args.device else "cuda:0")
+    root = Path(os.getenv("ANAKIM_WORKDIR") or REPO)
+    out = root / "runs/experiments" / args.run_id
+    pretrained = None
+    if "tabpfn_init" in args.methods:
+        pretrained = tabpfn(args.tabpfn_checkpoint, "cpu").model_path.model.transformer_encoder.layers
+    for representation in ("graph", "tokens"):
+        methods = [m for m in args.methods if (m == "graph") == (representation == "graph")]
+        if not methods:
+            continue
+        print("loading", representation, flush=True)
+        sources, tasks, schema = all_asap7(root / "data/releases", representation, paired=True)
+        for fold in args.folds:
+            selected, held = paired_selection(sources, tasks, schema, fold)
+            for cap in ([0] if args.sweep and fold >= 0 else args.caps):
+                cells = training_cells(selected, cap)
+                stats = fit_inputs(cells)
+                grid = None
+                anchor = fold == -1 and cap == 0
+                for seed in (args.seeds[:1] if args.sweep and not anchor else args.seeds):
+                    job = Experiment(methods[0], 2, cap, fold, args.modes[0], seed,
+                                     args.steps, args.batch, args.peak_lr)
+                    plan, counts = episodes(cells, job)
+                    sweep_size = anchor and seed == args.seeds[0]
+                    for depth in ([2] if args.sweep and not sweep_size else args.depths):
+                        for mode in args.modes:
+                            for method in methods:
+                                job = Experiment(method, depth, cap, fold, mode, seed,
+                                                 args.steps, args.batch, args.peak_lr)
+                                grid = execute(out, cells, held, schema, job, plan, counts, stats, pretrained, args, grid)
+                del grid, cells
+        del sources, tasks, selected, held
+
+
+if __name__ == "__main__":
+    main()

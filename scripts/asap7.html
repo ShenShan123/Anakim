@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Anakim · ASAP7 joint transfer</title>
+<style>
+:root {font:15px/1.5 system-ui,sans-serif;color:#142f44;background:#f5f7f7;--teal:#006e64;--line:#d6e2e4}
+* {box-sizing:border-box}
+body {margin:0 auto;max-width:1380px;padding:2.3rem clamp(1rem,4vw,4rem)}
+header {display:flex;justify-content:space-between;align-items:center;color:var(--teal);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+h1 {font-size:clamp(1.8rem,4vw,3rem);letter-spacing:-.04em;margin:1rem 0 .2rem;line-height:1.15}
+p {margin:.4rem 0 1.2rem;max-width:88ch;color:#456070}
+nav {display:flex;flex-wrap:wrap;gap:1rem;padding:1.35rem 0;border-block:1px solid var(--line);margin:1.7rem 0}
+label {display:flex;flex-direction:column;gap:.3rem;font-size:12px;font-weight:650;max-width:100%;color:#3b5667}
+select,button {font:inherit;color:inherit;background:white;border:1px solid #bfd0d4;border-radius:6px;padding:.5rem .8rem;cursor:pointer;font-size:14px}
+select {min-width:145px;height:40px}
+h2 {font-size:1.28rem;margin:1.75rem 0 .15rem}
+section {overflow:auto;border:1px solid var(--line);border-radius:10px}
+table {border-collapse:collapse;width:100%;background:white;font-size:14px;font-variant-numeric:tabular-nums}
+th,td {padding:.69rem .8rem;text-align:right;border-bottom:1px solid #e8eeee;white-space:nowrap}
+th {font-size:12px;background:#e7eef0}
+:is(td,th):first-child {text-align:left;position:sticky;left:0;background:#faffff;box-shadow:1px 0 var(--line)}
+th:first-child {background:#e7eef0}
+tr:last-child td {border:0}
+tr:hover td {background:#eef8f8}
+button {color:var(--teal);padding:0;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.best {color:#006158;background:#e2f5ee;font-weight:700}
+footer {font-size:13px;line-height:1.65;margin-top:1.2rem}
+#pooled td {font-weight:650;background:#edf4f5}
+</style>
+<header><span>Anakim &nbsp; / &nbsp; Regression</span><span>ASAP7 &nbsp; · &nbsp; Test</span></header>
+<h1>Transfer to unseen circuits</h1>
+<p>Each prediction comes from a fit that excluded the topology cluster and the entire test process. Choose a category, then a topology to see errors in physical units.</p>
+<nav aria-label="Results filters">
+<label>Support designs<select id="budget"><option value="0">Zero</option><option value="5" selected>Five</option><option value="10">Ten</option></select></label>
+<label>Transformer width<select id="width"></select></label>
+<label>Category<select id="category"></select></label>
+<label>Topology<select id="topology"></select></label>
+<label id="metricView" hidden>Physical error<select id="stat"><option value="mae">MAE</option><option value="worst">Worst PVT MAE</option></select></label>
+</nav>
+<h2 id="heading"></h2>
+<p id="caption" aria-live="polite"></p>
+<section tabindex="0" aria-label="Measured results"><table><thead id="head"></thead><tbody id="rows"></tbody></table></section>
+<footer>
+<p>Lower error is better. Green marks the lowest displayed error in a row. A dash indicates missing data or an incomplete prediction. Each design has three operating conditions. Spans use the nominal row once, and valid measurements from nonfunctional designs count.</p>
+<p>Neural models use 4,800 updates. “Scratch” uses randomly initialized TabPFN blocks. “TabPFN v2” uses the pretrained regressor. Local models fit separately per metric. The five-design and ten-design populations differ because 73 topologies have only eight training designs.</p>
+</footer>
+<script id="data" type="application/json">__RESULTS__</script>
+<script>
+const data = JSON.parse(document.getElementById('data').textContent)
+const byId = id => document.getElementById(id)
+const budget = byId('budget'), category = byId('category'), topology = byId('topology')
+const width = byId('width')
+for (const size of data.widths) width.add(new Option(size, size, false, size === data.defaultWidth))
+const columns = ['Graph', 'Tokens', 'Scratch', 'TabPFN v2', 'GP', 'Trees', 'Mean']
+const numbers = n => n.toLocaleString('en-US')
+function options(select, names, initial) {
+  const previous = select.value
+  select.replaceChildren(new Option(initial, ''))
+  for (const name of names) select.add(new Option(name, name))
+  if (names.includes(previous)) select.value = previous
+}
+function add(row, value, tag='td') {
+  const cell = document.createElement(tag)
+  cell.textContent = value
+  row.append(cell)
+  return cell
+}
+function render() {
+  const k = Number(budget.value), d = data[k]
+  options(category, Object.keys(d.categories), 'All categories')
+  const c = category.value
+  options(topology, Object.keys(d.topologies).filter(t => d.owners[t] === c), 'All topologies')
+  topology.disabled = !c
+  const t = topology.value, selected = t ? d.topologies[t] : c ? d.categories[c] : d.total
+  byId('metricView').hidden = !t
+  byId('metricView').style.display = t ? 'flex' : 'none'
+  byId('heading').textContent = t || c || 'All eligible categories'
+  const reference = k === 10 ? 10 : 5
+  const context = t ? 'Physical errors across frozen queries.' :
+    'MAE relative to the ' + reference + '-design support mean. ' + numbers(selected.included) + ' of ' +
+    numbers(selected.metrics) + ' topology–metric pairs enter the geometric mean.'
+  byId('caption').textContent = numbers(selected.queries) + ' test designs · ' + numbers(selected.measured) +
+    ' measured targets · ' + numbers(selected.missing) + ' missing. ' + context
+  const header = byId('head'), body = byId('rows')
+  header.replaceChildren()
+  body.replaceChildren()
+  const hr = header.insertRow()
+  const labels = t ? ['Metric','Unit','Measured'] : [c ? 'Topology' : 'Category','Designs','Pairs']
+  for (const name of [...labels, ...columns.slice(0, k ? 7 : 3)]) add(hr, name, 'th')
+  function line(name, item, pooled=false) {
+    const row = body.insertRow()
+    if (pooled) row.id = 'pooled'
+    const first = add(row, name)
+    if (!pooled && !t) {
+      const link = document.createElement('button')
+      link.textContent = name
+      link.onclick = () => { (c ? topology : category).value = name; render(); byId('heading').scrollIntoView() }
+      first.replaceChildren(link)
+    }
+    add(row, t ? item.unit : numbers(item.queries))
+    add(row, t ? numbers(item.measured) : item.included + ' / ' + item.metrics)
+    const series = item[t ? byId('stat').value : 'values']
+    const start = width.selectedIndex * 3
+    const scores = series.slice(start, start + 3).concat(series.slice(data.widths.length * 3))
+    const best = Math.min(...scores.filter(Number.isFinite))
+    for (const value of scores) {
+      const shown = value === null ? '—' : t ? Number(value.toPrecision(5)).toString() : value.toFixed(3)
+      const cell = add(row, shown)
+      if (value === best) cell.className = 'best'
+    }
+  }
+  if (!t) line('Aggregate', selected, true)
+  const items = t ? d.metrics[t] : c ? d.topologies : d.categories
+  for (const [name, item] of Object.entries(items)) {
+    if (!t && c && d.owners[name] !== c) continue
+    line(name, item)
+  }
+}
+for (const select of document.querySelectorAll('select')) select.onchange = render
+render()
+</script>
+</html>

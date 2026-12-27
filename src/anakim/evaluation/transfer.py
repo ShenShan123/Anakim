@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import time
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -31,7 +32,7 @@ def tabpfn(path: Path, device: str) -> TabPFNRegressor:
 
 
 def baseline(c: Cell, k: int, method: str, regressor: TabPFNRegressor | None = None,
-             support_seed: int | None = None, split: str = "test") -> np.ndarray:
+             support_seed: int | None = None, split: str = "test", *, timings=None) -> np.ndarray:
     """Fit solely to the k support designs (all three PVTs). Return physical predictions."""
     s, q = c.support(support_seed)[:k], c.indices(split)
     if not k or len(s) != k or np.intersect1d(s, q).size:
@@ -58,21 +59,29 @@ def baseline(c: Cell, k: int, method: str, regressor: TabPFNRegressor | None = N
         y = (values - mean) / scale
     else:
         y = encode(c.y[:, s], c.kind, vdd).reshape(3 * k, 4)
+    start = time.monotonic()
     if method == "trees":
         model = ExtraTreesRegressor(n_estimators=64, random_state=0)
-        pred = model.fit(x, y).predict(query)
     elif method == "gp":
         scaler = StandardScaler().fit(x)
         model = GaussianProcessRegressor(Matern(np.sqrt(x.shape[1]), nu=1.5),
                                          normalize_y=True, optimizer=None, alpha=.01)
-        pred = model.fit(scaler.transform(x), y).predict(scaler.transform(query))
+        x, query = scaler.transform(x), scaler.transform(query)
     elif method == "tabpfn" and regressor is not None:
-        # Single-output external comparator for the shared primary endpoint.
-        pred = regressor.fit(x, y if scalar else y[:, 0]).predict(query)
+        model = regressor
         if not scalar:
-            return (np.sinh(3 * pred.astype(np.float64)) * 1e-6).reshape(3, len(q), 1)
+            y = y[:, 0]
     else:
         raise ValueError(f"unknown baseline or missing model for {method}")
+    model.fit(x, y)
+    fitted = time.monotonic()
+    pred = model.predict(query)
+    if timings is not None:
+        timings["predict_seconds"] += time.monotonic() - fitted
+        timings["fit_seconds"] += fitted - start
+        timings["fits"] += 1
+    if method == "tabpfn" and not scalar:
+        return (np.sinh(3 * pred.astype(np.float64)) * 1e-6).reshape(3, len(q), 1)
     if scalar:
         return (pred.astype(np.float64) * scale + mean).reshape(3, len(q), 1)
     return decode(pred.reshape(3, len(q), 4), c.kind, vdd)

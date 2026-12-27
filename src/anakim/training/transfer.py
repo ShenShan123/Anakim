@@ -71,13 +71,15 @@ class Grid:
         self.cells = cells
         self.device = device
         self.relative = relative
-        self.x = torch.as_tensor(np.stack([c.model_inputs(relative) for c in cells]), device=device)
+        self.x = torch.as_tensor(pad_stack([c.model_inputs(relative) for c in cells]), device=device)
         self.devices = torch.as_tensor(pad_stack([c.devices for c in cells]), device=device)
         if not lut:
             self.devices[..., 3:] = 0
         self.graph = tuple(torch.as_tensor(pad_stack(items), device=device)
                            for items in zip(*(c.graph for c in cells)))
-        self.y = torch.as_tensor(np.stack([c.model_targets(relative) for c in cells]), device=device)
+        self.y = torch.as_tensor(pad_stack([c.model_targets(relative) for c in cells]), device=device)
+        for i, cell in enumerate(cells):
+            self.y[i, :, len(cell.ids):] = torch.nan
         ids = [torch.as_tensor(c.indices("train")) for c in cells]
         self.train = torch.nn.utils.rnn.pad_sequence(ids, batch_first=True).to(device)
         self.count = torch.tensor([len(i) for i in ids], device=device)
@@ -149,7 +151,7 @@ def performance_loss(pred: Tensor, truth: Tensor, support: Tensor) -> Tensor:
     """Give each observed metric equal weight per episode, regardless of missing crossings."""
     mask = torch.isfinite(truth)
     _, scale = support_stats(support)
-    delta = (pred - torch.where(mask, truth, 0.)) / scale
+    delta = torch.where(mask, pred - truth, 0.) / scale
     costs = F.smooth_l1_loss(delta, torch.zeros_like(delta), reduction="none", beta=.05)
     count = mask.sum(1)
     metrics = (costs * mask).sum(1) / count.clamp_min(1)
@@ -159,7 +161,8 @@ def performance_loss(pred: Tensor, truth: Tensor, support: Tensor) -> Tensor:
 
 def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
         batch: int, queries: int, episode_seed: int | None = None,
-        topologies: list[str] | None = None, shunt: bool = False) -> tuple[CircuitRegressor, dict]:
+        topologies: list[str] | None = None, shunt: bool = False,
+        model_factory=None) -> tuple[torch.nn.Module, dict]:
     numeric = getattr(grid.cells[0], "numeric_only", False)
     if numeric and (shunt or not grid.relative):
         raise ValueError("performance labels require relative mode without shunt augmentation")
@@ -171,9 +174,13 @@ def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
                            if fold.source(c) and (topologies is None or c.topology in topologies)], device=grid.device)
     if not len(source) or max(BUDGETS) + queries > grid.count[source].min().item():
         raise ValueError("insufficient training designs")
-    model = CircuitRegressor(grid.x.size(-1), width, layers, grid.relative, ports=grid.graph[-1].size(-1),
-                             coordinates=grid.cells[0].coordinates, outputs=grid.y.size(-1),
-                             numeric_only=numeric, device_types=grid.graph[0].size(-1)).to(grid.device)
+    if model_factory is None:
+        model = CircuitRegressor(grid.x.size(-1), width, layers, grid.relative, ports=grid.graph[-1].size(-1),
+                                 coordinates=grid.cells[0].coordinates, outputs=grid.y.size(-1),
+                                 numeric_only=numeric, device_types=grid.graph[0].size(-1))
+    else:
+        model = model_factory()
+    model = model.to(grid.device)
     if episode_seed is not None:
         # Model initialization consumes different numbers of draws as width changes.
         torch.manual_seed(episode_seed)
@@ -185,12 +192,14 @@ def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
                  source_cells=len(source), train_designs=grid.count[source].sum().item(), history=[])
     start = time.monotonic()
     running = torch.zeros((), device=grid.device)
+    skipped = torch.zeros((), device=grid.device, dtype=torch.long)
     seen = torch.zeros(grid.x.shape[0], grid.x.shape[2], dtype=torch.bool, device=grid.device)
+    recorded = torch.ones((), dtype=torch.bool, device=grid.device)
     since = 0
 
     def update(k: int) -> None:
         cell, pvt, ids = grid.sample(source, batch, k + queries)
-        seen[cell[:, None], ids] = True
+        seen[cell[:, None], ids] = recorded
         optimizer.zero_grad(set_to_none=False)
         graph, x, devices = grid.inputs(cell, pvt, ids)
         targets = grid.y[cell[:, None], pvt[:, None], ids]
@@ -200,6 +209,7 @@ def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
             pred = model(graph, x, devices, targets[:, :k])
         if numeric:
             value = performance_loss(pred, targets[:, k:], targets[:, :k])
+            skipped.add_((~torch.isfinite(targets[:, k:]).any(dim=(1, 2))).sum())
         elif targets.size(-1) == 1:
             # Equalize regression tasks using only the visible examples at this PVT.
             scale = targets[:, :k].std(1, keepdim=True).clamp_min(.01) if k else 1.
@@ -219,7 +229,8 @@ def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
         if cuda and step >= len(BUDGETS):
             if k not in graphs:
                 graphs[k] = torch.cuda.CUDAGraph()
-                with torch.cuda.graph(graphs[k]):
+                # Replays are serial. Every update writes its own intermediates.
+                with torch.cuda.graph(graphs[k], pool=graphs[BUDGETS[0]].pool() if k else None):
                     update(k)
             graphs[k].replay()
         else:
@@ -235,5 +246,6 @@ def fit(grid: Grid, fold: Fold, steps: int, seed: int, width: int, layers: int,
             since = step + 1
     stats["train_seconds"] = time.monotonic() - start
     stats["sampled_designs"] = seen.sum().item()
+    stats["empty_tasks"] = skipped.item()
     model.eval().requires_grad_(False)
     return model, stats

@@ -1,0 +1,22 @@
+{
+  "contract": "8fc6801da3b3cf2a857d0c6731f90d5b448525acb215e997498aa87f1473e7fa",
+  "checkpoint": "e427f4ddd34c181c8ab8545e6e5273317dcc55a513f76a57bb8e58368f838164",
+  "parameters": 24415032,
+  "scores": "b4727c12ee5fa42282d54c4a228950ce84fa945b1b0819f624a3a78764c8b049",
+  "budgets": [
+    10,
+    20,
+    50,
+    100
+  ],
+  "random_draw": 17,
+  "device": "cuda:0",
+  "checks": 504,
+  "seconds": 444.635809711006,
+  "tabpfn": "2ab5a07d5c41dfe6db9aa7ae106fc6de898326c2765be66505a07e2868c10736",
+  "tabpfn_timings": {
+    "predict_seconds": 336.12882082362194,
+    "fit_seconds": 70.4115300233243,
+    "fits": 2118
+  }
+}

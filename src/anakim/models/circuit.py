@@ -19,14 +19,18 @@ class CircuitEncoder(nn.Module):
 
     def forward(self, graph: tuple[Tensor, ...], devices: Tensor) -> Tensor:
         # Static graph per task. Bind independent device features per design afterwards.
-        types, pins, ports = graph
+        types, pins, *compact, ports = graph
         b, d, r, n = pins.shape
-        messages = pins.transpose(1, 3).reshape(b, n * r, d) @ types
+        if compact:
+            counts, messages = compact
+        else:
+            counts = types.sum(-1)
+            messages = pins.transpose(1, 3).reshape(b, n * r, d) @ types
         nets = F.silu(self.net(torch.cat((messages.reshape(b, n, -1), ports), -1)))
         neighbors = (pins.reshape(b, d * r, n) @ nets).reshape(b, d, -1)
         static = self.device(torch.cat((types, neighbors), -1))
         tokens = self.pool(static[:, None] + self.binding(devices))
-        valid = types.sum(-1)[:, None, :, None]
+        valid = counts[:, None, :, None]
         return (tokens * valid).sum(2) / valid.sum(2).sqrt()
 
 

@@ -7,7 +7,15 @@ Anakim aims to build a **large pretrained foundation model for analog circuit pe
 
 Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim uses simulated designs as examples at prediction time. Our central experiment asks how far a few examples can take us when both the topology and the process are new. For instance, can ten simulated amplifier designs help predict the performance of an eleventh **without updating the model’s weights**?
 
-The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) to encode topology, a shared Transformer for in-context prediction and one linear readout. The [plan](docs/plan.md#model-inputs-and-dimensions) defines the inputs and multi-output readout. The [dataset guide](docs/dataset.md#multi-metric-performance-targets) defines the final metrics for all 42 categories.
+The [paired scaling study](docs/paired-scaling.md) tests joint transfer on **FreePDK3 and ASAP7**, covering 202 topologies and 33,676 frozen test designs. It compares the [graph model](src/anakim/models/circuit.py), [token Transformer and PFNs](src/anakim/models/tabular.py) with matched circuit data and similar trainable parameter counts. A fixed subset of 139 target topologies permits a sweep from 33,264 to 677,088 source designs. The [plan](docs/plan.md#model-inputs-and-dimensions) defines the inputs and multi-output readout. The [dataset guide](docs/dataset.md#multi-metric-performance-targets) defines the metrics for all 42 categories.
+
+**[Accuracy targets and support selection](docs/accuracy.md)** · [Models through 97.19M parameters](docs/performance/accuracy-curves.csv) · [Test results with kernel herding](docs/performance/accuracy-herding.csv)
+
+**[Paired results](docs/performance.md)** · [Scaling curves](docs/performance/paired-curves.csv) · [MAE, MAPE and R² by metric](docs/performance/paired-metrics.csv.gz) · [Training and resume](docs/paired-scaling.md#reproduction-and-resume)
+
+**[Earlier ASAP7-only report](docs/performance/asap7.html)** · [By topology](docs/performance/asap7-topologies.csv) · [By category](docs/performance/asap7-categories.csv) · [Model size and support budgets](docs/performance/asap7-curves.csv)
+
+Open the HTML report locally to compare model widths and support budgets. Select a topology to see every metric in physical units.
 
 **[Historical single-output scaling on ASAP7 and FreePDK3](docs/endpoint-scaling.md).** Both PDKs and one schematic per category are excluded independently. At ten support designs the 1.55M-parameter model achieved 0.209 times the support-mean error when related variants were available and 1.018 times when whole families were withheld. Scaling to 10.84M parameters did not improve either result. See the [scaling curves](docs/assets/endpoint-scaling.svg) and [physical errors by category](docs/assets/endpoint-parameters.svg).
 
@@ -33,12 +41,13 @@ The complete tables contain **96.82%** of [eligible measurements](docs/dataset.m
 
 The [retuning audit](docs/measurements.md#retuning-designs) links missing metrics to the settings that produced them. On the historical grid, [35 shared settings](docs/measurements.md#targeted-parameter-optimization) covered the remaining 224,677 physical gaps. The initial imports also have [123 newly confirmed op-amp input ranges](docs/benchmarks.md#confirmed-input-ranges) and measured training alternatives for 3,640 designs. Each setting keeps its own measurements and design ID.
 
-The [joint benchmark](scripts/benchmark_performance.py) excludes ASAP7 and FreePDK3 independently of the [held-out topologies](docs/plan.md#joint-holdout). It scores the balanced and original tests separately.
+The [paired trainer](scripts/paired_performance.py) excludes ASAP7 and FreePDK3 independently of the [held-out topology clusters](docs/plan.md#joint-holdout). See the [paired commands](docs/paired-scaling.md#reproduction-and-resume) and [historical commands](docs/performance.md#reproduction). The short example below checks the historical graph model on CPU.
 
 ```sh
 PYTHONPATH=src python3 -c 'from anakim.dataset import load_samples; print(load_samples("gainstage", scale="small", split="train").inputs.head())'
 python3 scripts/datasets.py
-python3 scripts/benchmark_performance.py --run-id joint-performance --device cuda
+python3 scripts/scale_performance.py --run-id joint-smoke --method graph --steps 6 --batch 2 \
+    --widths 16 --seeds 17 --draws 17 --budgets 0 10
 ```
 
 The first command uses pandas. The second verifies both datasets offline. The benchmark also requires PyTorch. See the [simulation instructions](docs/measurements.md#add-or-reproduce-metrics) before adding metrics.
