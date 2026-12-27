@@ -8,6 +8,7 @@ import pandas as pd
 
 from anakim.dataset.candidate_balance import held_clusters
 from anakim.dataset.endpoints import ALL_PORTS, ENDPOINTS, TEST_PDKS, coordinates
+from anakim.dataset.joint import unit
 from anakim.dataset.performance import ONCE, TARGETS, schema_targets
 from anakim.dataset.phases import Dataset, PHASES
 from anakim.dataset.transfer import connectivity, device_inputs, device_table
@@ -33,6 +34,36 @@ PROBES = {
 PROBES.update(IMPORTED_PROBES)
 PROBES["dac"] = PROBES["adc"]
 PROBES.update({kind: " ".join(probe_names(kind)) for kind in SPAN})
+
+
+def check_curves(curves, models, conditions):
+    """Reject mismatched PVT joins or incomplete gate sweeps before sorting samples by voltage."""
+    points = {}
+    for p in conditions.values():
+        cid = p["device_condition_id"]
+        signature = tuple(p[k] for k in ("pdk", "revision", "corner", "temperature_c", "vdd_v"))
+        if points.setdefault(cid, signature) != signature:
+            raise ValueError("multiple circuit PVTs bound to one device sweep")
+    if set(curves.condition_id) != set(points) or curves.isna().any().any():
+        raise ValueError("missing or unreferenced device conditions")
+    sizes = {}
+    for cid, group in curves.groupby("condition_id"):
+        kit, revision, corner, temp, vd = points[cid]
+        model = models[kit]
+        widths = tuple(sorted(group["size"].unique()))
+        expected_corner = "TT" if kit == "freepdk3" else {-40: "FF", 25: "TT", 125: "SS"}.get(temp)
+        if (revision != model["revision"] or corner != expected_corner or vd != model["nominal_vdd_v"]
+                or not group.pdk.eq(kit).all() or not group.size_unit.eq(model["size_unit"]).all()
+                or not group.length_nm.eq(model["length_nm"]).all() or not group.vbs_v.eq(0).all()
+                or not group.abs_vds_v.eq(vd / 2).all() or not np.isfinite(group.id_a).all()
+                or len(widths) != 8 or min(widths) <= 0 or sizes.setdefault(kit, widths) != widths
+                or set(group.model) != set(model["models"].values())):
+            raise ValueError(f"invalid device grid for {kit} at {temp} C")
+        gates = group.sort_values(["model", "size", "abs_vgs_v"])
+        if (not gates.groupby(["model", "size"]).size().eq(5).all() or len(gates) != 80
+                or not np.allclose(gates.abs_vgs_v.to_numpy().reshape(-1, 5),
+                                   np.linspace(0, vd, 5), rtol=0, atol=1e-12)):
+            raise ValueError(f"invalid gate sweep for {kit} at {temp} C")
 
 
 def check_domains(kind, rows):
@@ -268,11 +299,22 @@ def audit_training(root, jobs):
     cases = [(ds, k) for ds in datasets for k in ds.categories]
     clusters = {}
     for ds in datasets:
+        for kind in ds.categories:
+            for metric in ds.targets(kind):
+                unit(metric)
+        check_curves(pd.read_csv(ds.folder / "device_curves.csv", float_precision="round_trip"),
+                     ds.load("models"), ds.load("conditions"))
         expected = {k: ENDPOINTS[k][0] for k in ds.categories if k in ENDPOINTS}
         if ds.manifest["holdouts"] != expected or ds.manifest["test_pdks"] != list(TEST_PDKS):
             raise ValueError("historical joint holdout changed")
         graphs = ds.load("graphs")
-        held = held_clusters(graphs, expected, ds.roster)
+        held = held_clusters(graphs, expected | ds.manifest.get("paired_holdouts", {}), ds.roster)
+        if "paired_holdouts" in ds.manifest:
+            cells = pd.read_csv(ds.folder / "cells.csv")
+            for kit in TEST_PDKS:
+                test = cells[cells.pdk.eq(kit) & cells.test.gt(0) & cells.train.ge(5)]
+                if set(test.category) != set(ds.categories):
+                    raise ValueError(f"incomplete target category coverage on {kit}")
         if held.intersection(s["cluster"] for s in ds.candidate_roster.values()):
             raise ValueError("candidate population overlaps a held-out family")
         for graph in graphs.values():

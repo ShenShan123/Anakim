@@ -2018,19 +2018,19 @@
     "delay": "cdcdf3335cff6cffc16ab2061eb5e8c5ff332f126d57b76cf0d106e6cc0ddcc0",
     "flash": "6b2355ed8bd3e26dab0218e5924ead08fad05f8e561ddefcff077ca24ba589d5",
     "rdac": "488710c162e306612363b058492916724d37bf9c77ae20d23e87e511f0c7bc98",
-    "clockbank": "82eb3dd41bd4f2ecea2b1231cbb3fb00adb5f0bacde5af92f8622b976eb94c76",
-    "currentstage": "b8e3a27c14ee6bc196bc9f135279de9ff1da26f494995eecafda4026c5d42d1c",
-    "lcstage": "4d3a122dd6eeb609d661102783220e1aa0525cfb234344cc15523971c654d5c5",
-    "samplebank": "4cd1b386c3986c6796adff668256e6e359c19034ee9ef8a4c419c4f787c6e1c3",
-    "slicer": "88df191e70efb71f9593a66a1577aa0a9cc5934762db0729ba9460ffac6ae4b1",
-    "tuning": "cf51732bf024b67bad949b41f6d574bfbcdf1e8e99e403b5fa79459382c23a4a",
+    "clockbank": "f58b83caf28ffed84b9773d2a27acd63cbc982a07ec54247dae0c66c9d5e6241",
+    "currentstage": "4237c4d166e4b13103f9704aec9d4f2e54ea8f62bd86847c917c74e68df295a7",
+    "lcstage": "2a38327823f7f9ad608c0f193d21a8038eb33caabee25fa604c98176181fd877",
+    "samplebank": "57d4fc6d5556e44cea74315f32f4b1bc36225f6cc0c3af1c6da6c226328ec8e2",
+    "slicer": "25ec435291d8e415d2cb98eb8307463f1ef3da3201853dd0c50d3baa0fbd853d",
+    "tuning": "6e398abe372c2282430da98516b064e73f9a18d797b9d9b0500a9cf21183068b",
     "chargepump": "e633bdbb02354753b0b6b6946941251d1a80efa97c9ca7075d1e62933ec15752",
     "currentdac": "13af62be0b2d5aea653701d0d88d2c06b3b7264c53124b075676239cf038ec44",
     "sensorhub": "f42eed7b59475592d164cef3fd6c5c62a17976c79ca52200d3c1cbd8c2a5853c",
-    "mixer": "1a24264901b31886b36d8d3fe3f729f3accd100b8472b6eefe556b891c0ef9fe",
-    "receiver": "df65d2062de6d1a1bfe3785df41562ba4f6fd9e8ffd9fe7f44e7b3d4950e0ffb",
-    "transmitter": "4052d376119b186120fb492fc0ed312028d6dad87d9cd2f4831f071538f7b884",
-    "vco": "5535b1869d6fd42ee109ba2abb2cf3c8fc154d910bd4e8796310733a9330e419"
+    "mixer": "94e069b33619194d1745adf8665b08c125a5ee98fe1882f1f2d2ee534cf9748d",
+    "receiver": "1a5de04030cf243bc6bcc20807132be24aba8167a14e8ee11ee0beb0609a92e4",
+    "transmitter": "ba80eabe15361e69f62d5d76da49b5e33cd168d92b81e42603255e7c890541ee",
+    "vco": "1b0e29405451ad1fdbb51beb999b3b69f9603c2f2c0baa4f9d2df86f51672dae"
   },
   "benches": {
     "circuits/filter/gm_c_biquad/dut.sp": "2c40461894b0acda32776fe6e36b06d6e46aaf2b78c87486e34d18219d39efcb",
@@ -9226,7 +9226,8 @@
     "circuits/vco/shared/tb_tran.sp": "64eeefbf554f7775671316fdd83640bcd318deb2f63080f07b4362bc6d47d23f",
     "circuits/voltageamp/ai_csva/dut.sp": "9a18ce926f96e2b3b2905aec6df7d424e5c53e6d12a214e99f43ac4ab0ec755e",
     "circuits/voltageamp/ai_cva/dut.sp": "7a80e5db91b6605d75c08902a0ab705a3016a3f890e2cc9b6e50ae51a61e69bb",
-    "circuits/voltageamp/ai_tsva/dut.sp": "6b477f7afeae1efcce8ae6351fc32b98aab3a4986bbc52627fe00c08d2a85e48"
+    "circuits/voltageamp/ai_tsva/dut.sp": "6b477f7afeae1efcce8ae6351fc32b98aab3a4986bbc52627fe00c08d2a85e48",
+    "configs/spaces/paired_targets.json": "3971ec178e612321ab60f7b2810faf701c0b4ace9c8e64c616a77fe683532285"
   },
   "origin": {
     "phase5-v4": "78fda6f9a69793b1508a73a0ba5e63c0bc214612b35870907660c3e0a2444db1",
@@ -9597,12 +9598,12 @@
     ]
   },
   "splits": {
-    "train": 705936,
-    "validation": 23438,
-    "test": 42806
+    "train": 706224,
+    "validation": 23494,
+    "test": 42862
   },
-  "designs": 772180,
-  "observations": 2316540,
+  "designs": 772580,
+  "observations": 2317740,
   "holdouts": {
     "sensor": "half_bridge",
     "differential": "cascode_chain",
@@ -9623,26 +9624,26 @@
     "adc.csv.gz": "d835c2a5b6ab75a1f0b0ebcd06af65bdaf124d3eda4c3163643b67423655b2ea",
     "adc_audit.csv.gz": "9e532eb1d98c6b64fd8f26b693b6f4ab472238d041407a87bd4ffbcd558ab81b",
     "array_port_checks.csv": "7e39fb4e14f3ae14023152556852b030f9ca3c6e043e6ef168a37532932edec5",
-    "attempts.csv": "87c38e3ab9c6930e4bc60e90aacf6bb37b902ee802364a307c307f738afbfabb",
-    "benchmark_pilot.csv": "3e5176ac3e2ca92c0a683e40632ab1e0a3abcdfe56302e8e558cf03f4ec1a986",
+    "attempts.csv": "178065aee04ba707c41dcad4b5a700e669eff2a65e5d144e1a05cc0a6dbad774",
+    "benchmark_pilot.csv": "839c77dde5ad8f62b0617b8fb91c4b3619b1a4d899a355fd0d43388c04526952",
     "candidate_designs.csv": "15a0d41bbc8314c7cc09a746e7ec937a0747f059dbb09fca0d1f4101368ade72",
-    "cells.csv": "875b35c0cd4d843d94a2fcae41e43f80e9b8d1cba83600913d2947c77b5a29ed",
+    "cells.csv": "013acba4c0b9b7264ec22bb8b83fdc7978023cc5dc9c24554a0ed9ae4492e37e",
     "chargepump.csv.gz": "688453bfe16e838de5a1c6cab2ec6cdf1f71cf0b17ede127f58c86ad1604186f",
     "chargepump_audit.csv.gz": "c3c438a939f3a22d3b634184db78ea78045dee2ae84fdcf38d96ca3c23d278f4",
-    "clockbank.csv.gz": "52f9accc14393afad851c4d140c6f4f8e7fb6e43a53b5d33dbc71dcc9ff556bb",
-    "clockbank_audit.csv.gz": "84c46514577de9b369ee5aa6dec97548c55d564c16666663a3a65405aad4ceaf",
+    "clockbank.csv.gz": "91559e1e7ca45ac0210ce7befe9b32d1296d3b4eea8384ba32158a7b4153e8c6",
+    "clockbank_audit.csv.gz": "9be356104a64bfeff05af1480c64cb7ae2dd33f5456243a6aba4b9a54346a06b",
     "comparator.csv.gz": "3f6499cdd1bc0ac78c0d7d1d56598b94f66ce8a8484f1bd8e47a64fba20c2575",
     "comparator_audit.csv.gz": "afe1606e155f10f68268f06a703b8c251d0e708d0c0badde63404a4cae83030e",
-    "conditions.json": "49428b2483bed5091da23c5b2b764f4156afde7fc4c14b5275211d6befce4c6c",
+    "conditions.json": "730bdc269c5e7145d75d02adad633708deef3309b37a631408014107395e0778",
     "confirmations.csv": "5f21626ba501df8c77a79b6fa591fc60247bc941b145f2db91d099e95bc09b86",
     "converter.csv.gz": "5642a5995f5e01ab735eb11d945ce618a64b389aeac8344646ca411d8dbb7e24",
     "converter_audit.csv.gz": "3c8ee47d3922cc150c0af00de033708add9195e193fcaf7abf0f559174c426c2",
     "corrections.csv": "35aa7db525d9b65f9a6adb36d8fbabd8060a6d71513203733c4483d3e28c9d1f",
-    "coverage.csv": "5ed61699eee3e97ccb0c5a5f5f0aaf4b0625e564b0144485214517baa9b13cef",
+    "coverage.csv": "84c0184bd0301fa3b4055ee95eeba3db79e962b474a56655c90c74825bc2beb6",
     "currentdac.csv.gz": "77cb1876f129c0bb388e9e586633e5e14c6ca3b9caa694295af2eda04d769d4b",
     "currentdac_audit.csv.gz": "24c107131189f5ea404e965e8808b690519ed61e54f70db697bca807fd53610e",
-    "currentstage.csv.gz": "c2cf5bde87d581bb1b34de38d5def4f086a7ef574ae19a0a0cb63a5bae8535e7",
-    "currentstage_audit.csv.gz": "e7a6505d795027660b42dba10fcc2f57865c829ca6758b54ac1827b7699bbe8a",
+    "currentstage.csv.gz": "6dba0ad98fac7dc96c833a31b64d9963a2e8096b67852f8b424255ce9a49ff65",
+    "currentstage_audit.csv.gz": "4b7e1f891e803b77f7192be7bbd8d775ed1fd793191891138e1329646600cf64",
     "dac.csv.gz": "79fbb4c0b8bf8d59ed6d97ec4d721757aad517a2e846c97d15baec955a2a84d1",
     "dac_audit.csv.gz": "4d79b1880f9322e2f2acb6700fece6362282eaf20ce29c5d95730e453e9eabdd",
     "dc_checks.csv": "00f8093e7ffd8a4f1b00d14aa7a77865548a313f84bfcee758968fa1c7f03a2d",
@@ -9656,10 +9657,10 @@
     "flash.csv.gz": "e994093ff64f1c82d34ad8459769ce0940eb2f462d100b00442b07657c5531a0",
     "flash_audit.csv.gz": "711e4b2bb5cb711fbe1162660440b8ad2c952aad6444c9083411494b9c4641e9",
     "graphs.json": "73b3e51bdd96c62b0123b5c72ce0459e75f5727a874268d8263323233192e59f",
-    "lcstage.csv.gz": "098f3df531cf935511c9528ba78e9212469991fd2a598a6b2844c979ed82c30e",
-    "lcstage_audit.csv.gz": "2eff7d645936269efa7fdccbf5f4d5fb733b59e090b2e9331dc66718fa088dcb",
-    "mixer.csv.gz": "53fc45e8e01a3dadf256f88a4b6afe8eaa33d5bd06bff416b97fa024fcb5cde3",
-    "mixer_audit.csv.gz": "b04d936394a0ab9b2f79611aef8c208678e8c57ea5ef7310d0eccec041a62a0f",
+    "lcstage.csv.gz": "17c0c3706b1489ea063bf33dd90575d2cdeeb7cbea154f1702f90c748f437864",
+    "lcstage_audit.csv.gz": "8673d8f729842c92dca2b6661b2d390f2aa463ea32425442606fc9e4291c7a4b",
+    "mixer.csv.gz": "0cb5fb450ad113660dace9a0011f05022f21ad2e8718562dc1011fa74c93c8f5",
+    "mixer_audit.csv.gz": "4e0aad4e5658caac9b470a29c902cb021aad48b286e07afed6abea12d70f43dd",
     "models.json": "fde995257cb834d5cf3860fa7b1f9815305d0cb67537b9645e30a07fbdf8cc2c",
     "mux.csv.gz": "ae8a59bf96e8c21ff6c28f2cd7d4c522b30dc01aab940cf08f81dbe41c82f7dc",
     "mux_audit.csv.gz": "6a825bc712667edb81822222a06d38b7d63a09899147dc533598d9b05922f997",
@@ -9669,10 +9670,10 @@
     "point_results.csv": "6c0462ef2c22adb0bc17b53c02d47006942fffb2e3f07bb30054c19e769781e5",
     "rdac.csv.gz": "f3acfcfb99f4815811bcc0ccf392315b5855bc0ce2c07c7e166c21c61b14f775",
     "rdac_audit.csv.gz": "ec2b653996b5ea341d4120a07f6d862fc22ca183c7026c996f708e6a5f0a35a3",
-    "receiver.csv.gz": "b5ecae67d21652e0dfe22d328b83c391edfe7be79ede68d32099352e5a9d7d77",
-    "receiver_audit.csv.gz": "abb64152f1adaa08b3afdbbee36744354ae67824b259abba4d62cb79c5203624",
-    "samplebank.csv.gz": "3462ceab3f55374aeee03654b744e04b3837c6aefdda5ef81ea7ccfaec9d2991",
-    "samplebank_audit.csv.gz": "17a5129ad7374da5463061e805362c21a836a4088d277febb22d1b4a8d8326c2",
+    "receiver.csv.gz": "e2e6218ef722d5ec01a32d18fb32a7fc208da22dc56ab59d6c46814b4336182d",
+    "receiver_audit.csv.gz": "b8991b9387c02fe0537a5282ac1f98bcf14efc8a2fd980238559cb3c5d525932",
+    "samplebank.csv.gz": "086b25aebdfb5e29ee65369d8b45f1715468c740d61164d92bb32ee12b483a5a",
+    "samplebank_audit.csv.gz": "0ff3b30ad9a44d3c6b3a8559224f4f265350349ceb8ec2d13dcf5326b3b2234f",
     "sampler.csv.gz": "ce637939945ccfc0231188b83389aba6479e4c9dc79dc6ffb6ebe4c49b6dad3c",
     "sampler_audit.csv.gz": "9050997f541a403e5b0d9b6ed500a2526c5bdf4ebc898284fb727ee3a47ae519",
     "scale_pilot.csv": "e386618cf6a47322e5003aa01faa58c5620ef3df33bcfe3a11c4466f54e450d0",
@@ -9680,15 +9681,15 @@
     "sensor_audit.csv.gz": "0f0fb505068a60e8954ab72ec01e5de464288fd5a09d0a62f73b3604f727f92d",
     "sensorhub.csv.gz": "e2e9045aff73f6038a697a8d7ea445dd72e8f7a1b55d516c2dd5dfaf0c8ce2a9",
     "sensorhub_audit.csv.gz": "2e30177f58015aa317645eb61e7b6aeb193dbf21bfc163eafb109f612bfdd55d",
-    "slicer.csv.gz": "7418c3c61a67d10dc8ebc7b1d1cee73cdb1227ce357b6a080ec59065bc3ec905",
-    "slicer_audit.csv.gz": "abd32656801ffc0eb537987ab45c6fdd013ae7f7ae7b243d1c19268c726e4fc8",
+    "slicer.csv.gz": "25c00b4173b47276caf9e537e710042519a9e21a55cb15c67d9dfb2a073fd4c4",
+    "slicer_audit.csv.gz": "e14a746b177509100c874c22c9f749845a1746ac03ea9cec41416c795ef07805",
     "timing_checks.csv": "a01eed51b1941165487b394b7ca9a9367a4b16307a68e74efda1ef3ea79afb14",
-    "transmitter.csv.gz": "6f941e8f2daef5e2469b9683aa15c539c0a4a3f2b9b6aeb334d22aab1ee3d366",
-    "transmitter_audit.csv.gz": "d6ef6179fbc5f12e5ba355a33c762e869c67ac1b74ded7277698e83a320ab1b0",
-    "tuning.csv.gz": "0c31b54eba962418944f18fcd95404ff728d950a4616ef0a7f60cfeb823df550",
-    "tuning_audit.csv.gz": "62eeaa31298fff54f465f27d8dbdd31f9f7a9c2dcb242092d4205b053bc0d88f",
-    "vco.csv.gz": "e3793a063e37b19cd38be9bfebe2073d9ded7950d53d6cd04fc2d5245124d0d2",
-    "vco_audit.csv.gz": "0c48786a6d7b7c692dfd91456ba562dc3414a7e25c90aed16ffc408833165432"
+    "transmitter.csv.gz": "7a6ec990ded242ae20a923b0fdee2b22b13f59c9bdbf3339827577a939e448ba",
+    "transmitter_audit.csv.gz": "27d098bfc87c4621446dd6f26a0ef29df18be51dd611cf87ea9c6335c3c4f83e",
+    "tuning.csv.gz": "8b3c0887529ad5cc838781c9d080d65d5db98d5156ab236180a68fc090fc7333",
+    "tuning_audit.csv.gz": "a1f12025416706372c4918b291858760fdcf35e1acdccaafe29d98bc38b419ad",
+    "vco.csv.gz": "2d7fad4db1f5bbe3a1e8973f1c02da97dda9126b46c2473c0a5d31780bcf4b02",
+    "vco_audit.csv.gz": "3602a040049b643e0c3f3657ee7344f6111ed13864ed573c86048a09b803494e"
   },
   "confirmation_run": "validity-confirm",
   "dc_range_run": "clamp-range",
@@ -11190,6 +11191,132 @@
           },
           "transmitter_functional/ai_transmitter/sky130/SS/125": {
             "batch": 4
+          }
+        }
+      },
+      "configs/spaces/paired_targets.json": {
+        "run": "paired42-grid",
+        "pilot": "paired42-pilot",
+        "reuse": [
+          "all42-pairs",
+          "all42-grid"
+        ],
+        "pilot_reuse": [
+          "all42-check",
+          "all42-pilot"
+        ],
+        "models": {
+          "sky130": {
+            ".config/nodeinfo.json": null,
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ff.pm3.spice": "abbf671996e76bf3e75ea2bb26036fa17b99f92599330e25bb814ac498b600fe",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__mismatch.corner.spice": "24a3b29d7d7f26f99098811c31eb5497950a3aed520ab83768a96f35467fe818",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ss.pm3.spice": "4a70607ef6e016b426e9b447fe75ca417cdb7e44fe98ca6d7f0319656e65ed0c",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__tt.pm3.spice": "459eca963a134574cf7c842ad6d3814e7e0752bfb5de8e581c2f483534b5ad06",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.corner.spice": "30ba71bde4024ff291a68352930bf2fc3e07f627efb090e1575b9dbd7b6e75da",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.pm3.spice": "2712f1132a4b21c608db59697c9ed284a8702b6a5a38c9e09a49fc592255d958",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__mismatch.corner.spice": "f4d560668712678ea60641de923fce7691e64acda951949f840986837c31741a",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.corner.spice": "8d8b59726b48aa7a435b8f9bf0d0ecce0cef9f6359d4bb206f0a31306712e310",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.pm3.spice": "14f5f987c67b0d1d0b0c3d0f5ea21fcee06485798661a44832cf36a9da0b80f2",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.corner.spice": "641d251a08bf9ddcfc67ba4bd4698ae1978d09447eb6ebf90055fdf3d21917ab",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.pm3.spice": "c943246ce012ea3db2777e3f4633ddccdfee7c8f1bf4dca79af9f7ff17b3d51f",
+            "libs.tech/ngspice/all.spice": "ada86dba53017af314dfa04dac253c8424e0941158cf476a7ca191c55aea3bbb",
+            "libs.tech/ngspice/corners/ff.spice": "3635cfbfc67a8375c1c9fff99cd32bac57ef04cc0a9e7372d2b55e17599a4a04",
+            "libs.tech/ngspice/corners/ss.spice": "1a1c30ec682899f9c890f21b02fa225002cc6ff7577c304c38b491687c24abb8",
+            "libs.tech/ngspice/corners/tt.spice": "961b2e4f381bb8a6306a16840afacd8772b400b42cd4dee6c284d58e03983d9d",
+            "libs.tech/ngspice/parameters/lod.spice": "6200b50c14eebb68d8009ca68e452d4c045e2d25d7438ee417c155883527fd7c",
+            "libs.tech/ngspice/sky130.lib.spice": "5efa041a988893c1a3580d0ecd57870ea3146b27741c7d42b56baaa336b9549e"
+          },
+          "gf180mcu": {
+            "models/ngspice/design.ngspice": "8d9721a5bf8f079d3fddbd03339af9a0c84d4feb06db8e06465fbd02c7500508",
+            "models/ngspice/sm141064.ngspice": "73fc67d38747d95ce03f3c2ba5f0a25c98f56a293363a9df4c971a3a28a3dcda"
+          },
+          "ihp_sg13g2": {
+            "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+            "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod.lib": "84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e",
+            "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/Common103_macrodefs.include": "14fb6781da0b440a7627aa605c3c59fbf9f755c8eca2b641765bb8d6248029e7",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_InitModel.include": "335c2b2e8d1ffc9a9c7d820cbe82308e4a91894455f6bbae0e62cdfa9049c690",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_macrodefs.include": "00d5153fe0a5f1da6523e67354e05c1ae08db2196bf711534fe44b65fb907b65",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_parlist.include": "d4350de852c966098f74adbd24f70b3e2ed8fec87c7f7d3569ee18168ece5901",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_varlist.include": "ee30317a2f4a03bfb6bdca471d72feacfa02d5f7cce664fe6ede99482fed37e7",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_macrodefs.include": "fcb3d0830353c28710645cd28c9caf7610ebc0a05ed1ef89e0ef3e0799581d2b",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_module.include": "1a37803aea033a823a472d13c9a4fcd98fd8c0e069d8b95474e01a49647cc069",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_parlist.include": "7adbc8e7010fdc6b9c906dace441f2a443c4079693733387dad0d3e3a737ec6f",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_scaling.include": "1a560ceffd722940f3aa67d64bcfc8f7925d4aa55a0c2caf0c933cf7a47dd54b",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/psp103.va": "9bab5086f8e203a820043538ede898d0812d07371b1aa6f081d806aaad95cd50"
+          },
+          "freepdk45": {
+            "ncsu_basekit/models/hspice/tran_models/models_ff/NMOS_VTG.inc": "da493d23d096fda91bea155a4403e80770a245df22c41bb50d4bda9ebcfd9139",
+            "ncsu_basekit/models/hspice/tran_models/models_ff/PMOS_VTG.inc": "3f0f6adf64860db926d44b37d2f2701a6bfbe7785740b0800c39371d4290da1c",
+            "ncsu_basekit/models/hspice/tran_models/models_nom/NMOS_VTG.inc": "3cb730470427d99b6d22ab4d029493fa949daa1040d2ed51179118263682a14c",
+            "ncsu_basekit/models/hspice/tran_models/models_nom/PMOS_VTG.inc": "a7d95a2631897134d2f52a9fa8469aef4e7c6dd2a2b5a499fc08645da3465d4a",
+            "ncsu_basekit/models/hspice/tran_models/models_ss/NMOS_VTG.inc": "8a1c18b90c489562b1f82b62c3695b98d4e89cb5196cb663c20535adee4a4fc5",
+            "ncsu_basekit/models/hspice/tran_models/models_ss/PMOS_VTG.inc": "ac491ad6f58c07458145b72eddd2f2781dd1754d5836ec29b96430a66a1f2f20"
+          },
+          "asap7": {
+            "models/hspice/7nm_FF.pm": "cdb1f67e81cbfb49cd9f570c276dcdbab860cd1f06deb1878d0e1137911c5b56",
+            "models/hspice/7nm_SS.pm": "ae06193a1a31e72d759a852dabda5b4c02b631068a34a02731e7285fa7e7b302",
+            "models/hspice/7nm_TT.pm": "684708eec0f7d5960be1df6a045de811c8dd2d6b0e1ed7d0f805a3f697f262fc"
+          },
+          "freepdk3": {
+            "hspice/models/fet.mod": "b6135e87905a218b5c4696323233d064a0dcb6545ff8e412ad0cdd7ae87960b0"
+          }
+        },
+        "candidates": "ef6d0b4bfc41fdf172c72accd22f7c79da9b68267e70af9827df32f8d7376c65",
+        "settings": {
+          "pa_functional/ai_pa/asap7/FF/-40": {
+            "batch": 2
+          },
+          "pa_functional/ai_pa/asap7/TT/25": {
+            "batch": 2
+          },
+          "pa_functional/ai_pa/asap7/SS/125": {
+            "batch": 2
+          },
+          "pa_functional/ai_pa/freepdk3/TT/-40": {
+            "batch": 2
+          },
+          "pa_functional/ai_pa/freepdk3/TT/25": {
+            "batch": 2
+          },
+          "pa_functional/ai_pa/freepdk3/TT/125": {
+            "batch": 2
+          },
+          "transmitter_functional/ai_transmitter/asap7/FF/-40": {
+            "batch": 2
+          },
+          "transmitter_functional/ai_transmitter/asap7/TT/25": {
+            "batch": 2
+          },
+          "transmitter_functional/ai_transmitter/asap7/SS/125": {
+            "batch": 2
+          },
+          "transmitter_functional/ai_transmitter/freepdk3/TT/-40": {
+            "batch": 2
+          },
+          "transmitter_functional/ai_transmitter/freepdk3/TT/25": {
+            "batch": 2
+          },
+          "transmitter_functional/ai_transmitter/freepdk3/TT/125": {
+            "batch": 2
+          },
+          "vco_functional/ai_vco/asap7/FF/-40": {
+            "batch": 8
+          },
+          "vco_functional/ai_vco/asap7/TT/25": {
+            "batch": 8
+          },
+          "vco_functional/ai_vco/asap7/SS/125": {
+            "batch": 8
+          },
+          "vco_functional/ai_vco/freepdk3/TT/-40": {
+            "batch": 8
+          },
+          "vco_functional/ai_vco/freepdk3/TT/25": {
+            "batch": 8
+          },
+          "vco_functional/ai_vco/freepdk3/TT/125": {
+            "batch": 8
           }
         }
       }
@@ -17165,6 +17292,8 @@
       "blk_at_0386": {
         "category": "samplebank",
         "pdks": [
+          "asap7",
+          "freepdk3",
           "sky130"
         ],
         "designs": 12,
@@ -17205,6 +17334,8 @@
       "blk_at_0749": {
         "category": "slicer",
         "pdks": [
+          "asap7",
+          "freepdk3",
           "sky130"
         ],
         "designs": 12,
@@ -17605,6 +17736,8 @@
       "blk_at_1148": {
         "category": "tuning",
         "pdks": [
+          "asap7",
+          "freepdk3",
           "sky130"
         ],
         "designs": 12,
@@ -17749,6 +17882,8 @@
       "blk_at_1410": {
         "category": "lcstage",
         "pdks": [
+          "asap7",
+          "freepdk3",
           "sky130"
         ],
         "designs": 12,
@@ -25229,6 +25364,8 @@
       "gap_at_0239": {
         "category": "currentstage",
         "pdks": [
+          "asap7",
+          "freepdk3",
           "sky130"
         ],
         "designs": 12,
@@ -25469,6 +25606,8 @@
       "port_at_0814": {
         "category": "clockbank",
         "pdks": [
+          "asap7",
+          "freepdk3",
           "sky130"
         ],
         "designs": 12,
@@ -25605,6 +25744,8 @@
       "ai_mixer": {
         "category": "mixer",
         "pdks": [
+          "asap7",
+          "freepdk3",
           "freepdk45",
           "sky130"
         ],
@@ -25614,6 +25755,8 @@
       "ai_vco": {
         "category": "vco",
         "pdks": [
+          "asap7",
+          "freepdk3",
           "freepdk45",
           "sky130"
         ],
@@ -25623,6 +25766,8 @@
       "ai_receiver": {
         "category": "receiver",
         "pdks": [
+          "asap7",
+          "freepdk3",
           "freepdk45",
           "sky130"
         ],
@@ -25632,6 +25777,8 @@
       "ai_transmitter": {
         "category": "transmitter",
         "pdks": [
+          "asap7",
+          "freepdk3",
           "freepdk45",
           "sky130"
         ],
@@ -26061,5 +26208,17 @@
         "hspice/models/fet.mod": "b6135e87905a218b5c4696323233d064a0dcb6545ff8e412ad0cdd7ae87960b0"
       }
     }
+  },
+  "paired_holdouts": {
+    "transmitter": "ai_transmitter",
+    "vco": "ai_vco",
+    "receiver": "ai_receiver",
+    "mixer": "ai_mixer",
+    "clockbank": "port_at_0814",
+    "currentstage": "gap_at_0239",
+    "lcstage": "blk_at_1410",
+    "samplebank": "blk_at_0386",
+    "slicer": "blk_at_0749",
+    "tuning": "blk_at_1148"
   }
 }

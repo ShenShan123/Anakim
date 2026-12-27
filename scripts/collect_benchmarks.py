@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO / "src"))
 
 from anakim.design import ampic, interfaces
 from anakim.simulation.benchmarks import (AMPLIFIERS, BLOCK_SPACE, CANDIDATE_SPACE, GIT_SPACE, MODULE_SPACE,
-                                          RADIO, RESPONSES, SKY_SPACE, SPACE, run_sweeps)
+                                          PAIRED, RADIO, RESPONSES, SKY_SPACE, SPACE, run_sweeps)
 
 
 def main():
@@ -24,6 +24,7 @@ def main():
     source = parser.add_mutually_exclusive_group()
     parser.set_defaults(space=SPACE)
     for option, space, help_text in (
+        ("--paired-targets", PAIRED, "Complete category coverage on ASAP7 and FreePDK3"),
         ("--interfaces", interfaces.SPACE, "SKY130 RF, current-input and additional control ports"),
         ("--ampic", ampic.SPACE, "AMPICBench for noncommercial research (CC BY-NC 4.0)"),
         ("--aicircuit", RADIO, "Voltage, RF and transceiver circuits on SKY130 and FreePDK45"),

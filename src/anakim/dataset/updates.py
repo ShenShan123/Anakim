@@ -53,12 +53,14 @@ def rounded(values):
     return values.map(lambda v: float(f"{v:.8g}"), na_action="ignore")
 
 
-def coverage(kind, rows, scale=None):
+def coverage(kind, rows, scale=None, paired=None):
     """Count measured values per process and metric, separating the held-out test intersections."""
     counts = []
     for pdk, group in rows.groupby("pdk"):
         if kind in SPAN:
             selected = [t for t, spec in scale["topologies"].items() if spec["holdout"]]
+        elif paired and kind in paired:
+            selected = [paired[kind]]
         else:
             selected = [ENDPOINTS[kind][0]] if kind in ENDPOINTS else []
         test = group.topology.isin(selected) & (pdk in TEST_PDKS) & group.split.eq("test")
@@ -162,7 +164,8 @@ def summarize(folder, manifest, kind):
         if cid not in conditions or pvt != [conditions[cid].get(f) for f in fields]:
             raise ValueError(f"unknown or mismatched condition in {kind}: {cid}")
     reasons = check_audit(folder, kind, rows, manifest)
-    return targets, designs.split.value_counts().to_dict(), len(rows), coverage(kind, rows, manifest.get("scale")), reasons
+    counts = coverage(kind, rows, manifest.get("scale"), manifest.get("paired_holdouts"))
+    return targets, designs.split.value_counts().to_dict(), len(rows), counts, reasons
 
 
 def check_sweeps(dataset):

@@ -218,4 +218,17 @@ class Measurements(unittest.TestCase):
             self.assertFalse(set(imports).intersection(ds.roster))
             total += len(imports)
             observations += ds.observation_count - 2242944
-        self.assertEqual((total, observations), (6993, 289440))
+        self.assertEqual((total, observations), (6993, 289440 + 3 * 2 * (7 * 32 + 11 * 12)))
+
+    def test_loaded_rf_fixture_preserves_the_source_and_stimulus(self):
+        from anakim.simulation.benchmarks import inputs, loaded_fixture
+        for kind in ("pa", "transmitter"):
+            for test, path in inputs(ROOT, kind).items():
+                source = path.read_text()
+                loaded = loaded_fixture(source, test)
+                self.assertEqual(loaded.count("cshunt=10f"), 1)
+                if test.endswith("_functional"):
+                    self.assertIn("method=gear runlvl=6 delmax=1p", loaded)
+                def stimulus(text):
+                    return [line for line in text.splitlines() if not line.startswith(".option")]
+                self.assertEqual(stimulus(source), stimulus(loaded))

@@ -18,10 +18,11 @@ from anakim.design.git_circuits import SPACE
 from anakim.design.modules import SPACE as MODULE_SPACE, CANDIDATE_SPACE
 
 
-def report(ds, kind, names, failures):
+def report(ds, kind, names, failures, paired=False):
     targets = ds.targets(kind)
     rows = ds.table(kind, ["topology", "pdk", "temperature_c", "design_id", "functionality", *targets])
-    imported = rows[rows.topology.isin(names)]
+    extension = rows.topology.isin(ds.manifest.get("paired_holdouts", {}).values()) & rows.pdk.isin(ds.manifest["test_pdks"])
+    imported = rows[rows.topology.isin(names) & extension.eq(paired)]
     if set(imported.topology) != names or not imported[list(targets)].notna().any(axis=1).all():
         raise ValueError(f"incomplete import in {kind}")
     result = []
@@ -39,6 +40,7 @@ def report(ds, kind, names, failures):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group()
+    source.add_argument("--paired-targets", action="store_true", help="Added ASAP7 and FreePDK3 measurements")
     source.add_argument("--source-audit", action="store_true", help="Select the final seven-source audit")
     source.add_argument("--blocks", dest="space", action="store_const", const=BLOCK_SPACE,
                         help="Select the small and medium building blocks")
@@ -52,7 +54,11 @@ def main():
     with ProcessPoolExecutor(args.jobs) as pool:
         jobs = []
         for ds in map(Dataset, PHASES):
-            if args.source_audit:
+            if args.paired_targets:
+                if not ds.manifest.get("paired_holdouts"):
+                    raise ValueError("missing paired measurements")
+                spaces = {s["space"] for s in ds.imported.values()}
+            elif args.source_audit:
                 spaces = set(audit_spaces())
                 if spaces - ds.manifest["benchmarks"]["campaigns"].keys():
                     raise ValueError("incomplete final source audit")
@@ -61,12 +67,14 @@ def main():
             else:
                 spaces = {"configs/spaces/benchmarks.json", "configs/spaces/sky_circuits.json"}
             selected = {t: s for t, s in ds.imported.items() if s["space"] in spaces}
+            if args.paired_targets:
+                selected = {t: selected[t] for t in ds.manifest["paired_holdouts"].values()}
             cells = pd.read_csv(ds.folder / "cells.csv")
             failures = cells[cells.topology.isin(selected)].groupby(["category", "pdk"]).failed_attempts.sum()
             for kind in ds.categories:
                 names = {t for t, s in selected.items() if s["category"] == kind}
                 if names:
-                    jobs.append(pool.submit(report, ds, kind, names, failures))
+                    jobs.append(pool.submit(report, ds, kind, names, failures, args.paired_targets))
         pd.DataFrame([row for job in jobs for row in job.result()]).to_csv(sys.stdout, index=False)
 
 

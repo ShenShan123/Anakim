@@ -5,6 +5,7 @@ from dataclasses import asdict, dataclass
 import numpy as np
 import torch
 
+from anakim.dataset.asap7 import DEVICE_TYPES
 from anakim.dataset.endpoints import ALL_PORTS, COORDINATES
 from anakim.dataset.performance import SLOTS, TARGETS
 from anakim.dataset.transfer import BUDGETS
@@ -37,7 +38,7 @@ class Fit:
         if self.method in ("graph", "scalar"):
             return CircuitRegressor(features, self.width, LAYERS, relative=True, ports=len(ALL_PORTS),
                                     coordinates=COORDINATES, outputs=1 if self.method == "scalar" else SLOTS,
-                                    numeric_only=True, device_types=10 if features == 67 + len(TARGETS) else 9)
+                                    numeric_only=True, device_types=len(DEVICE_TYPES) if features == 67 + len(TARGETS) else 9)
         from anakim.models.tabular import ScratchTabPFN, TokenTransformer
         return {"tokens": TokenTransformer, "scratch": ScratchTabPFN}[self.method](features, self.width)
 

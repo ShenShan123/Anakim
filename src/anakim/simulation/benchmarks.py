@@ -30,8 +30,10 @@ from anakim.simulation.scale import snapshot
 
 SPACE = "configs/spaces/benchmarks.json"
 SKY_SPACE = "configs/spaces/sky_circuits.json"
+PAIRED = "configs/spaces/paired_targets.json"
 # Some campaigns pin their parent spaces too. Select the most specific match first.
-SPACES = (interfaces.SPACE, ampic.SPACE, RADIO, AMPLIFIERS, RESPONSES, BLOCK_SPACE, CANDIDATE_SPACE, MODULE_SPACE, GIT_SPACE, SKY_SPACE, SPACE)
+SPACES = (PAIRED, interfaces.SPACE, ampic.SPACE, RADIO, AMPLIFIERS, RESPONSES, BLOCK_SPACE,
+          CANDIDATE_SPACE, MODULE_SPACE, GIT_SPACE, SKY_SPACE, SPACE)
 BASE = {"opamp": "miller_2stage", "ldo": "pmos_feedback", "chargepump": "shared"}
 
 
@@ -162,13 +164,49 @@ def connections(top, spec):
     return "\n".join([*lines, "Xdut " + " ".join([*pins, top])])
 
 
+def paired_targets(repo):
+    """Keep the parent fixtures, seeds, geometry draws and split budgets on the two new kits."""
+    from anakim.dataset.endpoints import TEST_PDKS
+
+    config = read(repo / PAIRED)
+    if (tuple(config["pdks"]) != TEST_PDKS or
+            config["loaded_fixtures"] != {p: ["ai_pa", "ai_transmitter"] for p in TEST_PDKS}):
+        raise ValueError("unexpected paired processes or loads")
+    parents, circuits = {}, {}
+    for source, names in config["sources"].items():
+        if source not in (RADIO, interfaces.SPACE, RESPONSES, BLOCK_SPACE):
+            raise ValueError("unsupported parent fixture")
+        parent = read(repo / source)
+        for name in names:
+            spec = parent["circuits"][name]
+            if name in circuits or spec["category"] not in (*RESPONSE, *radio.METRICS):
+                raise ValueError(f"invalid paired fixture {name}")
+            parents[name] = (source, parent)
+            circuits[name] = spec
+    if sorted(c["category"] for c in circuits.values()) != sorted((*RESPONSE, *radio.METRICS)):
+        raise ValueError("expected one paired fixture per missing category")
+    return config | {"circuits": circuits}, parents
+
+
+def loaded_fixture(text, test):
+    """Use the same 10 fF per-node load in both AC and transient analyses."""
+    if test.endswith("_rfac"):
+        updated, count = re.subn(r"\.option kcltest=1", ".option cshunt=10f kcltest=1", text)
+    else:
+        updated, count = re.subn(r"\.option method=gear runlvl=\d delmax=\d+p",
+                                 ".option cshunt=10f method=gear runlvl=6 delmax=1p", text)
+    if count != 1:
+        raise ValueError(f"unknown fixture options in {test}")
+    return updated
+
+
 def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
     if space not in SPACES:
         raise ValueError(f"unknown benchmark space {space}")
     sky = space in (SKY_SPACE, BLOCK_SPACE, AMPLIFIERS, RESPONSES, ampic.SPACE, interfaces.SPACE)
     git = space == GIT_SPACE
     modules = space in (MODULE_SPACE, CANDIDATE_SPACE)
-    config = read(repo / space)
+    config, parents = paired_targets(repo) if space == PAIRED else (read(repo / space), {})
     folder = work / "runs/hspice" / run
     if not replay:
         folder.mkdir(parents=True)
@@ -177,7 +215,10 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
     devices = {p["device_condition_id"]: p for p in read(prior / "conditions.json").values()}
     catalog = read(prior / "models.json")
     paths = {repo / space, repo / "configs/spaces/transient.json", *(repo / "configs/spaces/ota_5t").glob("*.json")}
-    if space == interfaces.SPACE:
+    if space == PAIRED:
+        paths.update(repo / p for p in (*config["sources"], "configs/spaces/scale.json",
+                                         "configs/benchmark_sources.json"))
+    elif space == interfaces.SPACE:
         paths.update(repo / p for p in (RADIO, RESPONSES, RESPONSE_REGISTER, interfaces.REPORT,
                                          "configs/spaces/scale.json", "configs/benchmark_sources.json"))
     elif space == ampic.SPACE:
@@ -220,24 +261,25 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
         raise ValueError("wrong device PVT count")
     qualified = set()
     for top, spec in config["circuits"].items():
+        source, sampling = parents.get(top, (space, config))
         kind = spec["category"]
         path = repo / "circuits" / kind / top / "dut.sp"
         dut = path.read_text()
-        parse = radio_graph if space == RADIO else system_graph if modules else graph_for_git if git else graph_of
+        parse = radio_graph if source == RADIO else system_graph if modules else graph_for_git if git else graph_of
         graph = graphs[top] = parse(kind, top, dut, spec["cluster"])
         files = inputs(repo, kind)
         paths.update([path, *files.values()])
         for kit, model in models.items():
-            if ((sky or kind in RESPONSE) and kit != "sky130") or kit not in config.get("pdks", models):
+            if kit not in config.get("pdks", models) or (space != PAIRED and (sky or kind in RESPONSE) and kit != "sky130"):
                 continue
-            if space == interfaces.SPACE and kind in ("voltageamp", "mixer"):
+            if source == interfaces.SPACE and kind in ("voltageamp", "mixer"):
                 params = files[primary(kind)].read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
-                rows = radio_subset(repo, config, graph, kit, model, params)
-            elif git or modules or space in (AMPLIFIERS, RADIO) or (space == ampic.SPACE and kind == "opamp"):
+                rows = radio_subset(repo, sampling, graph, kit, model, params)
+            elif git or modules or source in (AMPLIFIERS, RADIO) or (source == ampic.SPACE and kind == "opamp"):
                 params = files[primary(kind)].read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
-                rows = draw(repo, config, graph, kit, model, params)
+                rows = draw(repo, sampling, graph, kit, model, params)
             else:
-                params, rows = candidates(repo, config, graph, kit, model)
+                params, rows = candidates(repo, sampling, graph, kit, model)
             frozen[top + "/" + kit] = key(rows.to_dict("records"))
             startup = spec.get("startup", False)
             pair = (spec["source"], kind, kit, startup, top in ("ag_active", "ag_qu_lec"))
@@ -258,6 +300,9 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
                     point.update(method="gear", delmax_s=2e-12)
                 if spec.get("refined"):
                     point.update(runlvl=6, delmax_s=5e-10)
+                loaded = top in config.get("loaded_fixtures", {}).get(kit, [])
+                if loaded:
+                    point.update(cshunt_f=1e-14, method="gear", runlvl=6, delmax_s=1e-12)
                 point["condition_id"] = key(point)
                 group = (top, kit, p["corner"], p["temperature_c"], p["vdd_v"])
                 batch = rows.assign(topology=top, **{k: point[k] for k in
@@ -266,12 +311,14 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
                     if test in NOMINAL and group[3] != 25:
                         continue
                     text = file.read_text().replace("$top", top)
+                    if loaded:
+                        text = loaded_fixture(text, test)
                     if modules and kind in config["dc_controls"].get(kit, []):
                         # Avoid repeated pseudo-transient fallbacks at high-gain operating points.
                         text = re.sub(r"^\.option kcltest=1 .*",
                                       ".option kcltest=1 itl1=300 absvdc=1e-10 relvdc=1e-9 "
                                       "dv=0.025 converge=1 absi=1e-14 reli=1e-7", text, flags=re.M)
-                    if space == interfaces.SPACE and kind in radio.METRICS:
+                    if source == interfaces.SPACE and kind in radio.METRICS:
                         if spec.get("gear"):
                             if test.endswith("_functional"):
                                 text = text.replace("runlvl=5 delmax=4p", "method=gear runlvl=5 delmax=2p pivot=1")

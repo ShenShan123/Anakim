@@ -1,0 +1,56 @@
+{
+  "pa_functional/ai_pa/asap7/FF/-40": {
+    "batch": 2
+  },
+  "pa_functional/ai_pa/asap7/TT/25": {
+    "batch": 2
+  },
+  "pa_functional/ai_pa/asap7/SS/125": {
+    "batch": 2
+  },
+  "pa_functional/ai_pa/freepdk3/TT/-40": {
+    "batch": 2
+  },
+  "pa_functional/ai_pa/freepdk3/TT/25": {
+    "batch": 2
+  },
+  "pa_functional/ai_pa/freepdk3/TT/125": {
+    "batch": 2
+  },
+  "transmitter_functional/ai_transmitter/asap7/FF/-40": {
+    "batch": 2
+  },
+  "transmitter_functional/ai_transmitter/asap7/TT/25": {
+    "batch": 2
+  },
+  "transmitter_functional/ai_transmitter/asap7/SS/125": {
+    "batch": 2
+  },
+  "transmitter_functional/ai_transmitter/freepdk3/TT/-40": {
+    "batch": 2
+  },
+  "transmitter_functional/ai_transmitter/freepdk3/TT/25": {
+    "batch": 2
+  },
+  "transmitter_functional/ai_transmitter/freepdk3/TT/125": {
+    "batch": 2
+  },
+  "vco_functional/ai_vco/asap7/FF/-40": {
+    "batch": 8
+  },
+  "vco_functional/ai_vco/asap7/TT/25": {
+    "batch": 8
+  },
+  "vco_functional/ai_vco/asap7/SS/125": {
+    "batch": 8
+  },
+  "vco_functional/ai_vco/freepdk3/TT/-40": {
+    "batch": 8
+  },
+  "vco_functional/ai_vco/freepdk3/TT/25": {
+    "batch": 8
+  },
+  "vco_functional/ai_vco/freepdk3/TT/125": {
+    "batch": 8
+  }
+}

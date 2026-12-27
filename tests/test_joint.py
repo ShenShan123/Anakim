@@ -160,12 +160,16 @@ class JointTests(unittest.TestCase):
             counts.append(pd.read_csv(folder / "cells.csv"))
         census = pd.concat(counts)
         target = census[census.pdk.eq("asap7")]
-        self.assertEqual((len(target), target.category.nunique(), target.test.sum()), (202, 24, 16838))
-        self.assertEqual((target.train >= 10).sum(), 129)
+        self.assertEqual((len(target), target.category.nunique(), target.test.sum()), (220, 42, 16888))
+        self.assertEqual((target.train >= 10).sum(), 136)
         clusters = {t: graphs[t]["cluster"] for t in target.topology}
         banned = {clusters[t] for t in reserved}
         eligible = {r.topology for r in target.itertuples() if r.train >= 132 and clusters[r.topology] not in banned}
         schema = dict(folds=assign(graphs, target.topology, eligible), clusters=clusters)
+        original = set(census.groupby("topology").pdk.nunique().loc[lambda n: n == 6].index)
+        historical = assign(graphs, original, eligible)
+        self.assertEqual(len(original), 202)
+        self.assertEqual({t: schema["folds"][t] for t in original}, historical)
         sources = list(census[census.topology.isin(eligible) &
                               ~census.pdk.isin(["freepdk3", "asap7"])].itertuples())
         tasks = [Task("asap7", "all", r) for r in target.itertuples()]

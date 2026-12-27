@@ -163,7 +163,8 @@ class Dataset:
             if scale:
                 tops = {t for t in tops if size_band(transistor_count(graphs[t])) == scale}
             if joint_source:
-                held = held_clusters(graphs, self.manifest["holdouts"], self.roster)
+                reserved = self.manifest["holdouts"] | self.manifest.get("paired_holdouts", {})
+                held = held_clusters(graphs, reserved, self.roster)
                 tops = {t for t in tops if graphs[t]["cluster"] not in held}
                 rows = rows[~rows.pdk.isin(self.manifest["test_pdks"])]
             rows = rows[rows.topology.isin(tops)]

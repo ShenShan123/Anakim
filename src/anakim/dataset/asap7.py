@@ -10,16 +10,25 @@ from anakim.dataset.endpoints import ALL_PORTS, TEST_PDKS, PerformanceCell, coor
 from anakim.dataset.joint import MANIFESTS, PROCESS, SPLITS, Task, partition, unit
 from anakim.dataset.performance import ONCE, SLOTS, TARGETS, performance
 from anakim.dataset.phases import PHASES, Dataset
-from anakim.dataset.transfer import connectivity, device_inputs, device_table
+from anakim.dataset.transfer import TYPES, connectivity, device_inputs, device_table
 from anakim.pdk.catalog import digest
+from anakim.performance import radio
+from anakim.performance.benchmarks import RESPONSE
 
 FOLDS = 3
+ADDED_CATEGORIES = frozenset((*RESPONSE, *radio.METRICS))
+DEVICE_TYPES = (*TYPES, "D", "K")
 
 
 def assign(graphs, targets, eligible):
     """Stratify by category, rotating whole clusters. Assign without reading outcomes."""
     clusters = {}
-    for t in sorted(targets, key=lambda t: (t not in eligible, graphs[t]["class"], graphs[t]["cluster"], t)):
+    # Append the additional families so none of the 202 historical assignments moves.
+    def order(t):
+        kind = graphs[t]["class"]
+        return kind in ADDED_CATEGORIES, t not in eligible, kind, graphs[t]["cluster"], t
+
+    for t in sorted(targets, key=order):
         clusters.setdefault(graphs[t]["cluster"], len(clusters) % FOLDS)
     return {t: clusters[graphs[t]["cluster"]] for t in sorted(targets)}
 
@@ -66,8 +75,8 @@ def make_cell(rows, kind, graph, model, points, curves, method):
     static = ()
     if method in ("graph", "scalar"):
         types, pins, ports = connectivity(graph, ALL_PORTS)
-        # The imported PTAT circuit contains diodes. Use the same type axis in every fold.
-        static = (np.pad(types, ((0, 0), (0, 10 - types.shape[1]))), pins, ports)
+        # Keep both diodes and magnetic coupling in their own channels, including in short batches.
+        static = (np.pad(types, ((0, 0), (0, len(DEVICE_TYPES) - types.shape[1]))), pins, ports)
     cell = PerformanceCell(kind, top, pdk, model["pool"], ids, splits, conditions, static, np.stack(inputs),
                            np.stack(devices) if method else None, y, pdk in TEST_PDKS)
     return convert(cell, graph, method) if method else cell
@@ -86,7 +95,10 @@ def all_asap7(root: Path, method=None, *, paired=False):
         sizes = roster.set_index(["pdk", "category", "topology"])[["train", *SPLITS]].sort_index()
         if not sizes.loc["asap7"].equals(sizes.loc["freepdk3"]):
             raise ValueError("different target rosters or partition sizes")
-    reserved = {t for ds in datasets for t in ds.manifest["holdouts"].values()}
+    additions = {k: t for ds in datasets for k, t in ds.manifest.get("paired_holdouts", {}).items()}
+    if additions and (additions.keys() != ADDED_CATEGORIES or set(targets.category) != set(TARGETS)):
+        raise ValueError("missing paired circuit categories")
+    reserved = {t for ds in datasets for t in ds.manifest["holdouts"].values()} | set(additions.values())
     reserved.update(t for ds in datasets for t, info in ds.roster.items() if info["holdout"])
     excluded = {graphs[t]["cluster"] for t in reserved}
     # Only these source cells can supply 100 support designs + 32 queries per update.
@@ -109,13 +121,16 @@ def all_asap7(root: Path, method=None, *, paired=False):
                     tasks.append(Task("paired" if paired else "asap7", "all", cell))
                 else:
                     sources.append(cell)
-    if (len(tasks) != 202 * len(pdks) or len(folds) != 202 or len(eligible) != 63
+    n = 202 + len(additions)
+    expected = (8632, 16888) if additions else (8582, 16838)
+    if (len(tasks) != n * len(pdks) or len(folds) != n or len(eligible) != 63
             or {(t.cell.topology, t.cell.pdk) for t in tasks} != {(t, p) for t in folds for p in pdks}
-            or [sum(len(t.cell.indices(s)) for t in tasks) for s in SPLITS] != [8582 * len(pdks), 16838 * len(pdks)]
+            or [sum(len(t.cell.indices(s)) for t in tasks) for s in SPLITS] != [q * len(pdks) for q in expected]
             or method and {(c.topology, c.pdk) for c in sources} !=
             {(t, p) for t in eligible for p in PROCESS.keys() - set(TEST_PDKS)}):
         raise ValueError("incomplete target population")
     schema = dict(manifests=MANIFESTS, categories=list(TARGETS), slots=SLOTS, nominal_only=list(ONCE),
+                  device_types=list(DEVICE_TYPES), paired_holdouts=additions,
                   mask="finite, including zero and nonfunctional", test_pdks=list(TEST_PDKS),
                   targets={k: [[name, unit(name)] for name in TARGETS[k]] for k in sorted(set(targets.category))},
                   folds=folds, clusters={t: graphs[t]["cluster"] for t in folds}, eligible=sorted(eligible),

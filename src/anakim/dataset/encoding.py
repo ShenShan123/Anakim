@@ -44,7 +44,7 @@ def compact_graph(graph, keys):
 
 
 # Largest number of unique (polarity, width parameter, multiplicity) bindings
-# in the 202 six-process topologies. The mask is the MOS flag in column 2.
+# in the paired target topologies. The mask is the MOS flag in column 2.
 BINDINGS = 7
 BINDING_DIM = 8 + 2 + len(WIDTHS)
 

@@ -21,8 +21,8 @@ from anakim.dataset.quality import combined_coverage
 class DatasetTests(unittest.TestCase):
     def test_complete_phase_streams_preserve_design_groups_and_splits(self) -> None:
         expected = {
-            "phase1": (17, {"train": 705712, "validation": 41858, "test": 72026}, "ota"),
-            "phase5": (25, {"train": 705936, "validation": 23438, "test": 42806}, "sampler"),
+            "phase1": (17, {"train": 705936, "validation": 41902, "test": 72070}, "ota"),
+            "phase5": (25, {"train": 706224, "validation": 23494, "test": 42862}, "sampler"),
         }
         for phase, (categories, splits, example) in expected.items():
             with self.subTest(phase=phase):
@@ -53,7 +53,7 @@ class DatasetTests(unittest.TestCase):
         from anakim.dataset.performance import TARGETS
 
         for kind, scale, expected in (("gainstage", "small", 853), ("samplebank", "medium", 460)):
-            batch = load_samples(kind, root=ROOT / "data/releases", scale=scale, pdk="sky130", joint_source=True)
+            batch = load_samples(kind, root=ROOT / "data/releases", scale=scale, pdk="sky130", split="train")
             self.assertIsInstance(batch, Samples)
             self.assertEqual(tuple(batch.inputs), ("topology", "pdk", "corner", "temperature_c", "vdd_v",
                                                   "width", "mir", "vb"))
@@ -64,6 +64,26 @@ class DatasetTests(unittest.TestCase):
             chosen = batch.inputs.topology.str.startswith("blk_")
             self.assertEqual(chosen.sum(), expected * 8 * 3)
             self.assertTrue(batch.target_mask[chosen].all().all())
+            source = load_samples(kind, root=ROOT / "data/releases", joint_source=True)
+            self.assertFalse(source.inputs.topology.str.startswith("blk_").any())
+            self.assertFalse(source.inputs.pdk.isin(["asap7", "freepdk3"]).any())
+
+    @unittest.skipUnless(find_spec("pandas"), "install training dependencies")
+    def test_device_grid_rejects_mislabelled_sweeps(self):
+        import pandas as pd
+        from anakim.dataset.trainability import check_curves
+        ds = Dataset("phase1", ROOT / "data/releases")
+        points, models = ds.load("conditions"), ds.load("models")
+        curves = pd.read_csv(ds.folder / "device_curves.csv")
+        check_curves(curves.sample(frac=1, random_state=12), models, points)
+        for field, value in (("abs_vgs_v", 0.45), ("length_nm", 20), ("vbs_v", 1), ("size_unit", "fin")):
+            broken = curves.copy()
+            broken.loc[0, field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check_curves(broken, models, points)
+        points["another"] = dict(next(iter(points.values())), temperature_c=75)
+        with self.assertRaisesRegex(ValueError, "multiple circuit PVTs"):
+            check_curves(curves, models, points)
 
     @unittest.skipUnless(find_spec("pandas"), "install training dependencies")
     def test_sample_masks_and_joint_source_exclusions(self):

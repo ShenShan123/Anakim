@@ -30,8 +30,8 @@ from anakim.performance import radio
 from anakim.performance.arrays import METRICS as ARRAY_DC, SPAN, SYSTEMS, probe_names, transfer
 from anakim.performance.benchmarks import METRICS, PROBES, PUMP, RESPONSE, response
 from anakim.performance.interfaces import metrics
-from anakim.simulation.benchmarks import (AMPLIFIERS, RESPONSES, SKY_SPACE, SPACE, SPACES, candidates, inputs,
-                                          prepare, radio_subset, refinements, tests)
+from anakim.simulation.benchmarks import (AMPLIFIERS, PAIRED, RESPONSES, SKY_SPACE, SPACE, SPACES, candidates,
+                                          inputs, paired_targets, prepare, radio_subset, refinements, tests)
 from anakim.simulation.git_circuits import primary as primary_test, draw
 from anakim.simulation.performance import agrees, collect, floor, raised_gmin, verify_inputs
 from anakim.simulation.qualification import write_json
@@ -220,7 +220,8 @@ def add_category(ds, folder, kind, parts, attempts, corrections):
         write_table(targets, folder / f"{kind}.csv.gz")
         write_table(audit, folder / f"{kind}_audit.csv.gz")
     m["rows_sha256"][kind] = order_hash(targets, variables)
-    m["topologies"].setdefault(kind, []).extend(sorted(rows.topology.unique()))
+    names = m["topologies"].setdefault(kind, [])
+    names.extend(sorted(set(rows.topology) - set(names)))
     models = ds.load("models")
     jobs = attempts.groupby("topology")
     fixed = set(corrections.design_id)
@@ -243,6 +244,8 @@ def add_category(ds, folder, kind, parts, attempts, corrections):
 def inventory(repo, phase, models, spaces=(SPACE, SKY_SPACE)):
     rows = {}
     for space in spaces:
+        if space == PAIRED:
+            continue
         config = read(repo / space)
         n = sum(config[s] for s in ("train", "validation", "test"))
         for name, spec in config["circuits"].items():
@@ -252,6 +255,15 @@ def inventory(repo, phase, models, spaces=(SPACE, SKY_SPACE)):
                 rows[name] = dict(category=spec["category"], pdks=pdks, designs=n, space=space)
                 if space == ampic.SPACE:
                     rows[name]["license"] = spec["license"]
+    if PAIRED in spaces:
+        config, parents = paired_targets(repo)
+        for name, spec in config["circuits"].items():
+            if (spec["category"] in FIRST) != (phase == "phase1"):
+                continue
+            if (name not in rows or rows[name]["space"] != parents[name][0]
+                    or set(rows[name]["pdks"]).intersection(config["pdks"])):
+                raise ValueError(f"missing parent or duplicate target process for {name}")
+            rows[name]["pdks"] = sorted(rows[name]["pdks"] + config["pdks"])
     return rows
 
 
@@ -326,9 +338,9 @@ def publish(repo, work, run, check, staged, jobs, followers=None):
     parts, points, history, fixes, additions, record = replay_run(repo, work, run, False, space)
     if any(record[k] != qualification[k] for k in ("models", "inputs", "candidates")):
         raise ValueError("pilot and production inputs differ")
-    if space in (CANDIDATE_SPACE, BLOCK_SPACE, RESPONSES, interfaces.SPACE, ampic.SPACE):
+    if space in (PAIRED, CANDIDATE_SPACE, BLOCK_SPACE, RESPONSES, interfaces.SPACE, ampic.SPACE):
         compare_pilot(work / "runs/hspice", trials, {k: v for k, v in parts.items() if k in RESPONSE or k in SPAN})
-    if space in (RADIO, interfaces.SPACE):
+    if space in (PAIRED, RADIO, interfaces.SPACE):
         compare_radio(work / "runs/hspice", trials, parts)
     campaign = dict(run=run, pilot=check, reuse=record["reuse"], pilot_reuse=qualification["reuse"],
                     models=record["models"], candidates=key(record["candidates"]), settings=record.get("settings", {}))
@@ -341,11 +353,18 @@ def publish(repo, work, run, check, staged, jobs, followers=None):
         m, folder = ds.manifest, staged / phase
         graphs = ds.load("graphs")
         imported = m.setdefault("benchmarks", dict(campaigns={}, topologies={}))
-        if space in imported["campaigns"] or graphs.keys() & additions.keys():
+        if space in imported["campaigns"] or (space != PAIRED and graphs.keys() & additions.keys()):
             raise ValueError("benchmark topologies already present")
         shutil.copytree(ds.folder, folder)
-        new = inventory(repo, phase, ds.load("models"), [space])
         imported["campaigns"][space] = campaign
+        if space == PAIRED:
+            roster = inventory(repo, phase, ds.load("models"), imported["campaigns"])
+            new = {t: roster[t] for t in additions if t in roster}
+            if any(graphs.get(t) != additions[t] for t in new):
+                raise ValueError("paired target connectivity or sizing bindings changed")
+            m["paired_holdouts"] = {s["category"]: t for t, s in new.items()}
+        else:
+            new = inventory(repo, phase, ds.load("models"), [space])
         imported["topologies"].update(new)
         if any(m["benches"].get(name, sha) != sha for name, sha in sources.items()):
             raise ValueError("conflicting source pins in the existing collection")
@@ -392,6 +411,10 @@ def verify_benchmarks(repo, ds):
     if record["topologies"] != new or set(new).intersection(ds.roster):
         raise ValueError("benchmark roster or historical test population changed")
     configs = {s: read(repo / s) for s in record["campaigns"]}
+    extensions = {(t, pdk) for names in configs.get(PAIRED, {}).get("sources", {}).values()
+                  for t in names for pdk in configs[PAIRED]["pdks"]}
+    if ds.manifest.get("paired_holdouts", {}) != {new[t]["category"]: t for t, _ in extensions if t in new}:
+        raise ValueError("paired target holdouts changed")
     for space in configs:
         verify_simulation_pins(record["campaigns"][space]["models"], models)
     trials = pd.read_csv(ds.folder / "benchmark_pilot.csv")
@@ -408,7 +431,8 @@ def verify_benchmarks(repo, ds):
         for e in history.itertuples():
             p = points[e.condition_id]
             prefix = f"{e.topology}-{p['pdk']}-{p['corner']}-{p['temperature_c']}-"
-            campaign = record["campaigns"][new[e.topology]["space"]]
+            source = PAIRED if (e.topology, p["pdk"]) in extensions else new[e.topology]["space"]
+            campaign = record["campaigns"][source]
             allowed = [campaign["pilot"], *campaign["pilot_reuse"]] if history is trials else [campaign["run"], *campaign["reuse"]]
             if (e.topology != p["topology"] or not e.batch_id.startswith(prefix) or e.run_id not in allowed
                     or e.bench not in tests(new[e.topology]["category"])):
@@ -492,7 +516,8 @@ def verify_benchmarks(repo, ds):
                     raise ValueError(f"invalid interface mapping {top}")
             elif info["space"] == RADIO:
                 if (kind != KINDS[spec["member"].split("/")[-2]] or spec["cluster"] != kind
-                        or info["pdks"] != ["freepdk45", "sky130"] or not 1 <= count <= 18):
+                        or [p for p in info["pdks"] if (top, p) not in extensions] != ["freepdk45", "sky130"]
+                        or not 1 <= count <= 18):
                     raise ValueError(f"invalid AICircuit adaptation {top}")
             elif info["space"] == AMPLIFIERS:
                 if kind not in ("opamp", "ldo") or not 0 < count < 20:
@@ -513,7 +538,9 @@ def verify_benchmarks(repo, ds):
                     frozen = draw(repo, config, graph, pdk, models[pdk], params)
                 else:
                     _, frozen = candidates(repo, config, graph, pdk, models[pdk])
-                draws[info["space"]][top + "/" + pdk] = key(frozen.to_dict("records"))
+                source = PAIRED if (top, pdk) in extensions else info["space"]
+                draws[source][top + "/" + pdk] = key(frozen.to_dict("records"))
+                loaded = top in configs[source].get("loaded_fixtures", {}).get(pdk, [])
                 if "family_group_id" not in audit_fields:
                     frozen = frozen.drop(columns="family_group_id")
                 if cell.condition_id.nunique() != 3 or set(cell.temperature_c) != {-40, 25, 125}:
@@ -524,7 +551,9 @@ def verify_benchmarks(repo, ds):
                             or point["circuit_class"] != kind or point["analysis"] != ("dc" if base_test.endswith("_dc") else "tran")
                             or point.get("base_resistance_ohm", {}) != dict.fromkeys(spec.get("ballast", []), 10000)
                             or point.get("initialization") != ("zero_energy" if spec.get("startup") else None)
+                            or point.get("cshunt_f") != (1e-14 if loaded else None)
                             or (point.get("runlvl"), point.get("delmax_s"), point.get("method")) != (
+                                (6, 1e-12, "gear") if loaded else
                                 (6, 5e-10, None) if spec.get("refined") else
                                 (None, 2e-12, "gear") if spec.get("gear") else (None, None, None))
                             or point["testbench_rev"] != digest(path)

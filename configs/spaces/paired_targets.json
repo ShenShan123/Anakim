@@ -1,0 +1,21 @@
+{
+  "pdks": ["asap7", "freepdk3"],
+  "loaded_fixtures": {
+    "asap7": ["ai_pa", "ai_transmitter"],
+    "freepdk3": ["ai_pa", "ai_transmitter"]
+  },
+  "sources": {
+    "configs/spaces/aicircuit.json": [
+      "ai_pa", "ai_transmitter", "ai_vco", "ai_receiver", "ai_lna", "ai_mixer", "ai_csva"
+    ],
+    "configs/spaces/source_interfaces.json": [
+      "port_at_0449", "port_at_0814", "port_at_0238"
+    ],
+    "configs/spaces/source_responses.json": [
+      "gap_at_0112", "gap_at_0239", "gap_at_0009"
+    ],
+    "configs/spaces/blocks.json": [
+      "blk_at_1410", "blk_at_2237", "blk_at_0386", "blk_at_0749", "blk_at_1148"
+    ]
+  }
+}

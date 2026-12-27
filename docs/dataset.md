@@ -1,12 +1,12 @@
 # Anakim datasets
 
-Anakim contains **7,077 topologies, 1,591,776 distinct designs and 4,775,328 HSPICE observations**. A design fixes a topology, process and sizing. Its three observations differ in process corner, voltage or temperature (PVT). Each category has one performance table and one row-aligned audit table.
+Anakim contains **7,077 topologies, 1,592,488 distinct designs and 4,777,464 HSPICE observations**. A design fixes a topology, process and sizing. Its three observations differ in process corner, voltage or temperature (PVT). Each category has one performance table and one row-aligned audit table.
 
 | Release | Categories | Topologies | Designs | Observations | Category–metric pairs |
 |---|---:|---:|---:|---:|---:|
-| [Phase 1 · schematics](../data/releases/phase1/) | 17 | 5,257 | 819,596 | 2,458,788 | 283 |
-| [Phase 5 · systems](../data/releases/phase5/) | 25 | 1,820 | 772,180 | 2,316,540 | 312 |
-| **Total** | **42** | **7,077** | **1,591,776** | **4,775,328** | **595** |
+| [Phase 1 · schematics](../data/releases/phase1/) | 17 | 5,257 | 819,908 | 2,459,724 | 283 |
+| [Phase 5 · systems](../data/releases/phase5/) | 25 | 1,820 | 772,580 | 2,317,740 | 312 |
+| **Total** | **42** | **7,077** | **1,592,488** | **4,777,464** | **595** |
 
 **License scope.** The eight `ampic_` topologies and their adaptations in Phase 1 are for noncommercial research under CC BY-NC 4.0. The [attribution and filtering example](source-audit.md#rights-and-attribution) identifies them from the manifest.
 
@@ -19,7 +19,7 @@ Run from the repository root with `PYTHONPATH=src` and pandas installed. The [lo
 ```python
 from anakim.dataset import Dataset, load_samples
 
-samples = load_samples("samplebank", scale="medium", joint_source=True)
+samples = load_samples("samplebank", scale="medium", split="train", pdk="sky130")
 x, y = samples.inputs, samples.targets
 measured = samples.target_mask["hold_error_v"]
 print(x.loc[measured].head(), y.loc[measured, "hold_error_v"].head())
@@ -60,7 +60,7 @@ Omit filters to read all observations for a category. `ds.table(category)` inclu
 | 5 | Controlled stages and systems | `currentstage`, `lcstage`, `tuning`, `flash`, `rdac`, `currentdac`, `sensorhub` |
 | 5 | Frequency conversion and oscillation | `mixer`, `receiver`, `vco`, `transmitter` |
 
-The [seven-source audit](source-audit.md) covers 3,244 additional topologies. Read its [fixtures and thresholds](source-audit.md#voltage-rf-and-system-targets) before using RF measurements. The receiver had zero functional responses in 192 trials and the transmitter had five. All retain measured targets.
+The [seven-source audit](source-audit.md) covers 3,244 additional topologies. Read its [fixtures and thresholds](source-audit.md#voltage-rf-and-system-targets) before using RF measurements. On SKY130 and FreePDK45 the receiver had zero functional responses in 192 trials and the transmitter had five. The [new predictive-kit fixtures](paired-targets.md) have their own counts and loads. All retain measured targets.
 
 The [building block expansion](blocks.md) adds 1,540 small cores and 589 medium variants on SKY130. Their names start with `blk_`. Each has eight training, two validation and two test designs. See [topology counts by class](scale-classes.csv), [source selections](block-sources.csv) and [block coverage](block-coverage.csv).
 
@@ -70,7 +70,7 @@ Count flattened MOS and bipolar instances, excluding fixtures and parallel multi
 
 | `scale` | Transistors | All topologies | All designs | Selected topologies | Selected designs |
 |---|---:|---:|---:|---:|---:|
-| `small` | 1–19 | 4,836 | 1,532,340 | 16 | 1,440 |
+| `small` | 1–19 | 4,836 | 1,533,052 | 16 | 1,440 |
 | `medium` | 21–100 | 2,015 | 38,436 | 16 | 1,440 |
 | `large` | 101–999 | 59 | 17,208 | 16 | 1,440 |
 | `extra_large` | ≥1,000 | 16 | 1,440 | 16 | 1,440 |
@@ -89,20 +89,22 @@ Real kits are `sky130`, `gf180mcu` and `ihp_sg13g2`. Predictive kits are `freepd
 | Process group | Designs | Observations | Measured values | Eligible values |
 |---|---:|---:|---:|---:|
 | Real | 837,084 | 2,511,252 | 31,975,750 | 33,068,676 |
-| Predictive | 754,692 | 2,264,076 | 29,300,204 | 30,222,336 |
+| Predictive | 755,404 | 2,266,212 | 29,332,388 | 30,254,520 |
 
 ## Splits and holdouts
 
 | Designs | Train | Validation | Test |
 |---|---:|---:|---:|
-| Phase 1 | 705,712 | 41,858 | 72,026 |
-| Phase 5 | 705,936 | 23,438 | 42,806 |
-| **Total** | **1,411,648** | **65,296** | **114,832** |
+| Phase 1 | 705,936 | 41,902 | 72,070 |
+| Phase 5 | 706,224 | 23,494 | 42,862 |
+| **Total** | **1,412,160** | **65,396** | **114,932** |
+
+The [paired holdout](paired-targets.md) now covers every category on ASAP7 and FreePDK3. The two kits share 220 target topologies. The additional 18 families are permanently excluded from joint source training. The general examples above read the ordinary train partition. Pass `joint_source=True` to exclude reserved clusters, which can leave very few or no designs in a category. The rotating study also excludes each fold’s assigned clusters on every process.
 
 Keep PVT siblings and related geometries together. The audit records `group_id` and, for shared geometries, `family_group_id`. For [joint transfer](plan.md#joint-holdout), `joint_source=True` restricts training to source clusters and removes ASAP7 and FreePDK3 everywhere. Evaluate on the held-out cluster and process intersection. Fit preprocessing on training rows only. Keep support and query design IDs disjoint.
 
 ## Measured coverage
 
-**61,275,954 of 63,291,012 eligible values are measured (96.82%).** Of 595 category–metric pairs, 343 cover six processes, 117 cover SKY130 and FreePDK45, and 135 cover SKY130 alone. All observations completed. Of those, 1,956,910 failed a functionality check. Specification compliance was not evaluated.
+**61,308,138 of 63,323,196 eligible values are measured (96.82%).** Of 595 category–metric pairs, 343 cover six processes, 117 cover SKY130, FreePDK45 and both target kits, and 135 cover SKY130 and both target kits. All observations completed. Of those, 1,957,979 failed a functionality check. Specification compliance was not evaluated.
 
 Run `python3 scripts/datasets.py --audit-training runs/training-audit.csv` for offline verification. See the [audit by category and process](training-audit.csv), [Phase 1 coverage](../data/releases/phase1/coverage.csv), [Phase 5 coverage](../data/releases/phase5/coverage.csv), [measurement procedures](measurements.md) and [timestep limitations](measurements.md#numerical-checks).

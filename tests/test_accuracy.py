@@ -21,7 +21,7 @@ if AVAILABLE:
 class AccuracyTests(unittest.TestCase):
     def test_graph_only_capacity(self):
         with torch.device("meta"):
-            for tier, n in [(12, 7088156), (41, 24415032), (165, 97186872)]:
+            for tier, n in [(12, 7088348), (41, 24415224), (165, 97187064)]:
                 model = Experiment("graph", tier).model(109)
                 self.assertEqual(sum(p.numel() for p in model.parameters()), n)
                 self.assertEqual(len(model.blocks), 4)

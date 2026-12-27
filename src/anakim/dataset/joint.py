@@ -14,8 +14,8 @@ from anakim.evaluation.performance import balanced_cell
 from anakim.pdk.catalog import digest
 
 MANIFESTS = {
-    "phase1": "5356955bf3faad1638f66f65c6dcfa2f8a4f1b56c5e95c849976f3ae979d8ca5",
-    "phase5": "837451b498133fb7d977ad99c8531aa6a945985fb195444cb88f81a943bd8b5e",
+    "phase1": "c762d276ddbd06f4414d338b612dd2afa305a991acb3121af7658bdc2a08f1de",
+    "phase5": "df0e6e978f8cd47115ff7c9cd5494ecf5b7890a8fba9f0cf658f630b03baf932",
 }
 SPLITS = ("validation", "test")
 PROCESS = {"sky130": "real", "gf180mcu": "real", "ihp_sg13g2": "real",
@@ -27,8 +27,14 @@ def unit(metric):
         return "S"
     if metric.startswith("strain_noise"):
         return "1/sqrt(Hz)"
-    if metric.startswith("gain_") and metric.endswith("mhz"):
+    if metric in ("gain_1khz", "gain_1mhz", "gain_100mhz", "gain_10ghz", "gain_at_tone"):
         return "V/V"
+    if metric == "current_gain":
+        return "A/A"
+    if metric in ("reflection_magnitude", "transducer_gain"):
+        return "1"
+    if metric == "tuning_slope_hz_per_v":
+        return "Hz/V"
     suffix = metric.split("_")[-1]
     units = dict(db="dB", deg="deg", hz="Hz", w="W", lsb="LSB", s="s", vps="V/s", ohm="ohm",
                  a="A", vrthz="V/sqrt(Hz)", vrms="V RMS", pct="%", c="ppm/degC", spv="s/V", v="V",

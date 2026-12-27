@@ -291,10 +291,17 @@ class PhysicalTargets(unittest.TestCase):
             coverage("bandgap", rows.assign(tempco_ppm_c=9.))
 
     def test_every_target_has_a_regression_unit(self):
+        from anakim.dataset.joint import unit as physical_unit
+        self.assertEqual(physical_unit("tuning_slope_hz_per_v"), "Hz/V")
+        self.assertEqual(physical_unit("current_gain"), "A/A")
+        self.assertEqual(physical_unit("transducer_gain"), "1")
+        self.assertEqual(physical_unit("reflection_magnitude"), "1")
+        self.assertEqual(physical_unit("gain_10ghz"), "V/V")
         for kind in TARGETS:
             cell = PerformanceCell(kind, "t", "asap7", "expansion", np.array(["a"]), np.array(["train"]),
                                    [dict(vdd_v=.7, temperature_c=25)], None, None, None, None)
             for metric, unit in zip(cell.metrics, cell.unit):
+                self.assertTrue(physical_unit(metric))
                 dimensionless = metric in ("efficiency", "ratio", "line_regulation", "reflection_magnitude") or "gain" in metric
                 self.assertTrue(unit != 1 or dimensionless, f"{kind} {metric}")
 
