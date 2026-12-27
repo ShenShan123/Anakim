@@ -9,7 +9,7 @@ import pandas as pd
 from anakim.dataset.archive import SOURCES
 from anakim.dataset.performance import BALANCED, TARGETS, SLOTS, performance, schema_targets
 from anakim.dataset.phases import IDENTITY, PHASES, Dataset
-from anakim.dataset.quality import connectivity as signature
+from anakim.dataset.quality import distinct_wiring
 from anakim.dataset.transfer import (PARAMS, PORTS, SIZES, Cell, connectivity,
                                      device_inputs, device_table)
 
@@ -85,6 +85,8 @@ class PerformanceCell(EndpointCell):
             suffix = metric[metric.rfind("_"):]
             if metric.startswith("strain_noise"):
                 units[i] = 1e-6
+            elif metric == "tuning_slope_hz_per_v":
+                units[i] = 1e8
             elif suffix == "_v":
                 units[i] = vd
             elif metric.startswith("gm_"):
@@ -134,7 +136,7 @@ def load_endpoints(root: Path, *, multi: bool = False) -> list[EndpointCell]:
             or ds.manifest["holdouts"] != {k: held[k] for k in ds.categories if k in held} for ds in datasets)):
         raise ValueError("performance holdout changed")
     graphs = {name: g for ds in datasets for name, g in ds.load("graphs").items()}
-    if (len({signature(g) for g in graphs.values()}) != sum(len(v) for ds in datasets
+    if (not distinct_wiring(graphs.values()) or len(graphs) != sum(len(v) for ds in datasets
                                                             for v in ds.manifest["topologies"].values())
             or any(graphs[t]["class"] != k for k, t in held.items())):
         raise ValueError("ambiguous topology holdout")

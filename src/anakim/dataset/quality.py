@@ -33,6 +33,43 @@ def connectivity(graph: dict) -> tuple:
                         for net, roles in nets.items()))
 
 
+def wiring_signature(graph):
+    """Refine terminal counts by the adjacent devices. Ignore names except at external pins."""
+    nets = defaultdict(list)
+    devices = []
+    for ident, device in graph["instances"].items():
+        kind = device.get("model", ident.rsplit(".", 1)[-1][0])
+        pins = {**device["terminals"], **{f"control{i}": n
+                for i, n in enumerate(device.get("control_nets", []))}}
+        devices.append((kind, sorted(pins.items())))
+        for role, net in pins.items():
+            nets[net].append((kind, role))
+    labels = {net: (net if net in graph["ports"] else "", tuple(sorted(terms)))
+              for net, terms in nets.items()}
+    # Keep the palette with each round so that equal ranks across graphs imply equal labels.
+    signature = []
+    for _ in range(3):
+        palette = sorted(set(labels.values()))
+        signature.append(tuple(palette))
+        ranks = {color: i for i, color in enumerate(palette)}
+        neighbors = defaultdict(list)
+        for kind, pins in devices:
+            color = (kind, tuple((role, ranks[labels[net]]) for role, net in pins))
+            for role, net in pins:
+                neighbors[net].append((role, color))
+        labels = {n: (ranks[labels[n]], tuple(sorted(edges))) for n, edges in neighbors.items()}
+    return tuple(signature), tuple(sorted(labels.values()))
+
+
+def distinct_wiring(graphs):
+    """Only refine ambiguous signatures. Distinct terminal counts already exclude a duplicate."""
+    groups = defaultdict(list)
+    for graph in graphs:
+        groups[connectivity(graph)].append(graph)
+    return all(len(group) == 1 or len({wiring_signature(g) for g in group}) == len(group)
+               for group in groups.values())
+
+
 def failures(kind: str, row: dict[str, str]) -> list[str]:
     """Independently apply the data guide. A nonfunctional observation can fail several tests."""
     v = float(row["vdd_v"])

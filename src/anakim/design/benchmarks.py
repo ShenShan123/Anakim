@@ -258,6 +258,8 @@ def graph_of(kind, top, dut, cluster):
     for part in graph["instances"].values():
         if "cur=" in part.get("definition", ""):
             part["control_nets"] = re.search(r"v\(([^)]+)\)", part["definition"])[1].split(",")
+        if part.get("definition", "").startswith("Ecm "):
+            part["control_nets"] = part["definition"].split()[3:5]
     graph["cluster"] = cluster
     if kind not in ("opamp", "ldo", "chargepump"):
         roles = dict(vin="vin", vout="out", vb="bias", vclk="track", vcont="sel",
@@ -267,7 +269,7 @@ def graph_of(kind, top, dut, cluster):
             graph["port_roles"]["vin1"] = "vdd"
         if "vin2" in graph["ports"]:
             graph["port_roles"]["vin2"] = "im"
-        if top.startswith("blk_"):
+        if top.startswith(("blk_", "gap_", "port_at_")):
             # Classify the actual drive in the shared bench, including additional DC controls.
             for pin in graph["ports"]:
                 if pin == "vin1" and kind in ("lcstage", "passbank"):
@@ -276,6 +278,9 @@ def graph_of(kind, top, dut, cluster):
                     graph["port_roles"][pin] = "bias"
                 elif pin.startswith("vcont") and not (pin == "vcont1" and kind in ("tuning", "lcstage")):
                     graph["port_roles"][pin] = "bias"
+            if kind == "mixer":
+                graph["port_roles"].update({p: role for p, role in (("vclk1", "a"), ("vclk2", "b"))
+                                            if p in graph["ports"]})
             if not any("control_nets" in p for p in graph["instances"].values()):
                 graph["behavioral"] = []
     return graph
@@ -316,7 +321,7 @@ SKY_KINDS = {"switched_capacitor_sampler": "samplebank", "ldo": "passbank",
              "converter": "samplebank", "misc": "gainstage"}
 
 
-def sky_template(top, kind, devices, ports):
+def sky_template(top, kind, devices, ports, *, split_polarity=False):
     """External controls retain separate pins. Do not execute the original ngspice decks."""
     used = {n for _, pins in devices for n in pins.values()}
     if kind == "passbank" and "vdd" not in used and "vin1" in used:
@@ -339,7 +344,9 @@ def sky_template(top, kind, devices, ports):
     if any(k not in ("nmos", "pmos", "res", "cap", "ind", "isrc", "npn", "pnp")
            and not (k=="other" and p.get("x2")=="diode") for k,p in devices):
         raise ValueError("unknown_device")
-    if not {"nmos", "pmos"} <= {k for k,_ in devices}:
+    mos = [i for i, (k, _) in enumerate(devices, 1) if k in ("nmos", "pmos")]
+    single = not {"nmos", "pmos"} <= {k for k, _ in devices}
+    if single and not (split_polarity and len(mos) >= (1 if kind == "voltageamp" else 2)):
         raise ValueError("missing_cmos_pair")
     if any(k in ("npn","pnp") and p.get("sub") not in ("0", "vss", "vdd", p["e"]) for k,p in devices):
         raise ValueError("independent_substrate")
@@ -352,6 +359,8 @@ def sky_template(top, kind, devices, ports):
         p = {r:nodes[n] for r,n in pins.items()}
         if k in ("nmos", "pmos"):
             width = "width" if k=="nmos" else "mir"
+            if single:
+                width = "width" if i == mos[0] else "mir"
             body.append(f"${{prefix}}{i} {p['d']} {p['g']} {p['s']} {p['b']} ${{{k}}} ${{{width}}}")
         elif k in ("npn","pnp"):
             body.append(f"Q{i} {p['c']} {p['b']} {p['e']} external_{k}")
@@ -444,7 +453,7 @@ def generate_sky(repo, folder):
     (repo / "configs/spaces/sky_circuits.json").write_text(json.dumps(config,indent=1)+"\n")
 
 
-def register(repo, folder):
+def register(repo, folder, *, evaluation=True):
     """Account for small DUTs, repeated views and the evaluation-only collection."""
     import pandas as pd
 
@@ -482,7 +491,8 @@ def register(repo, folder):
                 references.append(dict(task=task["id"], authors=json.dumps(task["authors"]), member=name,
                                        sha256=sha, source="reference", **entry))
     # The benchmark's task text, solutions and reference labels stay outside training.
-    pd.DataFrame(references).to_csv(folder / "adb/evaluation.csv", index=False)
+    if evaluation:
+        pd.DataFrame(references).to_csv(folder / "adb/evaluation.csv", index=False)
     ledger = pd.DataFrame(inventory).sort_values(["source", "member"])
     ledger["transistors"] = ledger.transistors.astype("Int64")
     ledger.to_csv(repo / "docs/benchmark-circuits.csv", index=False)

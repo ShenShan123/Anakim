@@ -7,7 +7,7 @@ Anakim aims to build a **large pretrained foundation model for analog circuit pe
 
 Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim uses simulated designs as examples at prediction time. Our central experiment asks how far a few examples can take us when both the topology and the process are new. For instance, can ten simulated amplifier designs help predict the performance of an eleventh **without updating the model’s weights**?
 
-The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) to encode topology, a shared Transformer for in-context prediction and one linear readout. The [plan](docs/plan.md#model-inputs-and-dimensions) defines the inputs and multi-output readout. The [dataset guide](docs/dataset.md#multi-metric-performance-targets) defines the final metrics for all 33 categories.
+The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) to encode topology, a shared Transformer for in-context prediction and one linear readout. The [plan](docs/plan.md#model-inputs-and-dimensions) defines the inputs and multi-output readout. The [dataset guide](docs/dataset.md#multi-metric-performance-targets) defines the final metrics for all 42 categories.
 
 **[Historical single-output scaling on ASAP7 and FreePDK3](docs/endpoint-scaling.md).** Both PDKs and one schematic per category are excluded independently. At ten support designs the 1.55M-parameter model achieved 0.209 times the support-mean error when related variants were available and 1.018 times when whole families were withheld. Scaling to 10.84M parameters did not improve either result. See the [scaling curves](docs/assets/endpoint-scaling.svg) and [physical errors by category](docs/assets/endpoint-parameters.svg).
 
@@ -15,7 +15,9 @@ The [regressor](src/anakim/models/circuit.py) uses a graph neural network (GNN) 
 
 The [dataset guide](docs/dataset.md) explains how to [load both datasets](docs/dataset.md#load-a-dataset-in-python), interpret [design variables](docs/dataset.md#design-variables) and calculate [performance targets](docs/dataset.md#multi-metric-performance-targets).
 
-Use `from anakim.dataset import load_samples` to load a category from either release. For example, `load_samples("samplebank", scale="medium", joint_source=True)` returns aligned inputs, physical targets, a measurement mask and design keys. The [small and medium expansion](docs/blocks.md) adds 1,540 small cores and 589 driven variants on SKY130.
+Use `from anakim.dataset import load_samples` to load a category from either release. For example, `load_samples("samplebank", scale="medium", joint_source=True)` returns aligned inputs, physical targets, a measurement mask and design keys. The [seven-source audit](docs/source-audit.md) adds 3,244 topologies, including RF circuits and current-input stages.
+
+**Noncommercial use.** The eight Phase 1 `ampic_` adaptations carry [CC BY-NC 4.0](docs/licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt). See [attribution and filtering](docs/source-audit.md#rights-and-attribution) before training or redistributing.
 
 Use `Dataset.balanced_candidates(category)` for **16 variants and 1,440 distinct designs at each of four sizes**, from small circuits through extra-large systems with at least 1,000 transistors. Each phase contributes eight variants and 720 designs per size across six processes. Pass `joint_source=True` for training designs on the four source processes. The [four-size selection and full counts](docs/dataset.md#four-size-design-candidates) identify the measured population and its frozen partitions.
 
@@ -23,11 +25,11 @@ The [historical scale benchmark](docs/dataset.md#balanced-circuit-scales) uses e
 
 | Dataset files | Categories | Topologies | Distinct designs | Observations | Targets | Measured values |
 |---|---:|---:|---:|---:|---:|---:|
-| [Phase 1 schematics](data/releases/phase1/) | 12 | 2,064 | 781,020 | 2,343,060 | 191 | 35,920,146 |
-| [Phase 5 systems](data/releases/phase5/) | 21 | 1,769 | 771,360 | 2,314,080 | 254 | 23,994,623 |
-| **Total** | **33** | **3,833** | **1,552,380** | **4,657,140** | **445** | **59,914,769** |
+| [Phase 1 schematics](data/releases/phase1/) | 17 | 5,257 | 819,596 | 2,458,788 | 283 | 37,250,467 |
+| [Phase 5 systems](data/releases/phase5/) | 25 | 1,820 | 772,180 | 2,316,540 | 312 | 24,025,487 |
+| **Total** | **42** | **7,077** | **1,591,776** | **4,775,328** | **595** | **61,275,954** |
 
-The complete tables contain **96.77%** of [eligible measurements](docs/dataset.md#measured-coverage). Each blank has a recorded [outcome](docs/measurements.md#measurement-outcomes). Rechecking 263 disputed timing values recovered 249 numeric labels.
+The complete tables contain **96.82%** of [eligible measurements](docs/dataset.md#measured-coverage). Each blank has a recorded [outcome](docs/measurements.md#measurement-outcomes). Rechecking 263 disputed timing values recovered 249 numeric labels.
 
 The [retuning audit](docs/measurements.md#retuning-designs) links missing metrics to the settings that produced them. On the historical grid, [35 shared settings](docs/measurements.md#targeted-parameter-optimization) covered the remaining 224,677 physical gaps. The initial imports also have [123 newly confirmed op-amp input ranges](docs/benchmarks.md#confirmed-input-ranges) and measured training alternatives for 3,640 designs. Each setting keeps its own measurements and design ID.
 
@@ -83,6 +85,8 @@ Anakim/
 │   ├── sampler/, mux/, comparator/, delay/  Sampling, routing, decision and timing circuits
 │   ├── linearizer/, shunt/   Offset differential pairs and shunt arrays
 │   ├── flash/, rdac/         Threshold banks and resistor-string DACs
+│   ├── currentport/, voltageamp/, rfstage/  Loaded circuit responses
+│   ├── lna/, mixer/, pa/, vco/, receiver/, transmitter/  RF stages and systems
 │   └── smoke/                Standalone simulator checks
 ├── pdks/                     Local PDK files by process and revision
 ├── src/anakim/               Python modules
@@ -165,7 +169,7 @@ For a qualification run, open `runs/experiments/<run_id>/manifest.json`. The run
 
 ### Reproduce the five-class pilot
 
-For the original grids, the [Phase 1 collector](scripts/expand_phase1.py) extends the pilot and the [Phase 5 collector](scripts/phase5.py) measures the original systems. Follow the [hierarchical collection instructions](docs/modules.md#reproduction) for the 56 larger schematics and the [block collection instructions](docs/blocks.md#reproduction) for the SKY130 cores and driven circuits.
+For the original grids, the [Phase 1 collector](scripts/expand_phase1.py) extends the pilot and the [Phase 5 collector](scripts/phase5.py) measures the original systems. Follow the [hierarchical collection instructions](docs/modules.md#reproduction) for the 56 larger schematics and the [block collection instructions](docs/blocks.md#reproduction) for the SKY130 cores and driven circuits. Follow the [final source audit](docs/source-audit.md#verification-and-reproduction) for the remaining imports.
 
 The five-class pilot used HSPICE V-2023.12-SP1, Python 3.11, SciPy 1.17.1 and NumPy 2.4.6. The [Git circuit campaign](docs/git-circuits.md#reproduction) used HSPICE N-2017.12-SP2. Run the [qualification checks](#phase-1-qualification) for the installed PDKs first. FreePDK3 supplies only TT. Use the default TT check on that kit. The collectors use the [sampling and split rules](docs/plan.md#13-prune-the-design-space-with-an-llm-agent-and-sample-adaptively) and require HSPICE. Both release commands run offline. Choose fresh IDs for a replay.
 

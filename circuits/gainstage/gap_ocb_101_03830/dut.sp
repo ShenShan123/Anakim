@@ -1,0 +1,32 @@
+* Analog Circuits SKY130, ocb_sky130_101_03830. See docs/source-audit.md.
+.subckt gap_ocb_101_03830 vdd vin1 vout1 vss
+R1 vin1 n5 10k
+C2 n5 n4 1p
+${prefix}3 n6 vin1 n9 vss ${nmos} ${width}
+${prefix}4 n6 n14 vdd vdd ${pmos} ${mir}
+G5 n9 vss cur='v(vdd,vss)*vb*10u/vd'
+${prefix}6 n14 n14 vdd vdd ${pmos} ${mir}
+G7 n14 vss cur='v(vdd,vss)*vb*10u/vd'
+${prefix}8 n6 n4 n10 vss ${nmos} ${width}
+${prefix}9 n6 n15 vdd vdd ${pmos} ${mir}
+G10 n10 vss cur='v(vdd,vss)*vb*10u/vd'
+${prefix}11 n15 n15 vdd vdd ${pmos} ${mir}
+G12 n15 vss cur='v(vdd,vss)*vb*10u/vd'
+R13 n6 n7 10k
+${prefix}14 n8 n6 n11 vss ${nmos} ${width}
+${prefix}15 n8 n16 vdd vdd ${pmos} ${mir}
+G16 n11 vss cur='v(vdd,vss)*vb*10u/vd'
+${prefix}17 n16 n16 vdd vdd ${pmos} ${mir}
+G18 n16 vss cur='v(vdd,vss)*vb*10u/vd'
+${prefix}19 n8 n7 n12 vss ${nmos} ${width}
+${prefix}20 n8 n17 vdd vdd ${pmos} ${mir}
+G21 n12 vss cur='v(vdd,vss)*vb*10u/vd'
+${prefix}22 n17 n17 vdd vdd ${pmos} ${mir}
+G23 n17 vss cur='v(vdd,vss)*vb*10u/vd'
+${prefix}24 vout1 n8 n13 vss ${nmos} ${width}
+${prefix}25 vout1 n18 vdd vdd ${pmos} ${mir}
+G26 n13 vss cur='v(vdd,vss)*vb*10u/vd'
+${prefix}27 n18 n18 vdd vdd ${pmos} ${mir}
+G28 n18 vss cur='v(vdd,vss)*vb*10u/vd'
+C29 n8 vout1 1p
+.ends gap_ocb_101_03830

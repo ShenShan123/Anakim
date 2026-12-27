@@ -1,0 +1,84 @@
+{
+  "seed": 20261230,
+  "train": 24,
+  "validation": 4,
+  "test": 4,
+  "pdks": [
+    "sky130",
+    "freepdk45"
+  ],
+  "circuits": {
+    "ai_csva": {
+      "source": "aicircuit",
+      "member": "Simulation/Netlists/CSVA/netlist",
+      "sha256": "a43ff340930fbe6582e0801b1012f18683ecb596da1fb7596742c16f588ac601",
+      "category": "voltageamp",
+      "transistors": 1,
+      "cluster": "voltageamp"
+    },
+    "ai_cva": {
+      "source": "aicircuit",
+      "member": "Simulation/Netlists/CVA/netlist",
+      "sha256": "b537b32903a8e4532e748c3ed8acd049951b7d3b67f2581e0d76cb37335bb177",
+      "category": "voltageamp",
+      "transistors": 5,
+      "cluster": "voltageamp"
+    },
+    "ai_tsva": {
+      "source": "aicircuit",
+      "member": "Simulation/Netlists/TSVA/netlist",
+      "sha256": "5aaf4db0c5c9968b15ddfc795cab0a7bc8e0323ba13279e07257764d3aeaf46f",
+      "category": "voltageamp",
+      "transistors": 13,
+      "cluster": "voltageamp"
+    },
+    "ai_lna": {
+      "source": "aicircuit",
+      "member": "Simulation/Netlists/LNA/netlist",
+      "sha256": "e2d215199e76148daaa731aa2e044404b37a6bce97ab4ba2ebd3cd9ffe8a23ee",
+      "category": "lna",
+      "transistors": 3,
+      "cluster": "lna"
+    },
+    "ai_mixer": {
+      "source": "aicircuit",
+      "member": "Simulation/Netlists/Mixer/netlist",
+      "sha256": "606e7497b1cb11926e2b93cf4aaaaa4525b7886a2701ea484ddb31803406473f",
+      "category": "mixer",
+      "transistors": 6,
+      "cluster": "mixer"
+    },
+    "ai_pa": {
+      "source": "aicircuit",
+      "member": "Simulation/Netlists/PA/netlist",
+      "sha256": "bd9f4995d2eb6ec0d74ad63516bf9f475fdf5defbc449d732c600e9497483fab",
+      "category": "pa",
+      "transistors": 8,
+      "cluster": "pa"
+    },
+    "ai_vco": {
+      "source": "aicircuit",
+      "member": "Simulation/Netlists/VCO/netlist",
+      "sha256": "6b1b21472618684e69bf7198ccd676f8357e7a4702ac2616e97f4cd8c677cb5c",
+      "category": "vco",
+      "transistors": 6,
+      "cluster": "vco"
+    },
+    "ai_receiver": {
+      "source": "aicircuit",
+      "member": "Simulation/Netlists/Receiver/netlist",
+      "sha256": "33d38431822d60366fce178384869d828cc9f6127f5d6b96c0ce5a227db28608",
+      "category": "receiver",
+      "transistors": 16,
+      "cluster": "receiver"
+    },
+    "ai_transmitter": {
+      "source": "aicircuit",
+      "member": "Simulation/Netlists/Transmitter/netlist",
+      "sha256": "3757f78118846026322a61373e6d7581ee08929f9b85ef57c6a4924ee77a0d85",
+      "category": "transmitter",
+      "transistors": 18,
+      "cluster": "transmitter"
+    }
+  }
+}

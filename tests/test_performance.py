@@ -249,7 +249,7 @@ class PhysicalTargets(unittest.TestCase):
     def test_coverage(self):
         from anakim.performance.benchmarks import METRICS
         self.assertEqual(TARGETS.keys(), ENDPOINTS.keys() | SPAN.keys() | METRICS.keys())
-        self.assertEqual((sum(map(len, TARGETS.values())), SLOTS), (445, 24))
+        self.assertEqual((sum(map(len, TARGETS.values())), SLOTS), (595, 24))
         self.assertEqual({category(t) for t in FULL_TESTS}, set(ENDPOINTS))
         for kind in SPAN:
             self.assertIn(".measure dc row_id", bench(ROOT, kind + "_dc").read_text())
@@ -295,7 +295,7 @@ class PhysicalTargets(unittest.TestCase):
             cell = PerformanceCell(kind, "t", "asap7", "expansion", np.array(["a"]), np.array(["train"]),
                                    [dict(vdd_v=.7, temperature_c=25)], None, None, None, None)
             for metric, unit in zip(cell.metrics, cell.unit):
-                dimensionless = metric in ("efficiency", "ratio", "line_regulation") or "gain" in metric
+                dimensionless = metric in ("efficiency", "ratio", "line_regulation", "reflection_magnitude") or "gain" in metric
                 self.assertTrue(unit != 1 or dimensionless, f"{kind} {metric}")
 
     def test_margins_keep_the_sign_of_loop_stability(self):

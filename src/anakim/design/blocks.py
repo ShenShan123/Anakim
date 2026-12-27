@@ -10,6 +10,7 @@ from anakim.dataset.quality import connectivity
 from anakim.dataset.files import read
 from anakim.design.benchmarks import SKY_KINDS, canonical, graph_of, sky_circuits, sky_template
 from anakim.design.git_circuits import BUF, Circuit, load_library
+from anakim.design.source_audit import parent_graphs
 from anakim.design.scale import tier, transistor_count
 from anakim.design.snapshots import acquire_files
 
@@ -135,9 +136,7 @@ def generate(repo, work, download=False, check=False):
     parent = read(repo / "configs/spaces/sky_circuits.json")
     config = {k: parent[k] for k in ("seed", "train", "validation", "test")}
     config["circuits"] = {}
-    seen = {connectivity(g): top for phase in ("phase1", "phase5")
-            for top, g in read(work / "data/releases" / phase / "graphs.json").items()
-            if not top.startswith("blk_")}
+    seen = {connectivity(g): top for top, g in parent_graphs(work) if not top.startswith("blk_")}
     selected, audit = {}, []
 
     def save(path, text):

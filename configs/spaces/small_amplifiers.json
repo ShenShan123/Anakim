@@ -1,0 +1,703 @@
+{
+  "train": 8,
+  "validation": 2,
+  "test": 2,
+  "circuits": {
+    "lb_a1": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp1.cir",
+      "sha256": "a899bceaa712d771e59264d298c0f4bd2053e195cbe7c215d7481c029555c86a",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 6
+    },
+    "lb_a115": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp115.cir",
+      "sha256": "55d7bfd78e9ec6f68e7a1e1902a8b73743204a6b463e9234b82e73d4e9bb5e0a",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 15
+    },
+    "lb_a116": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp116.cir",
+      "sha256": "3b5de1e0b132d52068631c63de698cfc2741235f8ba5c3b605ee02c57480e22d",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 15
+    },
+    "lb_a119": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp119.cir",
+      "sha256": "8dd6565f25d83aa8cddc39e0fb1583a437726cb1cce9bca1607c5645a891e855",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 16
+    },
+    "lb_a12": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp12.cir",
+      "sha256": "224b82eb4acfc2d123bc75b91ea0819be5a5dface2165acf4c47309d879ed0a9",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 10
+    },
+    "lb_a13": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp13.cir",
+      "sha256": "5ca51f15f97142b780de2418de8fc73c121401076c7604e62a68f1a42800cc33",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 8
+    },
+    "lb_a130": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp130.cir",
+      "sha256": "89eeec8bd824be80607bc3ee18dc20062b2512829b46be6eb12dcb870dbb1d90",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 14
+    },
+    "lb_a2": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp2.cir",
+      "sha256": "97eac669d4be3421430eb66fbcc8a2918c71a755d3b54dcf19eff245cac63fed",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 7
+    },
+    "lb_a30": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp30.cir",
+      "sha256": "6ae44cfdb2d53c4b1e27dc130e30f8d16bed4ad6cdc9a937a78042a655bcc191",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 8
+    },
+    "lb_a31": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp31.cir",
+      "sha256": "257960895a14b882e87f93ec20eccc7842430e056ad2f39af42c2a96c6413e64",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 9
+    },
+    "lb_a32": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp32.cir",
+      "sha256": "dd1c5833a69e629b8e00ac187036cdddfa03296eea0c9da841c0163fdec65535",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 9
+    },
+    "lb_a33": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp33.cir",
+      "sha256": "dff04008e9620d5cd2373dc317b9c5d3fdc0c80710b1bd11d920b18ec700dc2e",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 11
+    },
+    "lb_a34": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp34.cir",
+      "sha256": "6f1aac55889952eb01634be737c8f799b745be4cd8d01b5004ff4f3f7d4d0ab3",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 11
+    },
+    "lb_a36": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp36.cir",
+      "sha256": "e258d1348311b4c347259c493e792c62a1ab1a4482ac05205ae5a046cef42b2d",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 10
+    },
+    "lb_a4": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp4.cir",
+      "sha256": "3448898e2a7a9812068ad5e7a0d21fb1100adf1e5090b9b2dd3f30235a1f3b03",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 8
+    },
+    "lb_a40": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp40.cir",
+      "sha256": "3d0b5f77e2c9c0191492b0d543f468caed29254e1047abb0909eb6f2826e7c5d",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 10
+    },
+    "lb_a44": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp44.cir",
+      "sha256": "5c70a15e72245d03518c74f5dd7bead422b028368de4e231219a86a71740e648",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 14
+    },
+    "lb_a46": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp46.cir",
+      "sha256": "098323e72dbded733dae0e071b03e0d5db77f6d62408160a3347e57ba011320e",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 15
+    },
+    "lb_a5": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp5.cir",
+      "sha256": "ed9ed9cc517175ccf5569b3e6bacdc02ec143c7c363db9142b2bebc33c07e0de",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 10
+    },
+    "lb_a53": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp53.cir",
+      "sha256": "342371fc7941b34976cb3a3083f00aa31510b9ad35665db3a5654d49fe5a7658",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 15
+    },
+    "lb_a55": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp55.cir",
+      "sha256": "9f58eb2c04550ded5dfb8b60d64ee646945a528557c18914133f0b89c437d054",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 15
+    },
+    "lb_a6": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp6.cir",
+      "sha256": "553cba28861ecb10e749b3c74d1a6eac3d408f31062bd8cc74bdbcf4ca7a4ec9",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 8
+    },
+    "lb_a74": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp74.cir",
+      "sha256": "eb21c694ca7896bf13cb00f91c2bd82eccb4ee2eaf01e432f1cdce8db36adc2a",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 16
+    },
+    "lb_a75": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp75.cir",
+      "sha256": "af2963da5c15f59c8e4c7054fdd9891e446d1bc9e04844ec449595ed19f6d298",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 17
+    },
+    "lb_a76": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp76.cir",
+      "sha256": "94e0d5978898a18027636889a466868155830bafff13bf75ea6553e30236489b",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 18
+    },
+    "lb_a77": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp77.cir",
+      "sha256": "1e4aaa394af9032022431ad876ca11620da87ceb1a762d7fcaee9b320d6ed139",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 17
+    },
+    "lb_a8": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp8.cir",
+      "sha256": "efe45576a5891e47a707fb063967a37c09db858c4ea66a2da76b7c904c2ebd51",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 6
+    },
+    "lb_a82": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp82.cir",
+      "sha256": "38f2ece64ebade20613a313e3f4f3b6e0b996162b6fe5acbc2f591d17d25f4e2",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 17
+    },
+    "lb_a85": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp85.cir",
+      "sha256": "64bc56cd7845a59c43cb173a59b20c568a9287e8aebd09bc4c51148f90e016d7",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 12
+    },
+    "lb_a93": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp93.cir",
+      "sha256": "79fb5c437a3d0dd13b3d9fad5e4642d5d52fb7a3969b24bf6b2d57d960e9d94a",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 13
+    },
+    "lb_a95": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleOpAmp95.cir",
+      "sha256": "7807e92ddca5a7073e20953d5a0354efe5729b08b38a50a43ef0b1e0b35155f5",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 14
+    },
+    "lb_threestagea_a1_1_10": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleThreeStageOpAmp_SimpleOpAmp1_1_10.cir",
+      "sha256": "449aa5d6abd77b363c2c39bd7821790a8a028fd93b1afe90708a2832a69a8ea0",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 17
+    },
+    "lb_threestagea_a1_1_3": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleThreeStageOpAmp_SimpleOpAmp1_1_3.cir",
+      "sha256": "f310a68d25c0fa4c8520dfb29ba2066aaf2e96762743fbdd181bdd1681bc4735",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 17
+    },
+    "lb_threestagea_a1_1_5": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleThreeStageOpAmp_SimpleOpAmp1_1_5.cir",
+      "sha256": "938c7be9d93fe87b70b7babcc4823f7a1abeb46ee24214eff5f08f79e7db231e",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 18
+    },
+    "lb_threestagea_a1_1_7": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleThreeStageOpAmp_SimpleOpAmp1_1_7.cir",
+      "sha256": "11e4606371df7748b50cb3b9a4425094cf9ec461e401950a768981b66a03182e",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 14
+    },
+    "lb_threestagea_a1_1_8": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleThreeStageOpAmp_SimpleOpAmp1_1_8.cir",
+      "sha256": "301a49720fa40bcf48130af8a7b78f3105644b7b68e1448a08aa36f10ebb2a7d",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 17
+    },
+    "lb_threestagea_a1_1_9": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleThreeStageOpAmp_SimpleOpAmp1_1_9.cir",
+      "sha256": "0092c23c25e97f79d88d53eb3fe9813f0b2655d3e12c85f96deaed21ded948ab",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 18
+    },
+    "lb_threestagea_a1_2_1": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleThreeStageOpAmp_SimpleOpAmp1_2_1.cir",
+      "sha256": "364381d95e66468a449e9024ab9712abf517ea4cd9bf6b2b9f46276463b87bea",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 12
+    },
+    "lb_threestagea_a8_1_7": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleThreeStageOpAmp_SimpleOpAmp8_1_7.cir",
+      "sha256": "79fdaed8a0eaec2ca5b3680bf3345b5dce329af89e42c2e40118a0d176387858",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 12
+    },
+    "lb_twostagea_a10_10": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp10_10.cir",
+      "sha256": "825aa67925a04c44d817cfe3799430b2b0ddf578b8d39c19b94c25cf9da64c6c",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 12
+    },
+    "lb_twostagea_a10_8": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp10_8.cir",
+      "sha256": "fe72d554d3deef706c5bc5c06a6eac216cad19f16685ce068dfc01b0b8a5d8df",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 16
+    },
+    "lb_twostagea_a114_7": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp114_7.cir",
+      "sha256": "c1108ae522253320dee5cfef8420fdb4cedb34e1ce8efbe26e08feb91d722675",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 18
+    },
+    "lb_twostagea_a11_7": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp11_7.cir",
+      "sha256": "906446d0830afa87206cc814f5bc33881334d204f494aee98b9bcdbd5a478ead",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 10
+    },
+    "lb_twostagea_a11_8": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp11_8.cir",
+      "sha256": "8153d8c33fd182ad1d9ef7f41d10c8c1c11be2a15374cbb09f3b4c5339ec5a49",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 15
+    },
+    "lb_twostagea_a12_10": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp12_10.cir",
+      "sha256": "7e34bcf4739108006eb7011c46c054a3b539e8ec546e26155e07f3540b7d8018",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 13
+    },
+    "lb_twostagea_a12_9": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp12_9.cir",
+      "sha256": "989724a3495c7529addfce5d559c3f02e351854bef0238e87f1c1d2a964d54a5",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 18
+    },
+    "lb_twostagea_a13_7": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp13_7.cir",
+      "sha256": "f178cd736b0b621247d4c1e164e4ed4fd6749907b5ff35706e29575fdf5aa14b",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 10
+    },
+    "lb_twostagea_a1_1": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp1_1.cir",
+      "sha256": "d14c9e3e9584304093892556a6df2cc27dd5231663c776764e723fec538a2dd0",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 8
+    },
+    "lb_twostagea_a1_5": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp1_5.cir",
+      "sha256": "398c19511183fc14b5402242d6acf840526535e1f920119ccfdb780324232e2b",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 14
+    },
+    "lb_twostagea_a29_7": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp29_7.cir",
+      "sha256": "a60f12e4d55bd23f7a2da4ead8671cf93b4da6c32346631e8c86ddeec6962cee",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 13
+    },
+    "lb_twostagea_a30_8": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp30_8.cir",
+      "sha256": "3ce76f536d1d6a33cd316e65a98aea4045b04d6fb2ce7eff884adfb1c45c7fe4",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 16
+    },
+    "lb_twostagea_a31_9": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp31_9.cir",
+      "sha256": "ae462fe7b348ffc92dfdafc15485c60997efee7e73385915903541a2ceb696e8",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 17
+    },
+    "lb_twostagea_a33_7": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp33_7.cir",
+      "sha256": "072120a85d5e90f1393ca7df337cf888d91c3835bea8f07a0bbce9c14256e82b",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 16
+    },
+    "lb_twostagea_a34_7": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp34_7.cir",
+      "sha256": "a098a6761c33687f9f370e70b8ed92b3b26fd90acc537275d9b4c99991fed059",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 17
+    },
+    "lb_twostagea_a34_8": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp34_8.cir",
+      "sha256": "828e9a6fbf09df23ca269398d66a79f1adfb950154101f7240c4d3dd5399b1ea",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 19
+    },
+    "lb_twostagea_a35_7": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp35_7.cir",
+      "sha256": "7048b29f01f9433fb6df2a6ca2e78c51954ca3ba844b2ce6900b959c13d87924",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 15
+    },
+    "lb_twostagea_a39_7": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp39_7.cir",
+      "sha256": "c31ea2808aab08214474e8b5828f3bb274198dde0c25c94331d2515bead11364",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 15
+    },
+    "lb_twostagea_a39_9": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp39_9.cir",
+      "sha256": "a486b798e2cb344a6394e655d70386d9cb480fd81f63fce54e88f098fcac06be",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 18
+    },
+    "lb_twostagea_a3_2": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp3_2.cir",
+      "sha256": "fa74b1016225fb69bb7ff5de55f647e3642b6e5e2c8f762c7c9f9345bc9ca8da",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 12
+    },
+    "lb_twostagea_a3_6": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp3_6.cir",
+      "sha256": "3cef40b076be365a2812235d7a0bd039c54bac6e849ea9b0c9eea3c4257fee4a",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 18
+    },
+    "lb_twostagea_a43_10": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp43_10.cir",
+      "sha256": "cdc029537ca69cc26c64cf47802a343cf9b13226a60d59cb228f1be5f7b64a89",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 19
+    },
+    "lb_twostagea_a43_5": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp43_5.cir",
+      "sha256": "006d6922fc91e3c83af1600d27dcb66a74d382c2a56ffd16fb0aea799337ad73",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 19
+    },
+    "lb_twostagea_a43_9": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp43_9.cir",
+      "sha256": "fbbc8373d52fe5dac9e634dccb7b6165a0be12012c745b3d90ea9a041321ffd6",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 19
+    },
+    "lb_twostagea_a44_7": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp44_7.cir",
+      "sha256": "5cebc6f2c2a9edfc21ee7da813f314ea361068a02304e7e2b1740f2eee71ec19",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 17
+    },
+    "lb_twostagea_a47_1": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp47_1.cir",
+      "sha256": "b84069a8912de46abea15d869fad9320c957320597057d051afd892f73a36b11",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 19
+    },
+    "lb_twostagea_a4_1": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp4_1.cir",
+      "sha256": "776946401b155da0df1af0f0f14b5019d92f4e4387a271f1ffb0f43f14b85361",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 10
+    },
+    "lb_twostagea_a4_5": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp4_5.cir",
+      "sha256": "25faf4a4d31ae56d11eb473d2a4bb484d4dcb7ba4000ce036342489eb350b2f7",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 16
+    },
+    "lb_twostagea_a50_3": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp50_3.cir",
+      "sha256": "d4f9be05fbc6ddb8e64647c65e51d5169fee74a7a94e741404ec33a9944709d7",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 16
+    },
+    "lb_twostagea_a51_3": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp51_3.cir",
+      "sha256": "f5bbd1147228e2d560513be49ebf3bb626cba811ef24191a2b04db80cafb5760",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 17
+    },
+    "lb_twostagea_a5_2": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp5_2.cir",
+      "sha256": "fc54b67e80223ff753eff233cd856f6e344c297e3a44d1cd84b83f6c7b46e474",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 13
+    },
+    "lb_twostagea_a71_7": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp71_7.cir",
+      "sha256": "0bbdc480b1ff3ba1c35cfdf8ae26291b58d3de27889a3739b7901f7b870a5a86",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 18
+    },
+    "lb_twostagea_a72_1": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp72_1.cir",
+      "sha256": "0a04f744143d3d4070880bad446d45ecba9630671a5d842109f7d80d3de6411d",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 18
+    },
+    "lb_twostagea_a73_3": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp73_3.cir",
+      "sha256": "fe418cb93ff7ce63a56f454f3219b23cdce8b9a577dc34604fd062caf263857e",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 19
+    },
+    "lb_twostagea_a8_7": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp8_7.cir",
+      "sha256": "9dc203e7a3ddd99003eb63807ea56d1166c614acb83dfae740ae286b4234da4d",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 8
+    },
+    "lb_twostagea_a8_8": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp8_8.cir",
+      "sha256": "6ae2a7d9279cfa203d2859a2335680b4a9857ca0d02fefc014e837a262708ec5",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 13
+    },
+    "lb_twostagea_a92_9": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SimpleTwoStageOpAmp_SimpleOpAmp92_9.cir",
+      "sha256": "26232327edf3f194b107d7b423df845f6e011faf6e647ebe318a450b6cb01cd8",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 18
+    },
+    "lb_symmetricala12": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SymmetricalOpAmp12.cir",
+      "sha256": "73b9eb5d50f314ce80e6ddff1605ff83e32cccbac395ae7c733faaaa91b65d56",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 12
+    },
+    "lb_symmetricala13": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SymmetricalOpAmp13.cir",
+      "sha256": "6ea7fce65bec8120f5e19e1d6705ddd25b45f3c448b7466035a13e7f522e7f9b",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 15
+    },
+    "lb_symmetricala16": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SymmetricalOpAmp16.cir",
+      "sha256": "710778a055044f4a628e3d6f25ac176da9276b6cdfec0ab549b191f14e3659ef",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 15
+    },
+    "lb_symmetricala2": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SymmetricalOpAmp2.cir",
+      "sha256": "d0cd8e92ba3527ae8221918feb89201542a0b025ea7a305048d3889ec10a0f71",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 14
+    },
+    "lb_symmetricala24": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SymmetricalOpAmp24.cir",
+      "sha256": "c91a3dd1897ceaf7359a909b6779c580217376b0063f2fe0a961a27e1e8a7ef6",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 16
+    },
+    "lb_symmetricala3": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SymmetricalOpAmp3.cir",
+      "sha256": "83e28e7ed5f64536fe7a61de6a8aa64939d685b595306cf39a40a53f26ddb08c",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 15
+    },
+    "lb_symmetricala7": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SymmetricalOpAmp7.cir",
+      "sha256": "01f6a25b62ffe4692f1f48174524d8f99b82a8c6678c4cc9e6e219c117ebbccf",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 19
+    },
+    "lb_symmetricala8": {
+      "source": "loadbench",
+      "member": "AllCombinedTestbenches/SymmetricalOpAmp8.cir",
+      "sha256": "57fb02d3aba1223b6c15953ee6e6247223644fcb81059007d4ead04b515d9975",
+      "category": "opamp",
+      "cluster": "compensated",
+      "transistors": 16
+    },
+    "ag_ldo_1": {
+      "source": "analoggym",
+      "member": "Low Dropout Regulator/design_variables/ldo_1.txt",
+      "sha256": "50301ecd0124f9578474b9462ba483c1e9798c76e1a0e4c200d7f5f8dd6b87d5",
+      "category": "ldo",
+      "cluster": "ag_basic",
+      "transistors": 9
+    },
+    "ag_ldo_simple": {
+      "source": "analoggym",
+      "member": "Low Dropout Regulator/design_variables/ldo_simple.txt",
+      "sha256": "fbd047509aaae530c52074c7eae6d73c67dc05292a36770f7018a8ac73a28a3e",
+      "category": "ldo",
+      "cluster": "ag_basic",
+      "transistors": 6
+    },
+    "ag_ldo_folded_cascode": {
+      "source": "analoggym",
+      "member": "Low Dropout Regulator/design_variables/ldo_folded_cascode.txt",
+      "sha256": "d1205723822a39897f6c8d64452d19624b0ed63232623b934581f11e19e4a6bc",
+      "category": "ldo",
+      "cluster": "ag_basic",
+      "transistors": 10
+    }
+  }
+}

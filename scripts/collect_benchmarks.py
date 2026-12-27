@@ -10,8 +10,9 @@ import sys
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-from anakim.simulation.benchmarks import (BLOCK_SPACE, CANDIDATE_SPACE, GIT_SPACE, MODULE_SPACE, SKY_SPACE,
-                                          SPACE, run_sweeps)
+from anakim.design import ampic, interfaces
+from anakim.simulation.benchmarks import (AMPLIFIERS, BLOCK_SPACE, CANDIDATE_SPACE, GIT_SPACE, MODULE_SPACE,
+                                          RADIO, RESPONSES, SKY_SPACE, SPACE, run_sweeps)
 
 
 def main():
@@ -23,6 +24,11 @@ def main():
     source = parser.add_mutually_exclusive_group()
     parser.set_defaults(space=SPACE)
     for option, space, help_text in (
+        ("--interfaces", interfaces.SPACE, "SKY130 RF, current-input and additional control ports"),
+        ("--ampic", ampic.SPACE, "AMPICBench for noncommercial research (CC BY-NC 4.0)"),
+        ("--aicircuit", RADIO, "Voltage, RF and transceiver circuits on SKY130 and FreePDK45"),
+        ("--small-amps", AMPLIFIERS, "SKY130 LOADBench and AnalogGym small amplifiers and regulators"),
+        ("--responses", RESPONSES, "Additional SKY130 cores and AnalogGym front ends"),
         ("--blocks", BLOCK_SPACE, "Small and medium SKY130 building blocks"),
         ("--git", GIT_SPACE, "Git-based medium and larger adaptations"),
         ("--modules", MODULE_SPACE, "Hierarchical large and extra-large designs"),

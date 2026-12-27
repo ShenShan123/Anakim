@@ -8,7 +8,7 @@ import pandas as pd
 
 from anakim.dataset.ota import key
 from anakim.dataset.phases import Dataset, IDENTITY, PHASES, variable_units
-from anakim.dataset.quality import connectivity
+from anakim.dataset.quality import distinct_wiring
 from anakim.dataset.release import read
 from anakim.dataset.updates import batch_records, correction_records, finish, order_hash, write_table
 from anakim.design.scale import circuits, roster
@@ -134,7 +134,7 @@ def verify_scale(repo, ds):
     graphs, models, points = (ds.load(k) for k in ("graphs", "models", "conditions"))
     scale = ds.manifest["scale"]
     expected = roster(ds.phase, graphs, config, ds.manifest["holdouts"], pd.read_csv(ds.folder / "cells.csv"))
-    if (any(scale[k] != v for k, v in expected.items()) or len({connectivity(g) for g in graphs.values()}) != len(graphs)
+    if (any(scale[k] != v for k, v in expected.items()) or not distinct_wiring(graphs.values())
             or set(graphs) != {t for names in ds.manifest["topologies"].values() for t in names}):
         raise ValueError("inconsistent balanced topology inventory")
     for pdk, model in models.items():

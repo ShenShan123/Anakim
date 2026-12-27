@@ -67,7 +67,7 @@ def draw(repo, config, graph, pdk, model, params):
     if kind in BASES:
         source = transients if kind in ("bandgap", "buck") else configuration(repo, True, True)
         grid.update(source["classes"][kind]["grid"])
-    if kind in SPAN:
+    if kind in SPAN or kind == "voltageamp":
         grid["rk"] = read(repo / "configs/spaces/scale.json")["rk_kohm"]
     if kind == "ota":
         grid.update(minp=[1], mmir=[1], mtail=[1])

@@ -1,12 +1,14 @@
 # Anakim datasets
 
-Anakim contains **3,833 topologies, 1,552,380 distinct designs and 4,657,140 HSPICE observations**. A design fixes a topology, process and sizing. Its three observations differ in process corner, voltage or temperature (PVT). Each category has one performance table and one row-aligned audit table.
+Anakim contains **7,077 topologies, 1,591,776 distinct designs and 4,775,328 HSPICE observations**. A design fixes a topology, process and sizing. Its three observations differ in process corner, voltage or temperature (PVT). Each category has one performance table and one row-aligned audit table.
 
 | Release | Categories | Topologies | Designs | Observations | Category–metric pairs |
 |---|---:|---:|---:|---:|---:|
-| [Phase 1 · schematics](../data/releases/phase1/) | 12 | 2,064 | 781,020 | 2,343,060 | 191 |
-| [Phase 5 · systems](../data/releases/phase5/) | 21 | 1,769 | 771,360 | 2,314,080 | 254 |
-| **Total** | **33** | **3,833** | **1,552,380** | **4,657,140** | **445** |
+| [Phase 1 · schematics](../data/releases/phase1/) | 17 | 5,257 | 819,596 | 2,458,788 | 283 |
+| [Phase 5 · systems](../data/releases/phase5/) | 25 | 1,820 | 772,180 | 2,316,540 | 312 |
+| **Total** | **42** | **7,077** | **1,591,776** | **4,775,328** | **595** |
+
+**License scope.** The eight `ampic_` topologies and their adaptations in Phase 1 are for noncommercial research under CC BY-NC 4.0. The [attribution and filtering example](source-audit.md#rights-and-attribution) identifies them from the manifest.
 
 ## Read the complete collections
 
@@ -52,9 +54,13 @@ Omit filters to read all observations for a category. `ds.table(category)` inclu
 |---|---|---|
 | 1 | Amplification, regulation and power | `ota`, `opamp`, `bandgap`, `ldo`, `buck` |
 | 1 | Building blocks and arrays | `gainstage`, `biasref`, `passbank`, `linearizer`, `shunt`, `gainbank`, `powergate` |
+| 1 | Loaded stages and RF amplifiers | `currentport`, `voltageamp`, `rfstage`, `lna`, `pa` |
 | 5 | Signal paths and conversion | `sensor`, `differential`, `filter`, `adc`, `dac`, `converter` |
 | 5 | Sampling, switching and timing | `sampler`, `mux`, `comparator`, `delay`, `samplebank`, `clockbank`, `slicer`, `chargepump` |
 | 5 | Controlled stages and systems | `currentstage`, `lcstage`, `tuning`, `flash`, `rdac`, `currentdac`, `sensorhub` |
+| 5 | Frequency conversion and oscillation | `mixer`, `receiver`, `vco`, `transmitter` |
+
+The [seven-source audit](source-audit.md) covers 3,244 additional topologies. Read its [fixtures and thresholds](source-audit.md#voltage-rf-and-system-targets) before using RF measurements. The receiver had zero functional responses in 192 trials and the transmitter had five. All retain measured targets.
 
 The [building block expansion](blocks.md) adds 1,540 small cores and 589 medium variants on SKY130. Their names start with `blk_`. Each has eight training, two validation and two test designs. See [topology counts by class](scale-classes.csv), [source selections](block-sources.csv) and [block coverage](block-coverage.csv).
 
@@ -64,11 +70,11 @@ Count flattened MOS and bipolar instances, excluding fixtures and parallel multi
 
 | `scale` | Transistors | All topologies | All designs | Selected topologies | Selected designs |
 |---|---:|---:|---:|---:|---:|
-| `small` | 1–19 | 1,600 | 1,493,040 | 16 | 1,440 |
-| `medium` | 21–100 | 2,008 | 38,352 | 16 | 1,440 |
+| `small` | 1–19 | 4,836 | 1,532,340 | 16 | 1,440 |
+| `medium` | 21–100 | 2,015 | 38,436 | 16 | 1,440 |
 | `large` | 101–999 | 59 | 17,208 | 16 | 1,440 |
 | `extra_large` | ≥1,000 | 16 | 1,440 | 16 | 1,440 |
-| `unassigned_20` | 20 | 150 | 2,340 | 0 | 0 |
+| `unassigned_20` | 20 | 151 | 2,352 | 0 | 0 |
 
 `ds.balanced_candidates(category)` selects the [frozen six-process roster](candidate-topologies.csv) with 5,760 designs across both releases. Each size contributes 80 train, 20 validation and 20 test designs per phase and process. Use `joint_source=True` for 640 source training designs per size. See [counts by phase](candidate-scales.csv).
 
@@ -82,21 +88,21 @@ Real kits are `sky130`, `gf180mcu` and `ihp_sg13g2`. Predictive kits are `freepd
 
 | Process group | Designs | Observations | Measured values | Eligible values |
 |---|---:|---:|---:|---:|
-| Real | 797,976 | 2,393,928 | 30,629,411 | 31,709,556 |
-| Predictive | 754,404 | 2,263,212 | 29,285,358 | 30,207,456 |
+| Real | 837,084 | 2,511,252 | 31,975,750 | 33,068,676 |
+| Predictive | 754,692 | 2,264,076 | 29,300,204 | 30,222,336 |
 
 ## Splits and holdouts
 
 | Designs | Train | Validation | Test |
 |---|---:|---:|---:|
-| Phase 1 | 679,968 | 35,442 | 65,610 |
-| Phase 5 | 705,368 | 23,312 | 42,680 |
-| **Total** | **1,385,336** | **58,754** | **108,290** |
+| Phase 1 | 705,712 | 41,858 | 72,026 |
+| Phase 5 | 705,936 | 23,438 | 42,806 |
+| **Total** | **1,411,648** | **65,296** | **114,832** |
 
 Keep PVT siblings and related geometries together. The audit records `group_id` and, for shared geometries, `family_group_id`. For [joint transfer](plan.md#joint-holdout), `joint_source=True` restricts training to source clusters and removes ASAP7 and FreePDK3 everywhere. Evaluate on the held-out cluster and process intersection. Fit preprocessing on training rows only. Keep support and query design IDs disjoint.
 
 ## Measured coverage
 
-**59,914,769 of 61,917,012 eligible values are measured (96.77%).** Of 445 category–metric pairs, 343 cover six processes and 102 cover SKY130 alone. All observations completed. Of those, 1,943,061 failed a functionality check. Specification compliance was not evaluated.
+**61,275,954 of 63,291,012 eligible values are measured (96.82%).** Of 595 category–metric pairs, 343 cover six processes, 117 cover SKY130 and FreePDK45, and 135 cover SKY130 alone. All observations completed. Of those, 1,956,910 failed a functionality check. Specification compliance was not evaluated.
 
 Run `python3 scripts/datasets.py --audit-training runs/training-audit.csv` for offline verification. See the [audit by category and process](training-audit.csv), [Phase 1 coverage](../data/releases/phase1/coverage.csv), [Phase 5 coverage](../data/releases/phase5/coverage.csv), [measurement procedures](measurements.md) and [timestep limitations](measurements.md#numerical-checks).

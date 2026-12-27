@@ -1,0 +1,2753 @@
+{
+ "seed": 20261228,
+ "train": 8,
+ "validation": 2,
+ "test": 2,
+ "circuits": {
+  "port_at_0024": {
+   "source": "analogtobi",
+   "member": "analogtobi_0024",
+   "sha256": "dcec90c3a25972fa92793f2b7de16b438beedda4bdbf67dc2e709e99a650ffcf",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0029": {
+   "source": "analogtobi",
+   "member": "analogtobi_0029",
+   "sha256": "98bb323da2359071a4b4a04c331e94900a0e8e2d252af41e3fd67a0c08bea119",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "ib1": "bias_current",
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0031": {
+   "source": "analogtobi",
+   "member": "analogtobi_0031",
+   "sha256": "46beea257c744d298a47a42731a43ac03bbb085e4c82c5985ea5135492fc59cf",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0043": {
+   "source": "analogtobi",
+   "member": "analogtobi_0043",
+   "sha256": "9c8346e230a5820118dba6530baeb4a3ab38f9b910b25a7e05cc0e2cdc76dc85",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0046": {
+   "source": "analogtobi",
+   "member": "analogtobi_0046",
+   "sha256": "fc288da410060638444fcf58d8b12e5f6deb51215275c675baa764b006fe51f0",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0102": {
+   "source": "analogtobi",
+   "member": "analogtobi_0102",
+   "sha256": "e20b636fd27641b0950e18df935a63c4ea74e6c2b4337a0bb2a527de00e14d57",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 4,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "bias_current",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0123": {
+   "source": "analogtobi",
+   "member": "analogtobi_0123",
+   "sha256": "392f61e7ef894f81a4ef3651339f19c428f9f154196e12cc80bc5ef4d7d08a97",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0160": {
+   "source": "analogtobi",
+   "member": "analogtobi_0160",
+   "sha256": "a4db6e670120beae85e6a5f9b93b181514034955cbbf990e32b6a1c62b14cad1",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0198": {
+   "source": "analogtobi",
+   "member": "analogtobi_0198",
+   "sha256": "08df37d4e1395c174a814d771a436bc511654cf21e4a3917b04ec4c4228457d7",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0206": {
+   "source": "analogtobi",
+   "member": "analogtobi_0206",
+   "sha256": "250add2dcdd1020b8d23bdec030eb3ef4b3d6dba6caae71761e6b0e530ea6753",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0207": {
+   "source": "analogtobi",
+   "member": "analogtobi_0207",
+   "sha256": "c467a9d97a51db5a9ab967017b86331e5cc242428fd7e54a58822921a087f526",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0208": {
+   "source": "analogtobi",
+   "member": "analogtobi_0208",
+   "sha256": "0fb99e9c777574d8d646868b4f68e2c7eb2f2a58c37941f17e603cc31c254ddd",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0209": {
+   "source": "analogtobi",
+   "member": "analogtobi_0209",
+   "sha256": "690253f4737b36df2e715890f6f641d3050f110c58f9befbf86d271acdc29ffc",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0217": {
+   "source": "analogtobi",
+   "member": "analogtobi_0217",
+   "sha256": "c6157d8f08e0c2830f37453052cf2f014d720212e4b112673339d406f9a1cf64",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0218": {
+   "source": "analogtobi",
+   "member": "analogtobi_0218",
+   "sha256": "29de7b299cb80e5c13025641630bf031a3d3471e10945a2c130037bb75fc27b4",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0222": {
+   "source": "analogtobi",
+   "member": "analogtobi_0222",
+   "sha256": "89f9490c607a771bbe7bcc72e4d3bc1a2fe31c7ea8203af10699405c9d73747f",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0223": {
+   "source": "analogtobi",
+   "member": "analogtobi_0223",
+   "sha256": "7260bf03227fe9211b08d56b513face6cb2ed231b82bb2725adbefbf1b12dc91",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0227": {
+   "source": "analogtobi",
+   "member": "analogtobi_0227",
+   "sha256": "529374dbe0795bdec19cce53d8b311338b19600f676c97d5227c83dd01d9c2ac",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0235": {
+   "source": "analogtobi",
+   "member": "analogtobi_0235",
+   "sha256": "183e8e6df5d699b6ebea3e4fe86c7ce19d71f545286fed517ca8a7d4643ed994",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0238": {
+   "source": "analogtobi",
+   "member": "analogtobi_0238",
+   "sha256": "426aeec413622df51e45731e1ab6ea0340f9b01bca5c9c6bc49747085454c62f",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0240": {
+   "source": "analogtobi",
+   "member": "analogtobi_0240",
+   "sha256": "6a3988465507a2a766d313409d78cd56945c7cbb0490f7f1c8f8e64da5ee2644",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0243": {
+   "source": "analogtobi",
+   "member": "analogtobi_0243",
+   "sha256": "a09b16c94576b62f126e68c5b4489a2787db6cdfddf53f0080181f13ebc12311",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0245": {
+   "source": "analogtobi",
+   "member": "analogtobi_0245",
+   "sha256": "f5bbf589f514cff42476e3ca1cf55ffdab55cf8fb9de854d72d3f11ba4969014",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0247": {
+   "source": "analogtobi",
+   "member": "analogtobi_0247",
+   "sha256": "c6559b04a5059c55624ab4ac560b393abb32cf6b21224170a1869746e393ab9c",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0249": {
+   "source": "analogtobi",
+   "member": "analogtobi_0249",
+   "sha256": "8d5de80b17dcf15f70e4eb1d2a69ca0ec34cdec178e24c54813a925efd7f89a5",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0252": {
+   "source": "analogtobi",
+   "member": "analogtobi_0252",
+   "sha256": "a2ce8db1de8535b0d826f891ab58f967a37df512c6815f3a744410eecbe62a40",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0261": {
+   "source": "analogtobi",
+   "member": "analogtobi_0261",
+   "sha256": "18097ac354f5f4435ffacb406f89756227c3037298e28cf04466b5b5f3b62eed",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0262": {
+   "source": "analogtobi",
+   "member": "analogtobi_0262",
+   "sha256": "e0248540232517fce13a563b0e5ef0f7e5fe28cfc139d53c1f528e6df325985f",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0271": {
+   "source": "analogtobi",
+   "member": "analogtobi_0271",
+   "sha256": "ee23c0b1a3813a6f964b6e966ca0ffff3eb286c3f96759d079d5d0a7a188a831",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0273": {
+   "source": "analogtobi",
+   "member": "analogtobi_0273",
+   "sha256": "7406ca6aee92dfee2db5d1536098eb355976935ec84e87ce007b376e6100b3f4",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0305": {
+   "source": "analogtobi",
+   "member": "analogtobi_0305",
+   "sha256": "cdd914f922a1e85f1b3712939f0a71ca5807b1c35aa2dc9f6a9c8d9a9f6b9fcd",
+   "category": "biasref",
+   "cluster": "biasref",
+   "transistors": 8,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vb3": "bias_voltage",
+    "vb4": "bias_voltage",
+    "vcm1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0306": {
+   "source": "analogtobi",
+   "member": "analogtobi_0306",
+   "sha256": "9fc7af4dd8bcfa6a3fa3dc587769620128b5e06d3f6bd652e41823f3bb399489",
+   "category": "biasref",
+   "cluster": "biasref",
+   "transistors": 10,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vb3": "bias_voltage",
+    "vb4": "bias_voltage",
+    "vcm1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0307": {
+   "source": "analogtobi",
+   "member": "analogtobi_0307",
+   "sha256": "92c0342fc27c7ce20c211be283b7eba1466c26abc706986cdc7278aa1fc83b9b",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 5,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0308": {
+   "source": "analogtobi",
+   "member": "analogtobi_0308",
+   "sha256": "6814dd0a3eb0dfbe1f924fbb301cc4e97dedffa817d15b5cd74f4c3e22f83a53",
+   "category": "biasref",
+   "cluster": "biasref",
+   "transistors": 10,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vb3": "bias_voltage",
+    "vb4": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0310": {
+   "source": "analogtobi",
+   "member": "analogtobi_0310",
+   "sha256": "9cae9fc634d100ad113229d1ab506b0f22880d0b4ed7fff60e80f4c696532592",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 15,
+   "ports": {
+    "ib1": "bias_current",
+    "vb1": "bias_voltage",
+    "vb110": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vb3": "bias_voltage",
+    "vb4": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0311": {
+   "source": "analogtobi",
+   "member": "analogtobi_0311",
+   "sha256": "5772a49c6a9c4c640b937364514e8f86857fb0f20f7d7b081a630ca48bff605a",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 17,
+   "ports": {
+    "ib1": "bias_current",
+    "vb1": "bias_voltage",
+    "vb109": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vb3": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0312": {
+   "source": "analogtobi",
+   "member": "analogtobi_0312",
+   "sha256": "f328c7d623a15ad2fd79f764e203bdff4e90de2d2238ef8482a629e5ad845162",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 19,
+   "ports": {
+    "ib1": "bias_current",
+    "vb1": "bias_voltage",
+    "vb109": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vb3": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0341": {
+   "source": "analogtobi",
+   "member": "analogtobi_0341",
+   "sha256": "b65bd3fa6e571de5c8d276b09a58ae8da7b9adeec910da84d9487f976bc45224",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0342": {
+   "source": "analogtobi",
+   "member": "analogtobi_0342",
+   "sha256": "8e77d91d4fc48fbfb3859a32a747d2c2ac7991f1ffc266f5b666d6e0dd871d55",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0349": {
+   "source": "analogtobi",
+   "member": "analogtobi_0349",
+   "sha256": "02c13bca1a96512950e07dd94093cd0793ab1e79be7fcf6a4024b0580ed0ef12",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 3,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0351": {
+   "source": "analogtobi",
+   "member": "analogtobi_0351",
+   "sha256": "648aabbca424504135c4c99a901222cf225c60bdf844f430bce4066e5471c02d",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0354": {
+   "source": "analogtobi",
+   "member": "analogtobi_0354",
+   "sha256": "2bf7b13efcfc43017f8f2a2ef8b4514820ffc869f8c058416ac32fb08499fd1a",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 3,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0356": {
+   "source": "analogtobi",
+   "member": "analogtobi_0356",
+   "sha256": "c45fc2632b650594e94528450b06e6d801cbf01dcc92925a4b9d0ce34d4c22b1",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 11,
+   "ports": {
+    "ib100": "bias_current",
+    "ib101": "bias_current",
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0362": {
+   "source": "analogtobi",
+   "member": "analogtobi_0362",
+   "sha256": "cbc9f49f94841f9238437d615001c9121e770bc6f3779854629376c14572b209",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 8,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "ib3": "bias_current",
+    "ib4": "bias_current",
+    "ib5": "bias_current",
+    "vb109": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0409": {
+   "source": "analogtobi",
+   "member": "analogtobi_0409",
+   "sha256": "83771c0f93cfdc338bb7b0021a60c951a1328b11457e45ad83728f492815fcf3",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 4,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0410": {
+   "source": "analogtobi",
+   "member": "analogtobi_0410",
+   "sha256": "eb2475424d1382eb278e6b2c35d14db6a23e99efcf64f95cb5e749cc810c10a7",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 6,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "ib3": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0419": {
+   "source": "analogtobi",
+   "member": "analogtobi_0419",
+   "sha256": "6231cc533117553af3d49575b0b1e09de06d1e2fd919dd96f071c75f68ba682f",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0430": {
+   "source": "analogtobi",
+   "member": "analogtobi_0430",
+   "sha256": "9869f7d7967a4347d3433108518ba6ec34da5f6c831e90be890354c400cc282b",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 6,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "vcont1": "bias_voltage",
+    "vcont2": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0431": {
+   "source": "analogtobi",
+   "member": "analogtobi_0431",
+   "sha256": "040fe9c5fee120c98a29cf1cc3f2d33dd3989c6ef41af2de05a53b8467c7fe98",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 6,
+   "ports": {
+    "ib1": "bias_current",
+    "iout2": "output_i",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0433": {
+   "source": "analogtobi",
+   "member": "analogtobi_0433",
+   "sha256": "da24ff33c848c0c071f060dfce27c8c25639b4fb9e7f8ad40fbb74ebba725e6f",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 8,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "vcont1": "bias_voltage",
+    "vcont2": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0434": {
+   "source": "analogtobi",
+   "member": "analogtobi_0434",
+   "sha256": "c3ae8fad54eb617c65c09b3ce2a9eb8f5a961744a578481bb1cf0fdb5a224135",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 15,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "vcont1": "bias_voltage",
+    "vcont2": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0435": {
+   "source": "analogtobi",
+   "member": "analogtobi_0435",
+   "sha256": "35174624ac2ee8db58fbb5cae0b295634fd984bb0ef3d651307fa9e39aa20564",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 8,
+   "ports": {
+    "ib1": "bias_current",
+    "vcont1": "bias_voltage",
+    "vcont2": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0442": {
+   "source": "analogtobi",
+   "member": "analogtobi_0442",
+   "sha256": "b01e6607781077e14bc93c8e8cebd0e2f633b92cdf95733d9090c425fd0d8acb",
+   "category": "biasref",
+   "cluster": "biasref",
+   "transistors": 8,
+   "ports": {
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0446": {
+   "source": "analogtobi",
+   "member": "analogtobi_0446",
+   "sha256": "c21635822f5014ef32d402b424da4dea80d7a9e556cfd21db0eda209564c1194",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0447": {
+   "source": "analogtobi",
+   "member": "analogtobi_0447",
+   "sha256": "97bace00bb1d459e763d39933e9b0e225056bd104f9834586dbd6a8db81e35b9",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0448": {
+   "source": "analogtobi",
+   "member": "analogtobi_0448",
+   "sha256": "17cd7dfe08b9ee964134f578f555074fd302e60bc195d5e005cc6289df6fe6f5",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0449": {
+   "source": "analogtobi",
+   "member": "analogtobi_0449",
+   "sha256": "90257607325e6ca2e1b7c3ef2a4a67cd977bfa7a46fa9ee7ee75a252834b335e",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0450": {
+   "source": "analogtobi",
+   "member": "analogtobi_0450",
+   "sha256": "a4340d12062d67e5aae4d3e3d032c7a040fb644c66b6bf6bc740ba3843a2be31",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0451": {
+   "source": "analogtobi",
+   "member": "analogtobi_0451",
+   "sha256": "5a1aabad1b93f921cfba0b6d6e53b9aa6e1143e0a5d7482e050d17f73f478910",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0452": {
+   "source": "analogtobi",
+   "member": "analogtobi_0452",
+   "sha256": "140aa71e51c85b7bee9bb8bddb1737c59428a9a08ae3132d732462ae82884a80",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0453": {
+   "source": "analogtobi",
+   "member": "analogtobi_0453",
+   "sha256": "ac24facb07f5adee44502c25436084862ed037b202d1ffc80eb596bc000d57d1",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0454": {
+   "source": "analogtobi",
+   "member": "analogtobi_0454",
+   "sha256": "a698e659835febc5b5710ccc986296757a2a4c2608b8bffd068f3bf920ec6f8c",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "ib1": "bias_current",
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0455": {
+   "source": "analogtobi",
+   "member": "analogtobi_0455",
+   "sha256": "226b69cb8b0c8316ce6f1c1d1e88c85fb0b1264934d281bfdb39be0c64877aa0",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0456": {
+   "source": "analogtobi",
+   "member": "analogtobi_0456",
+   "sha256": "0d7a30a77c212abc9b7175d4d02e42edae6ad7042b1fba846cbbcbff42d6f347",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0457": {
+   "source": "analogtobi",
+   "member": "analogtobi_0457",
+   "sha256": "f03cde4a3698f1eb2870653d9b150ab5fd9cb31e06f6746d2b6c08d733559939",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0465": {
+   "source": "analogtobi",
+   "member": "analogtobi_0465",
+   "sha256": "af6bdb62266f00926bcb6e12ef6d7b749ef3887529c60d89d0246e4cd9127864",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0466": {
+   "source": "analogtobi",
+   "member": "analogtobi_0466",
+   "sha256": "62b197e900349be998d59f0dcd82dd882f479fd7ca48714e1722e62bb96da00d",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0468": {
+   "source": "analogtobi",
+   "member": "analogtobi_0468",
+   "sha256": "6a9d5d169982a00ae2e0d1448bac3b34825114bb4e4d29fa26106c50725c8683",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0470": {
+   "source": "analogtobi",
+   "member": "analogtobi_0470",
+   "sha256": "c2504f6593cc5c8ae5c1a7757f149047f078c2256f96bce42ed2dbd1ec9aa135",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0471": {
+   "source": "analogtobi",
+   "member": "analogtobi_0471",
+   "sha256": "02a732e657ea49fd0c6f398e525ca5908052ed1b2ede96f6125c37c2fbbdb8d1",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0473": {
+   "source": "analogtobi",
+   "member": "analogtobi_0473",
+   "sha256": "3076024f31ae4d7d9706f8da1d8db8351297f1e4669ed01d3187888d2a9fdbcd",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0474": {
+   "source": "analogtobi",
+   "member": "analogtobi_0474",
+   "sha256": "3821558ae7a06f8172fa2869b0beed69c8e60ecdfd0a77ebd441dc44f610bdb4",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0475": {
+   "source": "analogtobi",
+   "member": "analogtobi_0475",
+   "sha256": "e56f74365e84b779e40ea80198412610979a016bc88f899f0f034ca29c3e78f6",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0476": {
+   "source": "analogtobi",
+   "member": "analogtobi_0476",
+   "sha256": "6c30d5474172b719a2ac731c13a6481057683f04a4feb40c4f1d59733610cb8b",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0477": {
+   "source": "analogtobi",
+   "member": "analogtobi_0477",
+   "sha256": "b6dc9aa25ac74a85c0fca4be504553b5fae873ccd7fe0bccd041b04dd2425e68",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 4,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0478": {
+   "source": "analogtobi",
+   "member": "analogtobi_0478",
+   "sha256": "ea17268a46c3194aec754a90c8701767e6d5e28cc76c4ac401fd31bea138fd7e",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0479": {
+   "source": "analogtobi",
+   "member": "analogtobi_0479",
+   "sha256": "c6b313bc8dcea9ffa1657717e6dc65a1da8c7f66258e3e0045f5a36084514699",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0481": {
+   "source": "analogtobi",
+   "member": "analogtobi_0481",
+   "sha256": "d892c23af92030b81ee2ac76f7408b2adcecd7751fbd80a308be29246e74663c",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0482": {
+   "source": "analogtobi",
+   "member": "analogtobi_0482",
+   "sha256": "de426e9d6f76cac6b8365dd8b5915c1d617b0f59618ac26ec9e46a9995c35871",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0483": {
+   "source": "analogtobi",
+   "member": "analogtobi_0483",
+   "sha256": "0909b9dc4e5bbdfb66a3eb9c959ac6bf6e75214d485310d7b362b5aab8d1976e",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 4,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0484": {
+   "source": "analogtobi",
+   "member": "analogtobi_0484",
+   "sha256": "0a21e2aca866cad6878fdccac08151dc0185d78b656137a803371d3bcb0147e1",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 4,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0485": {
+   "source": "analogtobi",
+   "member": "analogtobi_0485",
+   "sha256": "319ec131f99df5e63a137820481552dcf8fced8de8248c3c787dbddb98bd1246",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0487": {
+   "source": "analogtobi",
+   "member": "analogtobi_0487",
+   "sha256": "bba64274d05893c4b4749191642c067514ddfa7531b3110c1957986ed052a030",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0488": {
+   "source": "analogtobi",
+   "member": "analogtobi_0488",
+   "sha256": "feb41ebe0b86c3ca72e29d80e306bfcb5ef02192628c3673226fd4c93e560885",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0489": {
+   "source": "analogtobi",
+   "member": "analogtobi_0489",
+   "sha256": "1cdea1cf5be1198a017e5a66d53c1924654414cecdcff7d82c5feaab716e2d53",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0491": {
+   "source": "analogtobi",
+   "member": "analogtobi_0491",
+   "sha256": "54183036e9be9ca9af996254efbfe63a001fe2e14d738b6ef30af810e5357829",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0497": {
+   "source": "analogtobi",
+   "member": "analogtobi_0497",
+   "sha256": "6fc57bcc6cf0a5a027f3eed9cef30e71618f7bd269170217150bc62cfb10d236",
+   "category": "mixer",
+   "cluster": "mixer",
+   "transistors": 4,
+   "ports": {
+    "vclk1": "lo_drive",
+    "vclk2": "lo_drive",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0521": {
+   "source": "analogtobi",
+   "member": "analogtobi_0521",
+   "sha256": "1023919deaa8917c7afa0ff3e844dc6f8737004c9be1f87cab94583a0f31def2",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 2,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0522": {
+   "source": "analogtobi",
+   "member": "analogtobi_0522",
+   "sha256": "ef4ad7b0d08b032e817d5b307f2cbff36be6b5313d82cc2570cfab8edee0744c",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0582": {
+   "source": "analogtobi",
+   "member": "analogtobi_0582",
+   "sha256": "0879026f0f6202a01187c036a96438e405b0c1f19fa6a1d5a79c897b82001896",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0584": {
+   "source": "analogtobi",
+   "member": "analogtobi_0584",
+   "sha256": "82d33178d219583b5b6c4e53994537277a6e4c8787ea73d241ca3fa0e73bb760",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 8,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0588": {
+   "source": "analogtobi",
+   "member": "analogtobi_0588",
+   "sha256": "f237ad14adaa62fb4342c748ca5be9e32dbf97b31968f5ed7c9ef6560bb77084",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0589": {
+   "source": "analogtobi",
+   "member": "analogtobi_0589",
+   "sha256": "ab17318b3e6e6f350e122515f64f88d1a548348f49d738751a5f389fc5b8e3c9",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0590": {
+   "source": "analogtobi",
+   "member": "analogtobi_0590",
+   "sha256": "ff172ecc536cc6c4dbbef9dfa46b43959c6357e43ddcc8fcedb1c12b7acf938d",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 6,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vb3": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0591": {
+   "source": "analogtobi",
+   "member": "analogtobi_0591",
+   "sha256": "5a55a604a093c49341719050f9de56e501fd868d96c981f3d9a88d6013b60578",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 8,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false,
+   "gear": true
+  },
+  "port_at_0592": {
+   "source": "analogtobi",
+   "member": "analogtobi_0592",
+   "sha256": "ebbe5eec9171b77402ec35a1665636526dac687091fc968dc4a9c537a77cb455",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 5,
+   "ports": {
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0594": {
+   "source": "analogtobi",
+   "member": "analogtobi_0594",
+   "sha256": "6d10c5be4ed9a667ca24e9cfc836a24580b9404913ec30fa2fbc67c6767220a5",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0599": {
+   "source": "analogtobi",
+   "member": "analogtobi_0599",
+   "sha256": "f60ace46b302cf91b8df1ff87185de82d0e59dac12000eae8269bfc837ce428f",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 6,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "vcont1": "bias_voltage",
+    "vcont2": "bias_voltage",
+    "vcont3": "bias_voltage",
+    "vcont4": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0635": {
+   "source": "analogtobi",
+   "member": "analogtobi_0635",
+   "sha256": "ee42184afe5a2ccfb1cb3cb4979f12a5c741bdda3a4c076e441429c79440a455",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 7,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vin2": "input_i",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0664": {
+   "source": "analogtobi",
+   "member": "analogtobi_0664",
+   "sha256": "f5a04eddbc12248a008c0316bf58bcb9f6617fb1b28a9285b9058e5b98718847",
+   "category": "biasref",
+   "cluster": "biasref",
+   "transistors": 10,
+   "ports": {
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0670": {
+   "source": "analogtobi",
+   "member": "analogtobi_0670",
+   "sha256": "fc55c1c967822bcc89e6e484067a8a9206e48257a5cbef4547b5fcec22fbb343",
+   "category": "biasref",
+   "cluster": "biasref",
+   "transistors": 3,
+   "ports": {
+    "ib1": "bias_current",
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0677": {
+   "source": "analogtobi",
+   "member": "analogtobi_0677",
+   "sha256": "e70ec21543600abeb6e4958cf086ec1bdafdd0ddd0b7039d806f466f5f5bab95",
+   "category": "biasref",
+   "cluster": "biasref",
+   "transistors": 3,
+   "ports": {
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0681": {
+   "source": "analogtobi",
+   "member": "analogtobi_0681",
+   "sha256": "f6c40e2b3512b56d5454a34ab0bfb033247cbac306db2bb814c7b0d4ab3b7fbc",
+   "category": "biasref",
+   "cluster": "biasref",
+   "transistors": 4,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0694": {
+   "source": "analogtobi",
+   "member": "analogtobi_0694",
+   "sha256": "2e70beaa218dca91bf73007d2a3c4b059ba3357e2f7d6e57160db250d0e296d1",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0695": {
+   "source": "analogtobi",
+   "member": "analogtobi_0695",
+   "sha256": "f3283118de22213aaf0a2184a8a2c04d7af0cb682b1a9fc772fbdabf4d84969e",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0696": {
+   "source": "analogtobi",
+   "member": "analogtobi_0696",
+   "sha256": "dab05a917fe02bc6601b91b9cc107a8735d023060ad052a35a9161266c214d8e",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 1,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0702": {
+   "source": "analogtobi",
+   "member": "analogtobi_0702",
+   "sha256": "5b77365457cb8bf43aa925c46bebc94ee42c1f5f000395d399a6c1601b232df0",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 3,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0703": {
+   "source": "analogtobi",
+   "member": "analogtobi_0703",
+   "sha256": "ada909d3b51865e4bbe63309abce709dddcae0cb1e42d7d1f46dc86ef68487c4",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 2,
+   "ports": {
+    "ib1": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0717": {
+   "source": "analogtobi",
+   "member": "analogtobi_0717",
+   "sha256": "9f2f8ed3a65d2c0a77d9bb8e02eea0d668a9707c76ec49303ed1a19e84379147",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 6,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "vb106": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0718": {
+   "source": "analogtobi",
+   "member": "analogtobi_0718",
+   "sha256": "e0bdbe732c557682d93575489b85afd3a09dc906ccc5899d7f9892473c51687d",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 6,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "ib3": "bias_current",
+    "ib4": "bias_current",
+    "vb108": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0719": {
+   "source": "analogtobi",
+   "member": "analogtobi_0719",
+   "sha256": "e41ff87eaaee1f5edb2de48807ef14c2bf254a7e7323468ed0694b33e9572aa6",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 6,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "vb106": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0722": {
+   "source": "analogtobi",
+   "member": "analogtobi_0722",
+   "sha256": "f565216881b3a9cbcc5df678301ccf19fe5d8c62f6798238baecfea80a5c5fbc",
+   "category": "biasref",
+   "cluster": "biasref",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0814": {
+   "source": "analogtobi",
+   "member": "analogtobi_0814",
+   "sha256": "73c2eb586ca7ab0e79971aa8ebb91b584d91d090c305b8e391404f00837024e9",
+   "category": "clockbank",
+   "cluster": "clockbank",
+   "transistors": 18,
+   "ports": {
+    "ib1": "bias_current",
+    "vb1": "bias_voltage",
+    "vb111": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vb3": "bias_voltage",
+    "vb4": "bias_voltage",
+    "vb5": "bias_voltage",
+    "vb6": "bias_voltage",
+    "vclk1": "clock",
+    "vclk2": "clock",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0830": {
+   "source": "analogtobi",
+   "member": "analogtobi_0830",
+   "sha256": "373468937ceb8419264d2c662f49caf89c09badf791d3e4e1a27a2233b6b15d4",
+   "category": "voltageamp",
+   "cluster": "voltageamp",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_0837": {
+   "source": "analogtobi",
+   "member": "analogtobi_0837",
+   "sha256": "e0b84a44c0e552f4c75fdd654ed641cd3600a65fa603596c100d8071fd323920",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 6,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0844": {
+   "source": "analogtobi",
+   "member": "analogtobi_0844",
+   "sha256": "6bca606155db157805964fa7ab39c4a225cec7399ea5b69e20c0c89f615da0af",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 8,
+   "ports": {
+    "ib100": "bias_current",
+    "ib101": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0865": {
+   "source": "analogtobi",
+   "member": "analogtobi_0865",
+   "sha256": "d9d79ed56bba69ad467508bc5d99478e489652749e0bbcb7ca6da59a91fe3938",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 11,
+   "ports": {
+    "iout2": "output_i",
+    "vdd": "supply_pos",
+    "vin1": "bias_current",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0925": {
+   "source": "analogtobi",
+   "member": "analogtobi_0925",
+   "sha256": "fb272a8ab89db76e0b02ded168b102e0cab049d9f02ed1734eb07d29cc2ed761",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 11,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vb102": "bias_voltage",
+    "vcm1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0944": {
+   "source": "analogtobi",
+   "member": "analogtobi_0944",
+   "sha256": "d9e8c88f2e38d107e1dd195bbe322ef6ef5bda5ba6d02c267cbbad94c4f8c35c",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 5,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0945": {
+   "source": "analogtobi",
+   "member": "analogtobi_0945",
+   "sha256": "1268bf973e764da439d01fedee260e5491be7c2fb5369d969687f579f6a18909",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 6,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0956": {
+   "source": "analogtobi",
+   "member": "analogtobi_0956",
+   "sha256": "d477b57ab6fbb9211ab99f002e01b4b94694e6e9a661a30657cde052b44f8b00",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 3,
+   "ports": {
+    "ib1": "bias_current",
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0957": {
+   "source": "analogtobi",
+   "member": "analogtobi_0957",
+   "sha256": "c66eb13270af441a7eaa35f39212d0eae122643d1d9a7c967034b9436cc6b06a",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 4,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0958": {
+   "source": "analogtobi",
+   "member": "analogtobi_0958",
+   "sha256": "d932a10a7be996541c2f03a959c1519edb8820750fd7a0fde4e3a4d36905a39c",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 6,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vin2": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0971": {
+   "source": "analogtobi",
+   "member": "analogtobi_0971",
+   "sha256": "a5e5f1c8ad2ae1f3197a4ee477bae485b0487bb9f5c60dccc490d92db2079e57",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0972": {
+   "source": "analogtobi",
+   "member": "analogtobi_0972",
+   "sha256": "8b123df509c84652db5b018e3d5b7a67b53051ed3577a7c3a6d3c781fb922ce8",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 6,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vb3": "bias_voltage",
+    "vb4": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0973": {
+   "source": "analogtobi",
+   "member": "analogtobi_0973",
+   "sha256": "aae93fabbfa9b70e7321ed3a5b983c500de2d659f5224ba8c54d556635f33374",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 4,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_0975": {
+   "source": "analogtobi",
+   "member": "analogtobi_0975",
+   "sha256": "10bf66d65d49b7b5c8f55d977a3e6acbbaee170ce2e584d04fdc97416eb3fe5a",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 8,
+   "ports": {
+    "ib1": "bias_current",
+    "ib2": "bias_current",
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1021": {
+   "source": "analogtobi",
+   "member": "analogtobi_1021",
+   "sha256": "5f2e405602c76ca13b8a7e7aaab6a165348c85f02f3310298679e432a6ea509b",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1022": {
+   "source": "analogtobi",
+   "member": "analogtobi_1022",
+   "sha256": "cef655fdee67186661cb08e38d664e80bd181d8b0aed5606dcb9adab9d7a65df",
+   "category": "currentport",
+   "cluster": "currentport",
+   "transistors": 4,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_i",
+    "vout1": "output_i",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1024": {
+   "source": "analogtobi",
+   "member": "analogtobi_1024",
+   "sha256": "9b0747246a2d621d32df3fb2e27ffe92fe5cae28636d3544ebf254c66e0c321a",
+   "category": "biasref",
+   "cluster": "biasref",
+   "transistors": 9,
+   "ports": {
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1029": {
+   "source": "analogtobi",
+   "member": "analogtobi_1029",
+   "sha256": "d950b762b0640a34ab1de4ce32738dffc5195bace5159ec5d06014424cad057a",
+   "category": "biasref",
+   "cluster": "biasref",
+   "transistors": 6,
+   "ports": {
+    "vcm1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1081": {
+   "source": "analogtobi",
+   "member": "analogtobi_1081",
+   "sha256": "f2e140b1c2c6b78e2037593fef7b93a5769c64a711836e788e02ced2ea21e1cf",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1082": {
+   "source": "analogtobi",
+   "member": "analogtobi_1082",
+   "sha256": "fb2a257011320fdc7db3bc0f3c472ec288e0baa5f6417341eceb383e37ec236d",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1083": {
+   "source": "analogtobi",
+   "member": "analogtobi_1083",
+   "sha256": "0c8e75ec3f7e27f251e76f41e9027571b33ab625def5c8cacdc077f04e743cba",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1084": {
+   "source": "analogtobi",
+   "member": "analogtobi_1084",
+   "sha256": "8afe9a15fb2de81688d41d06cf51affa835b0ead5ed0305ad215193590a85129",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 4,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1085": {
+   "source": "analogtobi",
+   "member": "analogtobi_1085",
+   "sha256": "f70cc94ac4487250ca0f236e4b2b4b1b4b5a552cba6317d507ec25e14d606f94",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 6,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1086": {
+   "source": "analogtobi",
+   "member": "analogtobi_1086",
+   "sha256": "9e80b3c889a97e71474a213dd99b975bca26a4332120ee2fdcecc2342e4ed4f9",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 4,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1087": {
+   "source": "analogtobi",
+   "member": "analogtobi_1087",
+   "sha256": "26f233d42e082462dfc28a5fb10f8ba64d27a74963be9ed07de90b364eaecf00",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 2,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1088": {
+   "source": "analogtobi",
+   "member": "analogtobi_1088",
+   "sha256": "f519ea0a1b287348764f070833eed37d1357e8a1a319643093bed01aa6b5080b",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1089": {
+   "source": "analogtobi",
+   "member": "analogtobi_1089",
+   "sha256": "43c3c5b6bac795c560f5d589cf9c0ecb1bd42d61ffe95de8c6fcec051e760aa5",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 10,
+   "ports": {
+    "ib1": "bias_current",
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1090": {
+   "source": "analogtobi",
+   "member": "analogtobi_1090",
+   "sha256": "74083c90fb82e7ee986bb7f1d964aa96be57861fd2946716803c265347dd9e61",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 4,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1091": {
+   "source": "analogtobi",
+   "member": "analogtobi_1091",
+   "sha256": "5b4385f990f33970288898d6225b417579f8ffb81f0cf93380971d248062c92c",
+   "category": "mixer",
+   "cluster": "mixer",
+   "transistors": 10,
+   "ports": {
+    "ib1": "bias_current",
+    "vclk1": "lo_drive",
+    "vclk2": "lo_drive",
+    "vdd": "supply_pos",
+    "vin1": "rf_input",
+    "vin2": "rf_input",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1092": {
+   "source": "analogtobi",
+   "member": "analogtobi_1092",
+   "sha256": "348dd4818fc3aa34b6cac0c6df4ad1cf87e5fb397617f73ec57c7c885de6b7b5",
+   "category": "mixer",
+   "cluster": "mixer",
+   "transistors": 6,
+   "ports": {
+    "ib1": "bias_current",
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vclk1": "lo_drive",
+    "vclk2": "lo_drive",
+    "vdd": "supply_pos",
+    "vin1": "rf_input",
+    "vin2": "rf_input",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1093": {
+   "source": "analogtobi",
+   "member": "analogtobi_1093",
+   "sha256": "7b8e146ce6b2e9f215a29d4bb8d8bfb1b5144cef5b2711f54066c6adc6d04212",
+   "category": "mixer",
+   "cluster": "mixer",
+   "transistors": 8,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vb3": "bias_voltage",
+    "vclk1": "lo_drive",
+    "vclk2": "lo_drive",
+    "vdd": "supply_pos",
+    "vin1": "rf_input",
+    "vin2": "rf_input",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1098": {
+   "source": "analogtobi",
+   "member": "analogtobi_1098",
+   "sha256": "196b137df95bbb0c5b5049254b20671fa8c387d382b26f6704c140db5f7b6949",
+   "category": "mixer",
+   "cluster": "mixer",
+   "transistors": 9,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vclk1": "lo_drive",
+    "vclk2": "lo_drive",
+    "vdd": "supply_pos",
+    "vin1": "rf_input",
+    "vin2": "rf_input",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1100": {
+   "source": "analogtobi",
+   "member": "analogtobi_1100",
+   "sha256": "e89455fb9dd2a9b18fa5a8552c327f818e230cbd1529260649e10736e91fcdf7",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1102": {
+   "source": "analogtobi",
+   "member": "analogtobi_1102",
+   "sha256": "eb7c7105afe31a535d7f33b646d9b57fa7e098dff3bed5ffaf7e996d00190c2f",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 6,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1104": {
+   "source": "analogtobi",
+   "member": "analogtobi_1104",
+   "sha256": "f1cecc2c19d550ff2915e2b46db54ae42618e4e071580288f6bdafd0654c9b5d",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 3,
+   "ports": {
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1107": {
+   "source": "analogtobi",
+   "member": "analogtobi_1107",
+   "sha256": "a8f07a89a46d0160da10b4c56730af9b13c75d859adb6de02fe235848a6e4438",
+   "category": "rfstage",
+   "cluster": "rfstage",
+   "transistors": 16,
+   "ports": {
+    "vb1": "bias_voltage",
+    "vb2": "bias_voltage",
+    "vb3": "bias_voltage",
+    "vb4": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vout1": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": false
+  },
+  "port_at_1109": {
+   "source": "analogtobi",
+   "member": "analogtobi_1109",
+   "sha256": "36e983f8f04d17c78bd0770b826f56d61444336e97af2b504a688a3e7abd4f7c",
+   "category": "tuning",
+   "cluster": "tuning",
+   "transistors": 6,
+   "ports": {
+    "ib1": "bias_current",
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1110": {
+   "source": "analogtobi",
+   "member": "analogtobi_1110",
+   "sha256": "06573055b6d311002f42f572af3b20e13d77c36dce9eed3867b798419bd9e2fe",
+   "category": "tuning",
+   "cluster": "tuning",
+   "transistors": 6,
+   "ports": {
+    "ib1": "bias_current",
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1113": {
+   "source": "analogtobi",
+   "member": "analogtobi_1113",
+   "sha256": "24b63e1b85dd5330fcbccfc2f6bce811f5c1d71581b5a7ca110c5b0d83431cc2",
+   "category": "tuning",
+   "cluster": "tuning",
+   "transistors": 7,
+   "ports": {
+    "vb2": "bias_voltage",
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1115": {
+   "source": "analogtobi",
+   "member": "analogtobi_1115",
+   "sha256": "626ca0612137f83122d2edbc7b1e39403586f080696c06437d7cb9cc79572e03",
+   "category": "tuning",
+   "cluster": "tuning",
+   "transistors": 8,
+   "ports": {
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1118": {
+   "source": "analogtobi",
+   "member": "analogtobi_1118",
+   "sha256": "ba316c54bb35aefe128e2eba47093865b788246d7db6a57dcc5fc588955a9b97",
+   "category": "tuning",
+   "cluster": "tuning",
+   "transistors": 6,
+   "ports": {
+    "ib1": "bias_current",
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1121": {
+   "source": "analogtobi",
+   "member": "analogtobi_1121",
+   "sha256": "a0aa977ae907049384c30d615051914a32909cc0d1799e2a253d67bbbdbb9680",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 10,
+   "ports": {
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vin3": "input_v",
+    "vin4": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vout3": "output_v",
+    "vout4": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1126": {
+   "source": "analogtobi",
+   "member": "analogtobi_1126",
+   "sha256": "dc86df75b8e36e5ae5ee795e8cc2b0486c1091b1906c566694fd93c6e58eaa75",
+   "category": "tuning",
+   "cluster": "tuning",
+   "transistors": 19,
+   "ports": {
+    "ib1": "bias_current",
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1128": {
+   "source": "analogtobi",
+   "member": "analogtobi_1128",
+   "sha256": "798ff1ed3d656e6a4069d41a889a63df1bf0afb399ca289e126a85fc25af4101",
+   "category": "tuning",
+   "cluster": "tuning",
+   "transistors": 5,
+   "ports": {
+    "vb2": "bias_voltage",
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1130": {
+   "source": "analogtobi",
+   "member": "analogtobi_1130",
+   "sha256": "2102214d642b9f59e53f69280f77d8ea98acb19c3e08ebc502f4db7b7f18c4e6",
+   "category": "tuning",
+   "cluster": "tuning",
+   "transistors": 6,
+   "ports": {
+    "ib1": "bias_current",
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1132": {
+   "source": "analogtobi",
+   "member": "analogtobi_1132",
+   "sha256": "15096d4a63f6db07f918b5d9587194779acf6c05200e30174a7d2984f0b6ae0a",
+   "category": "tuning",
+   "cluster": "tuning",
+   "transistors": 9,
+   "ports": {
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vout3": "output_v",
+    "vout4": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1133": {
+   "source": "analogtobi",
+   "member": "analogtobi_1133",
+   "sha256": "f31e20751364774635d2c45e510254c981adbcbed183a109929e0cdf88abbc4e",
+   "category": "tuning",
+   "cluster": "tuning",
+   "transistors": 9,
+   "ports": {
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vout3": "output_v",
+    "vout4": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1134": {
+   "source": "analogtobi",
+   "member": "analogtobi_1134",
+   "sha256": "4d25d7773b9f6cb7291a17b2640645cce65719367c139f504bd7dad9824aa29d",
+   "category": "tuning",
+   "cluster": "tuning",
+   "transistors": 9,
+   "ports": {
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vout3": "output_v",
+    "vout4": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1165": {
+   "source": "analogtobi",
+   "member": "analogtobi_1165",
+   "sha256": "100b2da78d351f223f8a6b1680d07f7ab1895f6e9da5249d99e271c2263bf70a",
+   "category": "gainstage",
+   "cluster": "gainstage",
+   "transistors": 4,
+   "ports": {
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vin1": "input_v",
+    "vin2": "input_v",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  },
+  "port_at_1169": {
+   "source": "analogtobi",
+   "member": "analogtobi_1169",
+   "sha256": "20649a2d494d8c85b4eacfe010a4bcad242402d0531911a7c098c801000c7bbe",
+   "category": "tuning",
+   "cluster": "tuning",
+   "transistors": 8,
+   "ports": {
+    "vb2": "bias_voltage",
+    "vb3": "bias_voltage",
+    "vb4": "bias_voltage",
+    "vcont1": "bias_voltage",
+    "vdd": "supply_pos",
+    "vout1": "output_v",
+    "vout2": "output_v",
+    "vss": "supply_neg"
+   },
+   "startup": true
+  }
+ }
+}

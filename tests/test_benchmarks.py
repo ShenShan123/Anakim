@@ -218,4 +218,4 @@ class Measurements(unittest.TestCase):
             self.assertFalse(set(imports).intersection(ds.roster))
             total += len(imports)
             observations += ds.observation_count - 2242944
-        self.assertEqual((total, observations), (3749, 171252))
+        self.assertEqual((total, observations), (6993, 289440))

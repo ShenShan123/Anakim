@@ -13,6 +13,7 @@ from anakim.dataset.release import read
 from anakim.design.expansion import circuit
 from anakim.design.systems import configuration, system
 from anakim.design.transient import render_dut
+from anakim.performance import radio
 from anakim.performance.arrays import SPAN
 from anakim.performance.benchmarks import RESPONSE, response
 from anakim.pdk.catalog import digest, inventory, model_lines
@@ -45,6 +46,8 @@ def category(test):
 
 
 def analysis_for(test):
+    if test.endswith("_rfac"):
+        return "ac"
     if test.endswith("_functional"):
         return "tran"
     for analysis, tests in ANALYSES.items():
@@ -60,7 +63,7 @@ SOURCED = (*FULL_TESTS, *(t for t in TESTS if analysis_for(t) != "tran"))
 
 
 def bench(repo, test):
-    if test in FULL_TESTS:
+    if test in FULL_TESTS or test.endswith("_rfac"):
         kind, name = test.split("_", 1)
         return repo / "circuits" / kind / "shared" / f"tb_{name}.sp"
     suffix = {"delay": "timing", "ota_pulse": "pulse"}.get(test, analysis_for(test))
@@ -185,6 +188,10 @@ def windowed_slew(path, results):
 
 def floor(name, kind=None):
     """Absolute replay tolerance in the unit of a raw measurement."""
+    if name == "half_power":
+        return 1e-3
+    if name.startswith("cycles_") and name.endswith("_s"):
+        return 1e-15
     if kind and kind.endswith("_functional"):
         return 1e-11 if name.startswith(("i_", "p_")) else 1e-6
     if kind in ("adc_tone", "dac_tone") and re.fullmatch(r"s\d+", name):
@@ -219,12 +226,19 @@ def agrees(a, b, floors=None):
 def check_response_labels(test, vd, first, second):
     """Even a numerically small difference must not move a design across a functional threshold."""
     kind = category(test)
-    if kind not in RESPONSE:
+    if kind not in RESPONSE and (kind not in radio.METRICS or not test.endswith("_functional")):
         return
     changed = [i for i, r in second.items() if r is not None and first[i] != r]
     if changed:
         pairs = pd.DataFrame([s[i] for i in changed for s in (first, second)])
-        labels = response(kind, pairs, vd).functionality.to_numpy().reshape(-1, 2)
+        if kind in radio.METRICS:
+            for name in radio.CYCLES.split():
+                if name not in pairs:
+                    pairs[name] = float("nan")
+            status = radio.functioning(kind, pairs, vd)
+        else:
+            status = response(kind, pairs, vd).functionality
+        labels = status.to_numpy().reshape(-1, 2)
         if (labels[:, 0] != labels[:, 1]).any():
             raise ValueError(f"order-dependent {kind} functionality in rows {changed}")
 
@@ -370,6 +384,8 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
     analysis = analysis_for(kind)
     if kind.endswith("_functional"):
         label += "-functional"
+    elif kind.endswith("_rfac"):
+        label += "-rfac"
     elif kind.endswith("_port"):
         label += "-port"
     elif kind in ADDITIONAL:
@@ -379,7 +395,7 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
     fields = re.findall(rf"^\.measure {analysis} (\w+)", deck, re.M)[1:]
     requested = fields
     absent = optional(deck)
-    explicit = kind.endswith("_functional") or kind in (*FULL_TESTS, "ota_dc") or category(kind) in SPAN
+    explicit = kind.endswith(("_functional", "_rfac")) or kind in (*FULL_TESTS, "ota_dc") or category(kind) in SPAN
     floors = {f: floor(f, kind) for f in fields} if explicit else None
     if kind in NOMINAL:
         temp = None  # HSPICE reports no fixed temperature when the bench sweeps it.

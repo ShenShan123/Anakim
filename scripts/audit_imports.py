@@ -13,6 +13,7 @@ sys.path.insert(0, str(REPO / "src"))
 from anakim.dataset.performance import ONCE
 from anakim.dataset.phases import Dataset, PHASES
 from anakim.design.blocks import SPACE as BLOCK_SPACE
+from anakim.design.source_audit import audit_spaces
 from anakim.design.git_circuits import SPACE
 from anakim.design.modules import SPACE as MODULE_SPACE, CANDIDATE_SPACE
 
@@ -38,6 +39,7 @@ def report(ds, kind, names, failures):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group()
+    source.add_argument("--source-audit", action="store_true", help="Select the final seven-source audit")
     source.add_argument("--blocks", dest="space", action="store_const", const=BLOCK_SPACE,
                         help="Select the small and medium building blocks")
     source.add_argument("--git", dest="space", action="store_const", const=SPACE, help="Select the Git adaptations")
@@ -50,8 +52,14 @@ def main():
     with ProcessPoolExecutor(args.jobs) as pool:
         jobs = []
         for ds in map(Dataset, PHASES):
-            spaces = {args.space} if args.space else ds.manifest["benchmarks"]["campaigns"].keys() - {
-                SPACE, MODULE_SPACE, CANDIDATE_SPACE, BLOCK_SPACE}
+            if args.source_audit:
+                spaces = set(audit_spaces())
+                if spaces - ds.manifest["benchmarks"]["campaigns"].keys():
+                    raise ValueError("incomplete final source audit")
+            elif args.space:
+                spaces = {args.space}
+            else:
+                spaces = {"configs/spaces/benchmarks.json", "configs/spaces/sky_circuits.json"}
             selected = {t: s for t, s in ds.imported.items() if s["space"] in spaces}
             cells = pd.read_csv(ds.folder / "cells.csv")
             failures = cells[cells.topology.isin(selected)].groupby(["category", "pdk"]).failed_attempts.sum()

@@ -1,0 +1,96 @@
+{
+  "seed": 20261228,
+  "train": 8,
+  "validation": 2,
+  "test": 2,
+  "circuits": {
+    "ampic_bias_gen": {
+      "source": "ampic",
+      "member": "Bias_Circuits/sim_Bias_gen/sim_Bias_gen_cells.spice",
+      "sha256": "ceeefa83be014d0358a88b07a5312c440992f166a45f4a3e533a0f85aebe6dcc",
+      "category": "biasref",
+      "cluster": "biasref",
+      "license": "CC-BY-NC-4.0",
+      "transistors": 2,
+      "ports": {
+        "vdd": "supply_pos",
+        "vout1": "output_v",
+        "vss": "supply_neg"
+      }
+    },
+    "ampic_cascode_bias": {
+      "source": "ampic",
+      "member": "Bias_Circuits/sim_Cascode_bias/sim_Cascode_bias_cells.spice",
+      "sha256": "bd89b49b36623b06746b52cfe9d3a08bffdc638d60e9c8d61b6ceac05f1b2f5c",
+      "category": "biasref",
+      "cluster": "biasref",
+      "license": "CC-BY-NC-4.0",
+      "transistors": 16,
+      "ports": {
+        "vdd": "supply_pos",
+        "vout1": "output_v",
+        "vss": "supply_neg"
+      }
+    },
+    "ampic_diffamp1": {
+      "source": "ampic",
+      "member": "Opamps/sim_Diffamp1/sim_Diffamp1_cells.spice",
+      "sha256": "9e017666660919755eb36ed5cce85054ccff33ec89ffa483b579f12e52210da4",
+      "category": "opamp",
+      "cluster": "compensated",
+      "license": "CC-BY-NC-4.0",
+      "transistors": 22
+    },
+    "ampic_fc_amp": {
+      "source": "ampic",
+      "member": "Opamps/sim_FC_Amp/sim_FC_Amp_cells.spice",
+      "sha256": "92b79db03e909ac88552cb9c42d11d32fc0a81f1ab7414e4524045f8f676fa83",
+      "category": "opamp",
+      "cluster": "compensated",
+      "license": "CC-BY-NC-4.0",
+      "transistors": 32
+    },
+    "ampic_opamp1": {
+      "source": "ampic",
+      "member": "Opamps/sim_Opamp1_stb/sim_Opamp1_stb_cells.spice",
+      "sha256": "6f961a83f6302eed16ecd1881d16d1e924cd92957905e605b9457fc633040154",
+      "category": "opamp",
+      "cluster": "compensated",
+      "license": "CC-BY-NC-4.0",
+      "transistors": 25,
+      "equivalent": [
+        {
+          "member": "Opamps/sim_Opamp_2stg_Diff_ClassA_STB/sim_Opamp_2stg_Diff_ClassA_STB_cells.spice",
+          "sha256": "c73134c9abf048a6e52fb31c444624f4d0fc7436a72c5c3e826add05806029fb"
+        }
+      ]
+    },
+    "ampic_opamp_2stg_fc_classa": {
+      "source": "ampic",
+      "member": "Opamps/sim_Opamp_2stg_FC_ClassA_STB/sim_Opamp_2stg_FC_ClassA_STB_cells.spice",
+      "sha256": "6eb62d87b48c32fed4816c2d827efbfac3b14c26b6292167a311f5509cc40975",
+      "category": "opamp",
+      "cluster": "compensated",
+      "license": "CC-BY-NC-4.0",
+      "transistors": 35
+    },
+    "ampic_opamp_2stg_telescopic_classa": {
+      "source": "ampic",
+      "member": "Opamps/sim_Opamp_2stg_Telescopic_ClassA_STB/sim_Opamp_2stg_Telescopic_ClassA_STB_cells.spice",
+      "sha256": "ae4557c34a7bfeaedda7810837dbe540e76bb1dfefac321034debde7ed1c3aa9",
+      "category": "opamp",
+      "cluster": "compensated",
+      "license": "CC-BY-NC-4.0",
+      "transistors": 37
+    },
+    "ampic_telescopic_amp": {
+      "source": "ampic",
+      "member": "Opamps/sim_Telescopic_Amp/sim_Telescopic_Amp_cells.spice",
+      "sha256": "4173ffa9dd80692eb479f2f3f498e7630f83b06e7b9921165fe9e340c0737e86",
+      "category": "opamp",
+      "cluster": "compensated",
+      "license": "CC-BY-NC-4.0",
+      "transistors": 34
+    }
+  }
+}

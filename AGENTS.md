@@ -4,7 +4,7 @@ Anakim aims to build a **large pretrained foundation model for analog circuit pe
 
 ## Where to start
 
-Maintain the [project plan](docs/plan.md) as the record of current research decisions. The first milestone is a reproducible multi-process dataset. Consult the [original discussion](docs/original_plan.md) for historical context when tracing a research choice. It contains earlier proposals that the plan has since revised.
+Maintain the [project plan](docs/plan.md) as the record of current research decisions. The two audited datasets are the starting point for model construction and training. Consult the [original discussion](docs/original_plan.md) for historical context when tracing a research choice. It contains earlier proposals that the plan has since revised.
 
 | Task                                                                   | Read in the plan                                |
 | ---------------------------------------------------------------------- | ----------------------------------------------- |
@@ -15,6 +15,7 @@ Maintain the [project plan](docs/plan.md) as the record of current research deci
 | Trace a measurement, its PVT combination or a device binding           | Section 1.6.1                                   |
 | Align device models, batch graphs, or mask variable-length sequences   | Sections 1.6.2–1.6.3                           |
 | Work with the complete Phase 1 and Phase 5 datasets                    | [Dataset joins](docs/dataset.md#read-the-complete-collections) and [verification](README.md#use-the-dataset) |
+| Check source coverage, reuse terms, or the RF fixtures                | [Final source audit](docs/source-audit.md) |
 | Train models, compare transfer methods, or extend the benchmark        | Part III                                        |
 
 ## Repo Structure
@@ -29,6 +30,7 @@ Use the [repository layout](README.md#repository-layout) for path conventions an
 
 ## Preserve the experimental design
 
+- Keep Analog Design Bench solutions out of training. The eight `ampic_` adaptations are for noncommercial research under CC BY-NC 4.0. See the [source credits and filter](docs/source-audit.md#rights-and-attribution).
 - Track the source netlist, topology cluster, PDK and model revision, testbench, simulator version, parameter configuration, and random seed for each run. Keep model adaptations reproducible and respect the redistribution terms of each source.
 - Validate proposed parameter ranges against device constraints. Keep the original legal bounds available for exploration. Record why a range changed and which observations supported the change.
 - Separate simulation status, circuit functionality, and specification compliance. A timeout leaves functionality unknown unless other measurements establish it. Retain valid measurements from nonfunctional designs.

@@ -73,10 +73,14 @@ def connectivity(graph: dict, port_names: tuple[str, ...] = PORTS) -> tuple[np.n
     edges = []
     # Extra channels are padded by Grid only for cohorts that actually need them.
     kinds = (*TYPES, "D") if any(n.rsplit(".", 1)[-1].startswith("D") for n in devices) else TYPES
+    if any(n.rsplit(".", 1)[-1].startswith("K") for n in devices):
+        kinds = (*TYPES, "D", "K")
     types = np.zeros((len(devices), len(kinds)), np.float32)
     for i, (name, part) in enumerate(devices.items()):
         types[i, kinds.index(part.get("model", name.rsplit(".", 1)[-1][0]))] = 1
-        edges.extend((i, PINS.index(role), net) for role, net in part["terminals"].items())
+        # Magnetic coupling has four ordered winding endpoints in its own device channel.
+        roles = ("primary+", "primary-", "secondary+", "secondary-") if "windings" in part else PINS
+        edges.extend((i, roles.index(role), net) for role, net in part["terminals"].items())
         edges.extend((i, PINS.index("control"), net) for net in part.get("control_nets", []))
     nets = {name: i for i, name in enumerate(sorted({net for _, _, net in edges}))}
     pins = np.zeros((len(devices), len(PINS), len(nets)), np.float32)

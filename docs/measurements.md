@@ -4,7 +4,7 @@ Start with the [dataset guide](dataset.md) for coverage, split rules and loading
 
 ## Balanced circuit scales
 
-Run `python3 scripts/circuit_scale.py` to reproduce the [class statistics](scale-classes.csv) for all 3,833 topologies. Add `--roster` for the historical balanced benchmark. Use `Dataset.roster` for those [selected topologies](scale-topologies.csv) and `Dataset.balanced(category)` for their rows. Count MOS and bipolar instances after expanding subcircuits. Exclude benches, passives, sources and parallel multiplicity. The historical selection assigns 500 to the very large tier and leaves 20 unassigned.
+Run `python3 scripts/circuit_scale.py` to reproduce the [class statistics](scale-classes.csv) for all 7,077 topologies. Add `--roster` for the historical balanced benchmark. Use `Dataset.roster` for those [selected topologies](scale-topologies.csv) and `Dataset.balanced(category)` for their rows. Count MOS and bipolar instances after expanding subcircuits. Exclude benches, passives, sources and parallel multiplicity. The historical selection assigns 500 to the very large tier and leaves 20 unassigned.
 
 | Scale | Transistors observed | Phase 1 | Phase 5 | Distinct designs | Observations | Source topologies | Held-out topologies |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -105,7 +105,7 @@ Each device curve samples five gate–source voltage magnitudes (`abs_vgs_v`) fr
 
 ## Design variables
 
-See [imported circuit sizing](benchmarks.md#simulation-scope) and [Git circuit bindings](git-circuits.md#sizing-and-measurements) for the adaptations. The tables below describe the historical tasks.
+See [final source adaptations](source-audit.md#measurement-definitions), [imported circuit sizing](benchmarks.md#simulation-scope) and [Git circuit bindings](git-circuits.md#sizing-and-measurements) for the adaptations. The tables below describe the historical tasks.
 
 The four [array categories](#balanced-circuit-scales) and all [hierarchical systems](modules.md#sizing-and-splits) use `width` for NMOS, `mir` for PMOS and `rk` for the resistance scale. The following tables describe the original categories. All MOS sizes are per device, in nm or integer fins. Multiplicity gives the parallel count. Use the drawn size for curve lookup and size × multiplicity for effective sizing. Category links open the circuit templates. The schematic determines which devices share a variable.
 
@@ -138,9 +138,9 @@ Each original systems category uses `width` for the shared MOS size before insta
 
 ## Multi-metric performance targets
 
-The two datasets provide **445 category–metric pairs** across 33 categories. Use the [ordered labels and holdouts](plan.md#output-labels) for regression. Keep internal nodes, currents, simulator flags, functionality, sample history and validity masks for query outcomes out of both model inputs and accuracy metrics. Report MAE in physical units for each target with valid and missing counts. Preserve valid outcomes on nonfunctional designs.
+The two datasets provide **595 category–metric pairs** across 42 categories. Use the [ordered labels and holdouts](plan.md#output-labels) for regression. Keep internal probes, simulator flags, functionality, sample history and query validity masks out of model inputs and accuracy metrics. Score currents only where the registry defines them as targets. Report MAE in physical units for each target with valid and missing counts. Preserve valid outcomes on nonfunctional designs.
 
-A blank marks a metric that is ineligible, undefined or unconfirmed for that observation. A measured zero is valid. The next two sections define the functional and small-signal metrics. The [stability, noise, linearity and large-signal metrics](#stability-noise-linearity-and-large-signal-targets) follow for the original 15 categories. All eight array and system classes include [two-frequency loaded impedance and output noise](modules.md#dc-operating-points-output-impedance-and-noise). The four original array categories also publish the complete three-point output and supply-power curves. The [four new system classes](modules.md#dc-targets) use five control points and a heavier load. The [charge pump and nine SKY130 response categories](benchmarks.md#simulation-scope) have their own transient protocols. The [historical benchmark](endpoint-scaling.md) used one endpoint per category.
+A blank marks a metric that is ineligible, undefined or unconfirmed for that observation. A measured zero is valid. The next two sections define the functional and small-signal metrics. The [stability, noise, linearity and large-signal metrics](#stability-noise-linearity-and-large-signal-targets) follow for the original 15 categories. All eight array and system classes include [two-frequency loaded impedance and output noise](modules.md#dc-operating-points-output-impedance-and-noise). The four original array categories also publish the complete three-point output and supply-power curves. The [four new system classes](modules.md#dc-targets) use five control points and a heavier load. The [charge pump and nine SKY130 response categories](benchmarks.md#simulation-scope) have their own transient protocols. See [current-input and RF measurements](source-audit.md#measurement-definitions) for the nine added categories. The [historical benchmark](endpoint-scaling.md) used one endpoint per category.
 
 ### Phase 1 targets
 
@@ -232,7 +232,7 @@ The following fields explain the targets and functionality checks. Hide all meas
 | Comparator | `negative_v`, `reset_v`, `positive_v` are differential means at 9–10, 13.5–14 and 21–22 ns. `tail_v` is the last window’s tail voltage. |
 | Delay | `rise_mean_v`, `fall_mean_v` average the 2–12 and 12–22 ns windows. `high_v`, `low_v` average their last 1 ns. `internal_v` probes the tap at 11–12 ns. |
 
-In the original classes, Phase 1 `idd_a` is current drawn from VDD and Phase 5 `i_vdd` is current through the supply source with opposite sign. The arrays measure signed source currents `i_minus`, `i_center` and `i_plus` at the three input levels. `supply_power_w` = VDD × current drawn, excluding ideal sources. The filter omits supply metrics. Supply power is a target. Current remains diagnostic. The filter uses ideal transconductors with no modeled consumption. A buck power ratio above one can reflect stored energy over the finite window.
+In the original classes, Phase 1 `idd_a` is current drawn from VDD and Phase 5 `i_vdd` is current through the supply source with opposite sign. The arrays measure signed source currents `i_minus`, `i_center` and `i_plus` at the three input levels. `supply_power_w` = VDD × current drawn, excluding ideal sources. The filter omits supply metrics. Supply power is a target. Current remains diagnostic for those original categories. The filter uses ideal transconductors with no modeled consumption. A buck power ratio above one can reflect stored energy over the finite window.
 
 ## Validation and recovery
 
@@ -280,7 +280,7 @@ One interrupted IHP regulator batch completed on repeat with identical deck and 
 
 `outcomes(dataset, category)` follows `performance()` row order. Verified zeros count as `measured`. Off-nominal PVT spans and temperature coefficients are `nominal_only` and excluded from coverage. Each eligible blank has an audit `<metric>_reason`. For example, `late_band_crossing` means the last crossing fell in the final 5% of the window.
 
-All 4,657,140 final observations completed, including 1,943,061 that failed a circuit functionality check. The audit retains 558 earlier failed cell attempts, three rejected port attempts, 22 interrupted port attempts and one interrupted timing attempt. The 153 category–process entries report coverage, failures and recovered timing values. [Training audit](training-audit.csv)
+All 4,775,328 final observations completed, including 1,956,910 that failed a circuit functionality check. The audit retains 558 earlier failed cell attempts, three rejected port attempts, 22 interrupted port attempts and one interrupted timing attempt. The 169 category–process entries report coverage, failures and recovered timing values. [Training audit](training-audit.csv)
 
 The [historical retuning report](measurement-coverage.csv) covers the 15 original categories. In that report, `recovered` includes `dc_recovered`. The fields `solver`, `dc_weak` and `dc_grid` count numerical failures, `validation` and `test` count measured joint holdout values, and `train_missing` through `full_functional` count training designs.
 

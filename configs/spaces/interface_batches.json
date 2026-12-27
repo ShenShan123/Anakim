@@ -1,0 +1,11 @@
+{
+  "rfstage_functional/port_at_0591/sky130/FF/-40": {
+    "batch": 2
+  },
+  "rfstage_functional/port_at_0591/sky130/TT/25": {
+    "batch": 2
+  },
+  "rfstage_functional/port_at_0591/sky130/SS/125": {
+    "batch": 2
+  }
+}

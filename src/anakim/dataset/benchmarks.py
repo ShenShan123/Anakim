@@ -17,6 +17,8 @@ from anakim.dataset.phases import Dataset, IDENTITY, PHASES, variable_units
 from anakim.dataset.release import read
 from anakim.dataset.scale import append
 from anakim.dataset.updates import batch_records, correction_records, derive, finish, order_hash, physical, write_table
+from anakim.design import ampic, interfaces
+from anakim.design.aicircuit import KINDS, RADIO, radio_graph
 from anakim.design.benchmarks import graph_of
 from anakim.design.blocks import SPACE as BLOCK_SPACE
 from anakim.design.git_circuits import SPACE as GIT_SPACE, graph_for_git
@@ -24,17 +26,19 @@ from anakim.design.modules import SPACE as MODULE_SPACE, CANDIDATE_SPACE, system
 from anakim.design.retune import retune
 from anakim.design.scale import tier, transistor_count
 from anakim.pdk.catalog import digest, verify_simulation_pins
+from anakim.performance import radio
 from anakim.performance.arrays import METRICS as ARRAY_DC, SPAN, SYSTEMS, probe_names, transfer
 from anakim.performance.benchmarks import METRICS, PROBES, PUMP, RESPONSE, response
 from anakim.performance.interfaces import metrics
-from anakim.simulation.benchmarks import SKY_SPACE, SPACE, SPACES, candidates, inputs, prepare, refinements, tests
+from anakim.simulation.benchmarks import (AMPLIFIERS, RESPONSES, SKY_SPACE, SPACE, SPACES, candidates, inputs,
+                                          prepare, radio_subset, refinements, tests)
 from anakim.simulation.git_circuits import primary as primary_test, draw
 from anakim.simulation.performance import agrees, collect, floor, raised_gmin, verify_inputs
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import render_sweep
 
 FIRST = {"ota", "buck", "bandgap", "linearizer", "shunt", "opamp", "ldo", "gainstage", "biasref", "passbank",
-         "powergate", "gainbank"}
+         "powergate", "gainbank", "currentport", *radio.AMPLIFIERS}
 COLUMNS = ["design_id", "condition_id"]
 
 
@@ -47,7 +51,7 @@ def convert(kind, rows, probes):
             raise ValueError(f"incomplete DC measurements for {kind}")
         return rows.join(base).join(transfer(kind, base, vd))
     if kind in METRICS:
-        return rows.join(base)
+        return rows.join(list(probes.values()))
     if not np.isfinite(base.to_numpy()).all():
         raise ValueError(f"incomplete base measurements for {kind}")
     parts = [rows]
@@ -177,6 +181,12 @@ def add_category(ds, folder, kind, parts, attempts, corrections):
     if kind in METRICS:
         rows = rows.join(response(kind, rows, rows.vdd_v))
         names = ("inp", "mir", "tail") if kind == PUMP else ("width", "mir", "vb")
+        if kind == "voltageamp":
+            names = ("width", "rk", "vb")
+        if kind in radio.MASKS:
+            masks = pd.DataFrame(index=rows.index)
+            annotate(kind, rows, masks, {})
+            rows = rows.join(masks)
         m["variables"][kind] = variable_units(names)
     if kind in SYSTEMS:
         m["variables"][kind] = variable_units(("width", "mir", "rk"))
@@ -237,8 +247,11 @@ def inventory(repo, phase, models, spaces=(SPACE, SKY_SPACE)):
         n = sum(config[s] for s in ("train", "validation", "test"))
         for name, spec in config["circuits"].items():
             if (spec["category"] in FIRST) == (phase == "phase1"):
-                pdks = ["sky130"] if spec["category"] in RESPONSE else sorted(models)
+                sky = space in (AMPLIFIERS, ampic.SPACE, interfaces.SPACE) or spec["category"] in RESPONSE
+                pdks = ["sky130"] if sky else sorted(config.get("pdks", models))
                 rows[name] = dict(category=spec["category"], pdks=pdks, designs=n, space=space)
+                if space == ampic.SPACE:
+                    rows[name]["license"] = spec["license"]
     return rows
 
 
@@ -274,6 +287,37 @@ def compare_pilot(folder, trials, parts):
                 raise ValueError(f"standalone and production responses disagree in {path}")
 
 
+def compare_radio(folder, trials, parts):
+    """Compare production AC and transient probes with all three standalone qualification designs."""
+    for kind in radio.METRICS.keys() & parts.keys():
+        rows = pd.concat(parts[kind]).set_index(COLUMNS, verify_integrity=True)
+        nominal = rows[rows.split.eq("train") & rows.temperature_c.eq(25)]
+        wanted = nominal.groupby(["topology", "pdk"]).head(3)
+        measurements = defaultdict(dict)
+        subset = trials[trials["class"].eq(kind) & trials.rows.eq(1)]
+        for trial in subset.itertuples():
+            path = folder / trial.run_id / trial.batch_id
+            with (path / "rows.csv").open() as stream:
+                mapping, = csv.DictReader(stream)
+            identity = tuple(mapping[c] for c in COLUMNS)
+            raw = read(path / "attempt.json")["results"][mapping["row_id"]]
+            if raw.keys() & measurements[identity].keys():
+                raise ValueError(f"duplicate standalone probe at {path}")
+            measurements[identity].update(raw)
+        if set(measurements) != set(wanted.index) or len(subset) != len(wanted) * len(tests(kind)):
+            raise ValueError(f"wrong standalone measurements for {kind}")
+        names = PROBES[kind].split()
+        floors = {p: floor(p, kind + ("_rfac" if p.startswith("ac_") or p in ("noiseout", "half_power")
+                                     else "_functional")) for p in names}
+        for identity, single in measurements.items():
+            actual = wanted.loc[identity, names].dropna().to_dict()
+            if not agrees(single, actual, floors):
+                raise ValueError(f"standalone and production probes disagree for {kind} {identity}")
+        pilot = pd.DataFrame([measurements[i] for i in wanted.index], columns=names, index=wanted.index)
+        if not radio.functioning(kind, pilot, wanted.vdd_v).equals(radio.functioning(kind, wanted, wanted.vdd_v)):
+            raise ValueError(f"standalone and production labels disagree for {kind}")
+
+
 def publish(repo, work, run, check, staged, jobs, followers=None):
     """Install one qualified campaign at a time. Both phases are always staged together."""
     pins = read(work / "runs/hspice" / run / "run.json")["inputs"]
@@ -282,8 +326,10 @@ def publish(repo, work, run, check, staged, jobs, followers=None):
     parts, points, history, fixes, additions, record = replay_run(repo, work, run, False, space)
     if any(record[k] != qualification[k] for k in ("models", "inputs", "candidates")):
         raise ValueError("pilot and production inputs differ")
-    if space in (CANDIDATE_SPACE, BLOCK_SPACE):
-        compare_pilot(work / "runs/hspice", trials, parts)
+    if space in (CANDIDATE_SPACE, BLOCK_SPACE, RESPONSES, interfaces.SPACE, ampic.SPACE):
+        compare_pilot(work / "runs/hspice", trials, {k: v for k, v in parts.items() if k in RESPONSE or k in SPAN})
+    if space in (RADIO, interfaces.SPACE):
+        compare_radio(work / "runs/hspice", trials, parts)
     campaign = dict(run=run, pilot=check, reuse=record["reuse"], pilot_reuse=qualification["reuse"],
                     models=record["models"], candidates=key(record["candidates"]), settings=record.get("settings", {}))
     sources = record["inputs"].copy()
@@ -422,7 +468,7 @@ def verify_benchmarks(repo, ds):
             modules = info["space"] in (MODULE_SPACE, CANDIDATE_SPACE)
             git = modules or info["space"] == GIT_SPACE
             block = info["space"] == BLOCK_SPACE
-            parse = system_graph if modules else graph_for_git if git else graph_of
+            parse = radio_graph if info["space"] == RADIO else system_graph if modules else graph_for_git if git else graph_of
             graph = parse(kind, top, dut, spec["cluster"])
             if modules and (spec["transistors"] < 101 or tier(spec["transistors"]) != spec["scale"]
                             or sorted(set(graph["blocks"]) - {top}) != spec["modules"]):
@@ -432,6 +478,25 @@ def verify_benchmarks(repo, ds):
                 if (kind not in RESPONSE or tier(count) != spec["scale"] or spec["scale"] not in ("simple", "medium")
                         or list(spec["ports"]) != graph["ports"] or graph["cluster"] != kind):
                     raise ValueError(f"invalid building block {top}")
+            elif info["space"] == RESPONSES:
+                if (kind not in RESPONSE or count < 2 or spec["cluster"] != kind
+                        or list(spec["ports"]) != graph["ports"]):
+                    raise ValueError(f"invalid response fixture {top}")
+            elif info["space"] == ampic.SPACE:
+                if (kind not in ("opamp", "biasref") or spec["license"] != "CC-BY-NC-4.0"
+                        or spec["source"] != "ampic" or not top.startswith("ampic_")):
+                    raise ValueError(f"invalid AMPICBench adaptation {top}")
+            elif info["space"] == interfaces.SPACE:
+                if (kind not in PROBES or count < 1 or spec["cluster"] != kind
+                        or list(spec["ports"]) != graph["ports"]):
+                    raise ValueError(f"invalid interface mapping {top}")
+            elif info["space"] == RADIO:
+                if (kind != KINDS[spec["member"].split("/")[-2]] or spec["cluster"] != kind
+                        or info["pdks"] != ["freepdk45", "sky130"] or not 1 <= count <= 18):
+                    raise ValueError(f"invalid AICircuit adaptation {top}")
+            elif info["space"] == AMPLIFIERS:
+                if kind not in ("opamp", "ldo") or not 0 < count < 20:
+                    raise ValueError(f"invalid small amplifier {top}")
             elif count < (21 if git else 20):
                 raise ValueError(f"undersized imported topology {top}")
             if graphs[top] != graph or count != spec["transistors"]:
@@ -441,7 +506,10 @@ def verify_benchmarks(repo, ds):
             params = path.read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
             for pdk in info["pdks"]:
                 cell = grouped.get_group((top, pdk))
-                if git:
+                if info["space"] == interfaces.SPACE and kind in ("voltageamp", "mixer"):
+                    frozen = radio_subset(repo, config, graph, pdk, models[pdk], params)
+                elif (git or info["space"] in (AMPLIFIERS, RADIO)
+                      or (info["space"] == ampic.SPACE and kind == "opamp")):
                     frozen = draw(repo, config, graph, pdk, models[pdk], params)
                 else:
                     _, frozen = candidates(repo, config, graph, pdk, models[pdk])
@@ -456,14 +524,15 @@ def verify_benchmarks(repo, ds):
                             or point["circuit_class"] != kind or point["analysis"] != ("dc" if base_test.endswith("_dc") else "tran")
                             or point.get("base_resistance_ohm", {}) != dict.fromkeys(spec.get("ballast", []), 10000)
                             or point.get("initialization") != ("zero_energy" if spec.get("startup") else None)
-                            or (point.get("runlvl"), point.get("delmax_s")) != (
-                                (6, 5e-10) if spec.get("refined") else (None, None))
+                            or (point.get("runlvl"), point.get("delmax_s"), point.get("method")) != (
+                                (6, 5e-10, None) if spec.get("refined") else
+                                (None, 2e-12, "gear") if spec.get("gear") else (None, None, None))
                             or point["testbench_rev"] != digest(path)
                             or pvts.get(point["device_condition_id"]) != (pdk, point["corner"], point["temperature_c"], point["vdd_v"])
                             or cid != key({k: v for k, v in point.items() if k != "condition_id"})):
                         raise ValueError(f"unverified benchmark condition {cid}")
                     pair = (spec["source"], kind, pdk, spec.get("startup", False), top in ("ag_active", "ag_qu_lec"))
-                    if point["temperature_c"] == 25 and (git or block or pair not in seen):
+                    if point["temperature_c"] == 25 and (info["space"] not in (SPACE, SKY_SPACE) or pair not in seen):
                         seen.add(pair)
                         for test in tests(kind):
                             for suffix in ("single-1", "single-2", "single-3", "batch", "reverse"):

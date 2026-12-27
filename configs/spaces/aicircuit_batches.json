@@ -1,0 +1,20 @@
+{
+  "transmitter_functional/ai_transmitter/freepdk45/FF/-40": {
+    "batch": 2
+  },
+  "transmitter_functional/ai_transmitter/freepdk45/TT/25": {
+    "batch": 4
+  },
+  "transmitter_functional/ai_transmitter/freepdk45/SS/125": {
+    "batch": 4
+  },
+  "transmitter_functional/ai_transmitter/sky130/FF/-40": {
+    "batch": 4
+  },
+  "transmitter_functional/ai_transmitter/sky130/TT/25": {
+    "batch": 4
+  },
+  "transmitter_functional/ai_transmitter/sky130/SS/125": {
+    "batch": 4
+  }
+}

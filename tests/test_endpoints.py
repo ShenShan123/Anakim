@@ -118,6 +118,10 @@ class EndpointTests(unittest.TestCase):
         for graph in graphs.values():
             types, incidence, ports = connectivity(graph, ALL_PORTS)
             width = 10 if any(name.startswith("D") for name in graph["instances"]) else 9
+            if any("windings" in part for part in graph["instances"].values()):
+                width = 11
+                self.assertEqual(types[:, 10].sum(), 6)
+                self.assertTrue((incidence[types[:, 10] == 1].sum(axis=(1, 2)) == 4).all())
             self.assertEqual((types.shape[1], incidence.shape[1], ports.shape[1]), (width, 10, 19))
             self.assertEqual(ports.sum(), len(graph["ports"]))
         for width in (96, 512):

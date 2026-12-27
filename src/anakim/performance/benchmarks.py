@@ -3,8 +3,10 @@
 import numpy as np
 import pandas as pd
 
+from anakim.performance import radio
+
 PUMP = "chargepump"
-RESPONSE = ("gainstage", "passbank", "biasref", "samplebank", "clockbank", "lcstage", "slicer", "tuning", "currentstage")
+RESPONSE = ("gainstage", "passbank", "biasref", "samplebank", "clockbank", "lcstage", "slicer", "tuning", "currentstage", "currentport")
 PROBES = dict.fromkeys(RESPONSE, "v_pre v_early v_post v_bottom v_top v_min v_max i_pre i_post p_avg")
 PROBES[PUMP] = "i_up i_down i_off i_both i_after i_sup i_up_mean i_down_mean"
 COMMON = ("initial_output_v", "early_output_v", "final_output_v", "minimum_output_v", "maximum_output_v",
@@ -13,6 +15,7 @@ METRICS = {
     PUMP: ("source_current_a", "sink_current_a", "mismatch_a", "idle_current_a", "overlap_current_a",
            "recovery_error_a", "mean_source_a", "mean_sink_a", "supply_power_w"),
     "currentstage": (*COMMON, "output_current_a", "current_change_a"),
+    "currentport": (*COMMON, "output_current_a", "current_gain", "transimpedance_ohm"),
     "gainstage": (*COMMON, "step_gain"),
     "passbank": (*COMMON, "load_regulation_v", "droop_v"),
     "biasref": (*COMMON, "line_regulation"),
@@ -23,9 +26,14 @@ METRICS = {
     "lcstage": (*COMMON, "control_gain"),
 }
 
+METRICS.update(radio.METRICS)
+PROBES.update(radio.PROBES)
+
 
 def response(kind, raw, vd):
     """Use only the applied stimulus and measured quantities, never source labels."""
+    if kind in radio.METRICS:
+        return radio.response(kind, raw, vd)
     if not np.isfinite(raw[PROBES[kind].split()].to_numpy()).all():
         raise ValueError(f"incomplete {kind} probe")
     if kind == PUMP:
@@ -48,7 +56,12 @@ def response(kind, raw, vd):
                                   output_change_v=delta, initial_current_a=-raw.i_pre,
                                   final_current_a=-raw.i_post, supply_power_w=raw.p_avg))
         ok = (raw.v_post > .01 * vd) & (raw.v_post < .99 * vd) & (frame.ripple_v <= .05 * vd)
-        if kind == "currentstage":
+        if kind == "currentport":
+            frame["output_current_a"] = raw.v_post / 10000
+            frame["transimpedance_ohm"] = delta / 4e-6
+            frame["current_gain"] = frame.transimpedance_ohm / 10000
+            ok &= frame.current_gain.abs() >= .01
+        elif kind == "currentstage":
             frame["output_current_a"] = raw.v_post / 10000
             frame["current_change_a"] = delta / 10000
             ok &= frame.current_change_a.abs() > 1e-9
@@ -85,5 +98,5 @@ def response(kind, raw, vd):
 def check_response(kind, rows):
     expected = response(kind, rows, rows.vdd_v)
     if (not expected.functionality.equals(rows.functionality)
-            or not np.array_equal(rows[list(METRICS[kind])], expected[list(METRICS[kind])])):
+            or not np.array_equal(rows[list(METRICS[kind])], expected[list(METRICS[kind])], equal_nan=True)):
         raise ValueError(f"wrong benchmark response for {kind}")

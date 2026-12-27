@@ -29,7 +29,7 @@ def verify(root, jobs, *, archive=False):
     """Recount every table and compare it with the stored manifest and coverage."""
     datasets = [Dataset(phase, root) for phase in PHASES]
     if not archive and any("scale" in ds.manifest for ds in datasets):
-        from anakim.dataset.quality import connectivity
+        from anakim.dataset.quality import distinct_wiring
         graphs = [ds.load("graphs") for ds in datasets]
         if (any(datasets[0].manifest["sha256"][f] != datasets[1].manifest["sha256"][f]
                 for f in ("models.json", "device_curves.csv"))
@@ -44,7 +44,7 @@ def verify(root, jobs, *, archive=False):
                 datasets[1].manifest.get("benchmarks", {}).get("campaigns")
                 or any("scale" not in ds.manifest for ds in datasets)
                 or {k for ds in datasets for k in ds.categories} != required
-                or len({connectivity(g) for phase in graphs for g in phase.values()}) != sum(map(len, graphs))):
+                or not distinct_wiring(g for phase in graphs for g in phase.values())):
             raise ValueError("incomplete scale expansion or duplicate circuit connectivity")
     frozen = {}
     with ProcessPoolExecutor(max_workers=jobs) as pool:

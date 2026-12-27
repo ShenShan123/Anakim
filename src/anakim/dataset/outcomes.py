@@ -5,10 +5,13 @@ import pandas as pd
 
 from anakim.dataset.performance import ONCE, TARGETS, schema_targets
 
+from anakim.performance.radio import MASKS
+
 # A single failed prerequisite is identifiable from the mask alone for these targets.
 AMPLIFIER = dict(bw_hz="no_half_power_fall", gbw_hz="no_half_power_fall", unity_hz="no_unity_fall",
                  phase_margin_deg="no_loop_unity_crossing", gain_margin_db="no_phase_crossing")
 SIMPLE = {
+    **MASKS,
     "ota": dict(**AMPLIFIER, offset_v="no_clamp_current_null", slew_rise_vps="nonpositive_source_current",
                 slew_fall_vps="nonpositive_sink_current"),
     "opamp": dict(**AMPLIFIER, overshoot_pct="step_too_small", slew_rise_vps="no_rise_pair_in_window",

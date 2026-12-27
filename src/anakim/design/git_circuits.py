@@ -6,6 +6,7 @@ from urllib.request import urlopen
 
 from anakim.dataset.quality import connectivity
 from anakim.dataset.release import read
+from anakim.design.source_audit import parent_graphs
 from anakim.design.scale import tier, transistor_count
 from anakim.design.transient import graph_for
 from anakim.pdk.catalog import digest
@@ -473,13 +474,8 @@ def generate(repo, work, download=False, check=False):
     Circuit.gym = read(repo / "configs/spaces/benchmarks.json")["circuits"]
     config = dict(seed=20261229, train=8, validation=2, test=2, minimum=21, circuits={})
     # The 34 Git adaptations cover the categories available before the two
-    # hierarchical campaigns. Check collisions against every later addition too.
-    previous = {
-        name: g
-        for phase in ("phase1", "phase5")
-        for name, g in read(work / "data/releases" / phase / "graphs.json").items()
-        if not name.startswith("git_")
-    }
+    # hierarchical campaigns. The cross-release audit checks later additions too.
+    previous = {name: g for name, g in parent_graphs(work) if not name.startswith("git_")}
     seen = {connectivity(g) for g in previous.values()}
 
     def save(path, body):

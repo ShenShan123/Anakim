@@ -11,10 +11,14 @@ import pandas as pd
 
 from anakim.dataset.ota import key
 from anakim.dataset.release import read
+from anakim.design import ampic, interfaces
 from anakim.design.benchmarks import graph_of
+from anakim.design.aicircuit import RADIO, radio_graph
+from anakim.design.source_audit import AMPLIFIERS, RESPONSES, REGISTER as RESPONSE_REGISTER
 from anakim.design.blocks import NATIVE, REGISTER, SPACE as BLOCK_SPACE
 from anakim.design.git_circuits import SPACE as GIT_SPACE, PINS, graph_for_git
 from anakim.design.modules import SPACE as MODULE_SPACE, CANDIDATE_SPACE, system_graph
+from anakim.performance import radio
 from anakim.performance.arrays import SPAN
 from anakim.performance.benchmarks import RESPONSE
 from anakim.simulation.git_circuits import BASES, primary, draw, bind_response
@@ -27,11 +31,13 @@ from anakim.simulation.scale import snapshot
 SPACE = "configs/spaces/benchmarks.json"
 SKY_SPACE = "configs/spaces/sky_circuits.json"
 # Some campaigns pin their parent spaces too. Select the most specific match first.
-SPACES = (BLOCK_SPACE, CANDIDATE_SPACE, MODULE_SPACE, GIT_SPACE, SKY_SPACE, SPACE)
+SPACES = (interfaces.SPACE, ampic.SPACE, RADIO, AMPLIFIERS, RESPONSES, BLOCK_SPACE, CANDIDATE_SPACE, MODULE_SPACE, GIT_SPACE, SKY_SPACE, SPACE)
 BASE = {"opamp": "miller_2stage", "ldo": "pmos_feedback", "chargepump": "shared"}
 
 
 def tests(kind):
+    if kind in radio.AMPLIFIERS:
+        return [primary(kind), kind + "_rfac"]
     if kind in SPAN:
         return [primary(kind)]
     base = [] if kind == "ota" else [primary(kind)]
@@ -75,6 +81,37 @@ def candidates(repo, config, graph, pdk, model):
     return params, pd.DataFrame(result)
 
 
+def radio_subset(repo, config, graph, kit, model, params):
+    """Reuse the same AICircuit family partitions across differently sourced signal paths."""
+    parent = draw(repo, read(repo / RADIO), graph, kit, model, params)
+    return pd.concat([parent[parent.split.eq(s)].head(config[s]) for s in ("train", "validation", "test")],
+                     ignore_index=True)
+
+
+def radio_connections(top, spec):
+    kind = spec["category"]
+    aliases = dict(vdd="vdd", vss="0", vin1="ip", vin2="im", vclk1="a", vclk2="b",
+                   vout1="sensed" if kind == "rfstage" else "op", vout2="om")
+    lines = []
+    if kind == "voltageamp":
+        aliases["vin1"] = "drive"
+        lines.append("Edrive drive cm vin 0 1")
+    if "vout2" not in spec["ports"]:
+        lines.append("Vzero om 0 0")
+    for pin in spec["ports"]:
+        if pin in aliases:
+            continue
+        if pin.startswith("ib"):
+            lines.extend([f"I{pin} vdd {pin} 'vb*10u'", f"R{pin} {pin} 0 100k"])
+        elif pin.startswith(("vb", "vcont")):
+            lines.append(f"E{pin} {pin} 0 vdd 0 'vb'")
+        else:
+            raise ValueError(f"unbound RF pin {pin}")
+        aliases[pin] = pin
+    pins = " ".join(aliases[p] for p in spec["ports"])
+    return "\n".join([*lines, f"Xdut {pins} {top}"])
+
+
 def connections(top, spec):
     kind = spec["category"]
     lines, pins = [], []
@@ -85,6 +122,10 @@ def connections(top, spec):
             net = "0"
         elif pin.startswith("vout"):
             net = "out" if pin == "vout1" else pin
+        elif kind == "currentport" and pin in ("vin1", "vin2"):
+            net = "vin" if pin == "vin1" else "opposite"
+            if pin == "vin2":
+                lines.extend(["Ibar 0 opposite PWL(0 5u 100n 5u 101n 1u)", "Rbar opposite mid 100k"])
         elif pin.startswith("vin"):
             net = "vin" if kind in ("samplebank", "gainstage", "slicer", "currentstage") else "vdd"
             if pin == "vin2":
@@ -124,7 +165,7 @@ def connections(top, spec):
 def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
     if space not in SPACES:
         raise ValueError(f"unknown benchmark space {space}")
-    sky = space in (SKY_SPACE, BLOCK_SPACE)
+    sky = space in (SKY_SPACE, BLOCK_SPACE, AMPLIFIERS, RESPONSES, ampic.SPACE, interfaces.SPACE)
     git = space == GIT_SPACE
     modules = space in (MODULE_SPACE, CANDIDATE_SPACE)
     config = read(repo / space)
@@ -136,7 +177,18 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
     devices = {p["device_condition_id"]: p for p in read(prior / "conditions.json").values()}
     catalog = read(prior / "models.json")
     paths = {repo / space, repo / "configs/spaces/transient.json", *(repo / "configs/spaces/ota_5t").glob("*.json")}
-    if space == BLOCK_SPACE:
+    if space == interfaces.SPACE:
+        paths.update(repo / p for p in (RADIO, RESPONSES, RESPONSE_REGISTER, interfaces.REPORT,
+                                         "configs/spaces/scale.json", "configs/benchmark_sources.json"))
+    elif space == ampic.SPACE:
+        paths.update(repo / p for p in (SPACE, SKY_SPACE, ampic.PINS))
+    elif space == RADIO:
+        paths.update(repo / p for p in ("configs/spaces/scale.json", "configs/benchmark_sources.json"))
+    elif space == AMPLIFIERS:
+        paths.update(repo / p for p in (SPACE, "configs/benchmark_sources.json"))
+    elif space == RESPONSES:
+        paths.update(repo / p for p in (SKY_SPACE, BLOCK_SPACE, RESPONSE_REGISTER, "configs/benchmark_sources.json"))
+    elif space == BLOCK_SPACE:
         paths.update(repo / p for p in (PINS, SKY_SPACE, NATIVE, REGISTER, "configs/benchmark_sources.json"))
     elif modules:
         paths.update((repo / PINS, repo / "configs/spaces/scale.json"))
@@ -148,7 +200,7 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
         paths.update(repo / m for spec in config["circuits"].values() for m in spec["members"] if m.startswith("circuits/"))
     headers, tasks, frozen, graphs = {}, [], {}, {}
     for cid, p in devices.items():
-        if sky and p["pdk"] != "sky130":
+        if (sky and p["pdk"] != "sky130") or p["pdk"] not in config.get("pdks", models):
             continue
         kit, corner, temp, vd = (p[k] for k in ("pdk", "corner", "temperature_c", "vdd_v"))
         model = models[kit]
@@ -164,21 +216,24 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
                     raise ValueError("changed model card")
                 cards = cards.replace(str(path), str(staging))
         headers[cid] = header(kit, corner, temp, vd, cards)
-    if len(headers) != (1 if sky else len(models))*3:
+    if len(headers) != (1 if sky else len(config.get("pdks", models)))*3:
         raise ValueError("wrong device PVT count")
     qualified = set()
     for top, spec in config["circuits"].items():
         kind = spec["category"]
         path = repo / "circuits" / kind / top / "dut.sp"
         dut = path.read_text()
-        parse = system_graph if modules else graph_for_git if git else graph_of
+        parse = radio_graph if space == RADIO else system_graph if modules else graph_for_git if git else graph_of
         graph = graphs[top] = parse(kind, top, dut, spec["cluster"])
         files = inputs(repo, kind)
         paths.update([path, *files.values()])
         for kit, model in models.items():
-            if (sky or kind in RESPONSE) and kit != "sky130":
+            if ((sky or kind in RESPONSE) and kit != "sky130") or kit not in config.get("pdks", models):
                 continue
-            if git or modules:
+            if space == interfaces.SPACE and kind in ("voltageamp", "mixer"):
+                params = files[primary(kind)].read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
+                rows = radio_subset(repo, config, graph, kit, model, params)
+            elif git or modules or space in (AMPLIFIERS, RADIO) or (space == ampic.SPACE and kind == "opamp"):
                 params = files[primary(kind)].read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
                 rows = draw(repo, config, graph, kit, model, params)
             else:
@@ -199,6 +254,8 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
                     point["base_resistance_ohm"] = dict.fromkeys(spec["ballast"], 10000)
                 if startup:
                     point["initialization"] = "zero_energy"
+                if spec.get("gear"):
+                    point.update(method="gear", delmax_s=2e-12)
                 if spec.get("refined"):
                     point.update(runlvl=6, delmax_s=5e-10)
                 point["condition_id"] = key(point)
@@ -214,7 +271,19 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
                         text = re.sub(r"^\.option kcltest=1 .*",
                                       ".option kcltest=1 itl1=300 absvdc=1e-10 relvdc=1e-9 "
                                       "dv=0.025 converge=1 absi=1e-14 reli=1e-7", text, flags=re.M)
-                    if kind in RESPONSE:
+                    if space == interfaces.SPACE and kind in radio.METRICS:
+                        if spec.get("gear"):
+                            if test.endswith("_functional"):
+                                text = text.replace("runlvl=5 delmax=4p", "method=gear runlvl=5 delmax=2p pivot=1")
+                            else:
+                                text = text.replace("kcltest=1", "kcltest=1 pivot=1")
+                        text = text.replace(f"Xdut ip im a b op om vdd 0 {top}", "$connections")
+                        text = text.replace("$connections", radio_connections(top, spec))
+                    elif kind == "voltageamp":
+                        connection = (f"Edrive drive cm vin 0 1\nXdut drive op vdd 0 {top}\nVzero om 0 0"
+                                      if top == "ai_csva" else f"Xdut ip im op om vdd 0 {top}")
+                        text = text.replace("$connections", connection)
+                    elif kind in RESPONSE:
                         text = text.replace("$connections", bind_response(kind, top) if git else connections(top, spec))
                         if startup:
                             text = text.replace("500n SWEEP", "500n UIC SWEEP")
@@ -329,6 +398,9 @@ def run_sweeps(repo, work, run, jobs, pilot, reuse, *, space=SPACE, settings=Non
             print("FAILED", failure, flush=True)
             return failure
     tasks.sort(key=lambda t: (t[1][1] != "ihp_sg13g2" or t[0] != "opamp_open", t[0] not in ("opamp_step", "chargepump_functional")))
+    if space == RADIO:
+        # Launch the long cold-corner, fast-process transmitter measurements first.
+        tasks.sort(key=lambda t: (t[0] != "transmitter_functional", t[1][1] != "freepdk45", t[1][2] != "FF"))
     if space in (MODULE_SPACE, CANDIDATE_SPACE):
         tasks.sort(key=lambda t: (t[1][1] not in ("ihp_sg13g2", "freepdk3"), -len(t[4])))
     with ThreadPoolExecutor(jobs) as pool:
