@@ -1,0 +1,15 @@
+{
+  "manifests": {
+    "phase1": "5356955bf3faad1638f66f65c6dcfa2f8a4f1b56c5e95c849976f3ae979d8ca5",
+    "phase5": "837451b498133fb7d977ad99c8531aa6a945985fb195444cb88f81a943bd8b5e"
+  },
+  "tabpfn": "2ab5a07d5c41dfe6db9aa7ae106fc6de898326c2765be66505a07e2868c10736",
+  "scores": "85bc15e7ed128a0f0d6b5c1ba569d60f7e809826407391bbbb0401575a538549",
+  "timings": {
+    "predict_seconds": 487.36708006454865,
+    "fit_seconds": 143.14461478765588,
+    "fits": 4488
+  },
+  "device": "cuda:0",
+  "seconds": 666.5586043230142
+}

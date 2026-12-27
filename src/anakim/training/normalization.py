@@ -6,7 +6,8 @@ import torch
 from anakim.dataset.endpoints import COORDINATES
 from anakim.training.joint import transform
 
-MODES = ("signed_log", "robust", "asinh", "adaptive", "design", "pdk")
+SUPPORT_SCALES = {"asinh": 1., "asinh_mid": .2, "asinh_small": .05}
+MODES = ("signed_log", "robust", *SUPPORT_SCALES, "adaptive", "design", "pdk")
 CONTINUOUS = [*range(COORDINATES), *range(2 * COORDINATES, 2 * COORDINATES + 3)]
 DEVICE = [0, 1, 3, 4, 5, 6, 7]
 
@@ -49,7 +50,8 @@ class Normalization:
     def __init__(self, mode, stats, device):
         if mode not in MODES:
             raise ValueError("unknown normalization")
-        self.rescale = mode not in ("signed_log", "asinh")
+        self.rescale = mode != "signed_log" and mode not in SUPPORT_SCALES
+        self.multiplier = SUPPORT_SCALES.get(mode, 1.)
         self.adaptive = mode not in ("signed_log", "robust")
         self.design = mode != "pdk"
         self.pdk = mode != "design"
@@ -86,7 +88,7 @@ class Normalization:
         visible = y[:, :k]
         valid = visible.isfinite()
         scale = visible.abs().masked_fill(~valid, 0.).sum(1, keepdim=True) / valid.sum(1, keepdim=True).clamp_min(1)
-        scale = torch.where(scale > 0, scale.clamp_min(1e-12), 1.)
+        scale = torch.where(scale > 0, (self.multiplier * scale).clamp_min(1e-12), 1.)
         return torch.asinh(y / scale), scale
 
     def decode(self, pred, scale):

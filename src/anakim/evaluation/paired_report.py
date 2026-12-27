@@ -33,6 +33,7 @@ def census(releases):
         cells.append(pd.read_csv(folder / "cells.csv").assign(phase=phase))
         graphs.update(read(folder / "graphs.json"))
         reserved.update(manifest["holdouts"].values())
+        reserved.update(manifest.get("paired_holdouts", {}).values())
         reserved.update(t for t, s in manifest["scale"]["topologies"].items() if s["holdout"])
     cells = pd.concat(cells, ignore_index=True)
     targets = cells[cells.pdk.isin(TEST_PDKS)]
@@ -59,15 +60,17 @@ def verify(rows, info, settings, registry):
             or info["history"][-1]["step"] != job.steps or info["width"] != job.width):
         raise ValueError("invalid training budget, initialization or holdout")
     requested = {}
+    splits = SPLITS[:1] if settings.get("validation_only") else SPLITS
+    draws = ["herding"] if "support_prefixes" in settings else settings["draws"]
     for r in cells[cells.topology.isin(held) & cells.pdk.isin(TEST_PDKS)].itertuples():
         for k in settings["budgets"]:
             if r.train < k:
                 continue
-            for draw in settings["draws"] if k else settings["draws"][:1]:
-                for split in SPLITS:
+            for draw in draws if k else draws[:1]:
+                for split in splits:
                     requested[r.topology, r.pdk, r.category, split, k, draw, getattr(r, split)] = len(TARGETS[r.category])
     observed = rows.groupby(["topology", "pdk", "category", "split", "support", "draw", "queries"]).size()
-    if (observed.to_dict() != requested or info["checks"] * 2 != len(requested)
+    if (observed.to_dict() != requested or info["checks"] * len(splits) != len(requested)
             or rows.duplicated([*QUERY, "support", "draw"]).any()
             or any(set(v.metric) != set(TARGETS[k]) for k, v in rows.groupby("category"))
             or not rows.metric.map(unit).equals(rows.unit)

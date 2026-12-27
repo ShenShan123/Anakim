@@ -61,21 +61,22 @@ def main():
     herding = None
     if args.herding:
         checks = read(args.herding / "checks.json")
-        selected = fits[(fits.parameters == 24415032) & (fits.steps == 9600)]
+        selected = fits[(fits.depth == 41) & (fits.steps == 9600)]
+        random = table[(table.depth == 41) & (table.steps == 9600)]
+        expected = random[["population", "topology", "pdk", "support"]].drop_duplicates().shape[0]
         if (len(checks) != 4 or {v["checkpoint"] for v in checks.values()} != set(selected.checkpoint)
-                or sum(v["checks"] for v in checks.values()) != 2532):
+                or sum(v["checks"] for v in checks.values()) != expected):
             raise ValueError("expected the selected fixed fit and its three rotating counterparts")
         metrics = pd.read_csv(args.herding / "accuracy-herding-metrics.csv.gz")
         keys = ["population", "fold", "split", "category", "topology", "pdk", "metric", "support"]
         counts = ["unit", "queries", "scored", "missing", "mape_n", "common100"]
-        random = table[(table.parameters == 24415032) & (table.steps == 9600)]
         pd.testing.assert_frame_equal(random.set_index(keys)[counts].sort_index(),
                                       metrics.set_index(keys)[counts].sort_index())
         herding = curves(metrics)
         herding.to_csv(args.out / "accuracy-herding.csv", index=False, float_format="%.10g")
         shutil.copyfile(args.herding / "accuracy-herding-metrics.csv.gz", args.out / "accuracy-herding-metrics.csv.gz")
         shutil.copyfile(args.herding / "checks.json", args.out / "accuracy-herding-checks.json")
-        print("2,532 additional graph checks with the same query counts and masks")
+        print(f"{expected:,} additional graph checks with the same query counts and masks")
     figure(summary, herding).savefig(args.out / "accuracy.svg", metadata={"Date": None})
 
 

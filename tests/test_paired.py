@@ -19,12 +19,13 @@ if AVAILABLE:
     from anakim.dataset.files import read
     from anakim.dataset.joint import MANIFESTS, Task
     from anakim.dataset.transfer import BUDGETS
-    from anakim.evaluation.paired import errors, evaluate
+    from anakim.evaluation.joint import checked
+    from anakim.evaluation.paired import EnsembleGrid, errors, evaluate
     from anakim.evaluation.paired_report import curves, endpoint_changes, forecasts, physical
-    from anakim.models.circuit import CircuitRegressor
+    from anakim.models.circuit import CircuitRegressor, distance_bias
     from anakim.models.tabular import ScratchTabPFN
     from anakim.training.normalization import MODES, Normalization, fit_inputs
-    from anakim.training.paired import WIDTHS, Experiment, episodes, train, training_cells
+    from anakim.training.paired import WIDTHS, Experiment, episodes, permute_metrics, train, training_cells
     from anakim.training.transfer import Grid
 
 
@@ -67,8 +68,64 @@ class PairedTests(unittest.TestCase):
                 torch.testing.assert_close(short, z[:, :k], equal_nan=True)
                 if norm.adaptive:
                     torch.testing.assert_close(other, scale)
-                    self.assertEqual(scale[0, 0, 0], 2 if k else 1)
+                    expected = {"asinh_small": .1, "asinh_mid": .4}.get(name, 2.)
+                    self.assertAlmostEqual(scale[0, 0, 0].item(), expected if k else 1)
                     self.assertTrue((scale[0, 0, 1:] == 1).all())
+
+    def test_distance_bias_uses_only_varying_support_coordinates(self):
+        x = torch.tensor([[[0., 4.], [2., 4.], [1., -15.], [2., 8.]]])
+        allowed = torch.eye(4, dtype=torch.bool)
+        allowed[:, :2] = True
+        bias = distance_bias(x, 2, allowed)
+        torch.testing.assert_close(bias[0, :, 2, 0], torch.tensor([0., -.5, -2., -8.]))
+        self.assertTrue(bias[..., ~allowed].isneginf().all())
+        self.assertTrue(bias.diagonal(dim1=2, dim2=3).eq(0).all())
+        x[:, -1] += 100
+        torch.testing.assert_close(distance_bias(x, 2, allowed)[:, :, :-1], bias[:, :, :-1])
+        self.assertTrue(distance_bias(torch.ones_like(x), 2, allowed)[..., allowed].eq(0).all())
+
+    def test_permutation_moves_targets_and_masks_together(self):
+        original = torch.arange(24.).expand(8, 5, 24).clone()
+        original[:, 2:, :] += 10
+        original[..., 21:] = torch.nan
+        torch.manual_seed(17)
+        shuffled = permute_metrics(original, probability=1.)
+        torch.testing.assert_close(shuffled.sort().values, original.sort().values, equal_nan=True)
+        torch.testing.assert_close(shuffled[:, 1] + 10, shuffled[:, 3], equal_nan=True)
+        self.assertTrue(shuffled[..., -3:].isfinite().any())
+        torch.testing.assert_close(permute_metrics(original, 0.), original, equal_nan=True)
+
+    def test_distance_model_hides_query_labels_and_excludes_test_in_development(self):
+        c = self.cell()
+        c.graph = (np.eye(11)[:2], *c.graph[1:])
+        job = Experiment("distance_permuted", depth=2, mode="asinh_small")
+        model = job.model(109).eval().requires_grad_(False)
+        norm = Normalization(job.mode, {}, "cpu")
+        data, checks = evaluate(model, norm, [Task("paired", "all", c)], [0, 5], [None], "cpu",
+                                validation_only=True)
+        self.assertEqual(checks["checks"], 2)
+        self.assertEqual(set(data.split), {"validation"})
+        full, _ = evaluate(model, norm, [Task("paired", "all", c)], [0, 5], [None], "cpu")
+        np.testing.assert_allclose(data.mae, full[full.split.eq("validation")].mae, rtol=1e-5, atol=1e-16)
+
+    def test_ensemble_restores_metric_positions_and_uses_only_the_prefix(self):
+        class Echo:
+            def __init__(self, factor):
+                self.factor = factor
+
+            def __call__(self, graph, x, d, support):
+                value = support[:, :1].nan_to_num() * self.factor
+                return value.expand(-1, x.size(1) - support.size(1), -1)
+
+        c = self.cell()
+        c.y[:, 0, :7] = np.arange(1, 8) * c.unit[:7]
+        c.y[:, 0, 4] = np.nan
+        order = torch.arange(24).roll(3)
+        grid = EnsembleGrid([c], "cpu", Normalization("asinh_mid", {}, "cpu"), [(order, order.argsort())])
+        output = checked(grid, [Echo(.5), Echo(1.5)], 140, 5)
+        expected = np.nan_to_num(c.y[:, :1] / c.unit)
+        for view in np.split(output[0], len(grid.weights), axis=-1):
+            np.testing.assert_allclose(view, np.broadcast_to(expected, view.shape), rtol=1e-5)
 
     def test_mape_and_r2_keep_negatives_and_skip_undefined(self):
         y = np.array([[-2., 0., np.nan, 1.], [0., 0., 2., 1.], [2., 0., np.nan, 3.]])[:, None]
@@ -138,13 +195,13 @@ class PairedTests(unittest.TestCase):
         schema = dict(folds=assign(graphs, clusters, names), clusters=clusters, eligible=names, reserved_clusters=banned)
         sources = [r for r in rows if r.topology in names and r.pdk not in TEST_PDKS]
         got, fixed = paired_selection(sources, tasks, schema, -1)
-        self.assertEqual((sum(c.train for c in got), len(fixed), sum(t.cell.test for t in fixed)), (677088, 278, 10156))
+        self.assertEqual((sum(c.train for c in got), len(fixed), sum(t.cell.test for t in fixed)), (677088, 314, 10256))
         all_targets = []
         for fold in range(3):
             _, held = paired_selection(sources, tasks, schema, fold)
             all_targets.extend(held)
         self.assertCountEqual(tasks, all_targets)
-        self.assertEqual(sum(t.cell.test for t in all_targets), 33676)
+        self.assertEqual(sum(t.cell.test for t in all_targets), 33776)
         with self.assertRaises(ValueError):
             paired_selection([*sources, tasks[0].cell], tasks, schema, 0)
 

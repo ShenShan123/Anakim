@@ -15,21 +15,22 @@ from anakim.training.joint import decode, prepare
 
 def subset(c, ids):
     return replace(c, ids=c.ids[ids], splits=c.splits[ids], x=c.x[:, ids],
-                   devices=c.devices[:, ids], y=c.y[:, ids])
+                   devices=None if c.devices is None else c.devices[:, ids], y=c.y[:, ids])
 
 
-def batches(tasks, budgets, draws):
+def batches(tasks, budgets, draws, *, validation_only=False):
     """Sort rows as nested train prefix followed by disjoint validation and test queries."""
     for draw in draws:
         groups = defaultdict(list)
         for task in tasks:
             c = task.cell
             support = c.support(draw)[:max(budgets)]
-            queries = [c.indices(s) for s in SPLITS]
+            queries = [c.indices(s) for s in (SPLITS[:1] if validation_only else SPLITS)]
             ids = np.concatenate([support, *queries])
             if len(set(c.ids[ids])) != len(ids) or not all(map(len, queries)):
                 raise ValueError("support/query collision or missing queries")
-            groups[(len(support), *map(len, queries))].append((task, subset(c, ids)))
+            groups[(len(support), len(queries[0]), 0 if validation_only else len(queries[1]))].append(
+                (task, subset(c, ids)))
         for (maximum, val, test), group in groups.items():
             ks = [k for k in budgets if k <= maximum and (k or draw == draws[0])]
             if not ks:

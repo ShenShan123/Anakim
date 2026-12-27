@@ -14,14 +14,16 @@ sys.path.insert(0, str(REPO / "src"))
 
 from anakim.dataset.asap7 import FOLDS, all_asap7, paired_selection
 from anakim.dataset.files import read
+from anakim.dataset.joint import fingerprint
 from anakim.dataset.phases import PHASES
 from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.paired import evaluate
+from anakim.evaluation.support import herd
 from anakim.evaluation.transfer import TABPFN_SHA256, tabpfn
 from anakim.pdk.catalog import digest
 from anakim.simulation.qualification import write_json
 from anakim.training.normalization import MODES, Normalization, fit_inputs
-from anakim.training.paired import (CAPS, GRAPH_TIERS, METHODS, WIDTHS, Experiment, episodes, source_ids,
+from anakim.training.paired import (CAPS, GRAPHS, GRAPH_TIERS, METHODS, WIDTHS, Experiment, episodes, source_ids,
                                     train, training_cells)
 from anakim.training.transfer import Grid
 
@@ -36,6 +38,12 @@ def execute(out, cells, held, schema, job, plan, counts, stats, pretrained, args
     settings = dict(job=asdict(job), sources=source_ids(cells), **counts, phases=phases,
                     calibration=stats, budgets=list(args.budgets), draws=list(args.draws),
                     initialization=TABPFN_SHA256 if job.method == "tabpfn_init" else None)
+    if args.herding:
+        settings["support_prefixes"] = {
+            f"{t.cell.topology}/{t.cell.pdk}": {str(k): fingerprint(t.cell.ids[:k]) for k in args.budgets
+                                              if k <= len(t.cell.indices("train"))} for t in held}
+    if args.validation_only:
+        settings["validation_only"] = True
     contract = json.loads(json.dumps(dict(schema=schema, settings=settings)))
     if (out / "result.json").is_file():
         old = read(out / "result.json")
@@ -64,7 +72,10 @@ def execute(out, cells, held, schema, job, plan, counts, stats, pretrained, args
         raise ValueError("inconsistent final checkpoint")
     model.load_state_dict(saved["model"])
     del saved
-    scores, checks = evaluate(model, norm, held, args.budgets, args.draws, args.device)
+    scores, checks = evaluate(model, norm, held, args.budgets, args.draws, args.device,
+                              validation_only=args.validation_only)
+    if args.herding:
+        scores["draw"] = "herding"
     scores.to_csv(out / "scores.csv.gz", index=False, compression={"method": "gzip", "compresslevel": 1})
     result.update(checks, parameters=params, width=job.width, torch=str(torch.__version__),
                   device=args.device, checkpoint=digest(path), contract=digest(out / "contract.json"),
@@ -86,8 +97,11 @@ def main():
     parser.add_argument("--depths", nargs="+", type=int, choices=(*WIDTHS, *GRAPH_TIERS), default=[2],
                         help="TabPFN depth or equivalent parameter tier. Graph-only widths 768 and 1536 use 41 and 165.")
     parser.add_argument("--modes", nargs="+", choices=MODES, default=["asinh"])
+    parser.add_argument("--pair-modes", action="store_true", help="pair each method with the mode at the same position")
     parser.add_argument("--seeds", nargs="+", type=int, default=[20261221])
     parser.add_argument("--draws", nargs="+", type=int, default=[17])
+    parser.add_argument("--herding", action="store_true", help="one deterministic train-only support order")
+    parser.add_argument("--validation-only", action="store_true", help="exclude test queries from development runs")
     parser.add_argument("--budgets", nargs="+", type=int, choices=BUDGETS, default=BUDGETS)
     parser.add_argument("--batch", type=int, default=24)
     parser.add_argument("--steps", type=int, default=9600)
@@ -103,8 +117,14 @@ def main():
         parser.error("use positive settings, complete cycles and distinct budgets and draws")
     if args.sweep and 2 not in args.depths:
         parser.error("the sweep requires depth 2 as its anchor")
-    if GRAPH_TIERS.keys() & set(args.depths) and args.methods != ["graph"]:
-        parser.error("extended tiers require --methods graph")
+    if args.pair_modes and len(args.modes) != len(args.methods):
+        parser.error("--pair-modes requires one mode per method")
+    if args.herding:
+        if args.draws != [17]:
+            parser.error("herding replaces random draws")
+        args.draws = [None]
+    if GRAPH_TIERS.keys() & set(args.depths) and set(args.methods) - set(GRAPHS):
+        parser.error("extended tiers require graph models")
     if args.device.startswith("cuda"):
         torch.cuda.set_device(args.device if ":" in args.device else "cuda:0")
     root = Path(os.getenv("ANAKIM_WORKDIR") or REPO)
@@ -113,13 +133,17 @@ def main():
     if "tabpfn_init" in args.methods:
         pretrained = tabpfn(args.tabpfn_checkpoint, "cpu").model_path.model.transformer_encoder.layers
     for representation in ("graph", "tokens"):
-        methods = [m for m in args.methods if (m == "graph") == (representation == "graph")]
+        methods = [m for m in args.methods if (m in GRAPHS) == (representation == "graph")]
         if not methods:
             continue
+        variants = ([(m, mode) for m, mode in zip(args.methods, args.modes) if m in methods]
+                    if args.pair_modes else [(m, mode) for mode in args.modes for m in methods])
         print("loading", representation, flush=True)
         sources, tasks, schema = all_asap7(root / "data/releases", representation, paired=True)
         for fold in args.folds:
             selected, held = paired_selection(sources, tasks, schema, fold)
+            if args.herding:
+                held = list(herd(held, max(5, max(args.budgets))))
             for cap in ([0] if args.sweep and fold >= 0 else args.caps):
                 cells = training_cells(selected, cap)
                 stats = fit_inputs(cells)
@@ -131,11 +155,10 @@ def main():
                     plan, counts = episodes(cells, job)
                     sweep_size = anchor and seed == args.seeds[0]
                     for depth in ([2] if args.sweep and not sweep_size else args.depths):
-                        for mode in args.modes:
-                            for method in methods:
-                                job = Experiment(method, depth, cap, fold, mode, seed,
-                                                 args.steps, args.batch, args.peak_lr)
-                                grid = execute(out, cells, held, schema, job, plan, counts, stats, pretrained, args, grid)
+                        for method, mode in variants:
+                            job = Experiment(method, depth, cap, fold, mode, seed,
+                                             args.steps, args.batch, args.peak_lr)
+                            grid = execute(out, cells, held, schema, job, plan, counts, stats, pretrained, args, grid)
                 del grid, cells
         del sources, tasks, selected, held
 

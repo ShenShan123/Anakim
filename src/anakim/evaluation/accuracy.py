@@ -60,15 +60,15 @@ def curves(table, *, categories=False):
 
 def cluster_intervals(table, clusters):
     """Sensitivity of the paired pass-rate change to the mix of schematic clusters."""
-    data = table[table.common100 & table.steps.eq(9600) & table.parameters.isin([7088156, 24415032])]
+    data = table[table.common100 & table.steps.eq(9600) & table.depth.isin([12, 41])]
     data = data[data.mape.notna() & data.r2.notna()].copy()
     data["passed"] = passes(data)
     rows = []
     for labels, part in data.groupby(["population", "split", "support"]):
-        matched = part.pivot(index=["topology", "pdk", "metric"], columns="parameters", values="passed")
-        if matched.isna().any().any() or not {7088156, 24415032} <= set(matched):
+        matched = part.pivot(index=["topology", "pdk", "metric"], columns="depth", values="passed")
+        if matched.isna().any().any() or not {12, 41} <= set(matched):
             raise ValueError("unmatched graph comparisons")
-        diff = matched[24415032].astype(int) - matched[7088156].astype(int)
+        diff = matched[41].astype(int) - matched[12].astype(int)
         grouped = diff.groupby([clusters[t] for t in matched.index.get_level_values("topology")]).agg(["size", "sum"])
         indices = np.random.default_rng(17).integers(len(grouped), size=(5000, len(grouped)))
         change = 100 * grouped["sum"].to_numpy()[indices].sum(1) / grouped["size"].to_numpy()[indices].sum(1)
@@ -102,7 +102,7 @@ def figure(summary, herding=None):
     """Show the same population throughout each test curve."""
     from anakim.evaluation.figures import Line2D, MUTED, plt, style
 
-    keep = "parameters == 24415032 and steps == 9600 and cohort == 'common100' and split == 'test' and support > 0"
+    keep = "depth == 41 and steps == 9600 and cohort == 'common100' and split == 'test' and support > 0"
     selections = [(summary.query(keep), "--", "Random, three draws")]
     if herding is not None:
         selections.append((herding.query(keep), "-", "Kernel herding"))

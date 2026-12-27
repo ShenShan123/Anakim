@@ -72,7 +72,7 @@ def scaling(summary):
 def asap7(summary, categories):
     fig, (a, b) = plt.subplots(1, 2, figsize=(13, 6.5), gridspec_kw={"width_ratios": [1, 1.12]})
     fig.subplots_adjust(top=.75, bottom=.13, left=.067, right=.97, wspace=.34)
-    fig.text(.035, .907, "Transfer to 202 unseen topologies on ASAP7", fontsize=21, weight="bold")
+    fig.text(.035, .907, "Transfer to unseen topologies on ASAP7", fontsize=21, weight="bold")
     fig.text(.036, .845, "Five support designs per topology   ·   MAE relative to their mean   ·   Lower is better",
              color=MUTED, fontsize=12)
     subset = summary[(summary.support == 5) & (summary.targets == "all")]

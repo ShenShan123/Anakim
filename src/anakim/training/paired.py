@@ -25,7 +25,9 @@ WIDTHS = {2: (172, 172), 3: (208, 212), 4: (240, 244), 6: (292, 296),
 # Larger graph-only experiments. The tier still denotes the nearest equivalent
 # PFN parameter budget. No additional PFN layers or weights are needed.
 GRAPH_TIERS = {41: 768, 165: 1536}
-METHODS = ("graph", "tokens", "scratch", "tabpfn_init")
+GRAPHS = ("graph", "distance", "permuted", "distance_permuted", "distance_shuffled")
+PERMUTATION = {"permuted": .25, "distance_permuted": .25, "distance_shuffled": 1.}
+METHODS = ("graph", "tokens", "scratch", "tabpfn_init", *GRAPHS[1:])
 CAPS = (132, 264, 528, 1056, 2112, 0)
 
 
@@ -49,13 +51,19 @@ class Experiment:
     @property
     def width(self):
         if self.depth in GRAPH_TIERS:
-            if self.method != "graph":
+            if self.method not in GRAPHS:
                 raise ValueError("extended tiers are for the graph regressor only")
             return GRAPH_TIERS[self.depth]
-        return WIDTHS[self.depth][METHODS.index(self.method)] if self.method in METHODS[:2] else 192
+        if self.method in GRAPHS:
+            return WIDTHS[self.depth][0]
+        return WIDTHS[self.depth][1] if self.method == "tokens" else 192
 
     def model(self, features, pretrained=None):
-        if self.method in METHODS[:2]:
+        if self.method in GRAPHS:
+            model = Fit("graph", self.width, self.steps, self.seed).model(features)
+            model.distance_attention = self.method.startswith("distance")
+            return model
+        if self.method == "tokens":
             return Fit(self.method, self.width, self.steps, self.seed).model(features)
         if self.method not in METHODS:
             raise ValueError("unknown backbone")
@@ -139,6 +147,14 @@ def save_checkpoint(path: Path, bundle):
     temporary.replace(path)
 
 
+def permute_metrics(targets, probability=.25):
+    """Move the same slot and its mask for every support and query in an episode."""
+    batch, _, slots = targets.shape
+    indices = torch.rand(batch, 1, slots, device=targets.device).argsort(-1)
+    choose = torch.rand(batch, 1, 1, device=targets.device) < probability
+    return torch.where(choose, targets.gather(2, indices.expand_as(targets)), targets)
+
+
 def train(model, grid, norm, plan, job, path, contract, *, interval=600, stop_after=None):
     """Persist the next episode, optimizer, weights, RNGs, and cumulative counters."""
     device = grid.x.device
@@ -181,6 +197,8 @@ def train(model, grid, norm, plan, job, path, contract, *, interval=600, stop_af
         graph, x, d = grid.inputs(cell, pvt, ids)
         x, d = norm.inputs(x, d)
         targets, _ = norm.targets(grid.y[cell[:, None], pvt[:, None], ids], k)
+        if k and job.method in PERMUTATION:
+            targets = permute_metrics(targets, PERMUTATION[job.method])
         optimizer.zero_grad(set_to_none=False)
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=cuda):
             pred = model(graph, x, d, targets[:, :k])

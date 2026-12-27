@@ -1,5 +1,7 @@
 # Multi-metric regression on unseen topologies and processes
 
+This report uses the 202-topology roster and code at `8eae9b0`. The [expanded holdout](paired-targets.md) preserves those queries and adds 18 categories. See the [latest results](geometry.md) for the current model.
+
 **Follow-up on MAPE ≤ 10% and R² ≥ 0.9.** The [accuracy study](accuracy.md) compares graph models up to 97.19M parameters and evaluates support selection. With 100 support designs chosen by kernel herding per topology and kit, the validation-selected 24.42M model reached test medians of 6.81% and 0.978 on the fixed 21 and 12.66% and 0.946 on the rotating 84. On the latter, 850 of 2,244 topology–PDK–metric triples met both thresholds. [See the process breakdown and full eligible populations](accuracy.md#how-much-support-helps).
 
 ## FreePDK3 and ASAP7
@@ -127,7 +129,7 @@ At five examples the ASAP7 test has 3,303 topology–metric pairs. The compariso
 - The Gaussian process uses a Matérn kernel with ν = 1.5, fixed length scale and diagonal noise 0.01.
 - Extra Trees uses 64 trees and seed zero.
 - The external TabPFN v2 regressor uses two estimators and the [checksum-pinned local checkpoint](../src/anakim/evaluation/transfer.py).
-- The one-output graph control trains on the first registered target with the same architecture, loss, episodes and preprocessing as the joint graph predictor. The first delay target is now `tplh_s`. The earlier [scalar study](endpoint-scaling.md) used rise deficit and a different population. The local fits supply the independent single-metric comparisons for additional targets.
+- The one-output graph control trains on the first registered target with the same architecture, loss, episodes and preprocessing as the joint graph predictor. The first delay target is now `tplh_s`. The earlier scalar study used rise deficit and a different population. The local fits supply the independent single-metric comparisons for additional targets.
 
 ## Phase 3 backbones
 

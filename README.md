@@ -7,7 +7,11 @@ Anakim aims to build a **large pretrained foundation model for analog circuit pe
 
 Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim uses simulated designs as examples at prediction time. Our central experiment asks how far a few examples can take us when both the topology and the process are new. For instance, can ten simulated amplifier designs help predict the performance of an eleventh **without updating the model’s weights**?
 
-The [paired scaling study](docs/paired-scaling.md) tests joint transfer on **FreePDK3 and ASAP7**, covering 202 topologies and 33,676 frozen test designs. It compares the [graph model](src/anakim/models/circuit.py), [token Transformer and PFNs](src/anakim/models/tabular.py) with matched circuit data and similar trainable parameter counts. A fixed subset of 139 target topologies permits a sweep from 33,264 to 677,088 source designs. The [plan](docs/plan.md#model-inputs-and-dimensions) defines the inputs and multi-output readout. The [dataset guide](docs/dataset.md#multi-metric-performance-targets) defines the metrics for all 42 categories.
+**[Transfer across all 42 categories](docs/geometry.md)** · [Data audit and new measurements](docs/paired-targets.md) · [Physical scores](docs/performance/transfer-metrics.csv.gz)
+
+The frozen two-seed ensemble reached median MAPE / R² of **5.94% / 0.976 on ASAP7** and **9.29% / 0.960 on FreePDK3** with 100 simulated designs per topology and kit. This budget covers 84 topologies. Of 2,244 topology–process–metric comparisons, 1,094 met both targets. At five designs, all 220 topologies are eligible and the combined medians are 26.68% / 0.438. [Results by budget](docs/performance/ensemble-curves.csv) · [Reproduce training and evaluation](docs/geometry.md#reproduction)
+
+The earlier [paired scaling study](docs/paired-scaling.md) tests joint transfer on **FreePDK3 and ASAP7**, covering 202 topologies and 33,676 frozen test designs. It compares the [graph model](src/anakim/models/circuit.py), [token Transformer and PFNs](src/anakim/models/tabular.py) with matched circuit data and similar trainable parameter counts. A fixed subset of 139 target topologies permits a sweep from 33,264 to 677,088 source designs. The [plan](docs/plan.md#model-inputs-and-dimensions) defines the inputs and multi-output readout. The [dataset guide](docs/dataset.md#multi-metric-performance-targets) defines the metrics for all 42 categories.
 
 **[Accuracy targets and support selection](docs/accuracy.md)** · [Models through 97.19M parameters](docs/performance/accuracy-curves.csv) · [Test results with kernel herding](docs/performance/accuracy-herding.csv)
 
@@ -17,13 +21,11 @@ The [paired scaling study](docs/paired-scaling.md) tests joint transfer on **Fre
 
 Open the HTML report locally to compare model widths and support budgets. Select a topology to see every metric in physical units.
 
-**[Historical single-output scaling on ASAP7 and FreePDK3](docs/endpoint-scaling.md).** Both PDKs and one schematic per category are excluded independently. At ten support designs the 1.55M-parameter model achieved 0.209 times the support-mean error when related variants were available and 1.018 times when whole families were withheld. Scaling to 10.84M parameters did not improve either result. See the [scaling curves](docs/assets/endpoint-scaling.svg) and [physical errors by category](docs/assets/endpoint-parameters.svg).
-
 ## Use the dataset
 
 The [dataset guide](docs/dataset.md) explains how to [load both datasets](docs/dataset.md#load-a-dataset-in-python), interpret [design variables](docs/dataset.md#design-variables) and calculate [performance targets](docs/dataset.md#multi-metric-performance-targets).
 
-Use `from anakim.dataset import load_samples` to load a category from either release. For example, `load_samples("samplebank", scale="medium", joint_source=True)` returns aligned inputs, physical targets, a measurement mask and design keys. The [seven-source audit](docs/source-audit.md) adds 3,244 topologies, including RF circuits and current-input stages.
+Use `from anakim.dataset import load_samples` to load a category from either release. For example, `load_samples("samplebank", scale="medium", split="train", pdk="sky130")` returns aligned inputs, physical targets, a measurement mask and design keys. The [seven-source audit](docs/source-audit.md) adds 3,244 topologies, including RF circuits and current-input stages.
 
 **Noncommercial use.** The eight Phase 1 `ampic_` adaptations carry [CC BY-NC 4.0](docs/licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt). See [attribution and filtering](docs/source-audit.md#rights-and-attribution) before training or redistributing.
 
@@ -33,15 +35,15 @@ The [historical scale benchmark](docs/dataset.md#balanced-circuit-scales) uses e
 
 | Dataset files | Categories | Topologies | Distinct designs | Observations | Targets | Measured values |
 |---|---:|---:|---:|---:|---:|---:|
-| [Phase 1 schematics](data/releases/phase1/) | 17 | 5,257 | 819,596 | 2,458,788 | 283 | 37,250,467 |
-| [Phase 5 systems](data/releases/phase5/) | 25 | 1,820 | 772,180 | 2,316,540 | 312 | 24,025,487 |
-| **Total** | **42** | **7,077** | **1,591,776** | **4,775,328** | **595** | **61,275,954** |
+| [Phase 1 schematics](data/releases/phase1/) | 17 | 5,257 | 819,908 | 2,459,724 | 283 | 37,266,619 |
+| [Phase 5 systems](data/releases/phase5/) | 25 | 1,820 | 772,580 | 2,317,740 | 312 | 24,041,519 |
+| **Total** | **42** | **7,077** | **1,592,488** | **4,777,464** | **595** | **61,308,138** |
 
 The complete tables contain **96.82%** of [eligible measurements](docs/dataset.md#measured-coverage). Each blank has a recorded [outcome](docs/measurements.md#measurement-outcomes). Rechecking 263 disputed timing values recovered 249 numeric labels.
 
 The [retuning audit](docs/measurements.md#retuning-designs) links missing metrics to the settings that produced them. On the historical grid, [35 shared settings](docs/measurements.md#targeted-parameter-optimization) covered the remaining 224,677 physical gaps. The initial imports also have [123 newly confirmed op-amp input ranges](docs/benchmarks.md#confirmed-input-ranges) and measured training alternatives for 3,640 designs. Each setting keeps its own measurements and design ID.
 
-The [paired trainer](scripts/paired_performance.py) excludes ASAP7 and FreePDK3 independently of the [held-out topology clusters](docs/plan.md#joint-holdout). See the [paired commands](docs/paired-scaling.md#reproduction-and-resume) and [historical commands](docs/performance.md#reproduction). The short example below checks the historical graph model on CPU.
+The [paired trainer](scripts/paired_performance.py) excludes ASAP7 and FreePDK3 independently of the [held-out topology clusters](docs/plan.md#joint-holdout). See the [current training commands](docs/geometry.md#reproduction) and [historical commands](docs/performance.md#reproduction). The short example below checks the historical graph model on CPU.
 
 ```sh
 PYTHONPATH=src python3 -c 'from anakim.dataset import load_samples; print(load_samples("gainstage", scale="small", split="train").inputs.head())'

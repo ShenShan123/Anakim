@@ -60,6 +60,29 @@ def support_stats(support: Tensor) -> tuple[Tensor, Tensor]:
     return mean, torch.where(mask.any(1, keepdim=True), (variance + 1e-6).sqrt(), 1.)
 
 
+def distance_bias(coordinates: Tensor, k: int, allowed: Tensor) -> Tensor:
+    """Gaussian attention priors at three length scales and one unrestricted head.
+
+    Estimate scale on the prefix only. Distances to any other query are masked.
+    Tied coordinates (including padding) carry no weight.
+    """
+    with torch.autocast(coordinates.device.type, enabled=False):
+        x = coordinates.float()
+        var, mean = torch.var_mean(x[:, :k], dim=1, correction=0, keepdim=True)
+        varying = var > 1e-8
+        z = (x - mean) * varying * var.clamp_min(1e-8).rsqrt()
+        prefix = z[:, :k]
+        norm = z.square().sum(-1, keepdim=True)
+        squared = norm + norm[:, :k].transpose(1, 2) - 2 * (z @ prefix.transpose(1, 2))
+        distance = squared.clamp_min(0) / varying.sum(-1, keepdim=True).clamp_min(1)
+        bias = F.pad(distance, (0, x.size(1) - k))
+        bias.diagonal(dim1=1, dim2=2).zero_()
+        # A separate constant per head, with no new trainable parameters.
+        weights = torch.arange(4, device=x.device, dtype=x.dtype)
+        weights = torch.where(weights == 0, 0., -0.5 * 4 ** (weights - 1))
+        return (bias[:, None] * weights[:, None, None]).masked_fill(~allowed, -torch.inf)
+
+
 class CircuitRegressor(nn.Module):
     """Each query attends to the measured prefix and itself. No query labels enter."""
 
@@ -69,6 +92,7 @@ class CircuitRegressor(nn.Module):
         super().__init__()
         self.relative = relative
         self.numeric_only = numeric_only
+        self.distance_attention = False
         self.n_coordinates = coordinates
         self.graph = CircuitEncoder(ports, device_types)
         self.design = nn.Sequential(nn.Linear(features + 32, width), nn.SiLU(), nn.Linear(width, width))
@@ -111,6 +135,8 @@ class CircuitRegressor(nn.Module):
         tokens = design + self.example(F.pad(context, (0, 0, 0, n - k)))
         allowed = torch.eye(n, dtype=torch.bool, device=x.device)
         allowed[:, :k] = True
+        if self.distance_attention and k:
+            allowed = distance_bias(x[..., :self.n_coordinates], k, allowed)
         for block in self.blocks:
             tokens = block(tokens, allowed)
         # Regress deviations from the measured support mean in transformed units.

@@ -24,8 +24,8 @@ from anakim.evaluation.support import compare, herd
 from anakim.evaluation.transfer import TABPFN_SHA256, tabpfn
 from anakim.pdk.catalog import digest
 from anakim.simulation.qualification import write_json
-from anakim.training.normalization import Normalization
-from anakim.training.paired import Experiment, source_ids, training_cells
+from anakim.training.normalization import SUPPORT_SCALES, Normalization
+from anakim.training.paired import GRAPHS, Experiment, source_ids, training_cells
 
 
 def restore(folder, dataset, device):
@@ -36,7 +36,7 @@ def restore(folder, dataset, device):
             raise ValueError(f"changed {filename}")
     contract = read(folder / "contract.json")
     job = Experiment(**contract["settings"]["job"])
-    if job.method != "graph" or job.mode != "asinh" or job.cap:
+    if job.method not in GRAPHS or job.mode not in SUPPORT_SCALES or job.cap:
         raise ValueError("use a graph checkpoint trained on the full pool with asinh targets")
     selected, held = paired_selection(sources, tasks, schema, job.fold)
     if schema != contract["schema"] or source_ids(training_cells(selected, job.cap)) != contract["settings"]["sources"]:
@@ -65,8 +65,8 @@ def apply_herding(args, dataset):
                                      parameters=info["parameters"]))
         print(job.name, stats, flush=True)
     metrics = results(pd.concat(records, ignore_index=True))
-    for (population, _, _), group in metrics.groupby(["population", "parameters", "steps"]):
-        expected = 139 if population == "fixed" else 202
+    for (population, *_), group in metrics.groupby(["population", "method", "mode", "seed", "parameters", "steps"]):
+        expected = 157 if population == "fixed" else 220
         if group.topology.nunique() != expected:
             raise ValueError("incomplete study, supply every fold for the requested configuration")
     args.out.mkdir(parents=True, exist_ok=True)

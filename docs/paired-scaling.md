@@ -1,5 +1,7 @@
 # Joint transfer to FreePDK3 and ASAP7
 
+This report uses the 202-topology roster and code at `8eae9b0`. The [expanded holdout](paired-targets.md) preserves those queries and adds 18 categories. See the [latest results](geometry.md) for the current model.
+
 [Results](performance.md) · [Curves and counts](performance/paired-curves.csv) · [Physical errors by metric](performance/paired-metrics.csv.gz) · [Categories](performance/paired-categories.csv) · [Fits](performance/paired-fits.csv) · [Validation forecasts](performance/paired-forecasts.csv) · [Paired changes](performance/paired-changes.csv)
 
 **Use support-scaled asinh for the regression targets.** Keep log sizing ratios and the independent asinh drain-current features. At 104,544 training designs the target transform reduced the graph model's combined five- and ten-example validation error by 18.3%. Changing the input normalization had a much smaller effect.

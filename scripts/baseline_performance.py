@@ -30,7 +30,7 @@ def main():
     parser.add_argument("--tabpfn-checkpoint", type=Path)
     parser.add_argument("--budgets", nargs="+", type=int, choices=BUDGETS[1:], default=BUDGETS[1:])
     parser.add_argument("--draws", nargs="+", type=int, default=DRAWS)
-    parser.add_argument("--asap7", action="store_true", help="all 202 ASAP7 topologies")
+    parser.add_argument("--asap7", action="store_true", help="all measured ASAP7 topologies")
     args = parser.parse_args()
     if "tabpfn" in args.methods and not args.tabpfn_checkpoint:
         parser.error("supply the pinned --tabpfn-checkpoint")

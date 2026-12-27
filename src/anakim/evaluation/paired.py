@@ -25,6 +25,31 @@ class EvaluationGrid(Grid):
         return self.norm.decode(model(graph, x, d, support), scale)
 
 
+class EnsembleGrid(EvaluationGrid):
+    """Average frozen fits and undo each metric permutation before mixing predictions."""
+
+    weights = (0., .25, .5, 1.)
+
+    def __init__(self, cells, device, norm, orders):
+        super().__init__(cells, device, norm)
+        self.orders = orders
+
+    def predict(self, models, cell, pvt, indices, k):
+        graph, x, d = self.inputs(cell, pvt, indices)
+        x, d = self.norm.inputs(x, d)
+        support, scale = self.norm.targets(self.y[cell[:, None], pvt[:, None], indices[:, :k]], k)
+        direct = sum(m(graph, x, d, support) for m in models) / len(models)
+        mixed = direct
+        if k:
+            total = torch.zeros_like(direct)
+            for order, inverse in self.orders:
+                visible = support.index_select(-1, order)
+                for model in models:
+                    total.add_(model(graph, x, d, visible).index_select(-1, inverse))
+            mixed = total / (len(self.orders) * len(models))
+        return torch.cat([self.norm.decode(torch.lerp(direct, mixed, w), scale) for w in self.weights], -1)
+
+
 def divide(total, count):
     return np.divide(total, count, out=np.full(np.shape(total), np.nan), where=count > 0)
 
@@ -67,18 +92,18 @@ def scores(c, prediction, split, k, draw, ref):
                    **{"ref_" + key: a[j] for key, a in reference.items()})
 
 
-def evaluate(model, norm, tasks, budgets, draws, device):
+def evaluate(model, norm, tasks, budgets, draws, device, *, validation_only=False):
     if model.training or any(p.requires_grad for p in model.parameters()):
         raise ValueError("evaluation requires frozen weights")
     start = time.monotonic()
     rows, checks = [], 0
-    for draw, ks, maximum, val, group in batches(tasks, budgets, draws):
+    for draw, ks, maximum, val, group in batches(tasks, budgets, draws, validation_only=validation_only):
         grid = EvaluationGrid([c for _, c in group], device, norm)
         for k in ks:
             outputs = checked(grid, model, maximum, k)
             for (task, c), pred in zip(group, outputs):
                 checks += 1
-                for split, values in zip(SPLITS, np.split(pred, [val], axis=1)):
+                for split, values in zip(SPLITS, [pred] if validation_only else np.split(pred, [val], axis=1)):
                     ref = support_mean(task.cell, 5 if k <= 5 else 10, draw, split)
                     rows.extend(scores(c, values * c.unit, split, k, draw, ref))
         del grid
