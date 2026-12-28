@@ -1,5 +1,7 @@
 # Auditing the datasets and completing the two target processes
 
+This report describes the historical 220-topology experiment. The [current challenge](challenge.md) tests four variants and uses all other topologies for pretraining on the source processes. The released measurements and design splits are unchanged.
+
 **All 42 categories now have test designs on both ASAP7 and FreePDK3.** The [frozen selection](../configs/spaces/paired_targets.json) adds two process cells for each of 18 existing schematics. The previous 202 topologies retain their queries and fold assignments. The [model comparison](geometry.md) reports both populations separately.
 
 The [subsequent audit](systems.md#data-audit) reproduces the stored totals and separates the seven internal transmitter quantities from the final circuit metrics. No stored measurements changed.
@@ -27,7 +29,7 @@ Each selected schematic reuses its parent DUT, bench, seed, eight characterized 
 
 All 2,136 added observations completed. The current-input stages `currentport` and `currentstage` and the receiver failed every functionality check on both kits. Seven transmitter observations passed. The finite-window responses can be scored for regression. These counts do not establish functional RF performance or yield.
 
-The [publisher](../src/anakim/dataset/benchmarks.py) appended compressed members to the existing category and audit files. We checked that each of the 84 original compressed files was identical to the corresponding prefix in the current release. Both graph catalogs, existing keys, original audit counts and balanced rosters are unchanged. Each manifest lists the new assignments under `paired_holdouts`. The loader excludes their clusters on all source kits. Do not use the ordinary training split as a substitute for a fold-specific source selection.
+The [publisher](../src/anakim/dataset/benchmarks.py) appended compressed members to the existing category and audit files. We checked that each of the 84 original compressed files was identical to the corresponding prefix in the current release. Both graph catalogs, existing keys, original audit counts and balanced rosters are unchanged. Each manifest lists the new assignments under `paired_holdouts`. The historical rotating loader excludes their clusters on all source kits. Do not use the ordinary training split as a substitute for a fold-specific source selection.
 
 ### RF checks and limitations
 

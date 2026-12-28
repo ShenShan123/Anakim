@@ -26,8 +26,8 @@ WIDTHS = {2: (172, 172), 3: (208, 212), 4: (240, 244), 6: (292, 296),
 # Larger graph-only experiments. The tier still denotes the nearest equivalent
 # PFN parameter budget. No additional PFN layers or weights are needed.
 GRAPH_TIERS = {41: 768, 165: 1536}
-GRAPHS = ("graph", "distance", "permuted", "distance_permuted", "distance_shuffled")
-PERMUTATION = {"permuted": .25, "distance_permuted": .25, "distance_shuffled": 1.}
+GRAPHS = ("graph", "distance", "permuted", "distance_permuted", "distance_shuffled", "distance_physical")
+PERMUTATION = {"permuted": .25, "distance_permuted": .25, "distance_shuffled": 1., "distance_physical": .25}
 METHODS = ("graph", "tokens", "scratch", "tabpfn_init", *GRAPHS[1:])
 CAPS = (132, 264, 528, 1056, 2112, 0)
 FULL_LENGTH = max(BUDGETS) + QUERIES
@@ -111,7 +111,7 @@ def source_ids(cells):
     return {f"{c.topology}/{c.pdk}": [len(c.ids), fingerprint(c.ids)] for c in cells}
 
 
-def episodes(cells, job):
+def episodes(cells, job, *, cover_short=False):
     """Balance cells and PVTs at each K, using shuffled decks without replacement.
 
     The data RNG is independent of all model and augmentation draws. Materialize
@@ -126,12 +126,16 @@ def episodes(cells, job):
     plan = np.zeros(shape, dtype=np.int32)
     seen = np.zeros((len(cells), 3, max(sizes)), dtype=bool)
 
-    def deal(steps, start, stop, k, q):
+    def deal(steps, start, stop, k, q, *, cover=False):
         length = k + q
         count = len(steps) * job.batch
         tasks = 3 * (stop - start)
-        task = rng.permuted(np.broadcast_to(np.arange(tasks),
-                            (math.ceil(count / tasks), tasks)), axis=1).ravel()[:count]
+        deck = np.arange(tasks)
+        if cover:
+            # One complete pass through each 8-, 16- or 24-design cell and PVT.
+            deck = np.repeat(deck, np.repeat(sizes[start:stop] // length, 3))
+        task = rng.permuted(np.broadcast_to(deck,
+                            (math.ceil(count / len(deck)), len(deck))), axis=1).ravel()[:count]
         rows = np.zeros((count, shape[2]), dtype=np.int32)
         rows[:, 0], rows[:, 1] = np.divmod(task, 3)
         rows[:, 0] += start
@@ -153,15 +157,24 @@ def episodes(cells, job):
             seen[cell, pvt, ids] = True
         plan[steps] = rows.reshape(len(steps), job.batch, shape[2])
 
-    # Use one in four K=5 updates for small train partitions. Never pad a
-    # short episode with repeated designs or draw from validation/test.
+    # Historical folds used one in four K=5 updates. With thousands of new
+    # single-process cells, spread one complete pass over the K=5 updates.
     short = boundary < len(cells)
     extra = {}
     for offset, k in enumerate(BUDGETS):
         steps = np.arange(offset, job.steps, len(BUDGETS))
         if short and k == SHORT_SUPPORT:
-            small = steps[steps % SHORT_PERIOD == offset]
-            deal(small, boundary, len(cells), k, SHORT_QUERIES)
+            if cover_short:
+                length = k + SHORT_QUERIES
+                if np.any(sizes[boundary:] % length):
+                    raise ValueError("short cells require complete distinct-design episodes")
+                needed = math.ceil(3 * int(sizes[boundary:].sum()) / (length * job.batch))
+                # A smoke run may have fewer K=5 updates than a complete deck.
+                updates = min(needed, len(steps))
+                small = steps[np.arange(updates) * len(steps) // updates]
+            else:
+                small = steps[steps % SHORT_PERIOD == offset]
+            deal(small, boundary, len(cells), k, SHORT_QUERIES, cover=cover_short)
             extra = dict(short_updates=len(small), short_support=k, short_queries=SHORT_QUERIES,
                          short_designs=int(seen[boundary:].any(1).sum()), short_pvts=int(seen[boundary:].sum()))
             steps = np.setdiff1d(steps, small)
@@ -196,6 +209,9 @@ def permute_metrics(targets, probability=.25):
 def train(model, grid, norm, plan, job, path, contract, *, short_grid=None, interval=600, stop_after=None):
     """Persist the next episode, optimizer, weights, RNGs, and cumulative counters."""
     device = grid.x.device
+    physical = job.method == "distance_physical"
+    if physical and not norm.adaptive:
+        raise ValueError("physical loss requires asinh targets")
     cuda = device.type == "cuda"
     model.train().to(device)
     lr = torch.tensor(job.peak_lr, device=device) if cuda else job.peak_lr
@@ -248,7 +264,7 @@ def train(model, grid, norm, plan, job, path, contract, *, short_grid=None, inte
         optimizer.zero_grad(set_to_none=False)
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=cuda):
             pred = model(graph, x, d, targets[:, :k])
-        loss = performance_loss(pred, targets[:, k:], targets[:, :k])
+        loss = performance_loss(pred, targets[:, k:], targets[:, :k], physical=physical)
         empty.add_((~torch.isfinite(targets[:, k:]).any(dim=(1, 2))).sum())
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)

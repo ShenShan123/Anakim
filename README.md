@@ -7,11 +7,15 @@ Anakim aims to build a **large pretrained foundation model for analog circuit pe
 
 Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim uses simulated designs as examples at prediction time. Our central experiment asks how far a few examples can take us when both the topology and the process are new. For instance, can ten simulated amplifier designs help predict the performance of an eleventh **without updating the model’s weights**?
 
-**[Architecture and input/output vectors](docs/architecture.md)** · [Current results](docs/systems.md) · [Data audit](docs/systems.md#data-audit) · [Changelog](docs/CHANGELOG.md)
+**[Current joint transfer results](docs/challenge.md)** · [Architecture and vectors](docs/architecture.md) · [Data audit](docs/systems.md#data-audit) · [Changelog](docs/CHANGELOG.md)
 
-Paired pretraining now includes all eight extra-large Phase 5 systems across the rotating folds. With five simulated examples per target topology and kit, the frozen graph ensemble reached median MAPE / R² of **20.52% / 0.572 across 220 topologies**. On the eight extra-large Phase 5 systems alone it reached 10.08% / 0.849. The [matched comparison](docs/systems.md#matched-five-example-results) isolates the effect of changing the training pool and schedule.
+The [four-circuit challenge](docs/challenge.md#choosing-the-variants) tests `folded_cascode` (OTA), `nested_miller` (op-amp), `shunt_trim` (bandgap) and `pmos_input` (LDO) on **ASAP7 and FreePDK3**. We chose the hardest variant per category using earlier validation scores at 0, 5, 10, 20, 50 and 100 examples. The test has **3,696 distinct designs** and 144 topology–process–metric comparisons at every budget.
 
-At 100 examples, 84 topologies remain eligible. The frozen graph ensemble reached **7.54% / 0.967**. Combining its predictions with support-only kernel regression reached **6.71% / 0.966** and 1,133 of 2,244 comparisons passed both thresholds. The [previous 18-pass ensemble](docs/geometry.md) passed 1,094. Op-amp performance regressed. [Results by budget](docs/performance/systems/blend-curves.csv) · [Physical errors](docs/performance/systems/blend-metrics.csv.gz) · [Reproduce training](docs/systems.md#reproduction)
+Pretraining uses all **7,073 other topologies**, with 905,104 designs from all 42 categories on four source processes. The same GNN, four Transformer layers and one linear readout serve every category. [Source coverage](docs/performance/challenge/coverage.csv) · [Scaling](docs/challenge.md#scaling) · [Reproduce training](docs/challenge.md#reproduction)
+
+At 100 examples per circuit and kit the selected graph reached **59.31% median MAPE and 0.564 median R²**. The previous graph reached 146.28% and 0.754 on these same cases. Joint passes rose from 11 to 14 of 144. TabPFN passed 19. The [physical errors](docs/challenge.md#where-accuracy-changed) show where lower MAPE came with larger absolute errors.
+
+The [previous rotating experiment](docs/systems.md) covered 220 test topologies. Its 7.54% median MAPE and 0.967 median R² at 100 examples describe 84 eligible topologies. The current challenge uses a different population. Compare models on the [same four circuits](docs/challenge.md#test-results).
 
 The earlier [paired scaling study](docs/paired-scaling.md) tests joint transfer on **FreePDK3 and ASAP7**, covering 202 topologies and 33,676 frozen test designs. It compares the [graph model](src/anakim/models/circuit.py), [token Transformer and PFNs](src/anakim/models/tabular.py) with matched circuit data and similar trainable parameter counts. A fixed subset of 139 target topologies permits a sweep from 33,264 to 677,088 source designs. The [plan](docs/plan.md#model-inputs-and-dimensions) defines the inputs and multi-output readout. The [dataset guide](docs/dataset.md#multi-metric-performance-targets) defines the metrics for all 42 categories.
 
@@ -31,7 +35,7 @@ Use `from anakim.dataset import load_samples` to load a category from either rel
 
 **Noncommercial use.** The eight Phase 1 `ampic_` adaptations carry [CC BY-NC 4.0](docs/licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt). See [attribution and filtering](docs/source-audit.md#rights-and-attribution) before training or redistributing.
 
-Use `Dataset.balanced_candidates(category)` for **16 variants and 1,440 distinct designs at each of four sizes**, from small circuits through extra-large systems with at least 1,000 transistors. Each phase contributes eight variants and 720 designs per size across six processes. Pass `joint_source=True` for training designs on the four source processes. The [four-size selection and full counts](docs/dataset.md#four-size-design-candidates) identify the measured population and its frozen partitions.
+Use `Dataset.balanced_candidates(category)` for **16 variants and 1,440 distinct designs at each of four sizes**, from small circuits through extra-large systems with at least 1,000 transistors. Each phase contributes eight variants and 720 designs per size across six processes. Pass `joint_source=True` for the subset eligible for pretraining after the topology and process exclusions. The [four-size selection and full counts](docs/dataset.md#four-size-design-candidates) identify the measured population and its frozen partitions.
 
 The [historical scale benchmark](docs/dataset.md#balanced-circuit-scales) uses eight topologies per scale spanning 4–883 transistors. Its loader is `Dataset.balanced(category)`. The [hierarchical circuits](docs/modules.md) include eight additional linearizer, shunt, resistor DAC and sensor-hub schematics with 24 designs per process. Array and system targets cover the measured DC output and power curves, loaded output impedance and spot noise.
 
@@ -41,11 +45,11 @@ The [historical scale benchmark](docs/dataset.md#balanced-circuit-scales) uses e
 | [Phase 5 systems](data/releases/phase5/) | 25 | 1,820 | 772,580 | 2,317,740 | 312 | 24,041,519 |
 | **Total** | **42** | **7,077** | **1,592,488** | **4,777,464** | **595** | **61,308,138** |
 
-The model uses [588 final category–metric pairs](docs/performance/systems/outputs.csv). The raw totals include [seven transmitter diagnostics](docs/dataset.md#multi-metric-performance-targets). The complete tables contain **96.82%** of [eligible measurements](docs/dataset.md#measured-coverage). Each blank has a recorded [outcome](docs/measurements.md#measurement-outcomes). Rechecking 263 disputed timing values recovered 249 numeric labels.
+The model uses [588 final category–metric pairs](docs/performance/challenge/outputs.csv). The raw totals include [seven transmitter diagnostics](docs/dataset.md#multi-metric-performance-targets). The complete tables contain **96.82%** of [eligible measurements](docs/dataset.md#measured-coverage). Each blank has a recorded [outcome](docs/measurements.md#measurement-outcomes). Rechecking 263 disputed timing values recovered 249 numeric labels.
 
 The [retuning audit](docs/measurements.md#retuning-designs) links missing metrics to the settings that produced them. On the historical grid, [35 shared settings](docs/measurements.md#targeted-parameter-optimization) covered the remaining 224,677 physical gaps. The initial imports also have [123 newly confirmed op-amp input ranges](docs/benchmarks.md#confirmed-input-ranges) and measured training alternatives for 3,640 designs. Each setting keeps its own measurements and design ID.
 
-The [paired trainer](scripts/paired_performance.py) excludes ASAP7 and FreePDK3 independently of the [held-out topology clusters](docs/plan.md#joint-holdout). See the [current training commands](docs/systems.md#reproduction) and [historical commands](docs/performance.md#reproduction). The short example below checks the historical graph model on CPU.
+The [paired trainer](scripts/paired_performance.py) excludes ASAP7 and FreePDK3 independently of the [held-out topology clusters](docs/plan.md#joint-holdout). Use `joint_source=True` with `load_samples` to select the same source rows. See the [current training commands](docs/challenge.md#reproduction) and [historical commands](docs/systems.md#reproduction). The short example below checks the historical graph model on CPU.
 
 ```sh
 PYTHONPATH=src python3 -c 'from anakim.dataset import load_samples; print(load_samples("gainstage", scale="small", split="train").inputs.head())'

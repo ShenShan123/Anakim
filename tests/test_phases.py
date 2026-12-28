@@ -65,7 +65,10 @@ class DatasetTests(unittest.TestCase):
             self.assertEqual(chosen.sum(), expected * 8 * 3)
             self.assertTrue(batch.target_mask[chosen].all().all())
             source = load_samples(kind, root=ROOT / "data/releases", joint_source=True)
-            self.assertFalse(source.inputs.topology.str.startswith("blk_").any())
+            self.assertTrue(source.inputs.topology.str.startswith("blk_").any())
+            self.assertEqual(set(source.inputs.topology),
+                             set(Dataset("phase1" if kind == "gainstage" else "phase5",
+                                         ROOT / "data/releases").manifest["topologies"][kind]))
             self.assertFalse(source.inputs.pdk.isin(["asap7", "freepdk3"]).any())
 
     @unittest.skipUnless(find_spec("pandas"), "install training dependencies")
@@ -109,6 +112,11 @@ class DatasetTests(unittest.TestCase):
         zeros = batch.targets.eq(0)
         self.assertTrue(zeros.any().any())
         self.assertFalse((zeros & ~batch.target_mask).any().any())
+        for kind, held, returned in (("ldo", "pmos_input", "nmos_pass"),
+                                     ("bandgap", "shunt_trim", "cascode_reference")):
+            source = ds.samples(kind, joint_source=True, pdk="sky130")
+            self.assertNotIn(held, set(source.inputs.topology))
+            self.assertIn(returned, set(source.inputs.topology))
         for kwargs in ({"scale": "tiny"}, {"split": "all"}, {"pdk": "fake"},
                        {"joint_source": True, "split": "test"}, {"joint_source": True, "pdk": "asap7"}):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):

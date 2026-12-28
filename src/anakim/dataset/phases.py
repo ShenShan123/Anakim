@@ -14,6 +14,10 @@ if TYPE_CHECKING:
     from pandas import DataFrame
 
 PHASES = ("phase1", "phase5")
+# Frozen from the historical graph's validation scores by evaluation.focus.rank_variants.
+# Keep evaluation data out of the training loader, including at import time.
+TRANSFER_HOLDOUTS = {"ota": "folded_cascode", "opamp": "nested_miller",
+                     "bandgap": "shunt_trim", "ldo": "pmos_input"}
 IDENTITY = ("topology", "pdk", "design_id", "condition_id", "split", "corner", "temperature_c", "vdd_v")
 KEYS = ("design_id", "condition_id", "split")
 CONTEXT = tuple(c for c in IDENTITY if c not in KEYS)
@@ -29,6 +33,12 @@ INPUT_UNITS = {
 def variable_units(names):
     """Keep one meaning per sizing column across all categories. Width units depend on the PDK."""
     return {name: INPUT_UNITS[name] for name in names}
+
+
+def transfer_sources(graphs, holdouts):
+    """Keep the same cluster exclusion for full, sampled and four-size training."""
+    reserved = {graphs[t]["cluster"] for t in holdouts.values()}
+    return {t for t, graph in graphs.items() if graph["cluster"] not in reserved}
 
 
 def release_root(root=None):
@@ -78,6 +88,11 @@ class Dataset:
         return self.manifest["scale"]["topologies"]
 
     @property
+    def transfer_holdouts(self) -> dict:
+        """One fixed challenge topology per selected class on both predictive kits."""
+        return {k: t for k, t in TRANSFER_HOLDOUTS.items() if k in self.categories}
+
+    @property
     def imported(self) -> dict:
         """Externally sourced topologies, including those in existing categories."""
         return self.manifest.get("benchmarks", {}).get("topologies", {})
@@ -93,7 +108,7 @@ class Dataset:
         return self.manifest.get("candidate_balance", {})
 
     def balanced_candidates(self, category: str, columns: Sequence[str] | None = None, *, joint_source=False):
-        """Select the four-size population. joint_source returns training designs on source processes."""
+        """Select the frozen four-size population or its subset eligible for joint training."""
         quotas = {t: s["per_split"] for t, s in self.candidate_roster.items() if s["category"] == category}
         return self._select_designs(category, columns, quotas, candidates=True, joint_source=joint_source)
 
@@ -112,7 +127,9 @@ class Dataset:
         else:
             chosen = select(rows, quotas, self.load("models"))
         if joint_source:
-            chosen = chosen[chosen.split.eq("train") & ~chosen.pdk.isin(self.manifest["test_pdks"])]
+            sources = transfer_sources(self.load("graphs"), self.transfer_holdouts)
+            chosen = chosen[chosen.split.eq("train") & ~chosen.pdk.isin(self.manifest["test_pdks"])
+                            & chosen.topology.isin(sources)]
         result = rows[rows.design_id.isin(chosen.design_id)]
         if (len(result) != 3 * len(chosen) or not result.temperature_c.isin([-40, 25, 125]).all()
                 or not result.groupby("design_id").temperature_c.nunique().eq(3).all()):
@@ -137,7 +154,7 @@ class Dataset:
 
     def samples(self, category: str, *, split=None, scale=None, pdk=None, joint_source=False) -> Samples:
         """Read all matching designs and their PVT rows. Preserve category-specific target order."""
-        from anakim.dataset.candidate_balance import SCALES, held_clusters
+        from anakim.dataset.candidate_balance import SCALES
         from anakim.dataset.performance import FINAL_TARGETS, performance
         from anakim.design.scale import size_band, transistor_count
 
@@ -164,9 +181,7 @@ class Dataset:
             if scale:
                 tops = {t for t in tops if size_band(transistor_count(graphs[t])) == scale}
             if joint_source:
-                reserved = self.manifest["holdouts"] | self.manifest.get("paired_holdouts", {})
-                held = held_clusters(graphs, reserved, self.roster)
-                tops = {t for t in tops if graphs[t]["cluster"] not in held}
+                tops &= transfer_sources(graphs, self.transfer_holdouts)
                 rows = rows[~rows.pdk.isin(self.manifest["test_pdks"])]
             rows = rows[rows.topology.isin(tops)]
         rows = rows.reset_index(drop=True)

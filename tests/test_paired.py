@@ -17,9 +17,12 @@ if AVAILABLE:
     from anakim.dataset.asap7 import assign, paired_selection
     from anakim.dataset.endpoints import PerformanceCell, TEST_PDKS
     from anakim.dataset.files import read
+    from anakim.dataset.focus import inventory, split_roster
     from anakim.dataset.joint import MANIFESTS, Task
+    from anakim.dataset.phases import TRANSFER_HOLDOUTS
     from anakim.dataset.transfer import BUDGETS
     from anakim.evaluation.joint import checked
+    from anakim.evaluation.focus import rank_variants, scaling_curves, scaling_forecasts
     from anakim.evaluation.paired import BlendGrid, EnsembleGrid, errors, evaluate, local_prediction
     from anakim.evaluation.paired_report import curves, endpoint_changes, forecasts, physical
     from anakim.models.circuit import CircuitRegressor, distance_bias
@@ -27,7 +30,7 @@ if AVAILABLE:
     from anakim.training.normalization import MODES, Normalization, fit_inputs
     from anakim.training.paired import (WIDTHS, Experiment, episodes, permute_metrics, train,
                                         training_cells, training_grids)
-    from anakim.training.transfer import Grid
+    from anakim.training.transfer import Grid, performance_loss
 
 
 @unittest.skipUnless(AVAILABLE, "install training dependencies")
@@ -69,9 +72,33 @@ class PairedTests(unittest.TestCase):
                 torch.testing.assert_close(short, z[:, :k], equal_nan=True)
                 if norm.adaptive:
                     torch.testing.assert_close(other, scale)
-                    expected = {"asinh_small": .1, "asinh_mid": .4}.get(name, 2.)
+                    expected = {"asinh_small": .1, "asinh_mid": .4, "asinh_geo": .05 * np.sqrt(3),
+                                "asinh_min": .2, "asinh_1e-3": .002, "asinh_1e-5": .00002}.get(name, 2.)
                     self.assertAlmostEqual(scale[0, 0, 0].item(), expected if k else 1)
                     self.assertTrue((scale[0, 0, 1:] == 1).all())
+
+    def test_magnitude_scales_keep_zeros_and_ignore_missing_and_query(self):
+        y = torch.tensor([[[0., 0., torch.nan], [1e-6, torch.nan, torch.nan],
+                           [-1., 0., torch.nan], [1e-20, 1., 1.]]])
+        for mode, expected in (("asinh_min", 2e-7), ("asinh_geo", 5e-5)):
+            norm = Normalization(mode, {}, "cpu")
+            z, scale = norm.targets(y, 3)
+            torch.testing.assert_close(scale, torch.tensor([[[expected, 1., 1.]]]), atol=1e-12, rtol=1e-6)
+            torch.testing.assert_close(z.isfinite(), y.isfinite())
+            self.assertEqual(z[0, 0, 0], 0.)
+            torch.testing.assert_close(scale, norm.targets(y[:, :3], 3)[1])
+
+    def test_physical_loss_is_finite_and_has_no_gradient_on_hidden_slots(self):
+        y = torch.tensor([[[0., -1., torch.nan, 72.], [1., torch.nan, 1e-10, -40.]]])
+        for support in (y[:, :0], y[:, :1], y):
+            pred = torch.full_like(y, .5, requires_grad=True)
+            loss = performance_loss(pred, y, support, physical=True)
+            self.assertTrue(torch.isfinite(loss))
+            loss.backward()
+            self.assertTrue(pred.grad.isfinite().all())
+            self.assertTrue(pred.grad[y.isfinite()].ne(0).all())
+            self.assertTrue(pred.grad[y.isnan()].eq(0).all())
+            self.assertEqual(loss, performance_loss(pred.masked_fill(y.isnan(), 1000.), y, support, physical=True))
 
     def test_distance_bias_uses_only_varying_support_coordinates(self):
         x = torch.tensor([[[0., 4.], [2., 4.], [1., -15.], [2., 8.]]])
@@ -259,6 +286,67 @@ class PairedTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             paired_selection([*sources, tasks[0].cell], tasks, schema, 0)
 
+    def test_challenge_split_covers_all_remaining_sources_and_only_four_targets(self):
+        _, graphs, held, train, test = inventory(ROOT / "data/releases")
+        self.assertEqual(held, TRANSFER_HOLDOUTS)
+        self.assertEqual((train.topology.nunique(), train.category.nunique(), len(train)), (7073, 42, 7676))
+        self.assertEqual((train.train.sum(), test.validation.sum(), test.test.sum()), (905104, 1848, 3696))
+        self.assertEqual(set(train.topology), set(graphs) - set(held.values()))
+        self.assertFalse(set(train.pdk) & set(TEST_PDKS))
+        self.assertEqual(set(zip(test.topology, test.pdk)), {(t, p) for t in held.values() for p in TEST_PDKS})
+        self.assertTrue({"nmos_pass", "cascode_reference", "ai_transmitter"} <= set(train.topology))
+        rows = pd.concat([train, test], ignore_index=True)
+        for bad in (rows.iloc[:-1], pd.concat([rows, rows.iloc[:1]])):
+            with self.assertRaises(ValueError):
+                split_roster(bad, graphs, held)
+        graphs["nmos_pass"]["cluster"] = graphs["pmos_input"]["cluster"]
+        with self.assertRaises(ValueError):
+            split_roster(rows, graphs, held)
+
+    def test_challenge_selection_never_uses_historical_test_errors(self):
+        data = pd.read_csv(ROOT / "docs/performance/systems/blend-metrics.csv.gz")
+        ranks = rank_variants(data)
+        self.assertEqual(len(ranks), 24)
+        self.assertEqual(ranks[ranks["rank"].eq(1)].set_index("category").topology.to_dict(), TRANSFER_HOLDOUTS)
+        data.loc[data.split.eq("test"), ["mape", "r2"]] = 1e20
+        pd.testing.assert_frame_equal(rank_variants(data), ranks)
+        with self.assertRaises(ValueError):
+            rank_variants(data[~(data.support.eq(10) & data.pdk.eq("asap7"))])
+
+    def test_challenge_forecasts_exclude_test_and_largest_scale(self):
+        old = pd.read_csv(ROOT / "docs/performance/systems/blend-metrics.csv.gz")
+        sample = old[old.method.eq("graph") & old.topology.isin(TRANSFER_HOLDOUTS.values()) & old.support.eq(20)]
+        fits = pd.DataFrame(dict(fit=range(6), designs=905104, parameters=2 ** np.arange(6)))
+        rows = pd.concat([sample.assign(fit=i, mae=sample.mae * .9**i) for i in fits.fit])
+        first = scaling_forecasts(scaling_curves(rows, fits))
+        self.assertEqual(len(first), 9)
+        rows.loc[rows.split.eq("test"), "mae"] *= 1000
+        rows.loc[rows.fit.eq(5), "mae"] *= 2
+        altered = scaling_forecasts(scaling_curves(rows, fits))
+        np.testing.assert_allclose(first.predicted, altered.predicted)
+        scaled = first.metric.eq("relative_mae")
+        np.testing.assert_allclose(first.observed[scaled] * 2, altered.observed[scaled])
+
+    def test_short_pool_visits_each_design_at_every_pvt(self):
+        cells = [self.cell()]
+        for n in (8, 16, 24):
+            c = self.cell()
+            c.splits[n:140] = "validation"
+            cells.append(replace(c, topology=str(n)))
+        cells = training_cells(cells, 0)
+        job = Experiment("graph", steps=72, batch=3)
+        plan, counts = episodes(cells, job, cover_short=True)
+        self.assertEqual((counts["short_updates"], counts["short_designs"], counts["short_pvts"]), (6, 48, 144))
+        for i in (1, 2, 3):
+            for pvt in range(3):
+                mask = (plan[..., 0] == i) & (plan[..., 1] == pvt)
+                selected = plan[mask][:, 2:10].flatten().tolist()
+                self.assertEqual(sorted(selected), list(range(len(cells[i].ids))))
+        self.assertTrue(torch.equal(plan, episodes(cells, replace(job, depth=41), cover_short=True)[0]))
+        smoke, partial = episodes(cells, replace(job, steps=18), cover_short=True)
+        self.assertEqual((partial["short_updates"], partial["short_pvts"]), (3, 72))
+        self.assertTrue(smoke[1::6, :, 0].gt(0).all())
+
     def test_short_episodes_are_distinct_train_only_and_resumable(self):
         a, b = self.cell(), self.cell()
         b.splits[8:140] = "test"
@@ -348,15 +436,18 @@ class PairedTests(unittest.TestCase):
             self.assertTrue(all(len(row[2:2+n].unique()) == n for row in batch))
         for device in (["cpu", "cuda"] if torch.cuda.is_available() else ["cpu"]):
             self.check_resume(device, c, cells, plan, counts, job)
+            physical = replace(job, method="distance_physical", mode="asinh_min")
+            self.check_resume(device, c, cells, plan, counts, physical)
 
     def check_resume(self, device, c, cells, plan, counts, job):
-        norm = Normalization("adaptive", fit_inputs(cells), device)
+        norm = Normalization(job.mode, fit_inputs(cells), device)
         grid = Grid(cells, device, relative=True)
 
         def run(path, stop):
             torch.manual_seed(77)
             model = CircuitRegressor(109, 16, 1, True, ports=19, coordinates=30,
                                      outputs=24, numeric_only=True, device_types=10)
+            model.distance_attention = job.method.startswith("distance")
             train(model, grid, norm, plan, job, path, counts, stop_after=stop, interval=6)
             return model
 

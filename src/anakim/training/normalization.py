@@ -6,7 +6,8 @@ import torch
 from anakim.dataset.endpoints import COORDINATES
 from anakim.training.joint import transform
 
-SUPPORT_SCALES = {"asinh": 1., "asinh_mid": .2, "asinh_small": .05}
+SUPPORT_SCALES = {"asinh": 1., "asinh_mid": .2, "asinh_small": .05,
+                  "asinh_1e-3": .001, "asinh_1e-5": .00001, "asinh_geo": .05, "asinh_min": .2}
 MODES = ("signed_log", "robust", *SUPPORT_SCALES, "adaptive", "design", "pdk")
 CONTINUOUS = [*range(COORDINATES), *range(2 * COORDINATES, 2 * COORDINATES + 3)]
 DEVICE = [0, 1, 3, 4, 5, 6, 7]
@@ -26,7 +27,7 @@ def robust(values):
 def fit_inputs(cells):
     """Fit on a common calibration prefix from each selected training cell.
 
-    Every scale contains these 132 designs. Count each characterized device
+    Every scale contains these 132 designs or the full shorter cell. Count each characterized device
     vector once, independently of how often its binding occurs in a graph.
     """
     xs, devices = [], []
@@ -50,6 +51,7 @@ class Normalization:
     def __init__(self, mode, stats, device):
         if mode not in MODES:
             raise ValueError("unknown normalization")
+        self.mode = mode
         self.rescale = mode != "signed_log" and mode not in SUPPORT_SCALES
         self.multiplier = SUPPORT_SCALES.get(mode, 1.)
         self.adaptive = mode not in ("signed_log", "robust")
@@ -87,7 +89,19 @@ class Normalization:
             return transform(y, "signed_log"), None
         visible = y[:, :k]
         valid = visible.isfinite()
-        scale = visible.abs().masked_fill(~valid, 0.).sum(1, keepdim=True) / valid.sum(1, keepdim=True).clamp_min(1)
+        magnitude = visible.abs().masked_fill(~valid, 0.)
+        if k and self.mode in ("asinh_geo", "asinh_min"):
+            # Resolve small measurements even when a few large values dominate
+            # the arithmetic mean. Zero labels remain visible to the predictor.
+            positive = magnitude > 0
+            if self.mode == "asinh_min":
+                scale = magnitude.masked_fill(~positive, torch.inf).amin(1, keepdim=True)
+            else:
+                total = magnitude.masked_fill(~positive, 1.).log().sum(1, keepdim=True)
+                scale = (total / positive.sum(1, keepdim=True).clamp_min(1)).exp()
+            scale = scale.masked_fill(~positive.any(1, keepdim=True), 0.)
+        else:
+            scale = magnitude.sum(1, keepdim=True) / valid.sum(1, keepdim=True).clamp_min(1)
         scale = torch.where(scale > 0, (self.multiplier * scale).clamp_min(1e-12), 1.)
         return torch.asinh(y / scale), scale
 

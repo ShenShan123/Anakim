@@ -14,6 +14,7 @@ sys.path.insert(0, str(REPO / "src"))
 
 from anakim.dataset.asap7 import FOLDS, all_asap7, paired_selection
 from anakim.dataset.files import read
+from anakim.dataset.focus import focused_transfer
 from anakim.dataset.joint import fingerprint
 from anakim.dataset.phases import PHASES
 from anakim.dataset.transfer import BUDGETS
@@ -95,7 +96,8 @@ def main():
     parser.add_argument("--methods", nargs="+", choices=METHODS, required=True)
     parser.add_argument("--tabpfn-checkpoint", type=Path, default=Path.home() / ".cache/tabpfn/tabpfn-v2-regressor.ckpt")
     parser.add_argument("--folds", nargs="+", type=int, choices=range(-1, FOLDS),
-                        help="rotate 0 1 2 by default. Use -1 for the fixed scaling holdout")
+                        help="replay the earlier 220-topology study (0 1 2) or its fixed split (-1). "
+                             "Omit for the four-circuit transfer experiment")
     parser.add_argument("--historical", action="store_true",
                         help="replay the original 132+ design study with its historical transmitter diagnostics")
     parser.add_argument("--caps", nargs="+", type=int, choices=CAPS, default=[0], help="0 uses every train design")
@@ -115,8 +117,9 @@ def main():
     parser.add_argument("--sweep", action="store_true",
                         help="vary one axis at a time, rotate folds and repeat seeds at the full-data anchor")
     args = parser.parse_args()
+    focus = args.folds is None and not args.historical
     if args.folds is None:
-        args.folds = [-1] if args.historical or args.sweep else list(range(FOLDS))
+        args.folds = [-1]
     if not args.run_id or args.run_id == ".." or Path(args.run_id).name != args.run_id:
         parser.error("invalid run ID")
     if (min(args.steps, args.batch, args.interval, args.peak_lr) <= 0 or args.steps % len(BUDGETS)
@@ -146,11 +149,14 @@ def main():
         variants = ([(m, mode) for m, mode in zip(args.methods, args.modes) if m in methods]
                     if args.pair_modes else [(m, mode) for mode in args.modes for m in methods])
         print("loading", representation, flush=True)
-        mixed = not args.historical and any(f >= 0 for f in args.folds)
-        sources, tasks, schema = all_asap7(root / "data/releases", representation, paired=True,
-                                          short_sources=mixed, historical=args.historical)
+        if focus:
+            sources, tasks, schema = focused_transfer(root / "data/releases", representation)
+        else:
+            mixed = not args.historical and any(f >= 0 for f in args.folds)
+            sources, tasks, schema = all_asap7(root / "data/releases", representation, paired=True,
+                                              short_sources=mixed, historical=args.historical)
         for fold in args.folds:
-            selected, held = paired_selection(sources, tasks, schema, fold)
+            selected, held = (sources, tasks) if focus else paired_selection(sources, tasks, schema, fold)
             if args.herding:
                 held = list(herd(held, max(5, max(args.budgets))))
             for cap in ([0] if args.sweep and fold >= 0 else args.caps):
@@ -161,7 +167,7 @@ def main():
                 for seed in (args.seeds[:1] if args.sweep and not anchor else args.seeds):
                     job = Experiment(methods[0], 2, cap, fold, args.modes[0], seed,
                                      args.steps, args.batch, args.peak_lr)
-                    plan, counts = episodes(cells, job)
+                    plan, counts = episodes(cells, job, cover_short=focus)
                     sweep_size = anchor and seed == args.seeds[0]
                     for depth in ([2] if args.sweep and not sweep_size else args.depths):
                         for method, mode in variants:

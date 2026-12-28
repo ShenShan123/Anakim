@@ -4,7 +4,7 @@
 
 ![Four paths through the graph Transformer, token Transformer, scratch PFN and TabPFN-initialized PFN](assets/model-paths.svg)
 
-[All 588 outputs, units and fold counts](performance/systems/outputs.csv) · [Global feature order](plan.md#model-inputs-and-dimensions) · [Training and accuracy](systems.md)
+[All 588 outputs, units and training counts](performance/challenge/outputs.csv) · [Global feature order](plan.md#model-inputs-and-dimensions) · [Training and accuracy](challenge.md)
 
 ## Reading the four paths
 
@@ -15,7 +15,7 @@
 
 The graph context lays out all 24 transformed values, then 24 standardized values, then 24 validity bits. Each PFN interleaves these three entries by metric before appending the support flag. The token model uses one triplet per visible metric.
 
-In the [output table](performance/systems/outputs.csv), `category_index` is zero-based within the 42 flags. The first category flag is at global input index 67. Output `slot` is one-based. For example, sensor hub uses index 67 + 41 = 108 and returns 23 physical outputs. The three fold columns count available measurements per source metric before repeated sampling. A zero means the model has to transfer that metric from other tasks in that fold.
+In the [output table](performance/challenge/outputs.csv), `category_index` is zero-based within the 42 flags. The first category flag is at global input index 67. Output `slot` is one-based. For example, sensor hub uses index 67 + 41 = 108 and returns 23 physical outputs. The `train_measured` column counts observed values before repeated sampling. Every final metric has source measurements. See the [historical fold counts](performance/systems/outputs.csv) for the earlier rotating comparison.
 
 The three topology-free models use up to seven distinct MOS bindings. Each binding has the same eight device inputs as the graph model, two polarity flags and ten width-field flags. A zero MOS flag masks a padded binding. The graph uses actual device-to-net wiring. Width and layer sweeps change capacity within these paths. See the [matched tiers](paired-scaling.md#matching-the-models).
 
@@ -51,7 +51,7 @@ The same design can play either role during pretraining. If it supplies an examp
 
 The [graph variants](geometry.md#model-and-selection) share the same shapes. The distance variant subtracts a penalty based on standardized sizing distance from three heads. The fourth head has no distance penalty. Metric permutations reorder labels and masks together across a training task. At inference, restore the original order before combining predictions. A query attends only to support rows and itself. At zero support it sees only itself.
 
-For the selected graph, divide a physical measurement by its reference u. Compute s as 0.2 times the mean absolute value of that ratio over valid support, floored at 10⁻¹² with a fallback of one for missing or all-zero support. Let μ and σ be the [support statistics](plan.md#output-labels) of asinh(y / (u s)). A predicted residual r decodes to **u s sinh(μ + σ r)**. Unused slots never contribute to loss or scoring. The three design spreads have only one nominal label per design.
+Divide each physical measurement by its reference u. Compute s from the magnitudes of the visible ratios using the [chosen scale](challenge.md#training). The earlier graph control uses 0.2 times the arithmetic mean. Use a floor of 10⁻¹² and a fallback of one for missing or all-zero support. Let μ and σ be the [support statistics](plan.md#output-labels) of asinh(y / (u s)). A predicted residual r decodes to **u s sinh(μ + σ r)**. Unused slots never contribute to loss or scoring. The three design spreads have only one nominal label per design.
 
 To inspect the example from the repository root, set `PYTHONPATH=src` and run the following in Python.
 
@@ -76,7 +76,7 @@ print(dict(zip(cell.metrics, cell.y[1, j])))
 
 ## How the selected predictions are combined
 
-The [current experiment](systems.md#prediction-with-fewer-forward-passes) uses two copies of the same graph architecture, independently pretrained on the same fold. The graph-only and hybrid comparisons choose their own weights on validation. The example below shows the hybrid at 100 examples.
+The [historical rotating experiment](systems.md#prediction-with-fewer-forward-passes) uses two copies of the same graph architecture, independently pretrained on the same fold. The graph-only and hybrid comparisons choose their own weights on validation. The example below shows the hybrid at 100 examples.
 
 ```mermaid
 flowchart TD
@@ -98,7 +98,7 @@ The kernel has no access to other queries or their measurements. It uses the sam
 
 ## Check the implementation
 
-The [full experiment](systems.md#reproduction) trains the graph model. The following smaller CPU check exercises the other three paths, including one short training batch. It needs the pinned local TabPFN v2 checkpoint. Each path completed the same six updates and passed 232 checks for hidden values and masks on the 58 validation topologies in fold 0. This checks input and output compatibility. It does not estimate converged accuracy.
+The [four-circuit experiment](challenge.md#reproduction) trains one shared graph model on all source categories. The following smaller CPU check exercises the other three paths, including one short training batch. It needs the pinned local TabPFN v2 checkpoint. Each path completed the same six updates and passed 232 checks for hidden values and masks on the 58 validation topologies in fold 0. This checks input and output compatibility. It does not estimate converged accuracy.
 
 ```sh
 export TABPFN_DISABLE_TELEMETRY=1

@@ -80,7 +80,7 @@ Count flattened MOS and bipolar instances, excluding fixtures and parallel multi
 | `extra_large` | ≥1,000 | 16 | 1,440 | 16 | 1,440 |
 | `unassigned_20` | 20 | 151 | 2,352 | 0 | 0 |
 
-`ds.balanced_candidates(category)` selects the [frozen six-process roster](candidate-topologies.csv) with 5,760 designs across both releases. Each size contributes 80 train, 20 validation and 20 test designs per phase and process. Use `joint_source=True` for 640 source training designs per size. See [counts by phase](candidate-scales.csv).
+`ds.balanced_candidates(category)` selects the [frozen six-process roster](candidate-topologies.csv) with 5,760 designs across both releases. Each size contributes 80 train, 20 validation and 20 test designs per phase and process. With `joint_source=True`, the four source kits contribute 576 small designs and 640 at each other size. The challenge holdout `shunt_trim` removes 16 small train designs per source kit from this subset. The full candidate roster is unchanged. See [counts by phase](candidate-scales.csv).
 
 ### Balanced circuit scales
 
@@ -103,7 +103,9 @@ Real kits are `sky130`, `gf180mcu` and `ihp_sg13g2`. Predictive kits are `freepd
 | Phase 5 | 706,224 | 23,494 | 42,862 |
 | **Total** | **1,412,160** | **65,396** | **114,932** |
 
-The [paired holdout](paired-targets.md) now covers every category on ASAP7 and FreePDK3. The two kits share 220 target topologies. The additional 18 families are permanently excluded from joint source training. The general examples above read the ordinary train partition. Pass `joint_source=True` to exclude reserved clusters, which can leave very few or no designs in a category. The rotating study also excludes each fold’s assigned clusters on every process. The [current pretraining inventory](performance/systems/sources.csv) includes all eligible six-process source cells with at least eight train designs. Use [the fold selector](../src/anakim/dataset/asap7.py) for the rotating experiment. Across folds, deduplicate by topology and process before summing source counts.
+The [current joint holdout](challenge.md#choosing-the-variants) tests one variant each of OTA, op-amp, bandgap and LDO on both predictive kits. Pass `joint_source=True` to `load_samples` or `Dataset.samples` to retrieve the eligible train rows. The [training roster](performance/challenge/sources.csv.gz) includes all 7,073 other topologies on their available source kits. It includes the [eight noncommercial adaptations](source-audit.md#rights-and-attribution). The four-size candidate helper still returns its own smaller frozen population.
+
+The [historical paired study](paired-targets.md) tested 220 topologies across 42 categories. Use the [fold selector](../src/anakim/dataset/asap7.py) to reproduce its exclusions. The original, balanced and paired holdout fields in the manifests remain unchanged. Those historical reservations do not exclude additional sources from the current experiment.
 
 Keep PVT siblings and related geometries together. The audit records `group_id` and, for shared geometries, `family_group_id`. For [joint transfer](plan.md#joint-holdout), `joint_source=True` restricts training to source clusters and removes ASAP7 and FreePDK3 everywhere. Evaluate on the held-out cluster and process intersection. Fit preprocessing on training rows only. Keep support and query design IDs disjoint.
 

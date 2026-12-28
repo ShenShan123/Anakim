@@ -2,6 +2,15 @@
 
 This log records changes to the datasets, training protocol and accuracy evidence. The [plan](plan.md) describes current decisions. The linked reports preserve the populations and scoring rules used in each study.
 
+## 2026-12-28
+
+### Four challenging circuits on two unseen processes
+
+- Replaced rotating evaluation with a [fixed challenge](challenge.md). The earlier graph's validation errors at six budgets identify `folded_cascode`, `nested_miller`, `shunt_trim` and `pmos_input` among 24 eligible variants. Their clusters and both target kits are absent from pretraining.
+- Expanded [pretraining](performance/challenge/sources.csv.gz) to all 7,073 other topologies and all 42 categories. Introduced a short-episode schedule that visits all 905,104 designs and 2,715,312 PVT observations. The two releases and all frozen design assignments remain unchanged.
+- Compared six Transformer widths and six data caps with two seeds. At 100 examples, the [power-law forecasts](challenge.md#scaling) missed the largest model's relative MAE by 12–14%. The flat forecast missed by less than 1.5% on both seeds.
+- Tested support-dependent scales and physical error penalties without changing the graph Transformer. The [test report](challenge.md#test-results) separates frozen predictions from local controls and the previous ensemble.
+
 ## 2026-12-27
 
 ### Larger source systems and final outputs

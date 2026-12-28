@@ -4,7 +4,7 @@ Anakim aims to build a **large pretrained foundation model for analog circuit pe
 
 ## Goal
 
-Train an extremely large and powerful analog foundation model lowering the MAPE <= 10%, R^2 >= 0.9 when predicting the final circuit perfomrance of the unseen analog topologies cross different technologies. We allow in-context learning or few-shot fine-tuning for the transfer learning. Research this topic to satisfy the accuracy expectation.
+Aim for MAPE ≤ 10% and R² ≥ 0.9 on the same final circuit metric when both topology and process are new. Prefer a simple shared backbone. Test scaling with model and data size on validation before increasing capacity. Evaluate frozen in-context learning first and report few-shot fine-tuning separately.
 
 ## Where to start
 
@@ -29,8 +29,8 @@ Use the [repository layout](README.md#repository-layout) for path conventions an
 
 ## Rules in Experiments
 
-- Select topologies from each type of circuit categories using ASAP7 and FreePDK3 as test circuits and tesh technologies. MUST cover each type of circuits in the test set. The design topologies for testing cannot be overlapped with those in the pre-training set, but they can be the same category (cluster). The remaining designs and technologies are in the training/validation set.
-- Collect full performance metrics for each circuit category. Becuase the productive version of the foundation model will be directly used for different types of analog circuits, we want build the datasets with full performance metrics. Do NOT use intermediate metrics as final circuit performance metrics.
+- Test the [four challenge variants](docs/challenge.md#choosing-the-variants) on ASAP7 and FreePDK3. Use `folded_cascode` (OTA), `nested_miller` (op-amp), `shunt_trim` (bandgap) and `pmos_input` (LDO). Keep these clusters out of every fit on every process. Withhold both target processes from all pre-training. Use the frozen train partitions of every other topology on the four source processes, including source-only topologies and all 42 categories. The historical rotating folds are for reproduction.
+- Collect full performance metrics for each circuit category. Do not use intermediate measurements as final performance metrics.
 - Track the source netlist, topology cluster, PDK and model revision, testbench, simulator version, parameter configuration, and random seed for each run. Keep model adaptations reproducible and respect the redistribution terms of each source.
 - Validate proposed parameter ranges against device constraints. Keep the original legal bounds available for exploration. Record why a range changed and which observations supported the change.
 - Separate simulation status, circuit functionality, and specification compliance. A timeout leaves functionality unknown unless other measurements establish it. Retain valid measurements from nonfunctional designs.

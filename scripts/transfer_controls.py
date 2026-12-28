@@ -1,4 +1,4 @@
-"""Score matched local regressors on the 100-eligible validation roster with herded support."""
+"""Score matched local regressors on the four holdouts or historical validation roster."""
 
 import argparse
 from collections import Counter
@@ -14,7 +14,9 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from anakim.dataset.asap7 import all_asap7
-from anakim.dataset.joint import fingerprint, unit
+from anakim.dataset.focus import focused_transfer
+from anakim.dataset.joint import SPLITS, fingerprint, unit
+from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.paired import errors
 from anakim.evaluation.performance import fixed_topology, support_mean
 from anakim.evaluation.support import ordered_cell
@@ -27,36 +29,48 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--focus", action="store_true", help="all supported budgets on the four fixed holdouts")
     parser.add_argument("--tabpfn-checkpoint", type=Path, required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True)
     root = Path(os.getenv("ANAKIM_WORKDIR") or REPO)
-    _, tasks, schema = all_asap7(root / "data/releases", paired=True)
+    if args.focus:
+        _, tasks, schema = focused_transfer(root / "data/releases")
+        splits, budgets, methods = SPLITS, BUDGETS[1:], ("mean", "gp", "trees", "tabpfn")
+        topologies, triples = 4, 144
+    else:
+        _, tasks, schema = all_asap7(root / "data/releases", paired=True)
+        splits, budgets, methods = ("validation",), (20, 100), ("mean", "gp", "tabpfn")
+        topologies, triples = 84, 2244
     estimator = tabpfn(args.tabpfn_checkpoint, args.device)
     timings, records = Counter(), []
     start = time.monotonic()
     for task in tasks:
         if len(task.cell.indices("train")) < 100:
             continue
-        c = ordered_cell(task.cell, "herding", 100)
-        truth = c.y[:, 100:]
-        for k in (20, 100):
-            for method in ("mean", "gp", "tabpfn"):
-                if method == "mean":
-                    pred = support_mean(c, k, None, "validation")
-                else:
-                    pred = fixed_topology(c, k, None, method, estimator, "validation",
-                                          timings if method == "tabpfn" else None)
-                stats = errors(truth, pred)
-                for i, name in enumerate(c.metrics):
-                    records.append(dict(category=c.kind, topology=c.topology, pdk=c.pdk, metric=name,
-                                        unit=unit(name), method=method, support=k, split="validation",
-                                        prefix=fingerprint(c.ids[:k]), queries=fingerprint(c.ids[100:]),
-                                        measured=np.isfinite(truth[..., i]).sum(),
-                                        **{column: values[i] for column, values in stats.items()}))
+        c = ordered_cell(task.cell, "herding", 100, include_test=args.focus)
+        for split in splits:
+            ids = c.indices(split)
+            truth = c.y[:, ids]
+            queries = fingerprint(c.ids[ids])
+            for k in budgets:
+                prefix = fingerprint(c.ids[:k])
+                for method in methods:
+                    if method == "mean":
+                        pred = support_mean(c, k, None, split)
+                    else:
+                        pred = fixed_topology(c, k, None, method, estimator, split,
+                                              timings if method == "tabpfn" else None)
+                    stats = errors(truth, pred)
+                    for i, name in enumerate(c.metrics):
+                        records.append(dict(category=c.kind, topology=c.topology, pdk=c.pdk, metric=name,
+                                            unit=unit(name), method=method, support=k, split=split,
+                                            prefix=prefix, queries=queries,
+                                            measured=np.isfinite(truth[..., i]).sum(),
+                                            **{column: values[i] for column, values in stats.items()}))
         print(c.topology, c.pdk, round(time.monotonic() - start, 1), flush=True)
     table = pd.DataFrame(records)
-    if table.topology.nunique() != 84 or len(table) != 2244 * 2 * 3:
+    if table.topology.nunique() != topologies or len(table) != triples * len(budgets) * len(methods) * len(splits):
         raise ValueError("incomplete local controls")
     path = args.out / "controls.csv.gz"
     table.to_csv(path, index=False, compression={"method": "gzip", "mtime": 0})

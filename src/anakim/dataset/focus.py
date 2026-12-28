@@ -1,0 +1,77 @@
+"""One joint transfer split with every remaining schematic available for pretraining."""
+
+import pandas as pd
+
+from anakim.dataset.asap7 import DEVICE_TYPES, make_cell
+from anakim.dataset.endpoints import TEST_PDKS
+from anakim.dataset.joint import MANIFESTS, PROCESS, SPLITS, Task, partition, unit
+from anakim.dataset.performance import FINAL_TARGETS, ONCE, SLOTS, performance
+from anakim.dataset.phases import PHASES, TRANSFER_HOLDOUTS, Dataset, transfer_sources
+from anakim.dataset.transfer import device_table
+from anakim.pdk.catalog import digest
+
+
+def split_roster(cells, graphs, holdouts):
+    """Use observed source cells, even if a topology has no target-kit measurements."""
+    if (holdouts != TRANSFER_HOLDOUTS
+            or any(t not in graphs or graphs[t]["class"] != k for k, t in holdouts.items())
+            or set(cells.topology) != graphs.keys() or set(cells.pdk) != PROCESS.keys()
+            or cells.duplicated(["topology", "pdk"]).any()
+            or not cells.topology.map({t: g["class"] for t, g in graphs.items()}).equals(cells.category)):
+        raise ValueError("invalid transfer roster")
+    held = set(holdouts.values())
+    test = cells.pdk.isin(TEST_PDKS)
+    sources = cells[~test & cells.topology.isin(transfer_sources(graphs, holdouts))]
+    targets = cells[test & cells.topology.isin(held)]
+    if (set(sources.topology) != graphs.keys() - held
+            or set(zip(targets.topology, targets.pdk)) != {(t, p) for t in held for p in TEST_PDKS}
+            or targets.groupby("topology")[["train", *SPLITS]].nunique().ne(1).any().any()):
+        raise ValueError("missing source, overlapping cluster or incomplete joint transfer targets")
+    return sources, targets
+
+
+def inventory(root):
+    if {p: digest(root / p / "manifest.json") for p in PHASES} != MANIFESTS:
+        raise ValueError("unexpected release")
+    datasets = [Dataset(p, root) for p in PHASES]
+    graphs = {t: g for ds in datasets for t, g in ds.load("graphs").items()}
+    cells = pd.concat([pd.read_csv(ds.folder / "cells.csv").assign(phase=ds.phase)
+                       for ds in datasets], ignore_index=True)
+    holdouts = {k: t for ds in datasets for k, t in ds.transfer_holdouts.items()}
+    sources, targets = split_roster(cells, graphs, holdouts)
+    return datasets, graphs, holdouts, sources, targets
+
+
+def focused_transfer(root, method=None):
+    """Load the fixed tasks. With no model representation load only the local controls."""
+    datasets, graphs, holdouts, train, targets = inventory(root)
+    chosen = pd.concat([train, targets]) if method else targets
+    expected = {(r.topology, r.pdk): (r.train, r.validation, r.test) for r in chosen.itertuples()}
+    sources, tasks, partitions = [], [], {}
+    for ds in datasets:
+        models, points, curves = ds.load("models"), ds.load("conditions"), device_table(ds)
+        for kind in ds.categories:
+            if not method and kind not in holdouts:
+                continue
+            rows = performance(ds, kind, features=True)
+            for (top, pdk), group in rows.groupby(["topology", "pdk"]):
+                if (top, pdk) not in expected:
+                    continue
+                c = make_cell(group, kind, graphs[top], models[pdk], points, curves, method)
+                if tuple(len(c.indices(s)) for s in ("train", *SPLITS)) != expected.pop((top, pdk)):
+                    raise ValueError(f"changed split sizes for {top}/{pdk}")
+                partitions[f"{top}/{pdk}"] = partition(c)
+                if pdk in TEST_PDKS:
+                    tasks.append(Task("focus", "all", c))
+                else:
+                    sources.append(c)
+    if expected:
+        raise ValueError("missing topology/process cell")
+    schema = dict(manifests=MANIFESTS, holdouts=holdouts, test_pdks=list(TEST_PDKS),
+                  categories=list(FINAL_TARGETS), slots=SLOTS, nominal_only=list(ONCE),
+                  device_types=list(DEVICE_TYPES), final_only=True,
+                  phases={k: ds.phase for ds in datasets for k in ds.categories},
+                  mask="finite, including zero and nonfunctional",
+                  targets={k: [[m, unit(m)] for m in names] for k, names in FINAL_TARGETS.items()},
+                  partitions=partitions)
+    return sources, tasks, schema

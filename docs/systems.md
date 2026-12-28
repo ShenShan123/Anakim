@@ -1,5 +1,7 @@
 # Larger Phase 5 systems in circuit pretraining
 
+This report describes the historical 220-topology experiment. The [current challenge](challenge.md) tests four variants and uses all other topologies for pretraining on the source processes. The released measurements and design splits are unchanged.
+
 **Short training episodes improved five-example transfer on large circuits.** On the eight extra-large Phase 5 topologies, median MAPE fell from 36.25% to 10.20% with the same inference procedure. The new four-pass graph predictor reached 10.08% and R² of 0.849 on those eight. Across all 220 topologies it reached 20.52% and 0.572, leaving the five-example goal open.
 
 At 100 examples, the separate hybrid reached 6.71% and 0.966 on the 84 eligible topologies. It passed 39 more comparisons than the previous ensemble and lost accuracy on op-amps. None of the extra-large circuits qualifies for this budget.

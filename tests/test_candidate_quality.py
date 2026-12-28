@@ -65,12 +65,18 @@ class CandidateQuality(unittest.TestCase):
             counts = by_scale.groupby(["scale", "pdk", "split"]).size().unstack()
             self.assertEqual(len(counts), 4 * 6)
             self.assertTrue(counts.eq(dict(train=80, validation=20, test=20)).all().all())
-            k = "linearizer" if phase == "phase1" else "rdac"
-            source = ds.balanced_candidates(k, ["split", "pdk", "design_id"], joint_source=True)
+            fields = ["topology", "split", "pdk", "design_id"]
+            source = pd.concat([ds.balanced_candidates(k, fields, joint_source=True)
+                                for k in {s["category"] for s in roster.values()}], ignore_index=True)
             self.assertTrue(source.split.eq("train").all())
             self.assertFalse(set(source.pdk) & set(ds.manifest["test_pdks"]))
-            self.assertEqual(source.design_id.nunique(), 4 * sum(s["per_split"]["train"] for s in roster.values()
-                                                                 if s["category"] == k))
+            self.assertFalse(set(source.topology) & set(ds.transfer_holdouts.values()))
+            if phase == "phase1":
+                self.assertIn("shunt_trim", set(designs.topology))
+                self.assertNotIn("shunt_trim", set(source.topology))
+            counts = source.groupby(source.topology.map(lambda t: roster[t]["scale"])).design_id.nunique()
+            self.assertEqual(counts.to_dict(), dict(small=256 if phase == "phase1" else 320,
+                                                    medium=320, large=320, extra_large=320))
 
     def test_new_sizes_preserve_previous_family_assignments(self):
         import pandas as pd

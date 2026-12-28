@@ -147,12 +147,21 @@ def loss(pred: Tensor, truth: Tensor, relative: bool = False) -> Tensor:
             + .1 * (aux * mask[..., 3]).sum() / mask[..., 3].sum().clamp_min(1))
 
 
-def performance_loss(pred: Tensor, truth: Tensor, support: Tensor) -> Tensor:
+def performance_loss(pred: Tensor, truth: Tensor, support: Tensor, *, physical=False) -> Tensor:
     """Give each observed metric equal weight per episode, regardless of missing crossings."""
     mask = torch.isfinite(truth)
     _, scale = support_stats(support)
     delta = torch.where(mask, pred - truth, 0.) / scale
     costs = F.smooth_l1_loss(delta, torch.zeros_like(delta), reduction="none", beta=.05)
+    if physical:
+        # Inverse asinh restores the physical ratios. The per-slot reference
+        # and support multiplier cancel in both terms. Bound only this
+        # auxiliary training calculation so that squared float32 errors fit.
+        values = truth.masked_fill(~mask, 0.).clamp(-32., 32.).sinh()
+        error = pred.masked_fill(~mask, 0.).clamp(-32., 32.).sinh() - values
+        _, spread = support_stats(support.clamp(-32., 32.).sinh())
+        relative = error.abs() / values.abs().clamp_min(.001)
+        costs = costs + .1 * (relative.log1p() + (error / spread).square().log1p())
     count = mask.sum(1)
     metrics = (costs * mask).sum(1) / count.clamp_min(1)
     active = (count > 0).sum(1)
