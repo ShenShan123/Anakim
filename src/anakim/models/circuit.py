@@ -6,6 +6,31 @@ from torch.nn import functional as F
 
 from anakim.dataset.transfer import PARAMS, PINS, PORTS, SIZES, TYPES
 
+BACKBONES = ("spline", "retrieval", "linear_attention", "anchored", "gated")
+
+
+def configure_backbone(model, name):
+    """Choose an attention prior or extra feature stream before optimization."""
+    if name == "base":
+        return model
+    if name not in BACKBONES or not model.numeric_only or not model.relative or model.backbone != "base":
+        raise ValueError("expected a fresh numeric graph regressor and a known backbone")
+    model.backbone = name
+    if name == "anchored":
+        model.distance_attention = True
+        return model
+    width, slots = model.readout[-1].in_features, model.readout[-1].out_features
+    if name == "gated":
+        for block in model.blocks:
+            block.gate = nn.Linear(width, 4)
+            nn.init.zeros_(block.gate.weight)
+            nn.init.zeros_(block.gate.bias)
+            block.log_scale = nn.Parameter(torch.full((4, 1, 1), (width // 4)**.5).log())
+        return model
+    size = {"spline": 6 * model.n_coordinates, "retrieval": 6 * slots, "linear_attention": 2 * slots}
+    model.extra = nn.Linear(size[name], width, bias=False)
+    return model
+
 
 class CircuitEncoder(nn.Module):
     """Pass device messages to nets and back through separate terminal roles."""
@@ -39,13 +64,24 @@ class DecoderBlock(nn.Module):
         super().__init__()
         self.qkv = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, width * 3))
         self.out = nn.Linear(width, width)
+        self.gate = None
         self.ff = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 3 * width),
                                 nn.GELU(), nn.Linear(3 * width, width))
 
     def forward(self, x: Tensor, allowed: Tensor) -> Tensor:
         b, n, w = x.shape
-        q, k, v = self.qkv(x).view(b, n, 3, 4, w // 4).permute(2, 0, 3, 1, 4)
-        update = F.scaled_dot_product_attention(q, k, v, attn_mask=allowed)
+        normalized = self.qkv[0](x)
+        q, k, v = self.qkv[1](normalized).view(b, n, 3, 4, w // 4).permute(2, 0, 3, 1, 4)
+        if self.gate is None:
+            update = F.scaled_dot_product_attention(q, k, v, attn_mask=allowed)
+        else:
+            # Normalize each head within a single row. Only the masked
+            # attention can mix rows. The sigmoid starts at unit gain.
+            q = (F.normalize(q.float(), dim=-1) * self.log_scale.exp()).to(v.dtype)
+            k = F.normalize(k.float(), dim=-1).to(v.dtype)
+            update = F.scaled_dot_product_attention(q, k, v, attn_mask=allowed, scale=1.)
+            gates = self.gate(normalized).sigmoid().transpose(1, 2).unsqueeze(-1)
+            update = update * (2 * gates)
         x = x + self.out(update.transpose(1, 2).reshape(b, n, w))
         return x + self.ff(x)
 
@@ -60,27 +96,75 @@ def support_stats(support: Tensor) -> tuple[Tensor, Tensor]:
     return mean, torch.where(mask.any(1, keepdim=True), (variance + 1e-6).sqrt(), 1.)
 
 
-def distance_bias(coordinates: Tensor, k: int, allowed: Tensor) -> Tensor:
+def support_coordinates(coordinates: Tensor, k: int) -> tuple[Tensor, Tensor]:
+    """Standardize sizing on the measured prefix. Ignore constant and padded fields."""
+    x = coordinates.float()
+    var, mean = torch.var_mean(x[:, :k], dim=1, correction=0, keepdim=True)
+    varying = var > 1e-8
+    z = (x - mean) * varying * var.clamp_min(1e-8).rsqrt()
+    return z, varying.sum(-1, keepdim=True).clamp_min(1)
+
+
+def distance_bias(coordinates: Tensor, k: int, allowed: Tensor, *, anchored: bool = False) -> Tensor:
     """Gaussian attention priors at three length scales and one unrestricted head.
 
     Estimate scale on the prefix only. Distances to any other query are masked.
     Tied coordinates (including padding) carry no weight.
     """
     with torch.autocast(coordinates.device.type, enabled=False):
-        x = coordinates.float()
-        var, mean = torch.var_mean(x[:, :k], dim=1, correction=0, keepdim=True)
-        varying = var > 1e-8
-        z = (x - mean) * varying * var.clamp_min(1e-8).rsqrt()
+        z, dimensions = support_coordinates(coordinates, k)
         prefix = z[:, :k]
         norm = z.square().sum(-1, keepdim=True)
         squared = norm + norm[:, :k].transpose(1, 2) - 2 * (z @ prefix.transpose(1, 2))
-        distance = squared.clamp_min(0) / varying.sum(-1, keepdim=True).clamp_min(1)
-        bias = F.pad(distance, (0, x.size(1) - k))
+        distance = squared.clamp_min(0) / dimensions
+        if anchored:
+            # Let the nearest example compete with the query's unpenalized
+            # self logit. Relative logits among examples stay unchanged.
+            query = distance[:, k:]
+            distance = torch.cat((distance[:, :k], query - query.amin(-1, keepdim=True)), 1)
+        bias = F.pad(distance, (0, z.size(1) - k))
         bias.diagonal(dim1=1, dim2=2).zero_()
         # A separate constant per head, with no new trainable parameters.
-        weights = torch.arange(4, device=x.device, dtype=x.dtype)
+        weights = torch.arange(4, device=z.device, dtype=z.dtype)
         weights = torch.where(weights == 0, 0., -0.5 * 4 ** (weights - 1))
         return (bias[:, None] * weights[:, None, None]).masked_fill(~allowed, -torch.inf)
+
+
+def spline_features(z: Tensor) -> Tensor:
+    """Six continuous ramps per coordinate across ±2.4 support deviations."""
+    left = torch.arange(-3, 3, device=z.device, dtype=z.dtype)
+    ramps = (1.25 * z.unsqueeze(-1) - left).clamp(0, 1)
+    return (ramps - (-left).clamp(0, 1)).flatten(2)
+
+
+def retrieval_features(bias: Tensor, values: Tensor, visible: Tensor) -> Tensor:
+    """Query-local mean, dispersion and observed mass at two Gaussian widths."""
+    k = values.size(1)
+    weights = bias[:, 2:, k:, :k].softmax(-1)
+    moments = torch.cat((values, values.square(), visible.float()), -1)
+    first, second, mass = (weights @ moments[:, None]).chunk(3, -1)
+    denom = mass.clamp_min(1e-7)
+    mean = first / denom
+    std = (second / denom - mean.square()).clamp_min(0).sqrt()
+    return torch.cat((mean, std, mass), -1).transpose(1, 2).flatten(2)
+
+
+def linear_attention_features(z: Tensor, values: Tensor, visible: Tensor) -> Tensor:
+    """One and four steps of linear attention with masked residual feedback.
+
+    The largest absolute row sum bounds the squared spectral norm of the
+    support matrix, even when a metric uses only a subset of the rows.
+    """
+    k = values.size(1)
+    x, query = z[:, :k], z[:, k:]
+    xt = x.transpose(1, 2)
+    bound = (xt @ x).abs().sum(-1).amax(-1, keepdim=True).unsqueeze(-1)
+    attention = xt / bound.clamp_min(1.)
+    coeff = attention @ values
+    first = query @ coeff
+    for _ in range(3):
+        coeff = coeff + attention @ ((values - x @ coeff) * visible)
+    return torch.cat((first, query @ coeff), -1)
 
 
 class CircuitRegressor(nn.Module):
@@ -93,6 +177,8 @@ class CircuitRegressor(nn.Module):
         self.relative = relative
         self.numeric_only = numeric_only
         self.distance_attention = False
+        self.backbone = "base"
+        self.extra = None
         self.n_coordinates = coordinates
         self.graph = CircuitEncoder(ports, device_types)
         self.design = nn.Sequential(nn.Linear(features + 32, width), nn.SiLU(), nn.Linear(width, width))
@@ -143,8 +229,23 @@ class CircuitRegressor(nn.Module):
         tokens = design + self.example(F.pad(context, (0, 0, 0, n - k)))
         allowed = torch.eye(n, dtype=torch.bool, device=x.device)
         allowed[:, :k] = True
-        if self.distance_attention and k:
-            allowed = distance_bias(x[..., :self.n_coordinates], k, allowed)
+        coordinates = x[..., :self.n_coordinates]
+        if k and (self.distance_attention or self.backbone == "retrieval"):
+            bias = distance_bias(coordinates, k, allowed, anchored=self.backbone == "anchored")
+            if self.distance_attention:
+                allowed = bias
+        if k and self.extra is not None:
+            with torch.autocast(x.device.type, enabled=False):
+                residuals = values[..., support.size(-1):]
+                if self.backbone == "retrieval":
+                    features = retrieval_features(bias, residuals, visible)
+                else:
+                    z, _ = support_coordinates(coordinates, k)
+                    if self.backbone == "spline":
+                        features = spline_features(z)
+                    else:
+                        features = linear_attention_features(z, residuals, visible)
+            tokens = tokens + F.pad(self.extra(features), (0, 0, n - features.size(1), 0))
         for block in self.blocks:
             tokens = block(tokens, allowed)
         # Regress deviations from the measured support mean in transformed units.

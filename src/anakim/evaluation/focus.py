@@ -4,8 +4,9 @@ import numpy as np
 import pandas as pd
 
 from anakim.dataset.endpoints import TEST_PDKS
+from anakim.dataset.focus import CRITICAL
 from anakim.dataset.joint import unit
-from anakim.dataset.performance import FINAL_TARGETS, ONCE
+from anakim.dataset.performance import FINAL_TARGETS, NEW_TARGETS, ONCE
 from anakim.dataset.phases import TRANSFER_HOLDOUTS
 from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.accuracy import passes, summarize
@@ -32,7 +33,8 @@ def rank_variants(previous):
     rows["ratio"] = goal_ratio(rows)
     cells = rows.groupby([*keys, "pdk", "support"])
     for (kind, _, pdk, k), part in cells:
-        if pdk not in TEST_PDKS or k not in BUDGETS or set(part.metric) != set(FINAL_TARGETS[kind]):
+        historical = set(FINAL_TARGETS[kind]).difference(NEW_TARGETS.get(kind, ()))
+        if pdk not in TEST_PDKS or k not in BUDGETS or set(part.metric) != historical:
             raise ValueError("invalid validation roster")
     scores = cells.ratio.median()
     if (not np.isfinite(scores).all() or scores.le(0).any()
@@ -45,7 +47,7 @@ def rank_variants(previous):
     return values.reset_index(drop=True)
 
 
-def coverage(datasets, graphs, sources, targets, previous):
+def coverage(datasets, graphs, sources, targets, previous, *, critical=False):
     """Independently recount source and held-out values, including zeros and failed functionality."""
     prior = previous.drop_duplicates(["topology", "pdk"])
     index = pd.MultiIndex.from_frame(prior[["topology", "pdk"]])
@@ -60,12 +62,12 @@ def coverage(datasets, graphs, sources, targets, previous):
     counts, labels = [], []
     for ds in datasets:
         for kind in ds.categories:
-            metrics = list(FINAL_TARGETS[kind])
-            data = ds.table(kind, ["topology", "pdk", "design_id", "split", "functionality", *metrics])
+            data = ds.table(kind, ["topology", "pdk", "design_id", "split", "functionality", *FINAL_TARGETS[kind]])
             for split, selected in (("train", sources), ("validation", targets), ("test", targets)):
                 expected = selected[selected.category.eq(kind)]
                 if expected.empty:
                     continue
+                metrics = list(CRITICAL[kind] if critical and split != "train" else FINAL_TARGETS[kind])
                 part = data[data.split.eq(split) & data.topology.isin(expected.topology) & data.pdk.isin(expected.pdk)]
                 sizes = part.groupby(["topology", "pdk"]).design_id.nunique()
                 if not sizes.equals(expected.set_index(["topology", "pdk"])[split].sort_index()):

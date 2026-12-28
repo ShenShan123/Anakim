@@ -9285,7 +9285,8 @@
       "gain_error_lsb",
       "sndr_db",
       "sfdr_db",
-      "max_rate_hz"
+      "max_rate_hz",
+      "rms_error_lsb"
     ],
     "dac": [
       "max_error_lsb",
@@ -9299,7 +9300,8 @@
       "sndr_db",
       "sfdr_db",
       "settling_time_s",
-      "glitch_v"
+      "glitch_v",
+      "rms_error_lsb"
     ],
     "converter": [
       "ratio",
@@ -9621,7 +9623,7 @@
     "freepdk3"
   ],
   "sha256": {
-    "adc.csv.gz": "d835c2a5b6ab75a1f0b0ebcd06af65bdaf124d3eda4c3163643b67423655b2ea",
+    "adc.csv.gz": "7fed67d4dfe0d844ca154db8063d5f5870790d64d912e74ce778f0f02c92c7ab",
     "adc_audit.csv.gz": "9e532eb1d98c6b64fd8f26b693b6f4ab472238d041407a87bd4ffbcd558ab81b",
     "array_port_checks.csv": "7e39fb4e14f3ae14023152556852b030f9ca3c6e043e6ef168a37532932edec5",
     "attempts.csv": "178065aee04ba707c41dcad4b5a700e669eff2a65e5d144e1a05cc0a6dbad774",
@@ -9639,12 +9641,12 @@
     "converter.csv.gz": "5642a5995f5e01ab735eb11d945ce618a64b389aeac8344646ca411d8dbb7e24",
     "converter_audit.csv.gz": "3c8ee47d3922cc150c0af00de033708add9195e193fcaf7abf0f559174c426c2",
     "corrections.csv": "35aa7db525d9b65f9a6adb36d8fbabd8060a6d71513203733c4483d3e28c9d1f",
-    "coverage.csv": "84c0184bd0301fa3b4055ee95eeba3db79e962b474a56655c90c74825bc2beb6",
+    "coverage.csv": "5cea2e3539159fb6f51579e04ee5677cba0b84dc33161fa22abd33e889ea79b7",
     "currentdac.csv.gz": "77cb1876f129c0bb388e9e586633e5e14c6ca3b9caa694295af2eda04d769d4b",
     "currentdac_audit.csv.gz": "24c107131189f5ea404e965e8808b690519ed61e54f70db697bca807fd53610e",
     "currentstage.csv.gz": "6dba0ad98fac7dc96c833a31b64d9963a2e8096b67852f8b424255ce9a49ff65",
     "currentstage_audit.csv.gz": "4b7e1f891e803b77f7192be7bbd8d775ed1fd793191891138e1329646600cf64",
-    "dac.csv.gz": "79fbb4c0b8bf8d59ed6d97ec4d721757aad517a2e846c97d15baec955a2a84d1",
+    "dac.csv.gz": "45b511bb3b1b1c229cafc7d374a6298acf28969f2619a8831589164254a6224d",
     "dac_audit.csv.gz": "4d79b1880f9322e2f2acb6700fece6362282eaf20ce29c5d95730e453e9eabdd",
     "dc_checks.csv": "00f8093e7ffd8a4f1b00d14aa7a77865548a313f84bfcee758968fa1c7f03a2d",
     "delay.csv.gz": "8dee09635e98aeadc6bcac06a1f666e91ecf0555e1735550ce921c3dd3338cac",

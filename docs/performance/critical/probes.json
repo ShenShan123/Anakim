@@ -1,0 +1,72 @@
+{
+  "distance_physical-asinh_min-d41-n0-f-1-s9600-b24-20261221": [
+    "bounded",
+    "permutation",
+    "sizing",
+    "neighbors",
+    "readout",
+    "full",
+    "permutation+bounded",
+    "permutation+sizing",
+    "permutation+neighbors",
+    "permutation+neighbors+bounded",
+    "permutation+sizing+neighbors+bounded"
+  ],
+  "distance_physical-asinh_min-sparse-d41-n0-f-1-s9600-b24-20261221": [
+    "permutation",
+    "bounded",
+    "neighbors",
+    "permutation+bounded",
+    "permutation+neighbors+bounded",
+    "full",
+    "permutation+neighbors",
+    "permutation+sizing+neighbors+bounded"
+  ],
+  "distance_physical-asinh_signed-sparse-d41-n0-f-1-s9600-b24-20261221": [
+    "permutation",
+    "bounded",
+    "neighbors",
+    "permutation+bounded",
+    "permutation+neighbors",
+    "permutation+neighbors+bounded",
+    "permutation+sizing+neighbors+bounded",
+    "readout",
+    "full",
+    "full64"
+  ],
+  "distance_physical-asinh_profile-sparse-d41-n0-f-1-s9600-b24-20261221": [
+    "permutation",
+    "neighbors",
+    "permutation+neighbors",
+    "permutation+neighbors+bounded",
+    "full"
+  ],
+  "distance_physical-asinh_signed-pooled-sparse-d41-n0-f-1-s9600-b24-20261221": [
+    "permutation",
+    "neighbors",
+    "permutation+neighbors",
+    "permutation+sizing+neighbors+bounded",
+    "readout",
+    "full",
+    "proportional",
+    "full+permutation+neighbors",
+    "proportional+permutation+neighbors",
+    "scratch"
+  ],
+  "distance_physical-asinh_profile-pooled-sparse-d41-n0-f-1-s9600-b24-20261221": [
+    "permutation",
+    "sizing",
+    "neighbors",
+    "bounded",
+    "permutation+neighbors",
+    "permutation+neighbors+bounded",
+    "permutation+sizing+neighbors+bounded",
+    "readout",
+    "full",
+    "full64",
+    "proportional",
+    "full+neighbors",
+    "proportional+neighbors",
+    "scratch"
+  ]
+}

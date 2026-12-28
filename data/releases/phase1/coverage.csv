@@ -53,7 +53,7 @@ ota,freepdk45,gain_margin_db,73800,52165,21635,0,0
 ota,freepdk45,cmrr_1khz_db,73800,73800,0,0,0
 ota,freepdk45,noise_1khz_vrthz,73800,73800,0,0,0
 ota,freepdk45,noise_1mhz_vrthz,73800,73800,0,0,0
-ota,freepdk45,offset_v,73800,58964,14836,0,0
+ota,freepdk45,offset_v,73800,58965,14835,0,0
 ota,freepdk45,p1db_v,73800,69866,3934,0,0
 ota,freepdk45,slew_rise_vps,73800,69007,4793,0,0
 ota,freepdk45,slew_fall_vps,73800,59922,13878,0,0
@@ -73,7 +73,7 @@ ota,gf180mcu,gain_margin_db,73800,42210,31590,0,0
 ota,gf180mcu,cmrr_1khz_db,73800,73800,0,0,0
 ota,gf180mcu,noise_1khz_vrthz,73800,73800,0,0,0
 ota,gf180mcu,noise_1mhz_vrthz,73800,73800,0,0,0
-ota,gf180mcu,offset_v,73800,53673,20127,0,0
+ota,gf180mcu,offset_v,73800,53759,20041,0,0
 ota,gf180mcu,p1db_v,73800,66792,7008,0,0
 ota,gf180mcu,slew_rise_vps,73800,67200,6600,0,0
 ota,gf180mcu,slew_fall_vps,73800,56364,17436,0,0
@@ -93,7 +93,7 @@ ota,ihp_sg13g2,gain_margin_db,73800,73392,408,0,0
 ota,ihp_sg13g2,cmrr_1khz_db,73800,73800,0,0,0
 ota,ihp_sg13g2,noise_1khz_vrthz,73800,73800,0,0,0
 ota,ihp_sg13g2,noise_1mhz_vrthz,73800,73800,0,0,0
-ota,ihp_sg13g2,offset_v,73800,55166,18634,0,0
+ota,ihp_sg13g2,offset_v,73800,55172,18628,0,0
 ota,ihp_sg13g2,p1db_v,73800,61843,11957,0,0
 ota,ihp_sg13g2,slew_rise_vps,73800,63134,10666,0,0
 ota,ihp_sg13g2,slew_fall_vps,73800,57842,15958,0,0
@@ -113,7 +113,7 @@ ota,sky130,gain_margin_db,73800,50724,23076,0,0
 ota,sky130,cmrr_1khz_db,73800,73800,0,0,0
 ota,sky130,noise_1khz_vrthz,73800,73800,0,0,0
 ota,sky130,noise_1mhz_vrthz,73800,73800,0,0,0
-ota,sky130,offset_v,73800,54940,18860,0,0
+ota,sky130,offset_v,73800,54968,18832,0,0
 ota,sky130,p1db_v,73800,67588,6212,0,0
 ota,sky130,slew_rise_vps,73800,61793,12007,0,0
 ota,sky130,slew_fall_vps,73800,60522,13278,0,0
@@ -336,6 +336,7 @@ ldo,asap7,dropout_v,73956,63696,10260,1536,311
 ldo,asap7,startup_time_s,73956,71981,1975,1536,1401
 ldo,asap7,recovery_time_s,73956,73142,814,1536,1456
 ldo,asap7,overshoot_v,73956,73956,0,1536,1536
+ldo,asap7,transient_error_v,73956,73956,0,1536,1536
 ldo,freepdk3,load_regulation_v,73956,73956,0,1536,1536
 ldo,freepdk3,droop_v,73956,73956,0,1536,1536
 ldo,freepdk3,late_span_v,73956,73956,0,1536,1536
@@ -355,6 +356,7 @@ ldo,freepdk3,dropout_v,73956,62614,11342,1536,1473
 ldo,freepdk3,startup_time_s,73956,72802,1154,1536,1473
 ldo,freepdk3,recovery_time_s,73956,73668,288,1536,1520
 ldo,freepdk3,overshoot_v,73956,73956,0,1536,1536
+ldo,freepdk3,transient_error_v,73956,73956,0,1536,1536
 ldo,freepdk45,load_regulation_v,73956,73956,0,0,0
 ldo,freepdk45,droop_v,73956,73956,0,0,0
 ldo,freepdk45,late_span_v,73956,73956,0,0,0
@@ -374,6 +376,7 @@ ldo,freepdk45,dropout_v,73956,61430,12526,0,0
 ldo,freepdk45,startup_time_s,73956,71833,2123,0,0
 ldo,freepdk45,recovery_time_s,73956,73485,471,0,0
 ldo,freepdk45,overshoot_v,73956,73956,0,0,0
+ldo,freepdk45,transient_error_v,73956,73956,0,0,0
 ldo,gf180mcu,load_regulation_v,73956,73956,0,0,0
 ldo,gf180mcu,droop_v,73956,73956,0,0,0
 ldo,gf180mcu,late_span_v,73956,73956,0,0,0
@@ -393,6 +396,7 @@ ldo,gf180mcu,dropout_v,73956,61862,12094,0,0
 ldo,gf180mcu,startup_time_s,73956,69718,4238,0,0
 ldo,gf180mcu,recovery_time_s,73956,71682,2274,0,0
 ldo,gf180mcu,overshoot_v,73956,73956,0,0,0
+ldo,gf180mcu,transient_error_v,73956,73956,0,0,0
 ldo,ihp_sg13g2,load_regulation_v,73956,73956,0,0,0
 ldo,ihp_sg13g2,droop_v,73956,73956,0,0,0
 ldo,ihp_sg13g2,late_span_v,73956,73956,0,0,0
@@ -412,6 +416,7 @@ ldo,ihp_sg13g2,dropout_v,73956,66978,6978,0,0
 ldo,ihp_sg13g2,startup_time_s,73956,72439,1517,0,0
 ldo,ihp_sg13g2,recovery_time_s,73956,73613,343,0,0
 ldo,ihp_sg13g2,overshoot_v,73956,73956,0,0,0
+ldo,ihp_sg13g2,transient_error_v,73956,73956,0,0,0
 ldo,sky130,load_regulation_v,74064,74064,0,0,0
 ldo,sky130,droop_v,74064,74064,0,0,0
 ldo,sky130,late_span_v,74064,74064,0,0,0
@@ -431,6 +436,7 @@ ldo,sky130,dropout_v,74064,61188,12876,0,0
 ldo,sky130,startup_time_s,74064,68806,5258,0,0
 ldo,sky130,recovery_time_s,74064,71564,2500,0,0
 ldo,sky130,overshoot_v,74064,74064,0,0,0
+ldo,sky130,transient_error_v,74064,74064,0,0,0
 buck,asap7,ripple_v,73764,73764,0,1536,1536
 buck,asap7,avg_v,73764,73764,0,1536,1536
 buck,asap7,cycle_span_v,73764,73764,0,1536,1536

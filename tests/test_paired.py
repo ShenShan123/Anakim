@@ -30,7 +30,7 @@ if AVAILABLE:
     from anakim.training.normalization import MODES, Normalization, fit_inputs
     from anakim.training.paired import (WIDTHS, Experiment, episodes, permute_metrics, train,
                                         training_cells, training_grids)
-    from anakim.training.transfer import Grid, performance_loss
+    from anakim.training.transfer import OBJECTIVES, Grid, performance_loss
 
 
 @unittest.skipUnless(AVAILABLE, "install training dependencies")
@@ -73,7 +73,8 @@ class PairedTests(unittest.TestCase):
                 if norm.adaptive:
                     torch.testing.assert_close(other, scale)
                     expected = {"asinh_small": .1, "asinh_mid": .4, "asinh_geo": .05 * np.sqrt(3),
-                                "asinh_min": .2, "asinh_1e-3": .002, "asinh_1e-5": .00002}.get(name, 2.)
+                                "asinh_min": .2, "asinh_q05": .2, "asinh_signed": 1.2,
+                                "asinh_1e-3": .002, "asinh_1e-5": .00002}.get(name, 2.)
                     self.assertAlmostEqual(scale[0, 0, 0].item(), expected if k else 1)
                     self.assertTrue((scale[0, 0, 1:] == 1).all())
 
@@ -88,6 +89,33 @@ class PairedTests(unittest.TestCase):
             self.assertEqual(z[0, 0, 0], 0.)
             torch.testing.assert_close(scale, norm.targets(y[:, :3], 3)[1])
 
+    def test_signed_and_quantile_scales_preserve_sparse_columns(self):
+        y = torch.arange(1., 22.).view(1, 21, 1).repeat(1, 1, 4)
+        y[:, -1, 1] = torch.nan
+        y[:, -1, 2] = 0.
+        y[:, 0, 3] = -1.
+        for mode, expected in (("asinh_q05", [.4, .2, .2, .4]),
+                               ("asinh_signed", [.2, .2, .2 + 10/21, .2 + 2/21])):
+            norm = Normalization(mode, {}, "cpu")
+            z, scale = norm.targets(y, 21)
+            torch.testing.assert_close(scale[0, 0], torch.tensor(expected))
+            torch.testing.assert_close(norm.targets(-y.flip(1), 21)[1], scale)
+            torch.testing.assert_close(norm.decode(z, scale), y.double(), equal_nan=True, rtol=1e-6, atol=0.)
+
+    def test_profile_scale_includes_derivative_and_ignores_missing_support(self):
+        norm = Normalization("asinh_profile", {}, "cpu")
+        for values in ([1e-6, .001, .1, 1., 10.], [-2., -1., 0., 1., 2.], [0., 1e-25, 1., 1.]):
+            v = np.array(values)
+            nonzero = np.abs(v[v != 0])
+            levels = [np.abs(v).mean(), .2 * np.abs(v).mean(),
+                      .05 * np.exp(np.log(nonzero).mean()), .2 * nonzero.min()]
+            levels = np.maximum(levels, np.abs(v).max() * 1e-8)
+            costs = [np.log(np.var(np.arcsinh(v / s)) + 1e-6) + np.log(v*v + s*s).mean() for s in levels]
+            y = torch.tensor([*values, torch.nan, -1e9], dtype=torch.float64).view(1, -1, 1)
+            z, scale = norm.targets(y, len(values) + 1)
+            self.assertAlmostEqual(scale.item(), levels[np.argmin(costs)], places=12)
+            torch.testing.assert_close(norm.decode(z, scale), y, equal_nan=True)
+
     def test_physical_loss_is_finite_and_has_no_gradient_on_hidden_slots(self):
         y = torch.tensor([[[0., -1., torch.nan, 72.], [1., torch.nan, 1e-10, -40.]]])
         for support in (y[:, :0], y[:, :1], y):
@@ -99,6 +127,37 @@ class PairedTests(unittest.TestCase):
             self.assertTrue(pred.grad[y.isfinite()].ne(0).all())
             self.assertTrue(pred.grad[y.isnan()].eq(0).all())
             self.assertEqual(loss, performance_loss(pred.masked_fill(y.isnan(), 1000.), y, support, physical=True))
+
+    def test_objectives_skip_empty_padding_and_have_finite_signed_gradients(self):
+        y = torch.tensor([[[0., -1., torch.nan, 72.], [1., torch.nan, 1e-10, -40.]]])
+        for objective in OBJECTIVES:
+            for support in (y[:, :0], y[:, :1], y):
+                pred = torch.full_like(y, .5, requires_grad=True)
+                loss = performance_loss(pred, y, support, objective=objective)
+                loss.backward()
+                self.assertTrue(torch.isfinite(loss) and pred.grad.isfinite().all())
+                self.assertTrue((pred.grad * (pred - y))[y.isfinite()].gt(0).all())
+                self.assertTrue(pred.grad[y.isnan()].eq(0).all())
+                # Pad with a missing task, query and target. Missing values
+                # must not alter any of the per-slot or per-task denominators.
+                padded = torch.full((2, 3, 5), torch.nan)
+                padded[0, :2, :4] = y
+                estimate = torch.where(padded.isfinite(), .5, 1000.)
+                context = padded[:, :support.size(1)]
+                extra = performance_loss(estimate, padded, context, physical=True, objective=objective)
+                torch.testing.assert_close(extra, loss)
+                empty = performance_loss(estimate, padded.fill_(torch.nan), context, objective=objective)
+                self.assertEqual(empty.item(), 0.)
+        with self.assertRaisesRegex(ValueError, "unknown objective"):
+            performance_loss(y, y, y, objective="typo")
+
+    def test_pooled_loss_averages_before_robustification(self):
+        truth = torch.asinh(torch.tensor([0., 1., -2., torch.nan]).view(1, -1, 1))
+        pred = torch.asinh(torch.tensor([1., 2., -4., 1e6]).view_as(truth))
+        base = performance_loss(pred, truth, truth[:, :0])
+        pooled = performance_loss(pred, truth, truth[:, :0], objective="pooled")
+        # Relative errors 1 and 1, squared errors 1, 1 and 4.
+        self.assertAlmostEqual((pooled - base).item(), .1 * (np.log(2.) + np.log(3.)), places=6)
 
     def test_distance_bias_uses_only_varying_support_coordinates(self):
         x = torch.tensor([[[0., 4.], [2., 4.], [1., -15.], [2., 8.]]])
@@ -128,13 +187,14 @@ class PairedTests(unittest.TestCase):
         c.graph = (np.eye(11)[:2], *c.graph[1:])
         job = Experiment("distance_permuted", depth=2, mode="asinh_small")
         model = job.model(109).eval().requires_grad_(False)
-        norm = Normalization(job.mode, {}, "cpu")
-        data, checks = evaluate(model, norm, [Task("paired", "all", c)], [0, 5], [None], "cpu",
-                                validation_only=True)
-        self.assertEqual(checks["checks"], 2)
-        self.assertEqual(set(data.split), {"validation"})
-        full, _ = evaluate(model, norm, [Task("paired", "all", c)], [0, 5], [None], "cpu")
-        np.testing.assert_allclose(data.mae, full[full.split.eq("validation")].mae, rtol=1e-5, atol=1e-16)
+        for mode in (job.mode, "asinh_signed", "asinh_q05", "asinh_profile"):
+            norm = Normalization(mode, {}, "cpu")
+            data, checks = evaluate(model, norm, [Task("paired", "all", c)], [0, 5], [None], "cpu",
+                                    validation_only=True)
+            self.assertEqual(checks["checks"], 2)
+            self.assertEqual(set(data.split), {"validation"})
+            full, _ = evaluate(model, norm, [Task("paired", "all", c)], [0, 5], [None], "cpu")
+            np.testing.assert_allclose(data.mae, full[full.split.eq("validation")].mae, rtol=1e-5, atol=1e-16)
 
     def test_ensemble_restores_metric_positions_and_uses_only_the_prefix(self):
         class Echo:

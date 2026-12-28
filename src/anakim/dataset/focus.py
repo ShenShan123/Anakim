@@ -1,5 +1,8 @@
 """One joint transfer split with every remaining schematic available for pretraining."""
 
+from dataclasses import replace
+
+import numpy as np
 import pandas as pd
 
 from anakim.dataset.asap7 import DEVICE_TYPES, make_cell
@@ -9,6 +12,32 @@ from anakim.dataset.performance import FINAL_TARGETS, ONCE, SLOTS, performance
 from anakim.dataset.phases import PHASES, TRANSFER_HOLDOUTS, Dataset, transfer_sources
 from anakim.dataset.transfer import device_table
 from anakim.pdk.catalog import digest
+
+# Fixed before fitting. The order of each model's 24 slots stays unchanged.
+CRITICAL = {
+    "ota": ("gm_s", "gain_db", "gbw_hz", "phase_margin_deg", "supply_power_w"),
+    "opamp": ("step_gain", "gain_db", "gbw_hz", "phase_margin_deg", "supply_power_w"),
+    "bandgap": ("ref_v", "tempco_ppm_c", "line_regulation", "psrr_1khz_db", "supply_power_w"),
+    "ldo": ("load_regulation_v", "line_regulation", "dropout_v", "psrr_1khz_db", "supply_power_w"),
+}
+
+
+def critical_tasks(tasks):
+    """Hide all other target outcomes, including on support, without shifting slots."""
+    for task in tasks:
+        c = task.cell
+        if c.topology != TRANSFER_HOLDOUTS[c.kind] or c.pdk not in TEST_PDKS:
+            raise ValueError("unexpected challenge cell")
+        slots = [c.metrics.index(m) for m in CRITICAL[c.kind]]
+        y = np.full_like(c.y, np.nan)
+        y[..., slots] = c.y[..., slots]
+        yield replace(task, cell=replace(c, y=y))
+
+
+def critical_rows(rows):
+    """Choose named metrics within each category, including repeated metric names."""
+    selected = {(kind, m) for kind, names in CRITICAL.items() for m in names}
+    return rows[pd.MultiIndex.from_frame(rows[["category", "metric"]]).isin(selected)].copy()
 
 
 def split_roster(cells, graphs, holdouts):
@@ -42,16 +71,17 @@ def inventory(root):
     return datasets, graphs, holdouts, sources, targets
 
 
-def focused_transfer(root, method=None):
-    """Load the fixed tasks. With no model representation load only the local controls."""
+def focused_transfer(root, method=None, *, targets_only=False):
+    """Load the fixed tasks. Local controls and inference need only target graphs."""
     datasets, graphs, holdouts, train, targets = inventory(root)
-    chosen = pd.concat([train, targets]) if method else targets
+    targets_only = targets_only or not method
+    chosen = targets if targets_only else pd.concat([train, targets])
     expected = {(r.topology, r.pdk): (r.train, r.validation, r.test) for r in chosen.itertuples()}
     sources, tasks, partitions = [], [], {}
     for ds in datasets:
         models, points, curves = ds.load("models"), ds.load("conditions"), device_table(ds)
         for kind in ds.categories:
-            if not method and kind not in holdouts:
+            if targets_only and kind not in holdouts:
                 continue
             rows = performance(ds, kind, features=True)
             for (top, pdk), group in rows.groupby(["topology", "pdk"]):

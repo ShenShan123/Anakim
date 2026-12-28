@@ -11,9 +11,11 @@ import torch
 
 from anakim.dataset.asap7 import SHORT_QUERIES, SHORT_SUPPORT
 from anakim.dataset.endpoints import TEST_PDKS
+from anakim.dataset.focus import CRITICAL
 from anakim.dataset.joint import fingerprint
 from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.joint import subset
+from anakim.models.circuit import configure_backbone
 from anakim.models.tabular import ScratchTabPFN
 from anakim.training.joint import Fit
 from anakim.training.scaling import QUERIES
@@ -32,6 +34,7 @@ METHODS = ("graph", "tokens", "scratch", "tabpfn_init", *GRAPHS[1:])
 CAPS = (132, 264, 528, 1056, 2112, 0)
 FULL_LENGTH = max(BUDGETS) + QUERIES
 SHORT_PERIOD = 4 * len(BUDGETS)
+CONTEXTS = ("all", "sparse", "critical")
 
 
 @dataclass(frozen=True)
@@ -45,10 +48,15 @@ class Experiment:
     steps: int = 9600
     batch: int = 24
     peak_lr: float = .0002
+    backbone: str = "base"
+    objective: str = "default"
+    context: str = "all"
 
     @property
     def name(self):
-        return (f"{self.method}-{self.mode}-d{self.depth}-n{self.cap}-f{self.fold}"
+        extra = "".join(f"-{value}" for value, default in (
+            (self.backbone, "base"), (self.objective, "default"), (self.context, "all")) if value != default)
+        return (f"{self.method}-{self.mode}{extra}-d{self.depth}-n{self.cap}-f{self.fold}"
                 f"-s{self.steps}-b{self.batch}-{self.seed}")
 
     @property
@@ -65,7 +73,7 @@ class Experiment:
         if self.method in GRAPHS:
             model = Fit("graph", self.width, self.steps, self.seed).model(features)
             model.distance_attention = self.method.startswith("distance")
-            return model
+            return configure_backbone(model, self.backbone)
         if self.method == "tokens":
             return Fit(self.method, self.width, self.steps, self.seed).model(features)
         if self.method not in METHODS:
@@ -206,12 +214,37 @@ def permute_metrics(targets, probability=.25):
     return torch.where(choose, targets.gather(2, indices.expand_as(targets)), targets)
 
 
+def context_slots(grid):
+    """Keep all source classes. On the four relevant classes use the named output subset."""
+    return torch.tensor([[m in CRITICAL.get(c.kind, c.metrics) for m in c.metrics]
+                         + [False] * (grid.y.size(-1) - len(c.metrics)) for c in grid.cells],
+                        device=grid.y.device)
+
+
+def sample_context(y, k, slots=None):
+    """Train half the supported tasks with a smaller set of outputs.
+
+    Select from supported columns only for the random ablation. Apply the same
+    mask to every design before normalization and permutations.
+    """
+    if slots is None:
+        available = y[:, :k].isfinite().any(1)
+        keys = torch.rand(available.shape, device=y.device).masked_fill(~available, 2.)
+        slots = keys.argsort().argsort() < 5
+        slots = (slots & available) | ~available.any(-1, keepdim=True)
+    reduce = torch.rand((len(y), 1), device=y.device) < .5
+    return y.masked_fill((reduce & ~slots)[:, None], torch.nan)
+
+
 def train(model, grid, norm, plan, job, path, contract, *, short_grid=None, interval=600, stop_after=None):
     """Persist the next episode, optimizer, weights, RNGs, and cumulative counters."""
     device = grid.x.device
     physical = job.method == "distance_physical"
-    if physical and not norm.adaptive:
+    if (physical or job.objective != "default") and not norm.adaptive:
         raise ValueError("physical loss requires asinh targets")
+    if job.context not in CONTEXTS:
+        raise ValueError("unknown context sampling")
+    subsets = {g: context_slots(g) for g in (grid, short_grid) if g is not None and job.context == "critical"}
     cuda = device.type == "cuda"
     model.train().to(device)
     lr = torch.tensor(job.peak_lr, device=device) if cuda else job.peak_lr
@@ -258,13 +291,16 @@ def train(model, grid, norm, plan, job, path, contract, *, short_grid=None, inte
         ids = current[:, 2:2 + k + (SHORT_QUERIES if short else QUERIES)]
         graph, x, d = source.inputs(cell, pvt, ids)
         x, d = norm.inputs(x, d)
-        targets, _ = norm.targets(source.y[cell[:, None], pvt[:, None], ids], k)
+        y = source.y[cell[:, None], pvt[:, None], ids]
+        if k and job.context != "all":
+            y = sample_context(y, k, subsets[source][cell] if subsets else None)
+        targets, _ = norm.targets(y, k)
         if k and job.method in PERMUTATION:
             targets = permute_metrics(targets, PERMUTATION[job.method])
         optimizer.zero_grad(set_to_none=False)
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=cuda):
             pred = model(graph, x, d, targets[:, :k])
-        loss = performance_loss(pred, targets[:, k:], targets[:, :k], physical=physical)
+        loss = performance_loss(pred, targets[:, k:], targets[:, :k], physical=physical, objective=job.objective)
         empty.add_((~torch.isfinite(targets[:, k:]).any(dim=(1, 2))).sum())
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)

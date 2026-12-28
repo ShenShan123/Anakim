@@ -135,6 +135,8 @@ def main():
     mode.add_argument("--extend-dc", help="Verify rail-limited clamp and compression measurements from this run")
     mode.add_argument("--optimize", help="Replay training optimization and extended timing diagnostics")
     mode.add_argument("--repair", help="Replay a confirmed operating-point run and the pinned supply sweeps")
+    mode.add_argument("--recover", metavar="RUN",
+                      help="Replay source-only OTA offset checks and derive final errors from saved voltage windows")
     mode.add_argument("--audit-training", type=Path, metavar="CSV",
                       help="Verify both datasets and report training readiness by category and process")
     mode.add_argument("--from-archive", action="store_true",
@@ -149,7 +151,8 @@ def main():
         parser.error("use --followers with --benchmarks and a plain collection ID")
     if args.kinds and (not args.runs or len(set(args.kinds)) != len(args.kinds)):
         parser.error("--kinds requires --runs and distinct bench names")
-    special = next((s for s in (args.confirm, args.extend_dc, args.optimize, args.repair) if s is not None), None)
+    special = next((s for s in (args.confirm, args.extend_dc, args.optimize, args.repair, args.recover)
+                    if s is not None), None)
     ids = [special] if special is not None else args.benchmarks or args.scale or args.array_ports or args.runs or []
     if args.timing_review:
         if special or args.benchmarks or args.scale or args.runs or args.from_archive or args.audit_training:
@@ -179,6 +182,9 @@ def main():
             elif args.scale:
                 from anakim.dataset.scale import publish as publish_scale
                 publish_scale(REPO, work, *args.scale, staged, args.jobs)
+            elif args.recover:
+                from anakim.dataset.recovery import publish as recover
+                recover(REPO, work, args.recover, staged, args.jobs)
             elif args.repair:
                 from anakim.dataset.repair import repair
                 repair(REPO, work, releases, args.repair, staged, args.jobs)

@@ -4,6 +4,12 @@ This log records changes to the datasets, training protocol and accuracy evidenc
 
 ## 2026-12-28
 
+### Five critical metrics per challenge circuit
+
+- [Recovered 121 OTA offsets](measurements.md#source-training-measurements-for-the-critical-metric-study) and added 513,672 measured LDO, ADC and DAC errors to pretraining on the same source designs. The two releases now include 591 final category–metric pairs.
+- Fixed [five supported and scored metrics per circuit](critical.md#frozen-protocol). Compared 25 pretrained fits and 58 additional inference and adaptation trials. Kept the graph backbone with sparse contexts, profile scaling, pooled physical loss and a local prediction at larger budgets.
+- At 100 examples on test, [frozen joint passes](critical.md#test-results) rose from 2 to 5 of 40. The separate fine-tune passed 9. Bandgap power passed on both kits from 50 examples on both seeds.
+
 ### Four challenging circuits on two unseen processes
 
 - Replaced rotating evaluation with a [fixed challenge](challenge.md). The earlier graph's validation errors at six budgets identify `folded_cascode`, `nested_miller`, `shunt_trim` and `pmos_input` among 24 eligible variants. Their clusters and both target kits are absent from pretraining.

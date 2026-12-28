@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from anakim.dataset.ota import key
-from anakim.dataset.performance import TARGETS
+from anakim.dataset.performance import sizing_targets
 from anakim.dataset.release import read
 
 PHASE = {"ldo": "phase1", "ota": "phase1", "opamp": "phase1", "comparator": "phase5"}
@@ -68,7 +68,7 @@ def parents(kind, train, variables):
     """Rank sampled settings by coverage at all PVTs, breaking ties by functionality and ID."""
     if not train.split.eq("train").all():
         raise ValueError("evaluation designs cannot seed optimization")
-    measured = train[list(TARGETS[kind])].notna().sum(axis=1)
+    measured = train[list(sizing_targets(kind))].notna().sum(axis=1)
     scores = train.assign(measured=measured, good=train.functionality.eq("functional"))
     scores = scores.groupby("design_id")[["measured", "good"]].sum().sort_values(
         ["measured", "good", "design_id"], ascending=[False, False, True])
@@ -168,7 +168,7 @@ def propose(repo, kind, top, pdk, cell, variables):
 
 def select(kind, cell, trials, variables):
     """Keep every PVT-specific measurement and pass of the previous training choice."""
-    metrics = list(TARGETS[kind])
+    metrics = list(sizing_targets(kind))
     pvt = ["topology", "pdk", "temperature_c", "vdd_v", "corner"]
     train = cell[cell.split.eq("train")]
     source = train[train.retune_outcome.isin(["partial", "no_improvement"])].sort_values(

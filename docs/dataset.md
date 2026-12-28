@@ -4,9 +4,9 @@ Anakim contains **7,077 topologies, 1,592,488 distinct designs and 4,777,464 HSP
 
 | Release | Categories | Topologies | Designs | Observations | Stored category–measurement pairs |
 |---|---:|---:|---:|---:|---:|
-| [Phase 1 · schematics](../data/releases/phase1/) | 17 | 5,257 | 819,908 | 2,459,724 | 283 |
-| [Phase 5 · systems](../data/releases/phase5/) | 25 | 1,820 | 772,580 | 2,317,740 | 312 |
-| **Total** | **42** | **7,077** | **1,592,488** | **4,777,464** | **595** |
+| [Phase 1 · schematics](../data/releases/phase1/) | 17 | 5,257 | 819,908 | 2,459,724 | 284 |
+| [Phase 5 · systems](../data/releases/phase5/) | 25 | 1,820 | 772,580 | 2,317,740 | 314 |
+| **Total** | **42** | **7,077** | **1,592,488** | **4,777,464** | **598** |
 
 **License scope.** The eight `ampic_` topologies and their adaptations in Phase 1 are for noncommercial research under CC BY-NC 4.0. The [attribution and filtering example](source-audit.md#rights-and-attribution) identifies them from the manifest.
 
@@ -46,9 +46,9 @@ Omit filters to read all observations for a category. `ds.table(category)` inclu
 
 ### Multi-metric performance targets
 
-`load_samples` and `Dataset.samples` return **588 final category–metric pairs**. The [transmitter bench](../circuits/transmitter/shared/tb_tran.sp) observes the oscillator tank before the power amplifier. The early and late tank RMS voltages, frequencies at both biases and the tuning slope remain diagnostic. The ten transmitter outputs cover supply current and power, loaded RMS voltage, peak-to-peak voltage and load power at each bias. The [standalone VCO](../circuits/vco/shared/tb_tran.sp) measures oscillation at its output, so its frequency and slope remain targets.
+`load_samples` and `Dataset.samples` return **591 final category–metric pairs**. The [transmitter bench](../circuits/transmitter/shared/tb_tran.sp) observes the oscillator tank before the power amplifier. The early and late tank RMS voltages, frequencies at both biases and the tuning slope remain diagnostic. The ten transmitter outputs cover supply current and power, loaded RMS voltage, peak-to-peak voltage and load power at each bias. The [standalone VCO](../circuits/vco/shared/tb_tran.sp) measures oscillation at its output, so its frequency and slope remain targets.
 
-`Dataset.targets` lists the stored columns and `Dataset.table` retains all readings for audit. Across 384 transmitter observations, the seven diagnostic columns contain 2,688 values. This leaves **61,305,450 measured final values out of 63,320,508 eligible**. The [paired results](systems.md) use the final outputs for both support and scoring. The [architecture guide](architecture.md) shows a complete input and output example.
+`Dataset.targets` lists the stored columns and `Dataset.table` retains all readings for audit. Across 384 transmitter observations, the seven diagnostic columns contain 2,688 values. This leaves **62,192,215 measured final values out of 64,207,152 eligible**. The [critical-metric study](critical.md) uses all final outputs for source pretraining and five per category for target support and scoring. The [recovery audit](measurements.md#source-training-measurements-for-the-critical-metric-study) covers confirmed OTA offsets, LDO transient error and ADC and DAC RMS error. The [architecture guide](architecture.md) shows a complete input and output example.
 
 `targets` follows the [category's metric order](../src/anakim/dataset/performance.py) in physical units. `target_mask` is true for measured entries, including zeros and valid measurements from nonfunctional circuits. A NaN means ineligible, undefined or unconfirmed. Score `gm_span_s`, `ref_span_v` and `tempco_ppm_c` only on the 25 °C row. Keep query targets, masks, functionality and audit fields out of predictor inputs.
 
@@ -92,8 +92,8 @@ Real kits are `sky130`, `gf180mcu` and `ihp_sg13g2`. Predictive kits are `freepd
 
 | Process group | Designs | Observations | Measured values | Eligible values |
 |---|---:|---:|---:|---:|
-| Real | 837,084 | 2,511,252 | 31,975,750 | 33,068,676 |
-| Predictive | 755,404 | 2,266,212 | 29,332,388 | 30,254,520 |
+| Real | 837,084 | 2,511,252 | 32,419,246 | 33,512,052 |
+| Predictive | 755,404 | 2,266,212 | 29,775,657 | 30,697,788 |
 
 ## Splits and holdouts
 
@@ -111,6 +111,6 @@ Keep PVT siblings and related geometries together. The audit records `group_id` 
 
 ## Measured coverage
 
-**61,308,138 of 63,323,196 eligible values are measured (96.82%).** Of 595 category–metric pairs, 343 cover six processes, 117 cover SKY130, FreePDK45 and both target kits, and 135 cover SKY130 and both target kits. All observations completed. Of those, 1,957,979 failed a functionality check. Specification compliance was not evaluated.
+**62,194,903 of 64,209,840 eligible values are measured (96.86%).** Of 598 category–metric pairs, 346 cover six processes, 117 cover SKY130, FreePDK45 and both target kits, and 135 cover SKY130 and both target kits. All observations completed. Of those, 1,957,979 failed a functionality check. Specification compliance was not evaluated.
 
 Run `python3 scripts/datasets.py --audit-training runs/training-audit.csv` for offline verification. See the [audit by category and process](training-audit.csv), [Phase 1 coverage](../data/releases/phase1/coverage.csv), [Phase 5 coverage](../data/releases/phase5/coverage.csv), [measurement procedures](measurements.md) and [timestep limitations](measurements.md#numerical-checks).

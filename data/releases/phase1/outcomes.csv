@@ -32,13 +32,13 @@ ota,sky130,gain_margin_db,no_phase_crossing,23076
 ota,asap7,offset_v,below_dc_resolution,77
 ota,asap7,offset_v,no_clamp_current_null,17041
 ota,freepdk3,offset_v,no_clamp_current_null,26384
-ota,freepdk45,offset_v,below_dc_resolution,9
+ota,freepdk45,offset_v,below_dc_resolution,8
 ota,freepdk45,offset_v,no_clamp_current_null,14827
-ota,gf180mcu,offset_v,below_dc_resolution,594
+ota,gf180mcu,offset_v,below_dc_resolution,508
 ota,gf180mcu,offset_v,no_clamp_current_null,19533
-ota,ihp_sg13g2,offset_v,below_dc_resolution,38
+ota,ihp_sg13g2,offset_v,below_dc_resolution,32
 ota,ihp_sg13g2,offset_v,no_clamp_current_null,18596
-ota,sky130,offset_v,below_dc_resolution,580
+ota,sky130,offset_v,below_dc_resolution,552
 ota,sky130,offset_v,no_clamp_current_null,18280
 ota,asap7,p1db_v,below_dc_resolution,111
 ota,asap7,p1db_v,no_1db_compression,3153

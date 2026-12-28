@@ -249,7 +249,7 @@ class PhysicalTargets(unittest.TestCase):
     def test_coverage(self):
         from anakim.performance.benchmarks import METRICS
         self.assertEqual(TARGETS.keys(), ENDPOINTS.keys() | SPAN.keys() | METRICS.keys())
-        self.assertEqual((sum(map(len, TARGETS.values())), SLOTS), (595, 24))
+        self.assertEqual((sum(map(len, TARGETS.values())), SLOTS), (598, 24))
         self.assertEqual({category(t) for t in FULL_TESTS}, set(ENDPOINTS))
         for kind in SPAN:
             self.assertIn(".measure dc row_id", bench(ROOT, kind + "_dc").read_text())
@@ -278,6 +278,19 @@ class PhysicalTargets(unittest.TestCase):
         self.assertEqual(y.gm_span_s.dropna().tolist(), [2e-6])
         self.assertEqual(y.functionality.tolist(), ["functional", "nonfunctional", "nonfunctional"])
         self.assertEqual(y.supply_power_w.tolist(), [0.] * 3)
+
+    def test_transient_errors_use_the_original_voltage_windows(self):
+        inputs = pd.DataFrame(dict(after_v=[1.35, .7], vdd_v=[2., 1.], output_error_v=[0., 1.],
+                                   high_v=[1.4, .7], low_v=[1.35, .7]))
+        result = derive("ldo", inputs)
+        np.testing.assert_allclose(result.transient_error_v, [-.05, 0.])
+        self.assertEqual(result.output_error_v.tolist(), [0., 1.])
+        for kind in ("adc", "dac"):
+            codes = pd.DataFrame({f"d{i}_v": [i/8, i/4] for i in range(8)}).assign(vdd_v=[1., 2.])
+            codes.loc[1, "d3_v"] += .25
+            np.testing.assert_allclose(derive(kind, codes).rms_error_lsb, [0., 1/np.sqrt(8)])
+            codes.loc[1, "d7_v"] = np.nan
+            self.assertTrue(np.isnan(derive(kind, codes).rms_error_lsb.iloc[1]))
 
     def test_temperature_spreads_are_counted_once(self):
         names = [n for n in TARGETS["bandgap"] if n not in ONCE]

@@ -39,6 +39,7 @@ def historical_ids(root, prior, held):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--critical", action="store_true", help="count only the five selected metrics on targets")
     args = parser.parse_args()
     prior = REPO / "docs/performance/systems"
     root = Path(os.getenv("ANAKIM_WORKDIR") or REPO) / "data/releases"
@@ -47,7 +48,7 @@ def main():
     if ranking[ranking["rank"].eq(1)].set_index("category").topology.to_dict() != held:
         raise ValueError("fixed targets disagree with prior validation")
     previous = pd.read_csv(prior / "sources.csv")
-    roster, counts, outputs = coverage(datasets, graphs, sources, targets, previous)
+    roster, counts, outputs = coverage(datasets, graphs, sources, targets, previous, critical=args.critical)
     args.out.mkdir(parents=True, exist_ok=True)
     roster.to_csv(args.out / "sources.csv.gz", index=False, compression={"method": "gzip", "mtime": 0})
     for name, table in (("difficulty", ranking), ("coverage", counts), ("outputs", outputs)):

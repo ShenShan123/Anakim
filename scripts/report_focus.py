@@ -14,7 +14,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from anakim.dataset.files import read
-from anakim.dataset.focus import focused_transfer, inventory
+from anakim.dataset.focus import CRITICAL, focused_transfer, inventory
 from anakim.dataset.joint import MANIFESTS, fingerprint, unit
 from anakim.dataset.performance import FINAL_TARGETS, ONCE
 from anakim.dataset.transfer import BUDGETS
@@ -32,10 +32,12 @@ from anakim.training.paired import Experiment, episodes, source_ids, training_ce
 SEED = 20261221
 
 
-def study(folders, held, sources, targets):
+def study(folders, held, sources, targets, *, critical=False):
     records, tables, paths, matched = [], [], {}, {}
+    registry = CRITICAL if critical else FINAL_TARGETS
+    target_mask = {k: list(v) for k, v in CRITICAL.items()} if critical else None
     expected = {(r.topology, r.pdk, r.category, m, k, r.validation)
-                for r in targets.itertuples() for k in BUDGETS for m in FINAL_TARGETS[r.category]}
+                for r in targets.itertuples() for k in BUDGETS for m in registry[r.category]}
     for folder in folders:
         results = sorted(folder.glob("*/result.json"))
         if not results or {p.parent for p in results} != {p.parent for p in folder.glob("*/contract.json")}:
@@ -52,7 +54,8 @@ def study(folders, held, sources, targets):
             if (schema["manifests"] != MANIFESTS or schema.get("holdouts") != held or not schema.get("final_only")
                     or settings.get("budgets") != list(BUDGETS) or not settings.get("validation_only")
                     or not settings.get("support_prefixes") or job.name in paths or job.fold != -1
-                    or job.name != base.name or info["empty_tasks"] or info["history"][-1]["step"] != job.steps
+                    or settings.get("critical") != target_mask or job.name != base.name
+                    or info["empty_tasks"] or info["history"][-1]["step"] != job.steps
                     or {t: v[0] for t, v in settings["sources"].items()} != sizes
                     or settings["sampled_designs"] != sum(sizes.values())
                     or settings["sampled_pvts"] != 3 * sum(sizes.values())
@@ -178,7 +181,9 @@ def main():
     local = local_comparison(pd.read_csv(path), metrics, matched["schema"]["partitions"], matched["prefixes"])
     previous = pd.read_csv(REPO / "docs/performance/systems/blend-metrics.csv.gz")
     previous = previous[previous.method.eq("graph") & previous.topology.isin(held.values())]
-    all_scores = pd.concat([metrics, previous[metrics.columns].assign(method="previous")], ignore_index=True)
+    # Historical scores cover the original outputs only.
+    current = metrics.merge(previous[["category", "metric"]].drop_duplicates(), on=["category", "metric"])
+    all_scores = pd.concat([current, previous[metrics.columns].assign(method="previous")], ignore_index=True)
     grouped = all_scores.groupby([*QUERY, "support"])
     if (grouped.size().ne(len(selected) + 1).any()
             or grouped[["scored", "missing", "queries", "mape_n"]].nunique().gt(1).any().any()):

@@ -2,6 +2,7 @@
 
 import argparse
 from dataclasses import asdict
+from itertools import product
 import json
 import os
 from pathlib import Path
@@ -14,18 +15,20 @@ sys.path.insert(0, str(REPO / "src"))
 
 from anakim.dataset.asap7 import FOLDS, all_asap7, paired_selection
 from anakim.dataset.files import read
-from anakim.dataset.focus import focused_transfer
+from anakim.dataset.focus import CRITICAL, critical_rows, critical_tasks, focused_transfer
 from anakim.dataset.joint import fingerprint
 from anakim.dataset.phases import PHASES
 from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.paired import evaluate
 from anakim.evaluation.support import herd
 from anakim.evaluation.transfer import TABPFN_SHA256, tabpfn
+from anakim.models.circuit import BACKBONES
 from anakim.pdk.catalog import digest
 from anakim.simulation.qualification import write_json
 from anakim.training.normalization import MODES, Normalization, fit_inputs
-from anakim.training.paired import (CAPS, GRAPHS, GRAPH_TIERS, METHODS, WIDTHS, Experiment, episodes, source_ids,
-                                    train, training_cells, training_grids)
+from anakim.training.paired import (CAPS, CONTEXTS, GRAPHS, GRAPH_TIERS, METHODS, WIDTHS, Experiment,
+                                    episodes, source_ids, train, training_cells, training_grids)
+from anakim.training.transfer import OBJECTIVES
 
 
 def execute(out, cells, held, schema, job, plan, counts, stats, pretrained, args, grid):
@@ -46,6 +49,8 @@ def execute(out, cells, held, schema, job, plan, counts, stats, pretrained, args
                                               if k <= len(t.cell.indices("train"))} for t in held}
     if args.validation_only:
         settings["validation_only"] = True
+    if args.critical:
+        settings["critical"] = CRITICAL
     contract = json.loads(json.dumps(dict(schema=schema, settings=settings)))
     if (out / "result.json").is_file():
         old = read(out / "result.json")
@@ -77,6 +82,8 @@ def execute(out, cells, held, schema, job, plan, counts, stats, pretrained, args
     del saved
     scores, checks = evaluate(model, norm, held, args.budgets, args.draws, args.device,
                               validation_only=args.validation_only)
+    if args.critical:
+        scores = critical_rows(scores)
     if args.herding:
         scores["draw"] = "herding"
     scores.to_csv(out / "scores.csv.gz", index=False, compression={"method": "gzip", "compresslevel": 1})
@@ -99,11 +106,17 @@ def main():
                         help="replay the earlier 220-topology study (0 1 2) or its fixed split (-1). "
                              "Omit for the four-circuit transfer experiment")
     parser.add_argument("--historical", action="store_true",
-                        help="replay the original 132+ design study with its historical transmitter diagnostics")
+                        help="replay the 132+ design split with the current release and transmitter diagnostics")
     parser.add_argument("--caps", nargs="+", type=int, choices=CAPS, default=[0], help="0 uses every train design")
     parser.add_argument("--depths", nargs="+", type=int, choices=(*WIDTHS, *GRAPH_TIERS), default=[2],
                         help="TabPFN depth or equivalent parameter tier. Graph-only widths 768 and 1536 use 41 and 165.")
     parser.add_argument("--modes", nargs="+", choices=MODES, default=["asinh"])
+    parser.add_argument("--critical", action="store_true",
+                        help="use only the five named metrics per target in support and scoring")
+    parser.add_argument("--backbones", nargs="+", choices=("base", *BACKBONES), default=["base"])
+    parser.add_argument("--objectives", nargs="+", choices=("default", *OBJECTIVES), default=["default"])
+    parser.add_argument("--contexts", nargs="+", choices=CONTEXTS, default=["all"],
+                        help="source episode metric sampling")
     parser.add_argument("--pair-modes", action="store_true", help="pair each method with the mode at the same position")
     parser.add_argument("--seeds", nargs="+", type=int, default=[20261221])
     parser.add_argument("--draws", nargs="+", type=int, default=[17])
@@ -118,6 +131,11 @@ def main():
                         help="vary one axis at a time, rotate folds and repeat seeds at the full-data anchor")
     args = parser.parse_args()
     focus = args.folds is None and not args.historical
+    if args.critical and not focus:
+        parser.error("critical outputs require the four-circuit holdout")
+    if (args.backbones, args.objectives, args.contexts) != (["base"], ["default"], ["all"]):
+        if not args.critical or set(args.methods) - set(GRAPHS):
+            parser.error("graph ablations require --critical and a graph method")
     if args.folds is None:
         args.folds = [-1]
     if not args.run_id or args.run_id == ".." or Path(args.run_id).name != args.run_id:
@@ -151,6 +169,8 @@ def main():
         print("loading", representation, flush=True)
         if focus:
             sources, tasks, schema = focused_transfer(root / "data/releases", representation)
+            if args.critical:
+                tasks = list(critical_tasks(tasks))
         else:
             mixed = not args.historical and any(f >= 0 for f in args.folds)
             sources, tasks, schema = all_asap7(root / "data/releases", representation, paired=True,
@@ -170,9 +190,10 @@ def main():
                     plan, counts = episodes(cells, job, cover_short=focus)
                     sweep_size = anchor and seed == args.seeds[0]
                     for depth in ([2] if args.sweep and not sweep_size else args.depths):
-                        for method, mode in variants:
+                        for (method, mode), backbone, objective, context in product(
+                                variants, args.backbones, args.objectives, args.contexts):
                             job = Experiment(method, depth, cap, fold, mode, seed,
-                                             args.steps, args.batch, args.peak_lr)
+                                             args.steps, args.batch, args.peak_lr, backbone, objective, context)
                             grid = execute(out, cells, held, schema, job, plan, counts, stats, pretrained, args, grid)
                 del grid, cells
         del sources, tasks, selected, held

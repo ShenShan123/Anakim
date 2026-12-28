@@ -50,6 +50,10 @@ TARGETS.update(dict.fromkeys(ORIGINAL, METRICS))
 BALANCED = tuple(TARGETS)
 TARGETS.update(BENCHMARKS)
 TARGETS.update({kind: array_targets(kind) for kind in SPAN})
+# Derived from the original transient voltage windows. Keep every previous slot fixed.
+NEW_TARGETS = {"ldo": ("transient_error_v",), "adc": ("rms_error_lsb",), "dac": ("rms_error_lsb",)}
+for _kind, _metrics in NEW_TARGETS.items():
+    TARGETS[_kind] += _metrics
 # The transmitter bench measures these at the oscillator tank, before the PA.
 # Retain the raw columns for provenance. The standalone VCO probes its output.
 TANK_DIAGNOSTICS = frozenset(("tank_early_lo_v", "tank_early_hi_v", "tank_lo_v", "tank_hi_v",
@@ -58,6 +62,11 @@ FINAL_TARGETS = {**TARGETS, "transmitter": tuple(m for m in TARGETS["transmitter
 SLOTS = max(map(len, TARGETS.values()))
 # Spreads over temperature belong to one design. They are stored once, at its 25 C row.
 ONCE = ("gm_span_s", "ref_span_v", "tempco_ppm_c")
+
+
+def sizing_targets(kind):
+    """The historical sizing audit has no saved voltage windows for its alternate settings."""
+    return tuple(m for m in TARGETS[kind] if m not in NEW_TARGETS.get(kind, ()))
 
 
 def schema_targets(kind, *, array_ports):
@@ -106,7 +115,7 @@ def optimized_settings(dataset: Dataset, kind: str):
         raise ValueError(f"no targeted sizing experiment for {kind}")
     pvt = ["topology", "pdk", "split", "corner", "temperature_c", "vdd_v"]
     extra = dataset.manifest.get("optimization_variables", {}).get(kind, {})
-    fields = ["design_id", "condition_id", *dataset.variables(kind), *extra, *TARGETS[kind], "functionality"]
+    fields = ["design_id", "condition_id", *dataset.variables(kind), *extra, *sizing_targets(kind), "functionality"]
     rows = dataset.table(kind, [*pvt, *("optimized_" + k for k in fields)])
     selected = rows[rows.optimized_design_id.notna()].drop_duplicates()
     selected = selected.rename(columns=lambda c: c.removeprefix("optimized_"))

@@ -25,7 +25,7 @@ from anakim.simulation.qualification import write_json
 
 # Computed by derive() from stored measurements.
 DERIVED = {"gm_span_s", "ref_span_v", "late_span_v", "cycle_span_v", "settling_shift_v", "reset_error_v",
-           "pedestal_v", "gbw_hz"}
+           "pedestal_v", "gbw_hz", "transient_error_v", "rms_error_lsb"}
 CORRECTIONS = ["topology", "design_id", "run_id", "original_condition_id", "original_batch", "original_row_id",
                "disputed_check", "control_design_id", "signal", "original", "check", "comparison_condition_id",
                "comparison", "condition_id", "corrected"]
@@ -120,6 +120,9 @@ def check_audit(folder, kind, rows, manifest):
         from anakim.dataset.repair import check_points
         check_points(folder, kind, rows, audit, manifest)
     original_rows, original_audit = rows, audit
+    if kind == "ota" and "offset_review" in manifest:
+        from anakim.dataset.recovery import verify_offsets
+        original_rows, original_audit = verify_offsets(folder, manifest, rows, audit)
     if kind in manifest.get("timing_review", {}).get("population", {}):
         from anakim.dataset.timing_review import verify_review
         original_rows, original_audit = verify_review(folder, manifest["timing_review"], kind, rows, audit)
@@ -127,7 +130,7 @@ def check_audit(folder, kind, rows, manifest):
         links = retune(kind, original_rows, manifest["variables"][kind])
         original_audit[links.columns] = links
     check_confirmations(folder, kind, original_rows, original_audit, manifest["confirmation_run"])
-    check_dc_range(folder, kind, rows, audit, manifest.get("dc_range_run"))
+    check_dc_range(folder, kind, original_rows, original_audit, manifest.get("dc_range_run"))
     if "retune_design_id" in audit or any(audit[c].notna().any() for c in audit if c.endswith("_reason")):
         links = retune(kind, rows, manifest["variables"][kind])
         if not audit[links.columns].fillna("").equals(links.fillna("")):
@@ -256,6 +259,12 @@ def derive(kind: str, rows: pd.DataFrame) -> pd.DataFrame:
         rows[target] = spread.where((rows.temperature_c == 25) & (group.transform("count") == 3))
     if "late_span_v" in TARGETS[kind]:
         rows["late_span_v"] = rows.high_v - rows.low_v
+    if kind == "ldo":
+        rows["transient_error_v"] = rows.after_v - .70 * rows.vdd_v
+    if kind in ("adc", "dac"):
+        outputs = rows[[f"d{i}_v" for i in range(8)]].to_numpy()
+        error = 8 * outputs / rows.vdd_v.to_numpy()[:, None] - np.arange(8)
+        rows["rms_error_lsb"] = np.sqrt(np.mean(error ** 2, axis=1))
     if kind == "buck":
         cycles = rows[[f"cy{i}_v" for i in range(1, 6)]]
         rows["cycle_span_v"] = cycles.max(axis=1, skipna=False) - cycles.min(axis=1, skipna=False)

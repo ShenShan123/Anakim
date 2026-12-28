@@ -214,6 +214,7 @@ adc,asap7,gain_error_lsb,36900,36729,171,48,48
 adc,asap7,sndr_db,36900,36900,0,48,48
 adc,asap7,sfdr_db,36900,36900,0,48,48
 adc,asap7,max_rate_hz,36900,35764,1136,48,48
+adc,asap7,rms_error_lsb,36900,36900,0,48,48
 adc,freepdk3,max_error_lsb,36900,36900,0,48,48
 adc,freepdk3,min_step_lsb,36900,36900,0,48,48
 adc,freepdk3,dc_max_error_lsb,36900,36900,0,48,48
@@ -225,6 +226,7 @@ adc,freepdk3,gain_error_lsb,36900,33530,3370,48,44
 adc,freepdk3,sndr_db,36900,36900,0,48,48
 adc,freepdk3,sfdr_db,36900,36900,0,48,48
 adc,freepdk3,max_rate_hz,36900,29071,7829,48,36
+adc,freepdk3,rms_error_lsb,36900,36900,0,48,48
 adc,freepdk45,max_error_lsb,36900,36900,0,0,0
 adc,freepdk45,min_step_lsb,36900,36900,0,0,0
 adc,freepdk45,dc_max_error_lsb,36900,36900,0,0,0
@@ -236,6 +238,7 @@ adc,freepdk45,gain_error_lsb,36900,36900,0,0,0
 adc,freepdk45,sndr_db,36900,36900,0,0,0
 adc,freepdk45,sfdr_db,36900,36900,0,0,0
 adc,freepdk45,max_rate_hz,36900,36900,0,0,0
+adc,freepdk45,rms_error_lsb,36900,36900,0,0,0
 adc,gf180mcu,max_error_lsb,36900,36900,0,0,0
 adc,gf180mcu,min_step_lsb,36900,36900,0,0,0
 adc,gf180mcu,dc_max_error_lsb,36900,36900,0,0,0
@@ -247,6 +250,7 @@ adc,gf180mcu,gain_error_lsb,36900,35040,1860,0,0
 adc,gf180mcu,sndr_db,36900,36900,0,0,0
 adc,gf180mcu,sfdr_db,36900,36900,0,0,0
 adc,gf180mcu,max_rate_hz,36900,29434,7466,0,0
+adc,gf180mcu,rms_error_lsb,36900,36900,0,0,0
 adc,ihp_sg13g2,max_error_lsb,36900,36900,0,0,0
 adc,ihp_sg13g2,min_step_lsb,36900,36900,0,0,0
 adc,ihp_sg13g2,dc_max_error_lsb,36900,36900,0,0,0
@@ -258,6 +262,7 @@ adc,ihp_sg13g2,gain_error_lsb,36900,33438,3462,0,0
 adc,ihp_sg13g2,sndr_db,36900,36900,0,0,0
 adc,ihp_sg13g2,sfdr_db,36900,36900,0,0,0
 adc,ihp_sg13g2,max_rate_hz,36900,27497,9403,0,0
+adc,ihp_sg13g2,rms_error_lsb,36900,36900,0,0,0
 adc,sky130,max_error_lsb,36900,36900,0,0,0
 adc,sky130,min_step_lsb,36900,36900,0,0,0
 adc,sky130,dc_max_error_lsb,36900,36900,0,0,0
@@ -269,6 +274,7 @@ adc,sky130,gain_error_lsb,36900,30539,6361,0,0
 adc,sky130,sndr_db,36900,36900,0,0,0
 adc,sky130,sfdr_db,36900,36900,0,0,0
 adc,sky130,max_rate_hz,36900,24926,11974,0,0
+adc,sky130,rms_error_lsb,36900,36900,0,0,0
 dac,asap7,max_error_lsb,36900,36900,0,48,48
 dac,asap7,min_step_lsb,36900,36900,0,48,48
 dac,asap7,dc_max_error_lsb,36900,36900,0,48,48
@@ -281,6 +287,7 @@ dac,asap7,sndr_db,36900,36900,0,48,48
 dac,asap7,sfdr_db,36900,36900,0,48,48
 dac,asap7,settling_time_s,36900,36900,0,48,48
 dac,asap7,glitch_v,36900,36900,0,48,48
+dac,asap7,rms_error_lsb,36900,36900,0,48,48
 dac,freepdk3,max_error_lsb,36900,36900,0,48,48
 dac,freepdk3,min_step_lsb,36900,36900,0,48,48
 dac,freepdk3,dc_max_error_lsb,36900,36900,0,48,48
@@ -293,6 +300,7 @@ dac,freepdk3,sndr_db,36900,36900,0,48,48
 dac,freepdk3,sfdr_db,36900,36900,0,48,48
 dac,freepdk3,settling_time_s,36900,36900,0,48,48
 dac,freepdk3,glitch_v,36900,36900,0,48,48
+dac,freepdk3,rms_error_lsb,36900,36900,0,48,48
 dac,freepdk45,max_error_lsb,36900,36900,0,0,0
 dac,freepdk45,min_step_lsb,36900,36900,0,0,0
 dac,freepdk45,dc_max_error_lsb,36900,36900,0,0,0
@@ -305,6 +313,7 @@ dac,freepdk45,sndr_db,36900,36900,0,0,0
 dac,freepdk45,sfdr_db,36900,36900,0,0,0
 dac,freepdk45,settling_time_s,36900,36900,0,0,0
 dac,freepdk45,glitch_v,36900,36900,0,0,0
+dac,freepdk45,rms_error_lsb,36900,36900,0,0,0
 dac,gf180mcu,max_error_lsb,36900,36900,0,0,0
 dac,gf180mcu,min_step_lsb,36900,36900,0,0,0
 dac,gf180mcu,dc_max_error_lsb,36900,36900,0,0,0
@@ -317,6 +326,7 @@ dac,gf180mcu,sndr_db,36900,36900,0,0,0
 dac,gf180mcu,sfdr_db,36900,36900,0,0,0
 dac,gf180mcu,settling_time_s,36900,36900,0,0,0
 dac,gf180mcu,glitch_v,36900,36900,0,0,0
+dac,gf180mcu,rms_error_lsb,36900,36900,0,0,0
 dac,ihp_sg13g2,max_error_lsb,36900,36900,0,0,0
 dac,ihp_sg13g2,min_step_lsb,36900,36900,0,0,0
 dac,ihp_sg13g2,dc_max_error_lsb,36900,36900,0,0,0
@@ -329,6 +339,7 @@ dac,ihp_sg13g2,sndr_db,36900,36900,0,0,0
 dac,ihp_sg13g2,sfdr_db,36900,36900,0,0,0
 dac,ihp_sg13g2,settling_time_s,36900,36900,0,0,0
 dac,ihp_sg13g2,glitch_v,36900,36900,0,0,0
+dac,ihp_sg13g2,rms_error_lsb,36900,36900,0,0,0
 dac,sky130,max_error_lsb,36900,36900,0,0,0
 dac,sky130,min_step_lsb,36900,36900,0,0,0
 dac,sky130,dc_max_error_lsb,36900,36900,0,0,0
@@ -341,6 +352,7 @@ dac,sky130,sndr_db,36900,36900,0,0,0
 dac,sky130,sfdr_db,36900,36900,0,0,0
 dac,sky130,settling_time_s,36900,36900,0,0,0
 dac,sky130,glitch_v,36900,36900,0,0,0
+dac,sky130,rms_error_lsb,36900,36900,0,0,0
 converter,asap7,ratio,36900,36900,0,48,48
 converter,asap7,ripple_v,36900,36900,0,48,48
 converter,asap7,settling_shift_v,36900,36900,0,48,48

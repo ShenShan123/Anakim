@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from anakim.dataset.ota import key as design_key
-from anakim.dataset.performance import ONCE, TARGETS
+from anakim.dataset.performance import ONCE, sizing_targets
 from anakim.dataset.release import read
 from anakim.dataset.updates import derive, physical, write_table
 from anakim.dataset.phases import Dataset, PHASES
@@ -28,7 +28,7 @@ def require_passes(kind, rows):
             or rows.duplicated(["design_id", "temperature_c"]).any()
             or not rows.groupby("design_id").temperature_c.apply(lambda t: set(t) == {-40, 25, 125}).all()):
         raise ValueError(f"incomplete or nonfunctional {kind} follow-up")
-    for metric in TARGETS[kind]:
+    for metric in sizing_targets(kind):
         expected = rows.temperature_c.eq(25) if metric in ONCE else pd.Series(True, index=rows.index)
         if not rows[metric].notna().equals(expected) or np.isinf(rows[metric]).any():
             raise ValueError(f"invalid {kind} follow-up measurement for {metric}")
@@ -61,8 +61,8 @@ def measure(repo, work, run_id, ds, kind):
     if not all(part.index.equals(parts[0].index) for part in parts):
         raise ValueError("misaligned candidate sweeps")
     merged = pd.concat(parts, axis=1, verify_integrity=True).reset_index()
-    table = derive(kind, merged)[fields + list(TARGETS[kind]) + ["functionality"]]
-    if np.isinf(table[list(TARGETS[kind])]).any().any():
+    table = derive(kind, merged)[fields + list(sizing_targets(kind)) + ["functionality"]]
+    if np.isinf(table[list(sizing_targets(kind))]).any().any():
         raise ValueError("nonfinite optimized measurements")
     if corrections:
         raise ValueError(f"inspect disputed optimization sweeps in {kind}")
@@ -206,7 +206,7 @@ def check_optimization(folder, manifest, kind, rows, audit):
         if trials.duplicated(["design_id", "temperature_c"]).any():
             raise ValueError("conflicting measurements for a shared setting")
         joined = trials.merge(proposals, on=list(proposals), how="left", indicator=True, validate="one_to_one")
-        if not joined._merge.eq("both").all() or np.isinf(trials[list(TARGETS[kind])]).any().any():
+        if not joined._merge.eq("both").all() or np.isinf(trials[list(sizing_targets(kind))]).any().any():
             raise ValueError("unverified optimized vector or PVT")
         expected = select(kind, cell, trials, variables)
         pd.testing.assert_frame_equal(audit.loc[expected.index, expected.columns], expected, check_dtype=False,

@@ -1,8 +1,10 @@
 """Offline regressions for release auditing and evidence-backed corrections."""
 
 from importlib.util import find_spec
+import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -11,9 +13,11 @@ if find_spec("pandas"):
     import numpy as np
     import pandas as pd
     from anakim.dataset.repair import apply_points, confirmed_values
+    from anakim.dataset.recovery import offset_values
     from anakim.dataset.trainability import (check_designs, check_partitions, check_probes, correction_counts,
                                              partition_index)
     from anakim.performance.metrics import convert, lowest_supply
+    from anakim.simulation.offsets import CURRENTS, population, resolve
 
 
 @unittest.skipUnless(find_spec("pandas"), "install pandas")
@@ -47,6 +51,65 @@ class TrainingAuditTests(unittest.TestCase):
         check_designs(self.rows, ["vb", "inp"], ["gm_s", "offset_v"])
         check_probes("ota", self.rows.assign(vdd_v=.8, idd_a=1e-6, supply_power_w=.8e-6,
                                              functionality=["nonfunctional", "nonfunctional", "functional"]))
+
+    def test_weak_offset_requires_one_stable_crossing_and_signed_current_above_resolution(self):
+        a = dict.fromkeys(CURRENTS, -2e-12)
+        a.update(first_null=.65, last_null=.65, pos7=2e-12)
+        self.assertAlmostEqual(resolve([a]*4, 1.8), 1.17)
+        for difference in (dict(last_null=.66), dict(first_null=.64, last_null=.64),
+                           dict(pos7=1e-12), dict(neg2=1e-11), dict(first_null=np.nan)):
+            self.assertIsNone(resolve([a, a, a, {**a, **difference}], 1.8))
+        with self.assertRaises(ValueError):
+            resolve([a, a, a], 1.8)
+
+    def test_offset_review_excludes_target_processes_and_related_schematics(self):
+        from anakim.dataset.phases import TRANSFER_HOLDOUTS
+        graphs = {t: dict(cluster=k) for k, t in TRANSFER_HOLDOUTS.items()}
+        graphs.update(t=dict(cluster="source"), sibling=dict(cluster="ota"))
+        cases = pd.DataFrame(dict(topology=["t", "t", "t", "sibling", "t", "t"],
+                                  split=["train"]*4 + ["validation", "test"],
+                                  pdk=["sky130", "asap7", "freepdk3", "sky130", "sky130", "sky130"],
+                                  range_offset_v_outcome="below_dc_resolution"))
+        chosen = population(cases, cases, graphs, ("asap7", "freepdk3"))
+        self.assertEqual(chosen.tolist(), [True, False, False, False, False, False])
+
+    def test_offset_evidence_requires_aligned_singles_and_reversed_batches(self):
+        from anakim.dataset.phases import TRANSFER_HOLDOUTS
+        rows = pd.DataFrame(dict(design_id=["case", "control"], condition_id="point", pdk="gf180mcu",
+                                 split="train", topology="t", temperature_c=25, corner="TT", vdd_v=3.3,
+                                 range_offset_v_outcome=["below_dc_resolution", None]))
+        graphs = {t: dict(cluster=k) for k, t in TRANSFER_HOLDOUTS.items()}
+        graphs["t"] = dict(cluster="source")
+        models = dict(gf180mcu=dict(sha256=dict(model="a"*64)))
+        manifest = dict(offset_review=dict(run="r", models={"gf180mcu": models["gf180mcu"]["sha256"]}),
+                        test_pdks=["asap7", "freepdk3"])
+        checks, records = [], []
+        probe = dict.fromkeys(CURRENTS, -2e-12)
+        probe.update(first_null=.65, last_null=.65, pos7=2e-12)
+        for level in ("base", "fine"):
+            for order, ids in (("batch", [1, 2]), ("reverse", [2, 1]), ("single", [1])):
+                batch = f"t-gf180mcu-TT-25-{level}-{order}"
+                checks.append(dict(run_id="r", batch_id=batch, rows=len(ids), engine="hspice", version="v",
+                                   deck_sha256="1"*64, rows_sha256="2"*64, raw_sha256="3"*64, listing_sha256="4"*64))
+                for i in ids:
+                    records.append(dict(batch_id=batch, row_id=i, design_id=rows.design_id.iloc[i-1],
+                                        condition_id="point", **probe))
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / "graphs.json").write_text(json.dumps(graphs))
+            (folder / "models.json").write_text(json.dumps(models))
+            pd.DataFrame(checks).to_csv(folder / "offset_checks.csv", index=False)
+            data = pd.DataFrame(records)
+            path = folder / "offset_samples.csv.gz"
+            data.to_csv(path, index=False)
+            args = folder, manifest, rows, rows
+            self.assertEqual(offset_values(*args).to_dict(), {0: 2.145})
+            for i, column, value in ((2, "design_id", "case"), (4, "condition_id", "other")):
+                changed = data.copy()
+                changed.loc[i, column] = value
+                changed.to_csv(path, index=False)
+                with self.assertRaisesRegex(ValueError, "misaligned"):
+                    offset_values(*args)
 
     def test_reject_corrupt_variables_partitions_and_empty_masks(self):
         for field, value in (("vb", np.nan), ("inp", 0), ("inp", 6), ("split", "test"),

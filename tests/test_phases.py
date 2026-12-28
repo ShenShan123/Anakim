@@ -75,7 +75,7 @@ class DatasetTests(unittest.TestCase):
     def test_transmitter_tank_is_audit_only(self):
         from anakim.dataset.performance import FINAL_TARGETS, TANK_DIAGNOSTICS
         ds = Dataset("phase5", ROOT / "data/releases")
-        self.assertEqual(sum(map(len, FINAL_TARGETS.values())), 588)
+        self.assertEqual(sum(map(len, FINAL_TARGETS.values())), 591)
         output = ds.samples("transmitter")
         self.assertEqual(tuple(output.targets), FINAL_TARGETS["transmitter"])
         self.assertEqual(len(output.targets.columns), 10)

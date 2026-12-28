@@ -11,6 +11,8 @@ from torch.nn import functional as F
 from anakim.dataset.transfer import BUDGETS, Cell, METRIC, PARAMS, SIZES
 from anakim.models.circuit import CircuitRegressor, support_stats
 
+OBJECTIVES = ("pooled", "multiscale", "cauchy")
+
 
 @dataclass(frozen=True)
 class Fold:
@@ -147,22 +149,43 @@ def loss(pred: Tensor, truth: Tensor, relative: bool = False) -> Tensor:
             + .1 * (aux * mask[..., 3]).sum() / mask[..., 3].sum().clamp_min(1))
 
 
-def performance_loss(pred: Tensor, truth: Tensor, support: Tensor, *, physical=False) -> Tensor:
-    """Give each observed metric equal weight per episode, regardless of missing crossings."""
+def performance_loss(pred: Tensor, truth: Tensor, support: Tensor, *, physical=False, objective="default") -> Tensor:
+    """Weight observed metrics equally. New objectives all require asinh targets."""
+    if objective != "default" and objective not in OBJECTIVES:
+        raise ValueError("unknown objective")
     mask = torch.isfinite(truth)
+    count = mask.sum(1)
     _, scale = support_stats(support)
     delta = torch.where(mask, pred - truth, 0.) / scale
-    costs = F.smooth_l1_loss(delta, torch.zeros_like(delta), reduction="none", beta=.05)
-    if physical:
+    if objective == "cauchy":
+        # The influence peaks at one for |delta| = 0.5 and then tapers.
+        costs = .5 * (2 * delta).square().log1p()
+    else:
+        costs = F.smooth_l1_loss(delta, torch.zeros_like(delta), reduction="none", beta=.05)
+    if physical or objective != "default":
         # Inverse asinh restores the physical ratios. The per-slot reference
         # and support multiplier cancel in both terms. Bound only this
         # auxiliary training calculation so that squared float32 errors fit.
         values = truth.masked_fill(~mask, 0.).clamp(-32., 32.).sinh()
-        error = pred.masked_fill(~mask, 0.).clamp(-32., 32.).sinh() - values
+        estimate = pred.masked_fill(~mask, 0.).clamp(-32., 32.).sinh()
+        error = estimate - values
         _, spread = support_stats(support.clamp(-32., 32.).sinh())
         relative = error.abs() / values.abs().clamp_min(.001)
-        costs = costs + .1 * (relative.log1p() + (error / spread).square().log1p())
-    count = mask.sum(1)
+        if objective == "pooled":
+            # Penalize the mean error per slot before taking logarithms.
+            # A zero target contributes through the residual and squared terms.
+            nonzero = values.ne(0.)
+            percentage = (relative * nonzero).sum(1) / nonzero.sum(1).clamp_min(1)
+            squared = (error / spread).square().sum(1) / count.clamp_min(1)
+            costs = costs + .1 * (percentage.log1p() + squared.log1p())[:, None]
+        elif objective == "multiscale":
+            # Judge the same prediction at a coarser resolution to preserve
+            # absolute differences in the upper tail of broad distributions.
+            coarse = F.smooth_l1_loss((estimate / spread).asinh(), (values / spread).asinh(),
+                                      reduction="none", beta=.05)
+            costs = costs + .1 * relative.log1p() + .25 * coarse
+        else:
+            costs = costs + .1 * (relative.log1p() + (error / spread).square().log1p())
     metrics = (costs * mask).sum(1) / count.clamp_min(1)
     active = (count > 0).sum(1)
     return (metrics.sum(1) / active.clamp_min(1)).sum() / (active > 0).sum().clamp_min(1)

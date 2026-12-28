@@ -4,18 +4,18 @@
 
 ![Four paths through the graph Transformer, token Transformer, scratch PFN and TabPFN-initialized PFN](assets/model-paths.svg)
 
-[All 588 outputs, units and training counts](performance/challenge/outputs.csv) · [Global feature order](plan.md#model-inputs-and-dimensions) · [Training and accuracy](challenge.md)
+[All 591 outputs, units and training counts](performance/critical/outputs.csv) · [Global feature order](plan.md#model-inputs-and-dimensions) · [Current comparisons](critical.md) · [Original challenge](challenge.md)
 
 ## Reading the four paths
 
-- **[Graph Transformer](../src/anakim/models/circuit.py)** counts 11 device types at each net by ten terminal roles. Add 19 port flags to get 129 inputs per net. Project to 16 values and return those messages to each device by role. Its 11 type flags and 160 neighbor values project to 32. Add the projection of the eight device inputs, apply the device network and pool by summing over devices and dividing by the square root of their count. [Compression](../src/anakim/dataset/encoding.py) retains counts of identical messages. The selected model has 24,415,224 trainable parameters.
+- **[Graph Transformer](../src/anakim/models/circuit.py)** counts 11 device types at each net by ten terminal roles. Add 19 port flags to get 129 inputs per net. Project to 16 values and return those messages to each device by role. Its 11 type flags and 160 neighbor values project to 32. Add the projection of the eight device inputs, apply the device network and pool by summing over devices and dividing by the square root of their count. [Compression](../src/anakim/dataset/encoding.py) retains counts of identical messages. The reference model has 24,415,224 trainable parameters.
 - **[Token Transformer](../src/anakim/models/tabular.py)** encodes each scalar with a learned offset and slope. Four learned queries pool the visible tokens within a design. After attention across designs, each metric token reads the query's four memory vectors. One shared linear layer maps each decoded token to a scalar.
 - **[Scratch PFN](../src/anakim/models/tabular.py)** projects four groups per design. Attention first connects groups within a row, then uses examples across rows. A learned prior row replaces the empty support prefix at K = 0. The last group provides all outputs.
 - **[TabPFN-initialized PFN](../src/anakim/training/paired.py)** starts with the corresponding v2 regression encoder blocks. The adapters and readout still start randomly. All weights train on circuit episodes. The [local TabPFN control](../scripts/transfer_controls.py) instead fits a separate regressor for each metric on the target examples and has no Anakim pretraining.
 
 The graph context lays out all 24 transformed values, then 24 standardized values, then 24 validity bits. Each PFN interleaves these three entries by metric before appending the support flag. The token model uses one triplet per visible metric.
 
-In the [output table](performance/challenge/outputs.csv), `category_index` is zero-based within the 42 flags. The first category flag is at global input index 67. Output `slot` is one-based. For example, sensor hub uses index 67 + 41 = 108 and returns 23 physical outputs. The `train_measured` column counts observed values before repeated sampling. Every final metric has source measurements. See the [historical fold counts](performance/systems/outputs.csv) for the earlier rotating comparison.
+In the [output table](performance/critical/outputs.csv), `category_index` is zero-based within the 42 flags. The first category flag is at global input index 67. Output `slot` is one-based. For example, sensor hub uses index 67 + 41 = 108 and returns 23 physical outputs. The `train_measured` column counts observed values before repeated sampling. Every final metric has source measurements. See the [historical fold counts](performance/systems/outputs.csv) for the earlier rotating comparison.
 
 The three topology-free models use up to seven distinct MOS bindings. Each binding has the same eight device inputs as the graph model, two polarity flags and ten width-field flags. A zero MOS flag masks a padded binding. The graph uses actual device-to-net wiring. Width and layer sweeps change capacity within these paths. See the [matched tiers](paired-scaling.md#matching-the-models).
 

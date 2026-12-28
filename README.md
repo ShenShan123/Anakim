@@ -7,15 +7,15 @@ Anakim aims to build a **large pretrained foundation model for analog circuit pe
 
 Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim uses simulated designs as examples at prediction time. Our central experiment asks how far a few examples can take us when both the topology and the process are new. For instance, can ten simulated amplifier designs help predict the performance of an eleventh **without updating the model’s weights**?
 
-**[Current joint transfer results](docs/challenge.md)** · [Architecture and vectors](docs/architecture.md) · [Data audit](docs/systems.md#data-audit) · [Changelog](docs/CHANGELOG.md)
+**[Current joint transfer results](docs/critical.md)** · [Architecture and vectors](docs/architecture.md) · [Data audit](docs/critical.md#measurements-and-coverage) · [Changelog](docs/CHANGELOG.md)
 
-The [four-circuit challenge](docs/challenge.md#choosing-the-variants) tests `folded_cascode` (OTA), `nested_miller` (op-amp), `shunt_trim` (bandgap) and `pmos_input` (LDO) on **ASAP7 and FreePDK3**. We chose the hardest variant per category using earlier validation scores at 0, 5, 10, 20, 50 and 100 examples. The test has **3,696 distinct designs** and 144 topology–process–metric comparisons at every budget.
+We test [four challenging variants](docs/challenge.md#choosing-the-variants) on **ASAP7 and FreePDK3**. The frozen test split contains **3,696 designs** on `folded_cascode` (OTA), `nested_miller` (op-amp), `shunt_trim` (bandgap) and `pmos_input` (LDO). This round uses [five critical metrics per circuit](docs/critical.md#frozen-protocol) for both the measured examples and scoring. That gives 40 comparisons at each budget.
 
-Pretraining uses all **7,073 other topologies**, with 905,104 designs from all 42 categories on four source processes. The same GNN, four Transformer layers and one linear readout serve every category. [Source coverage](docs/performance/challenge/coverage.csv) · [Scaling](docs/challenge.md#scaling) · [Reproduce training](docs/challenge.md#reproduction)
+**Bandgap supply power reached both targets on both kits at 50 examples per kit** with weights frozen. At 100 examples, median test MAPE fell from 56.15% to 39.94% and median R² rose from 0.448 to 0.798 versus the matched control. Joint passes rose from two to five of 40. A separate fine-tune reached 29.56% and 0.870 with nine passes. Near-zero reference voltages still dominate [pooled error](docs/critical.md#physical-accuracy).
 
-At 100 examples per circuit and kit the selected graph reached **59.31% median MAPE and 0.564 median R²**. The previous graph reached 146.28% and 0.754 on these same cases. Joint passes rose from 11 to 14 of 144. TabPFN passed 19. The [physical errors](docs/challenge.md#where-accuracy-changed) show where lower MAPE came with larger absolute errors.
+Pretraining uses all **7,073 other topologies**, 905,104 designs and 34,724,469 final measurements on the four source processes. The [measurement update](docs/measurements.md#source-training-measurements-for-the-critical-metric-study) added 513,793 source labels. We retained the same GNN, four Transformer layers and linear readout after testing five architecture changes. [Validation comparisons](docs/critical.md#what-worked-on-validation) · [Reproduction](docs/critical.md#reproduction) · [Earlier full-output challenge](docs/challenge.md)
 
-The [previous rotating experiment](docs/systems.md) covered 220 test topologies. Its 7.54% median MAPE and 0.967 median R² at 100 examples describe 84 eligible topologies. The current challenge uses a different population. Compare models on the [same four circuits](docs/challenge.md#test-results).
+The [previous rotating experiment](docs/systems.md) covered 220 test topologies. Its 7.54% median MAPE and 0.967 median R² at 100 examples describe 84 eligible topologies. The current challenge uses a different population. Compare models on the [same four circuits](docs/critical.md#test-results).
 
 The earlier [paired scaling study](docs/paired-scaling.md) tests joint transfer on **FreePDK3 and ASAP7**, covering 202 topologies and 33,676 frozen test designs. It compares the [graph model](src/anakim/models/circuit.py), [token Transformer and PFNs](src/anakim/models/tabular.py) with matched circuit data and similar trainable parameter counts. A fixed subset of 139 target topologies permits a sweep from 33,264 to 677,088 source designs. The [plan](docs/plan.md#model-inputs-and-dimensions) defines the inputs and multi-output readout. The [dataset guide](docs/dataset.md#multi-metric-performance-targets) defines the metrics for all 42 categories.
 
@@ -41,15 +41,15 @@ The [historical scale benchmark](docs/dataset.md#balanced-circuit-scales) uses e
 
 | Dataset files | Categories | Topologies | Distinct designs | Observations | Stored metrics | Measured values |
 |---|---:|---:|---:|---:|---:|---:|
-| [Phase 1 schematics](data/releases/phase1/) | 17 | 5,257 | 819,908 | 2,459,724 | 283 | 37,266,619 |
-| [Phase 5 systems](data/releases/phase5/) | 25 | 1,820 | 772,580 | 2,317,740 | 312 | 24,041,519 |
-| **Total** | **42** | **7,077** | **1,592,488** | **4,777,464** | **595** | **61,308,138** |
+| [Phase 1 schematics](data/releases/phase1/) | 17 | 5,257 | 819,908 | 2,459,724 | 284 | 37,710,584 |
+| [Phase 5 systems](data/releases/phase5/) | 25 | 1,820 | 772,580 | 2,317,740 | 314 | 24,484,319 |
+| **Total** | **42** | **7,077** | **1,592,488** | **4,777,464** | **598** | **62,194,903** |
 
-The model uses [588 final category–metric pairs](docs/performance/challenge/outputs.csv). The raw totals include [seven transmitter diagnostics](docs/dataset.md#multi-metric-performance-targets). The complete tables contain **96.82%** of [eligible measurements](docs/dataset.md#measured-coverage). Each blank has a recorded [outcome](docs/measurements.md#measurement-outcomes). Rechecking 263 disputed timing values recovered 249 numeric labels.
+The model uses [591 final category–metric pairs](docs/performance/critical/outputs.csv). The raw totals include [seven transmitter diagnostics](docs/dataset.md#multi-metric-performance-targets). The complete tables contain **96.86%** of [eligible measurements](docs/dataset.md#measured-coverage). Each blank has a recorded [outcome](docs/measurements.md#measurement-outcomes). Rechecking 263 disputed timing values recovered 249 numeric labels.
 
 The [retuning audit](docs/measurements.md#retuning-designs) links missing metrics to the settings that produced them. On the historical grid, [35 shared settings](docs/measurements.md#targeted-parameter-optimization) covered the remaining 224,677 physical gaps. The initial imports also have [123 newly confirmed op-amp input ranges](docs/benchmarks.md#confirmed-input-ranges) and measured training alternatives for 3,640 designs. Each setting keeps its own measurements and design ID.
 
-The [paired trainer](scripts/paired_performance.py) excludes ASAP7 and FreePDK3 independently of the [held-out topology clusters](docs/plan.md#joint-holdout). Use `joint_source=True` with `load_samples` to select the same source rows. See the [current training commands](docs/challenge.md#reproduction) and [historical commands](docs/systems.md#reproduction). The short example below checks the historical graph model on CPU.
+The [paired trainer](scripts/paired_performance.py) excludes ASAP7 and FreePDK3 independently of the [held-out topology clusters](docs/plan.md#joint-holdout). Use `joint_source=True` with `load_samples` to select the same source rows. See the [current training commands](docs/critical.md#reproduction) and [historical commands](docs/systems.md#reproduction). The short example below checks the historical graph model on CPU.
 
 ```sh
 PYTHONPATH=src python3 -c 'from anakim.dataset import load_samples; print(load_samples("gainstage", scale="small", split="train").inputs.head())'

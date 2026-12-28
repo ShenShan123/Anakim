@@ -7,7 +7,8 @@ from anakim.dataset.endpoints import COORDINATES
 from anakim.training.joint import transform
 
 SUPPORT_SCALES = {"asinh": 1., "asinh_mid": .2, "asinh_small": .05,
-                  "asinh_1e-3": .001, "asinh_1e-5": .00001, "asinh_geo": .05, "asinh_min": .2}
+                  "asinh_1e-3": .001, "asinh_1e-5": .00001, "asinh_geo": .05, "asinh_min": .2,
+                  "asinh_q05": .2, "asinh_signed": 1., "asinh_profile": 1.}
 MODES = ("signed_log", "robust", *SUPPORT_SCALES, "adaptive", "design", "pdk")
 CONTINUOUS = [*range(COORDINATES), *range(2 * COORDINATES, 2 * COORDINATES + 3)]
 DEVICE = [0, 1, 3, 4, 5, 6, 7]
@@ -45,6 +46,59 @@ def fit_inputs(cells):
     pvt[:, 2] = np.log(pvt[:, 2])
     return dict(global_stats=coords + [robust(v) for v in pvt.T],
                 device_stats=[robust(d[:, j]) for j in DEVICE])
+
+
+def profile_scale(values, valid, count, minimum, geometric):
+    """Compare Gaussian profile likelihoods on support, including the Jacobian."""
+    average = values.abs().sum(1, keepdim=True) / count
+    scales = torch.stack([average, .2 * average, .05 * geometric, .2 * minimum], dim=-1)
+    # Constrain the longest tail. Near-zero clusters can otherwise make an
+    # arbitrarily small scale attractive to the fitted density.
+    floor = 1e-8 * values.abs().amax(1, keepdim=True)
+    scales = torch.maximum(scales, floor[..., None]).clamp_min(1e-12)
+    z = torch.asinh(values[..., None] / scales)
+    mean = z.sum(1, keepdim=True) / count[..., None]
+    variance = ((z - mean).square() * valid[..., None]).sum(1, keepdim=True) / count[..., None]
+    # -2 log |d asinh(x/s) / dx| = log(x² + s²).
+    penalty = (values[..., None].square() + scales.square()).log()
+    score = (variance + 1e-6).log() + (penalty * valid[..., None]).sum(1, keepdim=True) / count[..., None]
+    return scales.gather(-1, score.argmin(-1, keepdim=True)).squeeze(-1)
+
+
+def support_scale(visible, mode):
+    """Compute the per-output statistic with a zero sentinel for empty columns."""
+    valid = visible.isfinite()
+    magnitude = visible.abs().masked_fill(~valid, 0.)
+    count = valid.sum(1, keepdim=True).clamp_min(1)
+    if not visible.size(1) or mode not in ("asinh_geo", "asinh_min", "asinh_q05", "asinh_signed", "asinh_profile"):
+        return magnitude.sum(1, keepdim=True) / count
+
+    positive = magnitude > 0
+    observed = positive.any(1, keepdim=True)
+    nonzero = magnitude.masked_fill(~positive, torch.inf)
+    if mode == "asinh_q05":
+        # Lower order statistic. This remains a witnessed magnitude even
+        # for a sparse column with widely separated support observations.
+        index = (positive.sum(1, keepdim=True) - 1).clamp_min(0) // 20
+        return nonzero.sort(1).values.gather(1, index).masked_fill(~observed, 0.)
+    minimum = nonzero.amin(1, keepdim=True).masked_fill(~observed, 0.)
+    if mode == "asinh_min":
+        return minimum
+
+    values = visible.masked_fill(~valid, 0.)
+    if mode == "asinh_signed":
+        # Keep log-like scaling for one-sided responses. For signed or
+        # zero-inflated columns widen the linear region around zero.
+        pos = values.clamp_min(0.).sum(1, keepdim=True) / count
+        neg = (-values).clamp_min(0.).sum(1, keepdim=True) / count
+        zeros = visible.eq(0.).sum(1, keepdim=True) / count
+        return .2 * minimum + 2 * torch.minimum(pos, neg) + zeros * (pos + neg)
+
+    total = magnitude.masked_fill(~positive, 1.).log().sum(1, keepdim=True)
+    geometric = (total / positive.sum(1, keepdim=True).clamp_min(1)).exp()
+    if mode == "asinh_profile":
+        return profile_scale(values, valid, count, minimum, geometric).masked_fill(~observed, 0.)
+    return geometric.masked_fill(~observed, 0.)
 
 
 class Normalization:
@@ -87,21 +141,7 @@ class Normalization:
         """Inputs are already in fixed reference units. Never estimate from a query."""
         if not self.adaptive:
             return transform(y, "signed_log"), None
-        visible = y[:, :k]
-        valid = visible.isfinite()
-        magnitude = visible.abs().masked_fill(~valid, 0.)
-        if k and self.mode in ("asinh_geo", "asinh_min"):
-            # Resolve small measurements even when a few large values dominate
-            # the arithmetic mean. Zero labels remain visible to the predictor.
-            positive = magnitude > 0
-            if self.mode == "asinh_min":
-                scale = magnitude.masked_fill(~positive, torch.inf).amin(1, keepdim=True)
-            else:
-                total = magnitude.masked_fill(~positive, 1.).log().sum(1, keepdim=True)
-                scale = (total / positive.sum(1, keepdim=True).clamp_min(1)).exp()
-            scale = scale.masked_fill(~positive.any(1, keepdim=True), 0.)
-        else:
-            scale = magnitude.sum(1, keepdim=True) / valid.sum(1, keepdim=True).clamp_min(1)
+        scale = support_scale(y[:, :k], self.mode)
         scale = torch.where(scale > 0, (self.multiplier * scale).clamp_min(1e-12), 1.)
         return torch.asinh(y / scale), scale
 
