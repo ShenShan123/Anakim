@@ -12,10 +12,11 @@ Maintain the [project plan](docs/plan.md) as the record of current research deci
 
 ## Principle During Development
 
-- Grill me when you confused before coding anything.
+- Grill me when you are confused before coding.
 - Wait for my decision for critical changes that diverge from the plan.
 - Always check the simulation results from measurements/logs/simulated waveforms.
 - Git commit&push to `main` at the end of each task.
+- Maintain a `CHANGELOG.md` with brief description on what we have changed.
 
 ## Repo Structure
 
