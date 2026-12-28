@@ -1,0 +1,47 @@
+{
+  "manifests": {
+    "phase1": "1e65082802597ce0b23414973c883a8ea59a62c33f160de8e55bfa26158ce350",
+    "phase5": "caf7e6c110b3af6d07ed5427cb7937b424769c41a9019359f6289cb05df9e91e"
+  },
+  "trials": {
+    "ensemble": {
+      "reference": "adapted",
+      "sources": [
+        {
+          "fit": "distance_physical-asinh_profile-pooled-sparse-d41-n0-f-1-s38400-b24-20261221",
+          "episodes": "0f0d7c859cf1632c72307dca29350c96e7e95605077ff6d21ec6f482a8d32cce",
+          "parameters": 24415224,
+          "train_seconds": 253.5077012189431,
+          "checks": 48,
+          "empty_tasks": 0,
+          "contract": "0781f4406c251aff8411fe21c77ab3e1475e10177d9e0f8c956ddb0cb26683b5",
+          "checkpoint": "dfe655051337d90b292ce27136b13885452b425fa7249cceb4191555de7155f5",
+          "scores": "d71d4b17a0f3bc843ca5a45f7ed2add4039b640a23db121bd427346497ad9102"
+        },
+        {
+          "fit": "distance_physical-asinh_profile-pooled-sparse-d41-n0-f-1-s38400-b24-20261222",
+          "episodes": "c47e91a7538aa38fe28692f371683c00f150223f03bb3d724e6588497bba1989",
+          "parameters": 24415224,
+          "train_seconds": 274.93653922493104,
+          "checks": 48,
+          "empty_tasks": 0,
+          "contract": "645065f89e45a771f5a1d2eb88a1dc34a55586f46246b9fb9e26047a9107f214",
+          "checkpoint": "94c2ab8a1082e9be58a624bfc31d979ab39da8e92f068d682e3bc82a160c02cb",
+          "scores": "287f5b22ea07df737100af51611ce93a5dd13c41da9e23fa3eff7836a54d049c"
+        }
+      ],
+      "validation": {
+        "passed": 16,
+        "pairs": 6,
+        "median_mape": 12.673075651526027,
+        "median_r2": 0.9497513032134277,
+        "relative_mae": 0.10933402512332024,
+        "violation": 9.489247198667758
+      },
+      "seconds": 168.49984686798416,
+      "checks": 8,
+      "improved": false
+    }
+  },
+  "passed": false
+}

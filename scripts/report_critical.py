@@ -125,7 +125,7 @@ def select(rank, jobs):
                 scratch=(job.name, "scratch"))
 
 
-def export_selected(paths, selected, out):
+def export_selected(paths, selected, out, *, job_type=Experiment):
     """Keep a portable local inference checkpoint without optimizer or target-specific weights."""
     fit, strategy = selected["frozen"]
     base = paths[fit]
@@ -135,7 +135,7 @@ def export_selected(paths, selected, out):
         raise ValueError("changed selected checkpoint")
     state = torch.load(path, map_location="cpu", weights_only=True)
     if (state["contract"] != read(base / "contract.json")
-            or Experiment(**state["contract"]["settings"]["job"]).name != fit
+            or job_type(**state["contract"]["settings"]["job"]).name != fit
             or state["contract"]["schema"]["manifests"] != MANIFESTS):
         raise ValueError("incompatible selected checkpoint")
     save_checkpoint(out / "frozen.pt", dict(model=state["model"], contract=state["contract"],

@@ -1,6 +1,6 @@
 # Joint transfer on four challenging circuits
 
-The [current five-metric study](critical.md) keeps these eight topology–process cells and the original support and query IDs. It restricts both support and scoring and uses the [updated measurements](measurements.md#source-training-measurements-for-the-critical-metric-study). The 144 comparisons below describe the earlier full-output study at commit `6636d55`. Use that commit and its release manifests for exact reproduction.
+The [current five-metric study](precision.md) keeps these eight topology–process cells and the original support and query IDs. It restricts both support and scoring and uses the [updated measurements](measurements.md#source-training-measurements-for-the-critical-metric-study). The 144 comparisons below describe the earlier full-output study at commit `6636d55`. Use that commit and its release manifests for exact reproduction.
 
 **At 100 simulated designs per topology and kit, median test MAPE fell from 146.28% to 59.31% on the same four circuits. Median R² fell from 0.754 to 0.564.** The validation-selected model passed both thresholds on 14 of 144 comparisons, up from 11. TabPFN passed 19. The target remains open at every tested budget.
 

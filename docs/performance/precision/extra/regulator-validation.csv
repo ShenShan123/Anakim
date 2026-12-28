@@ -1,0 +1,3 @@
+category,topology,pdk,metric,unit,first,support,split,draw,queries,missing,scored,mae,worst_pvt,mape_n,mape,r2,ref_scored,ref_mae,ref_worst_pvt,ref_mape_n,ref_mape,ref_r2
+ldo,pmos_input,asap7,supply_power_w,W,False,100,validation,herding,256,0,768,2.41284459381e-07,2.82999825708e-07,768,3.65653836786,0.906536483387,768,1.14726632444e-06,1.4637353528e-06,768,15.1142930712,0.0704685822357
+ldo,pmos_input,freepdk3,supply_power_w,W,False,100,validation,herding,256,0,768,2.92759364948e-07,4.22156683856e-07,768,2.26543890117,0.980442297142,768,3.28098061117e-06,7.03432320849e-06,768,24.657301975,0.102074828417

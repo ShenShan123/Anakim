@@ -1,5 +1,7 @@
 # Critical metrics on the four transfer circuits
 
+The [follow-up comparison](precision.md) keeps this population, source audit and measurement budget. It evaluates a shared scalar readout, longer pretraining, support-only adaptation and circuit-specific controls. The original five-metric comparison below is pinned to `1d027d3`.
+
 **Bandgap supply power met MAPE ≤ 10% and R² ≥ 0.9 on both unseen kits with 50 examples per kit.** This was the first passing budget for that metric on both seeds, with weights frozen. At 100 examples the selected frozen model passed 5 of 40 comparisons. The same checkpoint with separate support-only fine-tuning passed 9. Op-amp performance remains the largest gap.
 
 [Measured test results](#test-results) · [Source coverage](#measurements-and-coverage) · [Validation decisions](#what-worked-on-validation) · [First passing budgets](performance/critical/budgets.csv) · [Reproduction](#reproduction)

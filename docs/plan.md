@@ -1,4 +1,4 @@
-# Anakim project plan v0.35
+# Anakim project plan v0.36
 
 **A large pretrained foundation model for analog circuit performance regression**
 
@@ -10,7 +10,7 @@ Anakim aims to predict continuous quantities such as gain, bandwidth and power f
 
 ## Part I. Research objective and roadmap
 
-**How many target simulations does Anakim need to reach MAPE ≤ 10% and R² ≥ 0.9 when both the topology and the fabrication process are new?** Aim for 10–100 simulated designs per target topology and process. Count the named metrics that meet both thresholds on each kit and across kits. Track the cost of every additional operating condition.
+**How many target simulations does Anakim need to reach MAPE ≤ 10% and R² ≥ 0.9 when both the topology and the fabrication process are new?** Require [all 40 circuit–metric–process comparisons](precision.md#decision-rule-and-measurement-budget) to pass both thresholds at a budget of at most 100 simulated designs per target topology and process. Report individual scores and both-kit passes at every tested budget. Track the cost of every additional operating condition.
 
 | Phase | Decision |
 |---|---|
@@ -102,7 +102,7 @@ Keep the [frozen splits](dataset.md#splits-and-holdouts). Before comparing model
 
 **Multi-metric experiment.** The source population covers 591 final category–metric pairs across 42 categories. Use [five outputs per circuit](critical.md#frozen-protocol) for both the target examples and scoring. This gives 20 circuit–metric pairs and 40 comparisons per budget. The earlier [full-output study](challenge.md) used 72 outputs and 144 comparisons. Seven of the 598 stored pairs are [internal transmitter diagnostics](dataset.md#multi-metric-performance-targets). The earlier [accuracy study](accuracy.md) covered 343 in 24 categories. The historical benchmark covered 239 combinations in 19 categories. Report mean absolute error (MAE) in each metric's physical unit, mean absolute percentage error (MAPE) and R². Include measured supply power where modeled. Score only the registered physical targets. Keep intermediate probes, status, functionality and training loss outside the accuracy comparison. Retain valid measurements from nonfunctional designs.
 
-**Implementation.** Follow the [critical-metric reproduction commands](critical.md#reproduction) to audit both releases, train with [paired_performance.py](../scripts/paired_performance.py) and compare the frozen fits with [report_critical.py](../scripts/report_critical.py). The [historical commands](systems.md#reproduction) describe the three rotating folds. Exact historical scores require the earlier commit and its pinned metrics.
+**Implementation.** [Audit both releases](critical.md#reproduction), then use the [current reproduction commands](precision.md#reproduction) to compare [shared scalar](../scripts/metric_performance.py) and [joint](../scripts/paired_performance.py) training on the same designs. The [report](../scripts/report_precision.py) selects the frozen and adapted recipes on validation before scoring test. The [historical commands](systems.md#reproduction) describe the three rotating folds. Exact historical scores require the earlier commit and its pinned metrics.
 
 ### Joint holdout
 
@@ -145,7 +145,9 @@ Sample tasks defined by topology, PDK revision and testbench. Provide the simula
 
 #### Shared predictor
 
-The [reference regressor](../src/anakim/models/circuit.py) uses a small device–net GNN and one shared decoder-only Transformer. Use one shared linear readout with 24 regression slots per query. The category selects the [ordered metrics](#output-labels). Mask unassigned slots and measurements without a defined crossing. Keep the classifier outside this benchmark.
+The [selected frozen model](precision.md#metric-separable-graph-transformer) has a device–net GNN and four width-336 Transformer blocks. Apply the same scalar readout to each requested metric. With support, encode two randomly sampled output slots per training task and all five requested slots at evaluation. Use the original 24-slot indices and return predictions to those positions. Each response has its own support statistics and attention distances. At zero support use slot embeddings to decode all outputs.
+
+The [joint reference regressor](../src/anakim/models/circuit.py) uses a small device–net GNN and one shared decoder-only Transformer. Use one shared linear readout with 24 regression slots per query. The category selects the [ordered metrics](#output-labels). Mask unassigned slots and measurements without a defined crossing. Keep the classifier outside this benchmark.
 
 ```mermaid
 flowchart TD
@@ -194,7 +196,7 @@ Project the 141 values to width W and add the projected support context. The fou
 
 #### Output labels
 
-Use [`FINAL_TARGETS`](../src/anakim/dataset/performance.py) for the [slot order and units](performance/critical/outputs.csv). `Dataset.targets(category)` preserves the stored columns for audit. The current model has 42 categories, 591 final category–metric pairs and 109 global features. All categories fit the same 24-slot readout. The [graph encoder inputs](../src/anakim/dataset/transfer.py) add a tenth device channel for diodes and an eleventh for magnetic coupling. The four coupling endpoints preserve winding order.
+Use [`FINAL_TARGETS`](../src/anakim/dataset/performance.py) for the [slot order and units](performance/critical/outputs.csv). `Dataset.targets(category)` preserves the stored columns for audit. Both models have 42 categories, 591 final category–metric pairs and 109 global features. All categories fit the same 24-slot registry. The tensor shapes in the preceding table describe the joint reference. The [graph encoder inputs](../src/anakim/dataset/transfer.py) add a tenth device channel for diodes and an eleventh for magnetic coupling. The four coupling endpoints preserve winding order.
 
 Read the [metric definitions](measurements.md#multi-metric-performance-targets) and the [loaded RF fixtures](source-audit.md#voltage-rf-and-system-targets) before interpreting errors. Score `gm_span_s`, `ref_span_v` and `tempco_ppm_c` only on nominal rows. The [original intersections](../src/anakim/dataset/endpoints.py) and [scale holdouts](scale-topologies.csv) stay fixed. Report them separately from experiments that add categories or change the training population.
 
@@ -240,11 +242,15 @@ The historical [balanced sweep](performance.md#frozen-benchmark-and-scaling) var
 
 ### Phase 4. Few-shot adaptation and evaluation
 
-**Current model.** Keep one topology GNN, four shared Transformer layers and one linear readout. Use [distance-biased attention and training-time metric permutations](geometry.md#model-and-selection). In [the critical-metric experiment](critical.md#what-worked-on-validation), mask half of supported source tasks down to five randomly chosen outputs. Use support-only profile likelihood to select the asinh scale. Pool the physical error penalties by output before applying their logarithms. For K above 20, average the full context prediction with a second pass on the nearest 20 examples in the original context’s transformed units. Keep target adaptation separate.
+**Current comparison.** The [frozen model](precision.md#test-results) uses 4,776,209 parameters, 38,400 updates, sign-sensitive asinh scaling and the pooled physical objective. With support, average one full prediction and one using sizing geometry and examples alone in transformed units. Keep the 24,415,224-parameter joint graph for [separate fine-tuning](precision.md#separate-fine-tuning) with mixed support prefixes and up to 512 updates per target. Use the [all-output validation rule](precision.md#decision-rule-and-measurement-budget) at K = 100. Prefer joint passes and then both-kit passes. Extra training to 76,800 steps did not improve the count.
 
-**Validation decision.** Rank all six budgets together and require K = 100 median MAPE, median R² and relative MAE to match or improve upon the same-data control. No architectural addition passed all checks alone. The [selected frozen recipe](critical.md#adding-changes-one-at-a-time) uses the original 24.42M parameters. Use all 591 final outputs for pretraining, and only the five specified measurements for each target. Preserve the complete registered tables, including missing and nonfunctional observations.
+**Accuracy.** At K = 100, the same 10 of 40 comparisons passed with frozen weights on both seeds, including bandgap power from K = 10 and OTA power at K = 100 on both kits. First-seed median MAPE rose from 39.94% to 41.12% while R² improved from 0.798 to 0.845. Fine-tuning passed 14 with medians 13.94% and 0.945. A [circuit-specific hybrid](physical.md) passed 23, then [25 with op-amp power and bandgap reference fits](precision.md#follow-up-experiments). These local fits assume the target schematic is known. No method passed all 40. Retain the original unclipped scores and keep [solver checks](precision.md#numerical-sensitivity) separate from training.
 
-**Critical metrics.** The [frozen test](critical.md#test-results) improved from 56.15% median MAPE and 0.448 median R² to 39.94% and 0.798 at K = 100. Five of 40 comparisons passed. Bandgap supply power passed on both kits starting at K = 50, replicated on both seeds. [Fine-tune separately](critical.md#adaptation) on random partitions of the measured support. Use 3, 6, 13, 32 and 64 full-model updates at the positive budgets and the complete context at inference. At K = 100 this reached 29.56% and 0.870 with nine passes. Near-zero ASAP7 references still dominate pooled MAPE. No op-amp metric passed on either kit.
+**Previous model.** Keep one topology GNN, four shared Transformer layers and one linear readout. Use [distance-biased attention and training-time metric permutations](geometry.md#model-and-selection). In [the critical-metric experiment](critical.md#what-worked-on-validation), mask half of supported source tasks down to five randomly chosen outputs. Use support-only profile likelihood to select the asinh scale. Pool the physical error penalties by output before applying their logarithms. For K above 20, average the full context prediction with a second pass on the nearest 20 examples in the original context’s transformed units. Keep target adaptation separate.
+
+**Previous validation decision.** Rank all six budgets together and require K = 100 median MAPE, median R² and relative MAE to match or improve upon the same-data control. No architectural addition passed all checks alone. The [selected frozen recipe](critical.md#adding-changes-one-at-a-time) uses the original 24.42M parameters. Use all 591 final outputs for pretraining, and only the five specified measurements for each target. Preserve the complete registered tables, including missing and nonfunctional observations.
+
+**Previous critical metrics.** The [frozen test](critical.md#test-results) improved from 56.15% median MAPE and 0.448 median R² to 39.94% and 0.798 at K = 100. Five of 40 comparisons passed. Bandgap supply power passed on both kits starting at K = 50, replicated on both seeds. [Fine-tune separately](critical.md#adaptation) on random partitions of the measured support. Use 3, 6, 13, 32 and 64 full-model updates at the positive budgets and the complete context at inference. At K = 100 this reached 29.56% and 0.870 with nine passes. Near-zero ASAP7 references still dominate pooled MAPE. No op-amp metric passed on either kit.
 
 **Previous full-output outcome.** The [selected recipe](challenge.md#training) uses `distance_physical` and `asinh_min` at 9,600 updates. At K = 100 it reduced median test MAPE from 146.28% to 59.31% and improved joint passes from 11 to 14 of 144 versus the previous graph. Median R² fell from 0.754 to 0.564. MAE improved on only 40 comparisons. The separate 38,400-update fit reached 53.93% and 0.623. Local TabPFN passed 19 comparisons. The goal remains open.
 
@@ -260,6 +266,6 @@ Use the [Phase 5 systems](dataset.md#circuit-taxonomy) to test transfer across s
 
 ## Part IV. Immediate priorities
 
-1. Preserve the [critical metrics and eight cells](critical.md#frozen-protocol) as a matched benchmark. Keep reporting zero-shot, frozen and adapted results separately. Confirm the cross-kit power result on independent designs and real target processes.
-2. Prioritize op-amp step response, bandgap reference voltage and LDO load regulation. Keep measured zeros, small denominators and nonfunctional observations in the audit. Require physical MAE and R² alongside unclipped MAPE.
+1. Preserve the [critical metrics and eight cells](critical.md#frozen-protocol) as a matched benchmark. Require 40 of 40 passes. Keep frozen, fine-tuned and schematic-specific results separate. Confirm cross-kit power results on independent designs and real target processes.
+2. Prioritize the [15 remaining misses](precision.md#remaining-misses), particularly op-amp step response, bandgap reference voltage and LDO load regulation. Investigate solver sensitivity before collecting further transient labels. Keep measured zeros, small denominators and nonfunctional observations in the audit. Require physical MAE and R² alongside unclipped MAPE.
 3. Compare additional measured supervision at fixed episode order and identical context sampling. The [sparse replay](critical.md#actual-pretraining-supervision) establishes a net increase in distinct training labels. Its accuracy effect still needs a controlled comparison. Revisit scaling only after improving transfer on these circuits.

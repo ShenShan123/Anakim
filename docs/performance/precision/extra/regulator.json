@@ -1,0 +1,11 @@
+{
+  "manifests": {
+    "phase1": "1e65082802597ce0b23414973c883a8ea59a62c33f160de8e55bfa26158ce350",
+    "phase5": "caf7e6c110b3af6d07ed5427cb7937b424769c41a9019359f6289cb05df9e91e"
+  },
+  "checkpoint": "dfe655051337d90b292ce27136b13885452b425fa7249cceb4191555de7155f5",
+  "passed": false,
+  "seconds": 16.111933330073953,
+  "checks": 2,
+  "reordered_pvts": 6
+}

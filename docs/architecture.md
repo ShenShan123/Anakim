@@ -1,10 +1,12 @@
 # How Anakim turns a circuit into a performance vector
 
-**One design is one row at a specified operating point.** A task contains K simulated examples and Q designs to predict, all with the same topology, process and PVT. The predictor sees the new sizes and independent device curves. It sees measured circuit performance only for the K examples. It predicts all applicable metrics of each query in one forward pass.
+**One design is one row at a specified operating point.** A task contains K simulated examples and Q designs to predict, all with the same topology, process and PVT. The predictor sees the new sizes and independent device curves. It sees measured circuit performance only for the K examples. The joint reference predicts all applicable metrics in one forward pass.
+
+The [current frozen model](precision.md#metric-separable-graph-transformer) reuses the graph encoder and runs the shared Transformer on a separate sequence for each requested response. The geometry of the support designs and their measured values determines a second set of attention distances for each response. A single scalar readout serves all sequences. With support, average the full model and a sizing-only pass before inverse normalization. The [fine-tuning experiment](precision.md#separate-fine-tuning) starts from the joint graph shown below.
 
 ![Four paths through the graph Transformer, token Transformer, scratch PFN and TabPFN-initialized PFN](assets/model-paths.svg)
 
-[All 591 outputs, units and training counts](performance/critical/outputs.csv) · [Global feature order](plan.md#model-inputs-and-dimensions) · [Current comparisons](critical.md) · [Original challenge](challenge.md)
+[All 591 outputs, units and training counts](performance/critical/outputs.csv) · [Global feature order](plan.md#model-inputs-and-dimensions) · [Current comparisons](precision.md) · [Original challenge](challenge.md)
 
 ## Reading the four paths
 

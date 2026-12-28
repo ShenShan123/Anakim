@@ -1,0 +1,90 @@
+{
+  "manifests": {
+    "phase1": "1e65082802597ce0b23414973c883a8ea59a62c33f160de8e55bfa26158ce350",
+    "phase5": "caf7e6c110b3af6d07ed5427cb7937b424769c41a9019359f6289cb05df9e91e"
+  },
+  "trials": {
+    "double_frozen": {
+      "reference": "frozen",
+      "sources": [
+        {
+          "fit": "metric-asinh_signed-pooled-d8-n0-f-1-s76800-b24-20261221-m2",
+          "episodes": "44be23909c4594b65b80e963c90e816cb45ed63e0a0202c05f29e88c6f470557",
+          "parameters": 4776209,
+          "train_seconds": 323.6664482660126,
+          "checks": 48,
+          "empty_tasks": 3,
+          "contract": "665e009ff0a63800cb7bf00d95dd24524a56f96929add9af50c3bdc4b12d5c44",
+          "checkpoint": "31b6e9355211ed9b98059aeabd74f06e91567a9ec0a82eaec312ce8cfaab4bff",
+          "scores": "ce21944596b99971f094949b96ab39a08c832e637c4c72b77bc51156b51bee09"
+        }
+      ],
+      "validation": {
+        "passed": 10,
+        "pairs": 2,
+        "median_mape": 28.395411857415922,
+        "median_r2": 0.8610574315736224,
+        "relative_mae": 0.18703348669618536,
+        "violation": 19.433513398251613
+      },
+      "seconds": 0.6482602959731594,
+      "checks": 8,
+      "improved": false
+    },
+    "double_frozen_repeat": {
+      "reference": "frozen_repeat",
+      "sources": [
+        {
+          "fit": "metric-asinh_signed-pooled-d8-n0-f-1-s76800-b24-20261222-m2",
+          "episodes": "f46fb0053e0e6dc6ac7f83f1d3ed7e4ef452c0dbf510f5470dbc2962c9824893",
+          "parameters": 4776209,
+          "train_seconds": 321.8656212709611,
+          "checks": 48,
+          "empty_tasks": 4,
+          "contract": "8c6a20e3ea1d4f97d4a6d4ea79f66c8a8b256dc5f90f4746e442fbd8fe839714",
+          "checkpoint": "186d451e3118da71cf59ac3e89a9d43760d099d053dd2b480d8c0b94c6225996",
+          "scores": "ea8c0080f97c0ca00d74cf66e5b89c13a3b946071a4f4cd59498b1d4c6b0e6c4"
+        }
+      ],
+      "validation": {
+        "passed": 9,
+        "pairs": 2,
+        "median_mape": 29.72671627552965,
+        "median_r2": 0.8607160239733938,
+        "relative_mae": 0.1859971844536401,
+        "violation": 18.45760554811108
+      },
+      "seconds": 0.3030923070618883,
+      "checks": 8,
+      "improved": false
+    },
+    "homogeneous": {
+      "reference": "frozen",
+      "sources": [
+        {
+          "fit": "metric-asinh_signed-homogeneous-pooled-d8-n0-f-1-s38400-b24-20261221-m2",
+          "episodes": "0f0d7c859cf1632c72307dca29350c96e7e95605077ff6d21ec6f482a8d32cce",
+          "parameters": 4776209,
+          "train_seconds": 248.7714690909488,
+          "checks": 48,
+          "empty_tasks": 0,
+          "contract": "a54eedbff388a23e0a06767dabf94392af1f95d14d13e3519fdc59f96e2c436a",
+          "checkpoint": "7216282236cd899a512e45c554f6f76e6bd738d635414e1afcd43991bb78bea3",
+          "scores": "300f324101d960aa4cab5c28160ad8bbd6d013af6171a75d8f325f449bf70990"
+        }
+      ],
+      "validation": {
+        "passed": 10,
+        "pairs": 2,
+        "median_mape": 34.24572790470228,
+        "median_r2": 0.8412863929898206,
+        "relative_mae": 0.17970194015584612,
+        "violation": 19.371614676393385
+      },
+      "seconds": 0.3535979780135676,
+      "checks": 8,
+      "improved": false
+    }
+  },
+  "passed": false
+}

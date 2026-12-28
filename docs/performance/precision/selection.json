@@ -1,0 +1,60 @@
+{
+  "neural": {
+    "frozen": {
+      "candidate": "frozen-54-0",
+      "fit": "metric-asinh_signed-pooled-d8-n0-f-1-s38400-b24-20261221-m2",
+      "recipe": {
+        "mode": "asinh_signed",
+        "sizing": "native",
+        "updates": 0,
+        "lr": 0.0,
+        "prompt": "standard",
+        "objective": "pooled",
+        "view": "sizing"
+      }
+    },
+    "frozen_repeat": {
+      "candidate": "frozen-54-0",
+      "fit": "metric-asinh_signed-pooled-d8-n0-f-1-s38400-b24-20261222-m2",
+      "recipe": {
+        "mode": "asinh_signed",
+        "sizing": "native",
+        "updates": 0,
+        "lr": 0.0,
+        "prompt": "standard",
+        "objective": "pooled",
+        "view": "sizing"
+      }
+    },
+    "adapted": {
+      "candidate": "long-6-512",
+      "fit": "distance_physical-asinh_profile-pooled-sparse-d41-n0-f-1-s38400-b24-20261221",
+      "recipe": {
+        "mode": "asinh_profile",
+        "sizing": "native",
+        "updates": 512,
+        "lr": 1e-05,
+        "prompt": "mixed",
+        "objective": "pooled",
+        "view": "direct"
+      }
+    },
+    "adapted_repeat": {
+      "candidate": "long-6-512",
+      "fit": "distance_physical-asinh_profile-pooled-sparse-d41-n0-f-1-s38400-b24-20261222",
+      "recipe": {
+        "mode": "asinh_profile",
+        "sizing": "native",
+        "updates": 512,
+        "lr": 1e-05,
+        "prompt": "mixed",
+        "objective": "pooled",
+        "view": "direct"
+      }
+    }
+  },
+  "routing": {
+    "ota": 20,
+    "bandgap": 5
+  }
+}

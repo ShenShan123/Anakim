@@ -4,6 +4,12 @@ This log records changes to the datasets, training protocol and accuracy evidenc
 
 ## 2026-12-28
 
+### Accuracy across all 40 comparisons
+
+- [Evaluated 15 more pretrained fits](precision.md) on the same releases. At 100 examples, the shared scalar model passed 10 of 40 comparisons with frozen weights, up from 5. The separately fine-tuned joint graph passed 14, up from 9.
+- [Combined circuit-specific fits](physical.md) with the adapted graph for 23 passes. Exploratory [op-amp power and bandgap voltage fits](precision.md#follow-up-experiments) reached 25. All 40 must pass for the goal to be met.
+- [Replayed HSPICE on 400 existing support designs](precision.md#how-repeatable-are-the-smallest-measurements). Checked ordering, individual runs and waveforms. Preserved original measurement masks, nonzero denominators and support budgets.
+
 ### Five critical metrics per challenge circuit
 
 - [Recovered 121 OTA offsets](measurements.md#source-training-measurements-for-the-critical-metric-study) and added 513,672 measured LDO, ADC and DAC errors to pretraining on the same source designs. The two releases now include 591 final category–metric pairs.
