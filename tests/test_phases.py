@@ -69,6 +69,19 @@ class DatasetTests(unittest.TestCase):
             self.assertFalse(source.inputs.pdk.isin(["asap7", "freepdk3"]).any())
 
     @unittest.skipUnless(find_spec("pandas"), "install training dependencies")
+    def test_transmitter_tank_is_audit_only(self):
+        from anakim.dataset.performance import FINAL_TARGETS, TANK_DIAGNOSTICS
+        ds = Dataset("phase5", ROOT / "data/releases")
+        self.assertEqual(sum(map(len, FINAL_TARGETS.values())), 588)
+        output = ds.samples("transmitter")
+        self.assertEqual(tuple(output.targets), FINAL_TARGETS["transmitter"])
+        self.assertEqual(len(output.targets.columns), 10)
+        self.assertEqual(set(ds.targets("transmitter")) - set(output.targets), TANK_DIAGNOSTICS)
+        self.assertTrue(ds.table("transmitter", sorted(TANK_DIAGNOSTICS)).notna().all().all())
+        self.assertIn("frequency_hi_hz", ds.samples("vco").targets)
+        self.assertIn("load_power_hi_w", output.targets)
+
+    @unittest.skipUnless(find_spec("pandas"), "install training dependencies")
     def test_device_grid_rejects_mislabelled_sweeps(self):
         import pandas as pd
         from anakim.dataset.trainability import check_curves

@@ -132,12 +132,13 @@ class Dataset:
         return tuple(units)
 
     def targets(self, category: str) -> tuple[str, ...]:
+        """Stored columns, including diagnostic measurements retained for replay."""
         return tuple(self.manifest["targets"][category])
 
     def samples(self, category: str, *, split=None, scale=None, pdk=None, joint_source=False) -> Samples:
         """Read all matching designs and their PVT rows. Preserve category-specific target order."""
         from anakim.dataset.candidate_balance import SCALES, held_clusters
-        from anakim.dataset.performance import performance
+        from anakim.dataset.performance import FINAL_TARGETS, performance
         from anakim.design.scale import size_band, transistor_count
 
         if category not in self.categories:
@@ -169,7 +170,8 @@ class Dataset:
                 rows = rows[~rows.pdk.isin(self.manifest["test_pdks"])]
             rows = rows[rows.topology.isin(tops)]
         rows = rows.reset_index(drop=True)
-        return Samples(rows[[*CONTEXT, *self.variables(category)]], rows[list(self.targets(category))],
+        final = [m for m in self.targets(category) if m in FINAL_TARGETS[category]]
+        return Samples(rows[[*CONTEXT, *self.variables(category)]], rows[final],
                        rows[list(KEYS)])
 
     def load(self, name: str) -> dict:

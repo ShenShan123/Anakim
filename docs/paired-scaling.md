@@ -1,6 +1,6 @@
 # Joint transfer to FreePDK3 and ASAP7
 
-This report uses the 202-topology roster and code at `8eae9b0`. The [expanded holdout](paired-targets.md) preserves those queries and adds 18 categories. See the [latest results](geometry.md) for the current model.
+This report uses the 202-topology roster and code at `8eae9b0`. The [expanded holdout](paired-targets.md) preserves those queries and adds 18 categories. See the [original ensemble](geometry.md) and [latest results](systems.md) for subsequent models.
 
 [Results](performance.md) · [Curves and counts](performance/paired-curves.csv) · [Physical errors by metric](performance/paired-metrics.csv.gz) · [Categories](performance/paired-categories.csv) · [Fits](performance/paired-fits.csv) · [Validation forecasts](performance/paired-forecasts.csv) · [Paired changes](performance/paired-changes.csv)
 

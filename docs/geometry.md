@@ -1,5 +1,7 @@
 # Joint transfer with distance-based attention and shuffled metrics
 
+The [next experiment](systems.md) adds short source episodes and scores final circuit outputs. This historical study includes the seven internal transmitter diagnostics. Use `--historical` to replay its paired fits.
+
 **With 100 simulated designs per target cell, the frozen ensemble reached both test medians on each predictive kit for the first time on the rotating 84.** ASAP7 reached 5.94% MAPE and 0.976 R². FreePDK3 reached 9.29% and 0.960. Only **449 of 1,122 topology–metric pairs** met both thresholds on both kits. At five designs, the [expanded test](paired-targets.md) covers 220 topologies and every category. Its medians of 26.68% and 0.438 leave the broader goal open.
 
 [Ensemble curves](performance/ensemble-curves.csv) · [Named errors](performance/ensemble-metrics.csv.gz) · [Single-model curves](performance/transfer-curves.csv) · [Single-model errors](performance/transfer-metrics.csv.gz) · [Matched local controls](performance/transfer-controls.csv) · [Fit records](performance/transfer-fits.csv)
@@ -97,7 +99,7 @@ python3 scripts/transfer_controls.py --device cuda:0 --out "$r/all42-controls" \
 run_geometry_validation() {
     name="$1"
     shift
-    python3 scripts/paired_performance.py --run-id "paired42-dev-$name" --device cuda:0 \
+    python3 scripts/paired_performance.py --historical --run-id "paired42-dev-$name" --device cuda:0 \
         --depths 41 --validation-only --herding --budgets 0 5 20 100 --interval 2400 --folds 0 1 2 "$@"
 }
 run_geometry_validation a --methods graph distance --modes asinh
@@ -109,7 +111,7 @@ run_geometry_validation f --methods distance_shuffled --modes asinh
 
 for fold in 0 1 2
 do
-    python3 scripts/paired_performance.py --run-id "paired42-final-$fold" --device cuda:0 \
+    python3 scripts/paired_performance.py --historical --run-id "paired42-final-$fold" --device cuda:0 \
         --depths 41 --herding --interval 2400 --methods graph distance_permuted \
         --modes asinh asinh_mid --pair-modes --folds "$fold" --seeds 20261221 20261222
 done

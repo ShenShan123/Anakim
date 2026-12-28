@@ -1,0 +1,101 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1240" height="850" viewBox="0 0 1240 850" role="img" aria-labelledby="title desc">
+  <title id="title">Four Anakim regressors from circuit inputs to physical predictions</title>
+  <desc id="desc">Read each row from left to right. Only the graph model uses nets. The token model decodes one metric at a time. The two PFNs share their architecture and differ in the initial attention weights.</desc>
+  <defs>
+    <style>
+      text {font-family:"DejaVu Sans",sans-serif;fill:#153047;font-size:18px}
+      .heading {font-size:30px;font-weight:bold}
+      .label {font-size:15px;letter-spacing:1.1px;font-weight:bold;fill:#456377}
+      .name {font-size:21px;font-weight:bold}
+      .bold {font-weight:bold}
+      .light {fill:#fff}
+      .note {font-size:16px;fill:#48667a}
+      .arrow {stroke:#517083;stroke-width:2.5;fill:none;marker-end:url(#tip)}
+      .input {fill:#daf2ed}
+      .core {fill:#e1ecfb}
+      .out {fill:#ffebce}
+    </style>
+    <marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#517083"/></marker>
+    <g id="lane">
+      <rect class="input" x="225" width="325" height="130" rx="12"/>
+      <path class="arrow" d="M557 65h28"/>
+      <rect class="core" x="595" width="304" height="130" rx="12"/>
+      <path class="arrow" d="M906 65h28"/>
+      <rect class="out" x="944" width="262" height="130" rx="12"/>
+    </g>
+    <g id="pfn">
+      <use xlink:href="#lane"/>
+      <text x="243" y="29" class="bold">Four feature groups</text>
+      <text x="243" y="56">Sizing 60 · conditions 49</text>
+      <text x="243" y="82">Bindings 140 · context 73</text>
+      <text x="243" y="108">Each projects to 192</text>
+      <text x="963" y="29" class="bold">Query label group</text>
+      <text x="963" y="60">192 → 24</text>
+      <text x="963" y="91">One joint readout</text>
+    </g>
+  </defs>
+  <rect width="1240" height="850" fill="#f8fafc" rx="16"/>
+  <text x="32" y="48" class="heading">How each model predicts a query design</text>
+  <text x="32" y="82">One task fixes the topology, process and operating point. Only the K support designs supply measurements.</text>
+  <text x="32" y="128" class="label">MODEL</text>
+  <text x="226" y="128" class="label">01   ENCODE EACH DESIGN</text>
+  <text x="595" y="128" class="label">02   USE THE EXAMPLES</text>
+  <text x="945" y="128" class="label">03   READ THE QUERY</text>
+  <g transform="translate(0 146)">
+    <use xlink:href="#lane"/>
+    <text x="32" y="38" class="name">Circuit GNN</text>
+    <text x="32" y="66" class="name">+ Transformer</text>
+    <text x="32" y="101" class="note">W = 768 selected</text>
+    <text x="243" y="29" class="bold">Devices → nets → devices</text>
+    <text x="243" y="56">Add bound sizes and curves</text>
+    <text x="243" y="82">Pool 32 + global 109 → W</text>
+    <text x="243" y="108">Add context projection 73 → W</text>
+    <text x="613" y="29" class="bold">4 Transformer blocks</text>
+    <text x="613" y="56">4 heads · prefix + self</text>
+    <text x="613" y="82">Optional sizing distance</text>
+    <text x="613" y="108">Feed-forward W → 3W → W</text>
+    <text x="963" y="29" class="bold">Query row</text>
+    <text x="963" y="60">Layer norm · W → 24</text>
+    <text x="963" y="91">One joint readout</text>
+  </g>
+  <g transform="translate(0 294)">
+    <use xlink:href="#lane"/>
+    <text x="32" y="38" class="name">Token</text>
+    <text x="32" y="66" class="name">Transformer</text>
+    <text x="32" y="101" class="note">W = 172 to 420</text>
+    <text x="243" y="29" class="bold">69 possible tokens × 32</text>
+    <text x="243" y="56">37 numbers + 1 category</text>
+    <text x="243" y="82">7 bindings + 24 measurements</text>
+    <text x="243" y="108">Masked pooling → 4 × 32 → W</text>
+    <text x="613" y="29" class="bold">4 Transformer blocks</text>
+    <text x="613" y="56">4 heads · prefix + self</text>
+    <text x="613" y="82">Query row → 4 × 32</text>
+    <text x="613" y="108">memory for metric tokens</text>
+    <text x="963" y="29" class="bold">24 metric tokens</text>
+    <text x="963" y="56">Attend to memory</text>
+    <text x="963" y="82">Shared 32 → 1</text>
+    <text x="963" y="108">Stack 24 scalars</text>
+  </g>
+  <g transform="translate(0 442)">
+    <use xlink:href="#pfn"/>
+    <text x="32" y="51" class="name">Scratch PFN</text>
+    <text x="32" y="84" class="note">W = 192</text>
+    <text x="613" y="29" class="bold">Random initial weights</text>
+    <text x="613" y="56">2 to 12 blocks · 6 heads</text>
+    <text x="613" y="82">Feature attention, then</text>
+    <text x="613" y="108">attention to support rows</text>
+  </g>
+  <g transform="translate(0 590)">
+    <use xlink:href="#pfn"/>
+    <text x="32" y="38" class="name">PFN with</text>
+    <text x="32" y="66" class="name">TabPFN v2</text>
+    <text x="32" y="101" class="note">W = 192</text>
+    <text x="613" y="29" class="bold">Copy v2 encoder blocks</text>
+    <text x="613" y="56">2 to 12 blocks · 6 heads</text>
+    <text x="613" y="82">Same two attention axes</text>
+    <text x="613" y="108">Train all layers on circuits</text>
+  </g>
+  <rect x="32" y="747" width="1174" height="77" rx="12" fill="#153047"/>
+  <text x="54" y="778" class="bold light">All paths finish with Q × 24 residuals per task</text>
+  <text x="54" y="805" class="light">Restore the support mean and scale → invert the target transform → recover units → select named outputs.</text>
+</svg>

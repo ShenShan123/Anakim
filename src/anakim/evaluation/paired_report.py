@@ -5,11 +5,11 @@ from dataclasses import asdict
 import numpy as np
 import pandas as pd
 
-from anakim.dataset.asap7 import FOLDS, assign
+from anakim.dataset.asap7 import FOLDS, SHORT_QUERIES, SHORT_SUPPORT, assign
 from anakim.dataset.endpoints import TEST_PDKS
 from anakim.dataset.files import read
 from anakim.dataset.joint import MANIFESTS, SPLITS, unit
-from anakim.dataset.performance import ONCE, TARGETS
+from anakim.dataset.performance import FINAL_TARGETS, ONCE, TARGETS
 from anakim.dataset.phases import Dataset
 from anakim.evaluation.scaling import power
 from anakim.evaluation.transfer import TABPFN_SHA256
@@ -41,6 +41,8 @@ def census(releases):
     clusters = {t: graphs[t]["cluster"] for t in targets.topology}
     names = {c.topology for c in targets.itertuples() if c.train >= 132 and clusters[c.topology] not in banned}
     folds = assign(graphs, clusters, names)
+    cells["short_source"] = (cells.topology.isin(folds) & ~cells.topology.map(clusters).isin(banned)
+                             & cells.train.between(SHORT_SUPPORT + SHORT_QUERIES, 131))
     return cells, names, clusters, folds
 
 
@@ -48,6 +50,14 @@ def verify(rows, info, settings, registry):
     cells, names, clusters, folds = registry
     job = Experiment(**settings["job"])
     selected = {t for t in names if folds[t] != job.fold}
+    if "short_updates" in settings:
+        short = cells[cells.short_source & ~cells.pdk.isin(TEST_PDKS) & cells.topology.map(folds).ne(job.fold)]
+        if (job.fold < 0 or settings["short_support"] != SHORT_SUPPORT
+                or settings["short_queries"] != SHORT_QUERIES
+                or settings["short_designs"] > short.train.sum()
+                or settings["short_pvts"] > 3 * short.train.sum()):
+            raise ValueError("invalid short training episodes")
+        selected.update(short.topology)
     used = {clusters[t] for t in selected}
     held = {t for t in folds if (clusters[t] not in used if job.fold == -1 else folds[t] == job.fold)}
     train = cells[cells.topology.isin(selected) & ~cells.pdk.isin(TEST_PDKS)].copy()
@@ -60,6 +70,7 @@ def verify(rows, info, settings, registry):
             or info["history"][-1]["step"] != job.steps or info["width"] != job.width):
         raise ValueError("invalid training budget, initialization or holdout")
     requested = {}
+    registry = FINAL_TARGETS if settings.get("final_only") else TARGETS
     splits = SPLITS[:1] if settings.get("validation_only") else SPLITS
     draws = ["herding"] if "support_prefixes" in settings else settings["draws"]
     for r in cells[cells.topology.isin(held) & cells.pdk.isin(TEST_PDKS)].itertuples():
@@ -68,11 +79,11 @@ def verify(rows, info, settings, registry):
                 continue
             for draw in draws if k else draws[:1]:
                 for split in splits:
-                    requested[r.topology, r.pdk, r.category, split, k, draw, getattr(r, split)] = len(TARGETS[r.category])
+                    requested[r.topology, r.pdk, r.category, split, k, draw, getattr(r, split)] = len(registry[r.category])
     observed = rows.groupby(["topology", "pdk", "category", "split", "support", "draw", "queries"]).size()
     if (observed.to_dict() != requested or info["checks"] * len(splits) != len(requested)
             or rows.duplicated([*QUERY, "support", "draw"]).any()
-            or any(set(v.metric) != set(TARGETS[k]) for k, v in rows.groupby("category"))
+            or any(set(v.metric) != set(registry[k]) for k, v in rows.groupby("category"))
             or not rows.metric.map(unit).equals(rows.unit)
             or not (rows.scored + rows.missing).eq(rows.queries * np.where(rows.metric.isin(ONCE), 1, 3)).all()
             or not rows.mae.isna().eq(rows.scored.eq(0)).all()
@@ -156,7 +167,8 @@ def coverage(releases, table):
     for phase in MANIFESTS:
         dataset = Dataset(phase, releases)
         for kind in sorted(set(test.category).intersection(dataset.categories)):
-            names = list(dataset.targets(kind))
+            metrics = set(test.loc[test.category.eq(kind), "metric"])
+            names = list(FINAL_TARGETS[kind] if metrics == set(FINAL_TARGETS[kind]) else dataset.targets(kind))
             fields = ["pdk", "topology", "split", "design_id", "functionality", *names]
             raw = dataset.table(kind, fields)
             for pdk in TEST_PDKS:

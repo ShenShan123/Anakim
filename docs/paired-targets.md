@@ -2,6 +2,8 @@
 
 **All 42 categories now have test designs on both ASAP7 and FreePDK3.** The [frozen selection](../configs/spaces/paired_targets.json) adds two process cells for each of 18 existing schematics. The previous 202 topologies retain their queries and fold assignments. The [model comparison](geometry.md) reports both populations separately.
 
+The [subsequent audit](systems.md#data-audit) reproduces the stored totals and separates the seven internal transmitter quantities from the final circuit metrics. No stored measurements changed.
+
 ## What the audit found
 
 The original row-by-row audit reproduced the published 169 category–process records exactly. It verified 4,775,328 observations, 1,591,776 designs, 1,485,016 geometry groups, all paired audit joins, the graph and sizing bindings, and 61,275,954 measured values. It found no reason to relabel the existing measurements. Small nonzero voltages and measurements from nonfunctional circuits still count.

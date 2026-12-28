@@ -113,12 +113,20 @@ class CircuitRegressor(nn.Module):
             context = context * (draw > .65)
         return torch.cat((a - .75 * a[:, :k].mean(1, keepdim=True), context), -1)
 
-    def forward(self, graph: tuple[Tensor, ...], x: Tensor, devices: Tensor, support: Tensor) -> Tensor:
+    def forward(self, graph: tuple[Tensor, ...], x: Tensor, devices: Tensor, support: Tensor,
+                *, sizing_only: bool = False) -> Tensor:
         # x and devices contain support followed by one or more independent queries.
         b, n, _ = x.shape
         k = support.size(1)
         inputs = torch.cat((x, self.graph(graph, devices)), -1)
-        design = self.design(self.coordinates(inputs, k) if self.relative and k else inputs)
+        if self.relative and k:
+            inputs = self.coordinates(inputs, k)
+        if sizing_only:
+            # Reuse the context dropout from supported pretraining tasks.
+            if self.training or not self.relative or not k:
+                raise ValueError("sizing-only inference requires a supported relative task")
+            inputs = F.pad(inputs[..., :self.n_coordinates], (0, inputs.size(-1) - self.n_coordinates))
+        design = self.design(inputs)
         visible = torch.isfinite(support)
         labels = torch.where(visible, support, 0.)
         count = visible.sum(1, keepdim=True).clamp_min(1)

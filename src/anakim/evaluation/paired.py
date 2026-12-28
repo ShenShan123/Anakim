@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import torch
 
+from anakim.dataset.endpoints import COORDINATES
 from anakim.dataset.joint import SPLITS, unit
 from anakim.dataset.performance import ONCE
 from anakim.evaluation.joint import batches, checked
@@ -48,6 +49,57 @@ class EnsembleGrid(EvaluationGrid):
                     total.add_(model(graph, x, d, visible).index_select(-1, inverse))
             mixed = total / (len(self.orders) * len(models))
         return torch.cat([self.norm.decode(torch.lerp(direct, mixed, w), scale) for w in self.weights], -1)
+
+
+def local_prediction(x, support):
+    """Matérn-5/2 kernel ridge per task and PVT, in transformed target units.
+
+    A single solve handles all complete metrics. Mark incomplete columns for
+    neural fallback. No centering or kernel parameters depend on the queries.
+    """
+    k = support.shape[1]
+    if not 0 < k < x.shape[1]:
+        raise ValueError("expected a nonempty support prefix and queries")
+    x = x[..., :COORDINATES].double()
+    variance, center = torch.var_mean(x[:, :k], dim=1, correction=0, keepdim=True)
+    varying = variance > 1e-8
+    z = (x - center) * varying * variance.clamp_min(1e-8).rsqrt()
+    dim = varying.sum(-1, keepdim=True).double().clamp_min(1)
+    r = torch.cdist(z, z[:, :k]) * (5 / dim).sqrt() / 1.5
+    kernel = (-r).exp() * (1 + r + r.square() / 3) + .01 * (z @ z[:, :k].transpose(1, 2))
+    valid = support.isfinite().all(1, keepdim=True)
+    y = support.double().masked_fill(~valid, 0.)
+    mean = y.mean(1, keepdim=True)
+    system = kernel[:, :k] + 1e-4 * torch.eye(k, dtype=x.dtype, device=x.device)
+    prediction = mean + kernel[:, k:] @ torch.linalg.solve(system, y - mean)
+    return prediction.float().masked_fill(~valid, torch.nan)
+
+
+class BlendGrid(EvaluationGrid):
+    """Average fixed seeds, then combine supported views before inverse scaling."""
+
+    def __init__(self, cells, device, norm, weights):
+        super().__init__(cells, device, norm)
+        self.weights = weights
+
+    def predict(self, models, cell, pvt, indices, k):
+        graph, x, d = self.inputs(cell, pvt, indices)
+        x, d = self.norm.inputs(x, d)
+        support, scale = self.norm.targets(self.y[cell[:, None], pvt[:, None], indices[:, :k]], k)
+        direct = sum(m(graph, x, d, support) for m in models) / len(models)
+        if not k:
+            return self.norm.decode(direct, scale)
+        masked = direct
+        if any(a for a, _ in self.weights[k]):
+            masked = sum(m(graph, x, d, support, sizing_only=True) for m in models) / len(models)
+        local = local_prediction(x, support) if any(b for _, b in self.weights[k]) else None
+        results = []
+        for a, b in self.weights[k]:
+            pred = torch.lerp(direct, masked, a)
+            if b:
+                pred = torch.lerp(pred, torch.where(local.isnan(), pred, local), b)
+            results.append(self.norm.decode(pred, scale))
+        return torch.cat(results, -1)
 
 
 def divide(total, count):

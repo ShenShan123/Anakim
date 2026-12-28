@@ -13,7 +13,7 @@ import torch
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-from anakim.dataset.asap7 import FOLDS, all_asap7
+from anakim.dataset.asap7 import FOLDS
 from anakim.dataset.joint import SPLITS
 from anakim.dataset.performance import SLOTS
 from anakim.dataset.transfer import BUDGETS
@@ -23,7 +23,7 @@ from anakim.evaluation.paired import EnsembleGrid, scores
 from anakim.evaluation.performance import support_mean
 from anakim.evaluation.support import herd
 from anakim.simulation.qualification import write_json
-from validate_support import restore
+from validate_support import fit_dataset, restore
 
 
 def choose(table):
@@ -34,6 +34,22 @@ def choose(table):
     return float(passes(sample).groupby(sample.weight).sum().idxmax())
 
 
+def restore_fold(folders, dataset, device, fold, fits):
+    models = {}
+    for folder in folders:
+        if f"-f{fold}-" not in folder.name:
+            continue
+        job, info, model, norm, held = restore(folder, dataset, device)
+        if (job.method != "distance_permuted" or job.mode != "asinh_mid" or job.depth != 41
+                or job.steps != 9600 or job.fold != fold or job.seed in models):
+            raise ValueError("expected unique selected fits in each fold")
+        models[job.seed] = model
+        fits[job.name] = info["checkpoint"]
+    if set(models) != {20261221, 20261222}:
+        raise ValueError("expected both seeds")
+    return models, norm, held
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fits", type=Path, nargs="+", required=True)
@@ -42,24 +58,13 @@ def main():
     args = parser.parse_args()
     device = args.device
     root = Path(os.getenv("ANAKIM_WORKDIR") or REPO)
-    dataset = all_asap7(root / "data/releases", "graph", paired=True)
+    dataset = fit_dataset(root, args.fits[0])
     rng = np.random.default_rng(17)
     perms = [rng.permutation(SLOTS) for _ in range(8)]
     orders = [(torch.as_tensor(p, device=device), torch.as_tensor(p.argsort(), device=device)) for p in perms]
     fits, rows = {}, []
     for fold in range(FOLDS):
-        models = {}
-        for folder in args.fits:
-            if f"-f{fold}-" not in folder.name:
-                continue
-            job, info, model, norm, held = restore(folder, dataset, device)
-            if (job.method != "distance_permuted" or job.mode != "asinh_mid" or job.depth != 41
-                    or job.steps != 9600 or job.fold != fold or job.seed in models):
-                raise ValueError("expected unique selected fits in each fold")
-            models[job.seed] = model
-            fits[job.name] = info["checkpoint"]
-        if set(models) != {20261221, 20261222}:
-            raise ValueError("expected both seeds")
+        models, norm, held = restore_fold(args.fits, dataset, device, fold, fits)
         ordered = list(herd(held, max(BUDGETS)))
         start = time.monotonic()
         for _, ks, maximum, val, group in batches(ordered, BUDGETS, [None]):

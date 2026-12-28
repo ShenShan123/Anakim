@@ -1,0 +1,20 @@
+{
+  "checkpoints": {
+    "distance_permuted-asinh_mid-d41-n0-f0-s9600-b24-20261221": "2fb5e1f72056ee2309756b062e5d875e820bba4677721c090e660c4bc84cc6d6",
+    "distance_permuted-asinh_mid-d41-n0-f0-s9600-b24-20261222": "362ad36ddf62909da7374b07db1b97cd523569e5a94b1e63a82614adc419e612",
+    "distance_permuted-asinh_mid-d41-n0-f1-s9600-b24-20261221": "0c680eb3c28ab74c287f3bfa1e8f0dbe056ad4bb2bae753486e60ab867914060",
+    "distance_permuted-asinh_mid-d41-n0-f1-s9600-b24-20261222": "eb5ad7f64ae652b42ad1821f03e5a48ae7b13d6f768ef6cd1c6a36274533f1a9",
+    "distance_permuted-asinh_mid-d41-n0-f2-s9600-b24-20261221": "7115d3fa3c7000d41db315f29db6617e174c7f2b61d3c76f200907654e4f529f",
+    "distance_permuted-asinh_mid-d41-n0-f2-s9600-b24-20261222": "5dd90d12d9f272ced2cbdb88c200961deee415eccbd9818ea81b5a0387367b34"
+  },
+  "manifests": {
+    "phase1": "c762d276ddbd06f4414d338b612dd2afa305a991acb3121af7658bdc2a08f1de",
+    "phase5": "df0e6e978f8cd47115ff7c9cd5494ecf5b7890a8fba9f0cf658f630b03baf932"
+  },
+  "support": "5459bea0d11cee66f18de2d0c4e4f02eb6a9200f9d3b6e8c3fe1ce75d0059d3b",
+  "validation_checks": 1744,
+  "test_checks": 1744,
+  "validation_seconds": 28.06325480999658,
+  "test_seconds": 39.577958456007764,
+  "device": "cuda:0"
+}

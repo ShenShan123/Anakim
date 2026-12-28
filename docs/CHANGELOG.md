@@ -1,0 +1,33 @@
+# Anakim changelog
+
+This log records changes to the datasets, training protocol and accuracy evidence. The [plan](plan.md) describes current decisions. The linked reports preserve the populations and scoring rules used in each study.
+
+## 2026-12-27
+
+### Larger source systems and final outputs
+
+- Reproduced the [205 category–process checks](training-audit.csv) and [36 paired additions](paired-coverage.csv). Both release manifests and the frozen assignments remain unchanged.
+- Added episodes with five examples and three queries to rotating pretraining. The [source inventory](performance/systems/sources.csv) now includes 181 schematics across the three folds, up from 63. All eight extra-large Phase 5 systems contribute. Each fit excludes its own held-out families and both predictive target processes.
+- Separated seven internal transmitter tank diagnostics from final regression. The releases retain 595 category–measurement pairs for provenance. The paired predictor and public sample loader use 588 final category–metric pairs.
+- Drew the [four model paths and vectors](architecture.md), including a measured 1,040-transistor sensor hub. Recorded the accuracy and evaluation goals in `cb25917`.
+- Trained two seeds across three folds. With the same 18-pass ensemble at five examples, median MAPE on extra-large Phase 5 systems fell from 36.25% to 10.20%. At 100 examples on 84 eligible topologies, the [graph and local regression hybrid](systems.md) passed 1,133 of 2,244 comparisons. Op-amp accuracy declined.
+
+### Paired coverage and model selection
+
+- Added the [18 missing categories](paired-targets.md) on ASAP7 and FreePDK3, bringing paired evaluation to 220 topologies across 42 categories (`a04466c`).
+- Compared [sizing distance and metric permutations](geometry.md) in a 24.42M-parameter graph Transformer. The two-seed ensemble reached both median thresholds on each kit at 100 examples on the 84 eligible topologies (`4a7f72e`).
+- Recorded [scaling](paired-scaling.md) and [support selection](accuracy.md) on the earlier 202-topology population (`8eae9b0`).
+
+## 2026-12-26
+
+- Added [hierarchical systems](modules.md), four-size candidates and loaded array port measurements (`48f962b`, `76d61de`).
+- Added 2,129 [SKY130 building blocks](blocks.md) and 3,244 [source-audited schematics](source-audit.md), including RF systems (`b342bf1`, `30c278f`).
+
+## 2026-12-23 to 2026-12-25
+
+- Published 187 physical targets across both collections. Recovered missing measurements, tracked retuned designs separately and corrected 70,095 regression values. See [measurement provenance](measurements.md) and commits `c50a319`, `0e7f6aa` and `03eabdb`.
+
+## 2026-12-18 to 2026-12-21
+
+- Defined the in-context regression objective, published the six-process pilot and expanded to the original Phase 1 and Phase 5 grids (`c828212`, `76cab0e`, `3fb508e`).
+- Established initial transfer baselines and a 15-category performance benchmark (`8772946`, `b3ab228`).

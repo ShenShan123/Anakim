@@ -20,12 +20,13 @@ if AVAILABLE:
     from anakim.dataset.joint import MANIFESTS, Task
     from anakim.dataset.transfer import BUDGETS
     from anakim.evaluation.joint import checked
-    from anakim.evaluation.paired import EnsembleGrid, errors, evaluate
+    from anakim.evaluation.paired import BlendGrid, EnsembleGrid, errors, evaluate, local_prediction
     from anakim.evaluation.paired_report import curves, endpoint_changes, forecasts, physical
     from anakim.models.circuit import CircuitRegressor, distance_bias
     from anakim.models.tabular import ScratchTabPFN
     from anakim.training.normalization import MODES, Normalization, fit_inputs
-    from anakim.training.paired import WIDTHS, Experiment, episodes, permute_metrics, train, training_cells
+    from anakim.training.paired import (WIDTHS, Experiment, episodes, permute_metrics, train,
+                                        training_cells, training_grids)
     from anakim.training.transfer import Grid
 
 
@@ -139,6 +140,43 @@ class PairedTests(unittest.TestCase):
         self.assertLess(got["r2"][3], -1)
         self.assertEqual(got["worst_pvt"][3], 19)
 
+    def test_kernel_uses_only_support_and_preserves_constants(self):
+        x = torch.zeros(1, 6, 109)
+        x[0, :, 0] = torch.tensor([-2., -1., 1., 2., 1., 3.])
+        y = torch.tensor([[[0., 0., 1.], [1., 0., 2.], [2., 0., torch.nan], [3., 0., 4.]]])
+        pred = local_prediction(x, y)
+        self.assertTrue(pred[..., 2].isnan().all())
+        self.assertTrue(pred[..., 1].eq(0).all())
+        # The ridge penalty means even a repeated coordinate need not interpolate.
+        from sklearn.gaussian_process.kernels import Matern
+        z = x[0, :, :1].double().numpy()
+        z = (z - z[:4].mean()) / z[:4].std()
+        kernel = Matern(length_scale=1.5, nu=2.5)(z, z[:4]) + .01 * z @ z[:4].T
+        alpha = np.linalg.solve(kernel[:4] + np.eye(4) * 1e-4, np.arange(4) - 1.5)
+        np.testing.assert_allclose(pred[0, :, 0], 1.5 + kernel[4:] @ alpha, rtol=1e-6)
+        # Neither a different query nor an unsupported coordinate can affect this row.
+        x[0, -1] += 42
+        x[0, -2, 1:] += 5
+        torch.testing.assert_close(local_prediction(x, y)[:, :1], pred[:, :1], equal_nan=True)
+
+    def test_blends_hide_all_queries_and_fall_back_on_incomplete_metrics(self):
+        c = self.cell()
+        c.graph = (np.eye(11)[:2], *c.graph[1:])
+        model = Experiment("distance_permuted").model(109).eval().requires_grad_(False)
+        grid = BlendGrid([c], "cpu", Normalization("asinh_mid", {}, "cpu"),
+                         {0: [(0., 0.)], 5: [(0., 0.), (0., .5), (.5, .5)]})
+        self.assertEqual(checked(grid, [model], 140, 0).shape, (1, 3, 4, 24))
+        direct, hybrid, masked = np.split(checked(grid, [model], 140, 5), 3, axis=-1)
+        self.assertTrue(np.isfinite(masked).all())
+        np.testing.assert_array_equal(direct[..., 1], hybrid[..., 1])
+        self.assertFalse(np.array_equal(direct[..., 0], hybrid[..., 0]))
+        x, d, y = grid.x[0, :, :6], grid.devices[0, :, :6], grid.y[0, :, :5]
+        graph = tuple(a.expand(3, *a.shape[1:]) for a in grid.graph)
+        first = model(graph, x, d, y, sizing_only=True)
+        changed = x.clone()
+        changed[..., 30:] += 50
+        torch.testing.assert_close(first, model(graph, changed, d + 99, y, sizing_only=True))
+
     def test_physical_coverage_is_common_and_split_specific(self):
         rows = []
         for method in ("graph", "scratch"):
@@ -202,8 +240,59 @@ class PairedTests(unittest.TestCase):
             all_targets.extend(held)
         self.assertCountEqual(tasks, all_targets)
         self.assertEqual(sum(t.cell.test for t in all_targets), 33776)
+        reserved.update(t for p in MANIFESTS for t in
+                        read(ROOT / "data/releases" / p / "manifest.json")["paired_holdouts"].values())
+        schema["reserved_clusters"] = {graphs[t]["cluster"] for t in reserved}
+        schema["short_sources"] = {r.topology for r in rows if r.pdk == "asap7" and 8 <= r.train < 132
+                                   and clusters[r.topology] not in schema["reserved_clusters"]}
+        self.assertEqual(len(schema["short_sources"]), 118)
+        extended = [r for r in rows if r.topology in names | schema["short_sources"] and r.pdk not in TEST_PDKS]
+        self.assertEqual(paired_selection(extended, tasks, schema, -1), (got, fixed))
+        from anakim.design.scale import transistor_count
+        for fold, count in enumerate([455744, 457904, 453328]):
+            actual, targets = paired_selection(extended, tasks, schema, fold)
+            self.assertEqual(targets, paired_selection(sources, tasks, dict(schema, short_sources=[]), fold)[1])
+            self.assertEqual(sum(c.train for c in actual), count)
+            xl = {c.topology for c in actual if c.category in ("flash", "rdac", "sensorhub", "currentdac")
+                  and transistor_count(graphs[c.topology]) >= 1000}
+            self.assertEqual(len(xl), [8, 4, 4][fold])
         with self.assertRaises(ValueError):
             paired_selection([*sources, tasks[0].cell], tasks, schema, 0)
+
+    def test_short_episodes_are_distinct_train_only_and_resumable(self):
+        a, b = self.cell(), self.cell()
+        b.splits[8:140] = "test"
+        cells = training_cells([replace(b, topology="short"), a], 0)
+        self.assertEqual([len(c.ids) for c in cells], [140, 8])
+        job = Experiment("distance_permuted", mode="asinh_mid", steps=30, batch=3)
+        plan, counts = episodes(cells, job)
+        self.assertEqual((counts["short_updates"], counts["short_designs"], counts["short_pvts"]), (2, 8, 24))
+        for step, batch in enumerate(plan):
+            short = step in (1, 25)
+            self.assertTrue(batch[:, 0].eq(int(short)).all())
+            if short:
+                for row in batch:
+                    self.assertEqual(sorted(row[2:10].tolist()), list(range(8)))
+        full, short = training_grids(cells, "cpu")
+        self.assertEqual(short.x.shape[2], 8)
+        norm = Normalization(job.mode, {}, "cpu")
+
+        def run(path, stop):
+            torch.manual_seed(42)
+            model = CircuitRegressor(109, 16, 1, True, ports=19, coordinates=30,
+                                     outputs=24, numeric_only=True, device_types=10)
+            model.distance_attention = True
+            train(model, full, norm, plan, job, path, counts, short_grid=short, stop_after=stop)
+            return model.state_dict()
+
+        with TemporaryDirectory() as folder:
+            expected = run(Path(folder) / "full.pt", job.steps)
+            path = Path(folder) / "resume.pt"
+            run(path, 25)
+            torch.testing.assert_close(run(path, job.steps), expected, rtol=0, atol=0)
+        b.splits[7] = "test"
+        with self.assertRaises(ValueError):
+            training_cells([a, b], 0)
 
     @unittest.skipUnless(find_spec("tabpfn"), "install TabPFN")
     def test_trainable_capacity(self):

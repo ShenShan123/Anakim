@@ -9,6 +9,7 @@ import time
 import numpy as np
 import torch
 
+from anakim.dataset.asap7 import SHORT_QUERIES, SHORT_SUPPORT
 from anakim.dataset.endpoints import TEST_PDKS
 from anakim.dataset.joint import fingerprint
 from anakim.dataset.transfer import BUDGETS
@@ -16,7 +17,7 @@ from anakim.evaluation.joint import subset
 from anakim.models.tabular import ScratchTabPFN
 from anakim.training.joint import Fit
 from anakim.training.scaling import QUERIES
-from anakim.training.transfer import performance_loss
+from anakim.training.transfer import Grid, performance_loss
 
 # Match the v2 encoder at width 192 with six heads. Other models use four layers.
 # Each pair gives the nearest graph and token widths divisible by four.
@@ -29,6 +30,8 @@ GRAPHS = ("graph", "distance", "permuted", "distance_permuted", "distance_shuffl
 PERMUTATION = {"permuted": .25, "distance_permuted": .25, "distance_shuffled": 1.}
 METHODS = ("graph", "tokens", "scratch", "tabpfn_init", *GRAPHS[1:])
 CAPS = (132, 264, 528, 1056, 2112, 0)
+FULL_LENGTH = max(BUDGETS) + QUERIES
+SHORT_PERIOD = 4 * len(BUDGETS)
 
 
 @dataclass(frozen=True)
@@ -83,10 +86,25 @@ def training_cells(sources, cap):
             raise ValueError("test process in training")
         rng = np.random.default_rng([20261227, int(str(c.ids[0])[:8], 16)])
         ids = rng.permutation(c.indices("train"))[:cap or None]
-        if len(ids) < max(BUDGETS) + QUERIES:
+        if len(ids) < SHORT_SUPPORT + SHORT_QUERIES:
             raise ValueError("too few distinct training designs")
         selected.append(subset(c, ids))
-    return selected
+    # Preserve order within each pool. The plan always indexes this complete list.
+    return sorted(selected, key=lambda c: len(c.ids) < FULL_LENGTH)
+
+
+def pool_boundary(cells):
+    full = [len(c.ids) >= FULL_LENGTH for c in cells]
+    if not any(full) or full != sorted(full, reverse=True):
+        raise ValueError("expected full source cells followed by short cells")
+    return sum(full)
+
+
+def training_grids(cells, device):
+    """Avoid padding 8-design systems to the largest 4,090-design source cell."""
+    boundary = pool_boundary(cells)
+    return (Grid(cells[:boundary], device, relative=True),
+            Grid(cells[boundary:], device, relative=True) if boundary < len(cells) else None)
 
 
 def source_ids(cells):
@@ -101,21 +119,26 @@ def episodes(cells, job):
     """
     rng = np.random.default_rng(job.seed + 1)
     sizes = np.array([len(c.ids) for c in cells])
-    if job.steps % len(BUDGETS) or min(sizes) < max(BUDGETS) + QUERIES:
+    boundary = pool_boundary(cells)
+    if job.steps % len(BUDGETS) or min(sizes) < SHORT_SUPPORT + SHORT_QUERIES:
         raise ValueError("incomplete training cycle or insufficient data")
-    shape = (job.steps, job.batch, max(BUDGETS) + QUERIES + 2)
+    shape = (job.steps, job.batch, FULL_LENGTH + 2)
     plan = np.zeros(shape, dtype=np.int32)
     seen = np.zeros((len(cells), 3, max(sizes)), dtype=bool)
-    for offset, k in enumerate(BUDGETS):
-        length = k + QUERIES
-        count = job.steps // len(BUDGETS) * job.batch
-        task = rng.permuted(np.broadcast_to(np.arange(3 * len(cells)),
-                            (math.ceil(count / (3 * len(cells))), 3 * len(cells))), axis=1).ravel()[:count]
+
+    def deal(steps, start, stop, k, q):
+        length = k + q
+        count = len(steps) * job.batch
+        tasks = 3 * (stop - start)
+        task = rng.permuted(np.broadcast_to(np.arange(tasks),
+                            (math.ceil(count / tasks), tasks)), axis=1).ravel()[:count]
         rows = np.zeros((count, shape[2]), dtype=np.int32)
         rows[:, 0], rows[:, 1] = np.divmod(task, 3)
-        groups = np.split(np.argsort(task), np.cumsum(np.bincount(task, minlength=3 * len(cells)))[:-1])
+        rows[:, 0] += start
+        groups = np.split(np.argsort(task), np.cumsum(np.bincount(task, minlength=tasks))[:-1])
         for i, where in enumerate(groups):
             cell, pvt = divmod(i, 3)
+            cell += start
             n = sizes[cell]
             take = (n // length) * length
             decks = math.ceil(len(where) * length / take)
@@ -128,8 +151,23 @@ def episodes(cells, job):
             ids = order[:, :take].reshape(-1, length)[:len(where)]
             rows[where, 2:2 + length] = ids
             seen[cell, pvt, ids] = True
-        plan[offset::len(BUDGETS)] = rows.reshape(-1, job.batch, shape[2])
-    return torch.from_numpy(plan), dict(episodes=sha256(plan).hexdigest(),
+        plan[steps] = rows.reshape(len(steps), job.batch, shape[2])
+
+    # Use one in four K=5 updates for small train partitions. Never pad a
+    # short episode with repeated designs or draw from validation/test.
+    short = boundary < len(cells)
+    extra = {}
+    for offset, k in enumerate(BUDGETS):
+        steps = np.arange(offset, job.steps, len(BUDGETS))
+        if short and k == SHORT_SUPPORT:
+            small = steps[steps % SHORT_PERIOD == offset]
+            deal(small, boundary, len(cells), k, SHORT_QUERIES)
+            extra = dict(short_updates=len(small), short_support=k, short_queries=SHORT_QUERIES,
+                         short_designs=int(seen[boundary:].any(1).sum()), short_pvts=int(seen[boundary:].sum()))
+            steps = np.setdiff1d(steps, small)
+        if len(steps):
+            deal(steps, 0, boundary, k, QUERIES)
+    return torch.from_numpy(plan), dict(episodes=sha256(plan).hexdigest(), **extra,
                                        sampled_designs=int(seen.any(1).sum()), sampled_pvts=int(seen.sum()))
 
 
@@ -155,7 +193,7 @@ def permute_metrics(targets, probability=.25):
     return torch.where(choose, targets.gather(2, indices.expand_as(targets)), targets)
 
 
-def train(model, grid, norm, plan, job, path, contract, *, interval=600, stop_after=None):
+def train(model, grid, norm, plan, job, path, contract, *, short_grid=None, interval=600, stop_after=None):
     """Persist the next episode, optimizer, weights, RNGs, and cumulative counters."""
     device = grid.x.device
     cuda = device.type == "cuda"
@@ -188,15 +226,23 @@ def train(model, grid, norm, plan, job, path, contract, *, interval=600, stop_af
         print("resuming", job.name, first, flush=True)
         del state
     start = time.monotonic()
+    short_steps = plan[:, 0, 0] >= len(grid.cells)
+    if (not torch.equal(short_steps[:, None].expand_as(plan[:, :, 0]), plan[:, :, 0] >= len(grid.cells))
+            or bool(short_steps.any()) != (short_grid is not None)):
+        raise ValueError("episode plan and source grids disagree")
+    short_steps = short_steps.tolist()
     plan = plan.to(device)
     current = torch.empty_like(plan[0], dtype=torch.long)
 
-    def update(k):
+    def update(k, short):
+        source = short_grid if short else grid
         cell, pvt = current[:, 0], current[:, 1]
-        ids = current[:, 2:2 + k + QUERIES]
-        graph, x, d = grid.inputs(cell, pvt, ids)
+        if short:
+            cell = cell - len(grid.cells)
+        ids = current[:, 2:2 + k + (SHORT_QUERIES if short else QUERIES)]
+        graph, x, d = source.inputs(cell, pvt, ids)
         x, d = norm.inputs(x, d)
-        targets, _ = norm.targets(grid.y[cell[:, None], pvt[:, None], ids], k)
+        targets, _ = norm.targets(source.y[cell[:, None], pvt[:, None], ids], k)
         if k and job.method in PERMUTATION:
             targets = permute_metrics(targets, PERMUTATION[job.method])
         optimizer.zero_grad(set_to_none=False)
@@ -210,25 +256,29 @@ def train(model, grid, norm, plan, job, path, contract, *, interval=600, stop_af
         running.add_(loss.detach())
 
     graphs = {}
+    warmed = set()
     since = first
     end = min(job.steps, stop_after or job.steps)
     for step in range(first, end):
         k = BUDGETS[step % len(BUDGETS)]
+        short = short_steps[step]
+        key = (k, short)
         current.copy_(plan[step])
         rate = learning_rate(step, job.steps, job.peak_lr)
         if cuda:
             lr.fill_(rate)
         else:
             optimizer.param_groups[0]["lr"] = rate
-        if cuda and step - first >= len(BUDGETS):
-            if k not in graphs:
+        if cuda and key in warmed:
+            if key not in graphs:
                 pool = next(iter(graphs.values())).pool() if graphs else None
-                graphs[k] = torch.cuda.CUDAGraph()
-                with torch.cuda.graph(graphs[k], pool=pool):
-                    update(k)
-            graphs[k].replay()
+                graphs[key] = torch.cuda.CUDAGraph()
+                with torch.cuda.graph(graphs[key], pool=pool):
+                    update(k, short)
+            graphs[key].replay()
         else:
-            update(k)
+            update(k, short)
+            warmed.add(key)
         if (step + 1) % interval == 0 or step + 1 == end:
             error = running.item() / (step + 1 - since)
             if not math.isfinite(error):

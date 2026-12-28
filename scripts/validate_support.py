@@ -28,6 +28,12 @@ from anakim.training.normalization import SUPPORT_SCALES, Normalization
 from anakim.training.paired import GRAPHS, Experiment, source_ids, training_cells
 
 
+def fit_dataset(root, folder):
+    schema = read(folder / "contract.json")["schema"]
+    return all_asap7(root / "data/releases", "graph", paired=True, short_sources="short_sources" in schema,
+                     historical=not schema.get("final_only"))
+
+
 def restore(folder, dataset, device):
     sources, tasks, schema = dataset
     info = read(folder / "result.json")
@@ -87,7 +93,7 @@ def main():
     if args.herding and args.tabpfn_checkpoint or not args.herding and len(args.fit) != 1:
         parser.error("use a single fit for validation controls and omit TabPFN for --herding")
     root = Path(os.getenv("ANAKIM_WORKDIR") or REPO)
-    dataset = all_asap7(root / "data/releases", "graph", paired=True)
+    dataset = fit_dataset(root, args.fit[0])
     if args.herding:
         return apply_herding(args, dataset)
     job, info, model, norm, held = restore(args.fit[0], dataset, args.device)

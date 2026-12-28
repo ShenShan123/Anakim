@@ -1,6 +1,6 @@
 # Reaching 10% MAPE and 0.9 R² on unseen circuits
 
-This report uses the 202-topology roster and code at `8eae9b0`. The [expanded holdout](paired-targets.md) preserves those queries and adds 18 categories. See the [latest results](geometry.md) for the current model.
+This report uses the 202-topology roster and code at `8eae9b0`. The [expanded holdout](paired-targets.md) preserves those queries and adds 18 categories. See the [original ensemble](geometry.md) and [latest results](systems.md) for subsequent models.
 
 **Use the 24.42M graph model and test kernel herding for choosing the support designs.** On the 21 fixed topologies with enough simulations for every budget, this combination first met both test medians at 20 designs per topology and process. Each predictive kit separately met both test medians at 50. The broader rotating test still missed the MAPE goal at 100. FreePDK3, op-amps, OTAs and LDOs deserve the next experiments.
 

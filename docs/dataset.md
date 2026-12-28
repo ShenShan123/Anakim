@@ -1,8 +1,8 @@
 # Anakim datasets
 
-Anakim contains **7,077 topologies, 1,592,488 distinct designs and 4,777,464 HSPICE observations**. A design fixes a topology, process and sizing. Its three observations differ in process corner, voltage or temperature (PVT). Each category has one performance table and one row-aligned audit table.
+Anakim contains **7,077 topologies, 1,592,488 distinct designs and 4,777,464 HSPICE observations**. A design fixes a topology, process and sizing. Its three observations differ in process corner, voltage or temperature (PVT). Each category has one performance table and one row-aligned audit table. The tables below count all stored measurements, including seven transmitter diagnostics.
 
-| Release | Categories | Topologies | Designs | Observations | Category–metric pairs |
+| Release | Categories | Topologies | Designs | Observations | Stored category–measurement pairs |
 |---|---:|---:|---:|---:|---:|
 | [Phase 1 · schematics](../data/releases/phase1/) | 17 | 5,257 | 819,908 | 2,459,724 | 283 |
 | [Phase 5 · systems](../data/releases/phase5/) | 25 | 1,820 | 772,580 | 2,317,740 | 312 |
@@ -45,6 +45,10 @@ Omit filters to read all observations for a category. `ds.table(category)` inclu
 | Device curves | Match `ds.load("conditions")[condition_id]["device_condition_id"]` to `condition_id` in `device_curves.csv`, then match device model and drawn size. Keep multiplicity separate. |
 
 ### Multi-metric performance targets
+
+`load_samples` and `Dataset.samples` return **588 final category–metric pairs**. The [transmitter bench](../circuits/transmitter/shared/tb_tran.sp) observes the oscillator tank before the power amplifier. The early and late tank RMS voltages, frequencies at both biases and the tuning slope remain diagnostic. The ten transmitter outputs cover supply current and power, loaded RMS voltage, peak-to-peak voltage and load power at each bias. The [standalone VCO](../circuits/vco/shared/tb_tran.sp) measures oscillation at its output, so its frequency and slope remain targets.
+
+`Dataset.targets` lists the stored columns and `Dataset.table` retains all readings for audit. Across 384 transmitter observations, the seven diagnostic columns contain 2,688 values. This leaves **61,305,450 measured final values out of 63,320,508 eligible**. The [paired results](systems.md) use the final outputs for both support and scoring. The [architecture guide](architecture.md) shows a complete input and output example.
 
 `targets` follows the [category's metric order](../src/anakim/dataset/performance.py) in physical units. `target_mask` is true for measured entries, including zeros and valid measurements from nonfunctional circuits. A NaN means ineligible, undefined or unconfirmed. Score `gm_span_s`, `ref_span_v` and `tempco_ppm_c` only on the 25 °C row. Keep query targets, masks, functionality and audit fields out of predictor inputs.
 
@@ -99,7 +103,7 @@ Real kits are `sky130`, `gf180mcu` and `ihp_sg13g2`. Predictive kits are `freepd
 | Phase 5 | 706,224 | 23,494 | 42,862 |
 | **Total** | **1,412,160** | **65,396** | **114,932** |
 
-The [paired holdout](paired-targets.md) now covers every category on ASAP7 and FreePDK3. The two kits share 220 target topologies. The additional 18 families are permanently excluded from joint source training. The general examples above read the ordinary train partition. Pass `joint_source=True` to exclude reserved clusters, which can leave very few or no designs in a category. The rotating study also excludes each fold’s assigned clusters on every process.
+The [paired holdout](paired-targets.md) now covers every category on ASAP7 and FreePDK3. The two kits share 220 target topologies. The additional 18 families are permanently excluded from joint source training. The general examples above read the ordinary train partition. Pass `joint_source=True` to exclude reserved clusters, which can leave very few or no designs in a category. The rotating study also excludes each fold’s assigned clusters on every process. The [current pretraining inventory](performance/systems/sources.csv) includes all eligible six-process source cells with at least eight train designs. Use [the fold selector](../src/anakim/dataset/asap7.py) for the rotating experiment. Across folds, deduplicate by topology and process before summing source counts.
 
 Keep PVT siblings and related geometries together. The audit records `group_id` and, for shared geometries, `family_group_id`. For [joint transfer](plan.md#joint-holdout), `joint_source=True` restricts training to source clusters and removes ASAP7 and FreePDK3 everywhere. Evaluate on the held-out cluster and process intersection. Fit preprocessing on training rows only. Keep support and query design IDs disjoint.
 

@@ -1,10 +1,10 @@
-# Anakim project plan v0.32
+# Anakim project plan v0.33
 
 **A large pretrained foundation model for analog circuit performance regression**
 
 Anakim aims to predict continuous quantities such as gain, bandwidth and power from a circuit graph, design parameters, device characteristics and operating conditions. Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), the model will use a few simulated examples to predict new designs with its weights fixed.
 
-**Phases 2–4.** The [current experiment](geometry.md) evaluates 220 topologies from all 42 categories on ASAP7 and FreePDK3. With 100 support designs the two-seed ensemble met both medians on each process for the 84 eligible topologies. Only 449 of 1,122 topology–metric pairs passed both thresholds on both processes. The broader goal remains open. The [previous study](accuracy.md) establishes the reference architecture and support selection.
+**Phases 2–4.** The [current experiment](systems.md) covers 220 topologies across all 42 categories on ASAP7 and FreePDK3. Use short source episodes to include larger Phase 5 systems. Keep the [earlier ensemble](geometry.md) as a control. See the [model diagrams](architecture.md) and [changelog](CHANGELOG.md).
 
 [Repository layout](../README.md#repository-layout) · [Original discussion](https://chatgpt.com/share/6b25f0fe-2534-83ea-a845-ec5ec1a6ec3d) · [Archived notes](original_plan.md)
 
@@ -98,16 +98,16 @@ Keep the [frozen splits](dataset.md#splits-and-holdouts). Before comparing model
 
 ## Part III. Phases 2–5 — Modeling, transfer, and validation
 
-**Multi-metric experiment.** The paired test registers all 595 ordered category–metric combinations across 42 categories. The earlier [accuracy study](accuracy.md) covered 343 in 24 categories. The historical benchmark covered 239 combinations in 19 categories. Report mean absolute error (MAE) in each metric's physical unit, mean absolute percentage error (MAPE) and R². Include measured supply power where modeled. Score only the registered physical targets. Keep intermediate probes, status, functionality and training loss outside the accuracy comparison. Retain valid measurements from nonfunctional designs.
+**Multi-metric experiment.** The paired test uses 588 final category–metric pairs across 42 categories. Seven of the 595 stored pairs are [internal transmitter diagnostics](dataset.md#multi-metric-performance-targets). The earlier [accuracy study](accuracy.md) covered 343 in 24 categories. The historical benchmark covered 239 combinations in 19 categories. Report mean absolute error (MAE) in each metric's physical unit, mean absolute percentage error (MAPE) and R². Include measured supply power where modeled. Score only the registered physical targets. Keep intermediate probes, status, functionality and training loss outside the accuracy comparison. Retain valid measurements from nonfunctional designs.
 
-**Implementation.** Use the [paired trainer](../scripts/paired_performance.py) and [reporter](../scripts/report_geometry.py). Follow the [current reproduction commands](geometry.md#reproduction) to audit the releases, train, resume and evaluate. The [historical commands](performance.md#reproduction) cover the fixed-topology baselines and earlier sweeps. The [six-step runner](../scripts/benchmark_performance.py) remains available for smoke checks.
+**Implementation.** Use the [paired trainer](../scripts/paired_performance.py) and [reporter](../scripts/report_geometry.py). Follow the [current reproduction commands](systems.md#reproduction) to audit the releases, train, resume and evaluate. The [historical commands](performance.md#reproduction) cover the fixed-topology baselines and earlier sweeps. The [six-step runner](../scripts/benchmark_performance.py) remains available for smoke checks.
 
 ### Joint holdout
 
 Reserve ASAP7 and FreePDK3 across all topologies. Exclude every target topology and its cluster on all processes. Keep each design and its three PVT observations together. Only frozen train designs in a target cell may supply examples at inference.
 
-- **Both predictive kits.** Use the same cluster assignments on both kits. Rotate 115 clusters through three folds to cover 220 topologies, 17,264 validation designs and 33,776 test designs. Use 42 source schematics per fold. Each query appears in one fold per configuration. Report zero and five examples for all 220 topologies, then separate subsets where more examples are available.
-- **Fixed scaling holdout.** Use all 63 eligible source schematics on four source kits. This leaves 157 joint target topologies in 64 clusters across both predictive kits, with 5,504 validation and 10,256 test designs. Keep those targets fixed for normalization, data and parameter studies. The rotating holdout includes these designs.
+- **Both predictive kits.** Use the same cluster assignments on both kits. Rotate 115 clusters through three folds to cover 220 topologies, 17,264 validation designs and 33,776 test designs. Use 132, 142 and 88 source schematics in folds 0, 1 and 2 respectively. This keeps each query family outside its own fit. Each query appears in one fold per configuration. Report zero and five examples for all 220 topologies, then separate subsets where more examples are available.
+- **Fixed scaling holdout.** For the historical scaling comparison, use all 63 long-episode source schematics on four source kits. This leaves 157 joint target topologies in 64 clusters across both predictive kits, with 5,504 validation and 10,256 test designs. Keep those targets fixed for normalization, data and parameter studies. The rotating holdout includes these designs.
 
 Keep the following historical reports separate.
 
@@ -119,7 +119,7 @@ Keep the following historical reports separate.
 
 The [cross-validation loader](../src/anakim/dataset/asap7.py) covers 220 measured ASAP7 topologies in 115 clusters and 42 categories. Preserve the 202 historical assignments and append the [18 additional clusters](paired-targets.md) last. Each topology contributes its complete frozen validation and test splits to one of three folds. This gives 8,632 validation and 16,888 test designs on each kit. Rotate whole clusters. Exclude the fold's clusters on every process and both test processes across all clusters. Keep the original and balanced target clusters out of every fit.
 
-Among 84 six-process schematics with at least 132 training designs per cell, 63 remain eligible after the permanent exclusions. Each fold uses 42 of these on SKY130, GF180MCU, IHP SG13G2 and FreePDK45. Use all eligible train rows in these cells. Evaluate zero and five examples on all 220 targets. At ten examples, report the 136 eligible topologies separately. At 20 the count is 128. At 50 and 100 it is 84.
+The original 63 long-episode source schematics contribute 42 per fold. The [revised selection](performance/systems/sources.csv) adds 118 schematics across folds with 8, 16 or 24 train designs per source process. The union covers 683,488 distinct training designs on SKY130, GF180MCU, IHP SG13G2 and FreePDK45. Use every eligible train design and all three PVTs. Exclude the held-out clusters before sampling training episodes. Evaluate zero and five examples on all 220 targets. At ten examples, report the 136 eligible topologies separately. At 20 the count is 128. At 50 and 100 it is 84.
 
 ### Phase 2. Establish comparable baselines
 
@@ -140,27 +140,27 @@ flowchart TD
     G["Device types, terminals, nets and ports"] --> E["Topology GNN"]
     E --> J["Bind devices and pool · 32"]
     X["Sizing and independent LUT · 8 per device"] --> J
-    J --> D["Design projection · 118 → W"]
-    C["Design, process, PVT and bench · 86"] --> D
+    J --> D["Design projection · 141 → W"]
+    C["Design, process, PVT and category · 109"] --> D
     S["Visible examples · 73 → W"] --> T["Shared Transformer · 4 layers"]
     D --> T
     T --> R["Shared linear readout · W → 24"]
     R --> Y["Seven to 24 named metrics in physical units"]
 ```
 
-Compare two [topology-free backbones](../src/anakim/models/tabular.py) on the same design IDs. The scratch model initializes upstream TabPFN v2 feature and item attention layers at random, with circuit feature groups and a joint regression head. The pure Transformer uses source tokens for design variables, PVT and independent device characterizations. It encodes visible support measurements and decodes a target token per metric with a shared scalar readout. Both receive the same drawn widths and multiplicities through [MOS bindings](../src/anakim/dataset/encoding.py). Only the graph model receives connectivity.
+See the [architecture and vector diagrams](architecture.md). Compare two [topology-free backbones](../src/anakim/models/tabular.py) on the same design IDs. The scratch model initializes upstream TabPFN v2 feature and item attention layers at random, with circuit feature groups and a joint regression head. The pure Transformer uses source tokens for design variables, PVT and independent device characterizations. It encodes visible support measurements and decodes a target token per metric with a shared scalar readout. Both receive the same drawn widths and multiplicities through [MOS bindings](../src/anakim/dataset/encoding.py). Only the graph model receives connectivity.
 
 #### Model inputs and dimensions
 
-Retain the [joint loader’s](../src/anakim/dataset/endpoints.py) graph and design inputs. Let B be the number of tasks, K the support count, Q the query count and T = K + Q. Use B = 24 for the paired study, Q = 32 and K cycling through 0, 5, 10, 20, 50 and 100. Each task has one topology, one process and one PVT. The current study uses 109 global features including 42 category flags and an 11-channel device type axis. The tenth channel is for diodes and the eleventh preserves magnetic coupling in the PA and transmitter. The historical benchmark below used B = 96. D and N denote device and net counts. The dense source grid reaches D = 860 and N = 518. The two benchmark target grids together reach D = 1,012 and N = 637. The [conversion](../src/anakim/dataset/encoding.py) groups equal net messages and devices with equal typed neighborhoods and sizing bindings, retaining counts. At most 82 device groups are needed for the balanced training roster. Zero device types mask padding before pooling.
+Retain the [joint loader’s](../src/anakim/dataset/endpoints.py) graph and design inputs. Let B be the number of tasks, K the support count, Q the query count and T = K + Q. Use B = 24 and cycle K through 0, 5, 10, 20, 50 and 100. Use Q = 32 except on one in four K = 5 updates, where Q = 3 allows distinct queries in the short source cells. Each task has one topology, one process and one PVT. The current study uses 109 global features including 42 category flags and an 11-channel device type axis. The tenth channel is for diodes and the eleventh preserves magnetic coupling in the PA and transmitter. D and N denote device and net counts. The older 19-category benchmark used B = 96, nine device types and 86 global inputs. The [conversion](../src/anakim/dataset/encoding.py) groups equal net messages and devices with equal typed neighborhoods and sizing bindings, retaining counts. The long and short source pools use at most 82 and 53 device groups respectively. Zero device types mask padding before pooling.
 
 | Tensor | Shape | Contents in order |
 |---|---|---|
-| Device types | B × D × 9 | One-hot NMOS, PMOS, R, C, L, Q, V, E, G. Hierarchical instances use the leaf type. |
+| Device types | B × D × 11 | One-hot NMOS, PMOS, R, C, L, Q, V, E, G, D, K. Hierarchical instances use the leaf type. |
 | Incidence | B × D × 10 × N | Net connections by drain, gate, source, body, +, −, collector, base, emitter and control. |
 | External ports | B × N × 19 | Flags for `vdd vss out ip im bias vref strain op om vin a b b0 b1 b2 track sel rst`. |
 | Device inputs | B × T × D × 8 | Per MOS, log(width / width unit)/3, log(multiplicity)/3, MOS flag and five independent gate-sweep samples as asinh(ID / 1 pA)/20. Width unit is 100 nm or one fin. Match the single-device curve by PVT, model and drawn width. Other devices have eight zeros. |
-| Global features | B × T × 86 | 30 design coordinates, 30 presence flags, seven process/PVT values and a 19-way one-hot category in `BALANCED` order. |
+| Global features | B × T × 109 | 30 design coordinates, 30 presence flags, seven process/PVT values and a 42-way one-hot category in `TARGETS` order. |
 | Support context | B × K × 73 | 24 scaled values, 24 standardized values, 24 measurement-valid flags and one support flag. Append 73 zeros per query before projection. |
 | Applicable metrics | B × 24 | Known from the category, slot order and requested PVT. Design spans apply only in the nominal task. |
 | Output | B × Q × 24 | Scaled residuals from one linear layer. Decode only applicable metrics into named, physical values. |
@@ -174,15 +174,15 @@ The first 20 coordinates use the dataset units. For `vb`, use 6 × (bias fractio
 | `rtk rlk av gmu damp rk slope` | 10 kΩ, 20 kΩ, 10 V/V, 30 µS, 1, 5 kΩ, 4 |
 | `flypf outpf rsk leakmeg cff outff` | 10 pF, 40 pF, 1 kΩ, 2 MΩ, 32 fF, 32 fF |
 
-The last ten coordinates are `inp mir tail drive sink biasw branch highw loww width`. Use log(effective size / length) − 1.3 with length in nm. Include the OTA row multiplicities. Multiply fin counts by 15 for this numerical feature only. Absent coordinates and their flags are zero. The seven process/PVT values are VDD in V divided by 2, temperature in °C divided by 100, length in nm divided by 500, a fin flag and TT, SS, FF indicators. Identifiers, solver metadata and circuit measurements are excluded from these 86 features.
+The last ten coordinates are `inp mir tail drive sink biasw branch highw loww width`. Use log(effective size / length) − 1.3 with length in nm. Include the OTA row multiplicities. Multiply fin counts by 15 for this numerical feature only. Absent coordinates and their flags are zero. The seven process/PVT values are VDD in V divided by 2, temperature in °C divided by 100, length in nm divided by 500, a fin flag and TT, SS, FF indicators. Identifiers, solver metadata and circuit measurements are excluded from these 109 features.
 
-The 8,544-parameter GNN maps 109 net inputs (10 × 9 + 19) to 16 features and 169 device inputs (10 × 16 + 9) to 32. Add the eight-feature device projection, apply the shared device network, sum over valid devices and divide by √D using the unpadded count. Concatenate the resulting 32 values with the 86 global inputs. With support, subtract 0.75 times the support mean from the 30 coordinates. Training also perturbs coordinates and masks context by task. Evaluation uses deterministic inputs.
+The 8,928-parameter GNN maps 129 net inputs (10 × 11 + 19) to 16 features and 171 device inputs (10 × 16 + 11) to 32. Add the eight-feature device projection, apply the shared device network, sum over valid devices and divide by √D using the unpadded count. Concatenate the resulting 32 values with the 109 global inputs. With support, subtract 0.75 times the support mean from the 30 coordinates. Training also perturbs coordinates and masks context by task. Evaluation uses deterministic inputs.
 
-Project the 118 values to width W and add the projected support context. The four decoder layers use four attention heads and a 3W hidden feed-forward layer. A T × T mask allows each token to attend to the support prefix and itself. Hide all metrics for every query and all its PVT siblings together. Never use one measured query metric to predict another.
+Project the 141 values to width W and add the projected support context. The four decoder layers use four attention heads and a 3W hidden feed-forward layer. A T × T mask allows each token to attend to the support prefix and itself. Hide all metrics for every query and all its PVT siblings together. Never use one measured query metric to predict another.
 
 #### Output labels
 
-The [target registry](../src/anakim/dataset/performance.py) and `Dataset.targets(category)` define the slot order. The 19-category benchmark uses 86 global features. The full collection has 42 categories, 595 category–metric pairs and 109 global features. All categories fit the same 24-slot readout. The [graph encoder inputs](../src/anakim/dataset/transfer.py) add a tenth device channel for diodes and an eleventh for magnetic coupling. The four coupling endpoints preserve winding order.
+Use [`FINAL_TARGETS`](../src/anakim/dataset/performance.py) for the [slot order and units](performance/systems/outputs.csv). `Dataset.targets(category)` preserves the stored columns for audit. The current model has 42 categories, 588 final category–metric pairs and 109 global features. All categories fit the same 24-slot readout. The [graph encoder inputs](../src/anakim/dataset/transfer.py) add a tenth device channel for diodes and an eleventh for magnetic coupling. The four coupling endpoints preserve winding order.
 
 Read the [metric definitions](measurements.md#multi-metric-performance-targets) and the [loaded RF fixtures](source-audit.md#voltage-rf-and-system-targets) before interpreting errors. Score `gm_span_s`, `ref_span_v` and `tempco_ppm_c` only on nominal rows. The [original intersections](../src/anakim/dataset/endpoints.py) and [scale holdouts](scale-topologies.csv) stay fixed. Report them separately from experiments that add categories or change the training population.
 
@@ -226,7 +226,7 @@ The historical [balanced sweep](performance.md#frozen-benchmark-and-scaling) var
 
 **Current model.** Compare the width-768 graph control with `distance_permuted` and `asinh_mid` at 9,600 updates. Use 0.2 times the observed mean absolute support value in the asinh scale, with the same floor and fallback. Give three attention heads Gaussian distance biases computed from varying support sizing coordinates. In 25% of source episodes with support, apply one shared metric permutation to the measured prefix, queries and masks before training. Keep the canonical order at zero support. See [model details and validation selection](geometry.md#model-and-selection).
 
-**Accuracy decision.** Use [kernel herding](accuracy.md#support-selection-and-local-baselines) on the train input pool alone. Report per-seed results and [frozen ensembling](geometry.md#frozen-ensemble) separately. Report medians, pooled MAPE, the number of triples passing both thresholds and the number of topology–metric pairs passing on both kits. Keep the 84-topology comparison fixed across budgets and report every eligible topology separately. On the 84 the single fits first met the combined test medians at 50 designs. The ensemble first met both kits’ medians at 100. The [expanded 220](paired-targets.md) still misses the goal at five designs.
+**Accuracy decision.** Use [kernel herding](accuracy.md#support-selection-and-local-baselines) on the train input pool alone. Separate single fits, the [four-pass frozen graph](systems.md#prediction-with-fewer-forward-passes) and the hybrid with support-only kernel regression. Keep the [18-pass ensemble](geometry.md#frozen-ensemble) for historical comparison. Report medians, pooled MAPE, the number of triples passing both thresholds and the number of topology–metric pairs passing on both kits. Keep the 84-topology comparison fixed across budgets and report every eligible topology separately. On the 84 the single fits first met the combined test medians at 50 designs. Both the graph and the hybrid first met both kits’ medians at 100. The hybrid improved simultaneous passes from 1,094 to 1,133 relative to the previous ensemble, with slightly lower median R². The [expanded 220](paired-targets.md) still misses the goal at five designs.
 
 Compare frozen-weight predictions at 0, 5, 10, 20, 50 and 100 support designs on fixed queries. Evaluate fine-tuning and training from scratch separately. Report MAE, MAPE, R², valid counts and missing counts by category, PDK and named metric. Only MAPE excludes measured zeros. Leave R² undefined for constant or singleton targets. For per-condition metrics include worst-PVT MAE. Keep the first-slot comparison separate to detect regressions on prior tasks.
 
@@ -238,6 +238,6 @@ Use the [Phase 5 systems](dataset.md#circuit-taxonomy) to test transfer across s
 
 ## Part IV. Immediate priorities
 
-1. Keep the [paired queries](paired-targets.md) fixed. Confirm the ensemble on independent clusters and compare a lower inference budget against the 18 forward passes used with support.
-2. Prioritize op-amps, OTAs and LDOs. Investigate the worst absolute errors and instability across seeds. Test physical-unit losses, shorter source episodes and independent device curves from the [accuracy proposals](accuracy.md#next-experiments). Keep near-zero labels and report MAPE without clipping.
+1. Keep the [paired queries](paired-targets.md) fixed. Confirm the [lower-cost inference results](systems.md) on independent clusters. Measure the benefit of short episodes separately from the number of schematics.
+2. Prioritize op-amps, OTAs and LDOs. Investigate the worst absolute errors and instability across seeds. Test physical-unit losses, support-dependent kernel weighting and independent device curves from the [accuracy proposals](accuracy.md#next-experiments). Keep near-zero labels and report MAPE without clipping.
 3. Increase independent sizing and validation coverage in the 136 topologies that cannot supply 100 examples. Compare frozen weights with adaptation on identical designs. Add a separate real-process transfer study.

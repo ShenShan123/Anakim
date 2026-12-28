@@ -8,7 +8,7 @@ import pandas as pd
 from anakim.dataset.encoding import convert
 from anakim.dataset.endpoints import ALL_PORTS, TEST_PDKS, PerformanceCell, coordinates
 from anakim.dataset.joint import MANIFESTS, PROCESS, SPLITS, Task, partition, unit
-from anakim.dataset.performance import ONCE, SLOTS, TARGETS, performance
+from anakim.dataset.performance import FINAL_TARGETS, ONCE, SLOTS, TARGETS, performance
 from anakim.dataset.phases import PHASES, Dataset
 from anakim.dataset.transfer import TYPES, connectivity, device_inputs, device_table
 from anakim.pdk.catalog import digest
@@ -18,6 +18,7 @@ from anakim.performance.benchmarks import RESPONSE
 FOLDS = 3
 ADDED_CATEGORIES = frozenset((*RESPONSE, *radio.METRICS))
 DEVICE_TYPES = (*TYPES, "D", "K")
+SHORT_SUPPORT, SHORT_QUERIES = 5, 3
 
 
 def assign(graphs, targets, eligible):
@@ -45,7 +46,7 @@ def selection(sources, tasks, schema, fold):
     return selected, held
 
 
-def make_cell(rows, kind, graph, model, points, curves, method):
+def make_cell(rows, kind, graph, model, points, curves, method, *, registry=FINAL_TARGETS):
     rows = rows.sort_values(["temperature_c", "design_id"])
     top, pdk = rows.topology.iloc[0], rows.pdk.iloc[0]
     n = len(rows) // 3
@@ -66,7 +67,7 @@ def make_cell(rows, kind, graph, model, points, curves, method):
         inputs.append(coordinates(part, model, pt, kind, multi=True))
         if method:
             devices.append(device_inputs(part, graph, model, curves.loc[pt["device_condition_id"]]))
-    names = TARGETS[kind]
+    names = registry[kind]
     y = np.full((3, n, SLOTS), np.nan)
     y[..., :len(names)] = rows[list(names)].to_numpy().reshape(3, n, -1)
     if (np.isinf(y).any() or len({p["vdd_v"] for p in conditions}) != 1
@@ -78,12 +79,17 @@ def make_cell(rows, kind, graph, model, points, curves, method):
         # Keep both diodes and magnetic coupling in their own channels, including in short batches.
         static = (np.pad(types, ((0, 0), (0, len(DEVICE_TYPES) - types.shape[1]))), pins, ports)
     cell = PerformanceCell(kind, top, pdk, model["pool"], ids, splits, conditions, static, np.stack(inputs),
-                           np.stack(devices) if method else None, y, pdk in TEST_PDKS)
+                           np.stack(devices) if method else None, y, pdk in TEST_PDKS, target_names=names)
     return convert(cell, graph, method) if method else cell
 
 
-def all_asap7(root: Path, method=None, *, paired=False):
+def all_asap7(root: Path, method=None, *, paired=False, short_sources=None, historical=False):
     """Inputs from two pinned releases. Local baselines require only the target cells."""
+    if short_sources is None:
+        short_sources = paired and bool(method) and not historical
+    if short_sources and not (paired and method and not historical):
+        raise ValueError("short source cells require the current paired training representation")
+    registry = TARGETS if historical else FINAL_TARGETS
     if {p: digest(root / p / "manifest.json") for p in PHASES} != MANIFESTS:
         raise ValueError("unexpected release")
     datasets = [Dataset(p, root) for p in PHASES]
@@ -101,9 +107,14 @@ def all_asap7(root: Path, method=None, *, paired=False):
     reserved = {t for ds in datasets for t in ds.manifest["holdouts"].values()} | set(additions.values())
     reserved.update(t for ds in datasets for t, info in ds.roster.items() if info["holdout"])
     excluded = {graphs[t]["cluster"] for t in reserved}
-    # Only these source cells can supply 100 support designs + 32 queries per update.
+    # The original 132-design threshold is part of the frozen fold assignment.
     eligible = {t for t in targets.loc[targets.train.ge(132), "topology"] if graphs[t]["cluster"] not in excluded}
     folds = assign(graphs, targets.topology, eligible)
+    short = set()
+    if short_sources:
+        short = {r.topology for r in targets.itertuples() if r.train >= SHORT_SUPPORT + SHORT_QUERIES
+                 and r.topology not in eligible and graphs[r.topology]["cluster"] not in excluded}
+    pool = eligible | short
     sources, tasks = [], []
     for ds in datasets:
         models, points, curves = ds.load("models"), ds.load("conditions"), device_table(ds)
@@ -114,9 +125,9 @@ def all_asap7(root: Path, method=None, *, paired=False):
             table = performance(ds, kind, features=True)
             keep = table.pdk.isin(pdks)
             if method:
-                keep |= table.topology.isin(eligible) & ~table.pdk.isin(TEST_PDKS)
+                keep |= table.topology.isin(pool) & ~table.pdk.isin(TEST_PDKS)
             for (top, pdk), rows in table[keep].groupby(["topology", "pdk"]):
-                cell = make_cell(rows, kind, graphs[top], models[pdk], points, curves, method)
+                cell = make_cell(rows, kind, graphs[top], models[pdk], points, curves, method, registry=registry)
                 if pdk in pdks:
                     tasks.append(Task("paired" if paired else "asap7", "all", cell))
                 else:
@@ -127,17 +138,21 @@ def all_asap7(root: Path, method=None, *, paired=False):
             or {(t.cell.topology, t.cell.pdk) for t in tasks} != {(t, p) for t in folds for p in pdks}
             or [sum(len(t.cell.indices(s)) for t in tasks) for s in SPLITS] != [q * len(pdks) for q in expected]
             or method and {(c.topology, c.pdk) for c in sources} !=
-            {(t, p) for t in eligible for p in PROCESS.keys() - set(TEST_PDKS)}):
+            {(t, p) for t in pool for p in PROCESS.keys() - set(TEST_PDKS)}):
         raise ValueError("incomplete target population")
     schema = dict(manifests=MANIFESTS, categories=list(TARGETS), slots=SLOTS, nominal_only=list(ONCE),
                   device_types=list(DEVICE_TYPES), paired_holdouts=additions,
                   mask="finite, including zero and nonfunctional", test_pdks=list(TEST_PDKS),
-                  targets={k: [[name, unit(name)] for name in TARGETS[k]] for k in sorted(set(targets.category))},
+                  targets={k: [[name, unit(name)] for name in registry[k]] for k in sorted(set(targets.category))},
                   folds=folds, clusters={t: graphs[t]["cluster"] for t in folds}, eligible=sorted(eligible),
                   partitions={f"{c.topology}/{c.pdk}": partition(c) for c in [*sources, *(t.cell for t in tasks)]})
     if paired:
         schema["phases"] = {k: ds.phase for ds in datasets for k in ds.categories}
         schema["reserved_clusters"] = sorted(excluded)
+    if short_sources:
+        schema["short_sources"] = sorted(short)
+    if not historical:
+        schema["final_only"] = True
     return sources, tasks, schema
 
 
@@ -146,7 +161,12 @@ def paired_selection(sources, tasks, schema, fold):
     if fold not in (-1, *range(FOLDS)):
         raise ValueError("invalid fold")
     clusters, assignments = schema["clusters"], schema["folds"]
-    names = {t for t in schema["eligible"] if assignments[t] != fold}
+    pool = set(schema["eligible"])
+    # The fixed holdout includes all short cells as targets. Only rotate them
+    # into training in folds where their entire cluster is outside evaluation.
+    if fold >= 0:
+        pool.update(schema.get("short_sources", ()))
+    names = {t for t in pool if assignments[t] != fold}
     used = {clusters[t] for t in names}
     targets = {t for t, f in assignments.items() if
                (clusters[t] not in used if fold == -1 else f == fold)}

@@ -24,8 +24,7 @@ from anakim.pdk.catalog import digest
 from anakim.simulation.qualification import write_json
 from anakim.training.normalization import MODES, Normalization, fit_inputs
 from anakim.training.paired import (CAPS, GRAPHS, GRAPH_TIERS, METHODS, WIDTHS, Experiment, episodes, source_ids,
-                                    train, training_cells)
-from anakim.training.transfer import Grid
+                                    train, training_cells, training_grids)
 
 
 def execute(out, cells, held, schema, job, plan, counts, stats, pretrained, args, grid):
@@ -38,6 +37,8 @@ def execute(out, cells, held, schema, job, plan, counts, stats, pretrained, args
     settings = dict(job=asdict(job), sources=source_ids(cells), **counts, phases=phases,
                     calibration=stats, budgets=list(args.budgets), draws=list(args.draws),
                     initialization=TABPFN_SHA256 if job.method == "tabpfn_init" else None)
+    if schema.get("final_only"):
+        settings["final_only"] = True
     if args.herding:
         settings["support_prefixes"] = {
             f"{t.cell.topology}/{t.cell.pdk}": {str(k): fingerprint(t.cell.ids[:k]) for k in args.budgets
@@ -60,13 +61,14 @@ def execute(out, cells, held, schema, job, plan, counts, stats, pretrained, args
         (out / "contract.tmp").replace(out / "contract.json")
     print("fitting", job.name, phases, counts, flush=True)
     if grid is None:
-        grid = Grid(cells, args.device, relative=True)
+        grid = training_grids(cells, args.device)
+    full, short = grid
     torch.manual_seed(job.seed)
-    model = job.model(grid.x.size(-1), pretrained)
+    model = job.model(full.x.size(-1), pretrained)
     params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     norm = Normalization(job.mode, stats, args.device)
     torch.manual_seed(job.seed + 2)
-    result = train(model, grid, norm, plan, job, path, contract, interval=args.interval)
+    result = train(model, full, norm, plan, job, path, contract, short_grid=short, interval=args.interval)
     saved = torch.load(path, map_location="cpu", weights_only=True)
     if saved["contract"] != contract or saved["step"] != job.steps:
         raise ValueError("inconsistent final checkpoint")
@@ -92,7 +94,10 @@ def main():
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--methods", nargs="+", choices=METHODS, required=True)
     parser.add_argument("--tabpfn-checkpoint", type=Path, default=Path.home() / ".cache/tabpfn/tabpfn-v2-regressor.ckpt")
-    parser.add_argument("--folds", nargs="+", type=int, choices=range(-1, FOLDS), default=[-1])
+    parser.add_argument("--folds", nargs="+", type=int, choices=range(-1, FOLDS),
+                        help="rotate 0 1 2 by default. Use -1 for the fixed scaling holdout")
+    parser.add_argument("--historical", action="store_true",
+                        help="replay the original 132+ design study with its historical transmitter diagnostics")
     parser.add_argument("--caps", nargs="+", type=int, choices=CAPS, default=[0], help="0 uses every train design")
     parser.add_argument("--depths", nargs="+", type=int, choices=(*WIDTHS, *GRAPH_TIERS), default=[2],
                         help="TabPFN depth or equivalent parameter tier. Graph-only widths 768 and 1536 use 41 and 165.")
@@ -110,6 +115,8 @@ def main():
     parser.add_argument("--sweep", action="store_true",
                         help="vary one axis at a time, rotate folds and repeat seeds at the full-data anchor")
     args = parser.parse_args()
+    if args.folds is None:
+        args.folds = [-1] if args.historical or args.sweep else list(range(FOLDS))
     if not args.run_id or args.run_id == ".." or Path(args.run_id).name != args.run_id:
         parser.error("invalid run ID")
     if (min(args.steps, args.batch, args.interval, args.peak_lr) <= 0 or args.steps % len(BUDGETS)
@@ -139,7 +146,9 @@ def main():
         variants = ([(m, mode) for m, mode in zip(args.methods, args.modes) if m in methods]
                     if args.pair_modes else [(m, mode) for mode in args.modes for m in methods])
         print("loading", representation, flush=True)
-        sources, tasks, schema = all_asap7(root / "data/releases", representation, paired=True)
+        mixed = not args.historical and any(f >= 0 for f in args.folds)
+        sources, tasks, schema = all_asap7(root / "data/releases", representation, paired=True,
+                                          short_sources=mixed, historical=args.historical)
         for fold in args.folds:
             selected, held = paired_selection(sources, tasks, schema, fold)
             if args.herding:

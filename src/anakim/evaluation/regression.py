@@ -10,7 +10,7 @@ from anakim.dataset.asap7 import FOLDS
 from anakim.dataset.files import read
 from anakim.dataset.endpoints import TEST_PDKS
 from anakim.dataset.joint import MANIFESTS, PROCESS, SPLITS, unit
-from anakim.dataset.performance import ONCE, TARGETS
+from anakim.dataset.performance import FINAL_TARGETS, ONCE, TARGETS
 from anakim.dataset.phases import PHASES, Dataset
 from anakim.evaluation.scaling import forecast
 from anakim.evaluation.transfer import TABPFN_SHA256
@@ -50,6 +50,7 @@ def populations(root):
 
 def verify_coverage(rows, schema, settings, method, root):
     roster, counts = populations(root)
+    registry = FINAL_TARGETS if schema.get("final_only") else TARGETS
     folded = "folds" in schema
     fold = settings.get("fit", {}).get("fold", -1)
     if not folded and "fit" in settings:
@@ -60,7 +61,7 @@ def verify_coverage(rows, schema, settings, method, root):
     for (report, tier, category, top, kit), (train, val, test) in counts.items():
         if (report == "asap7") != folded or fold >= 0 and schema["folds"][top] != fold:
             continue
-        metrics = TARGETS[category][:1] if method == "scalar" else TARGETS[category]
+        metrics = registry[category][:1] if method == "scalar" else registry[category]
         n = sum(1 if metric in ONCE else 3 for metric in metrics)
         for k in settings["budgets"]:
             if k > train:
@@ -69,7 +70,7 @@ def verify_coverage(rows, schema, settings, method, root):
                 for draw in settings["draws"] if k else settings["draws"][:1]:
                     expected[report, tier, split, category, top, kit, k, draw, q] = n
     actual = rows.groupby([*CELL, "support", "draw", "queries"], sort=False).size()
-    eligible = {category: set(names[:1] if method == "scalar" else names) for category, names in TARGETS.items()}
+    eligible = {category: set(names[:1] if method == "scalar" else names) for category, names in registry.items()}
     if (actual.to_dict() != expected or not rows.temperature_c.isin([-40, 25, 125]).all()
             or (rows.metric.isin(ONCE) & rows.temperature_c.ne(25)).any()
             or any(not set(g.metric) <= eligible[k] for k, g in rows.groupby("category"))):

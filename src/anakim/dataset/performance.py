@@ -1,4 +1,4 @@
-"""Final performance targets of every circuit category, in regression slot order. NaN means undefined."""
+"""Released measurements and final regression targets in slot order. NaN means undefined."""
 
 from anakim.dataset.phases import IDENTITY, Dataset
 from anakim.performance.benchmarks import METRICS as BENCHMARKS
@@ -50,6 +50,11 @@ TARGETS.update(dict.fromkeys(ORIGINAL, METRICS))
 BALANCED = tuple(TARGETS)
 TARGETS.update(BENCHMARKS)
 TARGETS.update({kind: array_targets(kind) for kind in SPAN})
+# The transmitter bench measures these at the oscillator tank, before the PA.
+# Retain the raw columns for provenance. The standalone VCO probes its output.
+TANK_DIAGNOSTICS = frozenset(("tank_early_lo_v", "tank_early_hi_v", "tank_lo_v", "tank_hi_v",
+                              "frequency_lo_hz", "frequency_hi_hz", "tuning_slope_hz_per_v"))
+FINAL_TARGETS = {**TARGETS, "transmitter": tuple(m for m in TARGETS["transmitter"] if m not in TANK_DIAGNOSTICS)}
 SLOTS = max(map(len, TARGETS.values()))
 # Spreads over temperature belong to one design. They are stored once, at its 25 C row.
 ONCE = ("gm_span_s", "ref_span_v", "tempco_ppm_c")
