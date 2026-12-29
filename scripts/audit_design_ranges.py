@@ -48,7 +48,10 @@ def check_grid(designs, kind, pdk, sizes, transient, collection, systems):
             allowed = values.isin(collection["ota_max_size_multipliers"]) & designs[name[1:]].eq(max(sizes))
             valid &= (values.eq(1) | allowed).to_numpy()
         elif name == "vb":
-            bounds = space["bias_range"] if kind == "ota" else transient["bias_vdd"][pdk]
+            if pdk == "icsprout55":
+                bounds = space["broad_bias_range"] if kind == "ota" else read(SPACES / "icsprout55.json")["bias_vdd"]
+            else:
+                bounds = space["bias_range"] if kind == "ota" else transient["bias_vdd"][pdk]
             valid &= values.between(*bounds).to_numpy()
         else:
             valid &= values.isin(grid[name]).to_numpy()

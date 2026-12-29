@@ -231,5 +231,63 @@
       "hspice/models/fet.mod": "b6135e87905a218b5c4696323233d064a0dcb6545ff8e412ad0cdd7ae87960b0"
     },
     "status": "ready"
+  },
+  "icsprout55": {
+    "revision": "c8af27462417697b366abfd0d438295e0a8517e6",
+    "source": "https://github.com/openecos-projects/icsprout55-pdk",
+    "license": "Apache-2.0, preview kit. See upstream README for intended uses and production restrictions.",
+    "nominal_vdd_v": 1.2,
+    "models": {
+      "nmos": "nm1p2_svt_lp",
+      "pmos": "pm1p2_svt_lp"
+    },
+    "prefix": "X",
+    "geometry": "L=100n W='{size}*1e-9' nf=1 mr=1",
+    "size_unit": "nm",
+    "length_nm": 100,
+    "probe_size": 500,
+    "corners": {
+      "TT": "tt_mos",
+      "SS": "ss_mos",
+      "FF": "ff_mos",
+      "FS": "fnsp_mos",
+      "SF": "snfp_mos"
+    },
+    "files": [
+      "model/hspice/ICsprout_55LLULP1225_V1p1_hsp.lib",
+      "model/hspice/model_wrapper1_hsp.lib",
+      "model/hspice/mos/nhvt.mdl",
+      "model/hspice/mos/nio25.mdl",
+      "model/hspice/mos/nio25od33.mdl",
+      "model/hspice/mos/nlvt.mdl",
+      "model/hspice/mos/nnat1p2_lp.mdl",
+      "model/hspice/mos/nsvt.mdl",
+      "model/hspice/mos/nt25.mdl",
+      "model/hspice/mos/nt25od33.mdl",
+      "model/hspice/mos/phvt.mdl",
+      "model/hspice/mos/pio25.mdl",
+      "model/hspice/mos/piood33.mdl",
+      "model/hspice/mos/plvt.mdl",
+      "model/hspice/mos/psvt.mdl"
+    ],
+    "sha256": {
+      "model/hspice/ICsprout_55LLULP1225_V1p1_hsp.lib": "20fce7bf65e306f38e684e8cfa73d105167d2c6842c9ce160677463df853988e",
+      "model/hspice/model_wrapper1_hsp.lib": "f6ea4ac547d6a7a3c879daaf45e2779c11d8870687f652aa4ef770d2b609b98e",
+      "model/hspice/mos/nhvt.mdl": "a1bf855bf86014bbd54391e701dc8fb5d22581e4b46791dea931a9486c97b014",
+      "model/hspice/mos/nio25.mdl": "83e56efaa3ce68521eb7aaf9eca83d0b1b9191b8e221c26e1ec49ff2903d5705",
+      "model/hspice/mos/nio25od33.mdl": "142fdf4301381d3d50255564e9264b47bef4c504a7c0a43ec0a1b37fb7ceeda2",
+      "model/hspice/mos/nlvt.mdl": "f7f600fc685536a5568e15d51f3878d9a5f5e23246e8296753cf8878f88bd838",
+      "model/hspice/mos/nnat1p2_lp.mdl": "d9d97406b42b05394fdf4307578d1362ff7ccded726ff8fc76b0fcb789a566dc",
+      "model/hspice/mos/nsvt.mdl": "d1fa4d7b1a99c6cf776f9655de2d126c9ce2a79a5641d7c0b502ad3e7b1df9da",
+      "model/hspice/mos/nt25.mdl": "4e4af20c76fb7850c20ce733ef4c2e08c79c6fa1cc788fa288b18dcfbe383ecb",
+      "model/hspice/mos/nt25od33.mdl": "344a0ced4c7948ee1c484c213ced88ea2bf5980751b1cf9afc7d748ea8b22bc4",
+      "model/hspice/mos/phvt.mdl": "5c726b183dbde55b94c0377da04c2bdd696c3f1372ebfc4202d38da8cab4bac9",
+      "model/hspice/mos/pio25.mdl": "6a5a2181f4d34bd0613f7ab146ef9c1f6b7d91af6a87dd04e8c2c7fd796676b3",
+      "model/hspice/mos/piood33.mdl": "c12c3e13250f0d26435f093a62218b2d087800a7a0f1eeb7df090608ea877353",
+      "model/hspice/mos/plvt.mdl": "28580a020eaad2b87dfc40dc37e10b57ec3a0722732e2e247dc139af2ce2d924",
+      "model/hspice/mos/psvt.mdl": "37ae635f729b2a96da31aa176d1c8065cda7612c8f46fad2b10da0e3ee870f89"
+    },
+    "pool": "core",
+    "status": "ready"
   }
 }

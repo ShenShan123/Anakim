@@ -25,7 +25,8 @@ def main() -> None:
     parser.add_argument("--jobs", type=int, default=1, help="Concurrent condition checks")
     parser.add_argument("--spice-only", action="store_true", help="Allow SKY130 without nodeinfo metadata")
     args = parser.parse_args()
-    catalog, roots = inventory(REPO, pilot, spice_only=args.spice_only)
+    extra = ("icsprout55",) if not args.run_id or "icsprout55" in args.pdk else ()
+    catalog, roots = inventory(REPO, pilot, spice_only=args.spice_only, additional=extra)
     for name, pdk in catalog.items():
         print(name, pdk["status"], pdk.get("unsupported", ""))
     if any(catalog.get(n, {}).get("status") != "ready" for n in args.pdk):

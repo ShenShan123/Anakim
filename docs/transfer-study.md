@@ -4,6 +4,8 @@
 
 [Previous transfer study](transfer.md) · [Circuit search](transfer-variants.md) · [Sizing audit](design-ranges.md) · [Reproduction](#reproduction)
 
+These results predate the [ICsprout55 and analog additions](icsprout55.md). The [original code and manifests](https://github.com/ShenShan123/Anakim/tree/7d96b98fea3594b36e8b616d10ca1d0bbe54247f) reproduce the six-process experiment. Its exported weights remain available for inference. See [frozen validation](icsprout55.md#frozen-validation) for fresh fits on the expanded training pool.
+
 ## Test results
 
 Each entry gives **passes / median MAPE (%) / median R²** for the same 3,696 test designs. A pass requires MAPE ≤10% and R² ≥0.9 on the same metric, circuit and process. The seeds are independent. No previous pass was lost at this budget.

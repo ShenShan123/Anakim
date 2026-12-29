@@ -217,7 +217,8 @@ class Measurements(unittest.TestCase):
             imports = ds.manifest["benchmarks"]["topologies"]
             self.assertFalse(set(imports).intersection(ds.roster))
             total += len(imports)
-            observations += ds.observation_count - 2242944
+            additions = ds.manifest.get("extension", {}).get("added", {})
+            observations += ds.observation_count - 2242944 - 3 * sum(sum(s.values()) for s in additions.values())
         self.assertEqual((total, observations), (6993, 289440 + 3 * 2 * (7 * 32 + 11 * 12)))
 
     def test_loaded_rf_fixture_preserves_the_source_and_stimulus(self):

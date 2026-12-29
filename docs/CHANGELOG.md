@@ -4,6 +4,12 @@
 
 ## 2026-12-29
 
+### Seventh process and analog coverage
+
+- Collected [ICsprout55 across all 42 categories](icsprout55.md) and extended [four PMOS-input circuits and a current-mode bandgap](current-sum.md) on the six original processes. The two releases gained 7,456 designs, 22,368 observations and 329,221 measured final values.
+- Preserved prior measurement rows and the original eight transfer cells. Checked device curves, individual and reordered runs, waveform readings and temperature sweeps. Masked 42 disputed temperature coefficients. Only 42 of 4,176 new LDO observations passed the functionality checks.
+- Retrained the shared model and compared [four training mixes on validation](icsprout55.md#frozen-validation). At 100 examples the selected recipe passed 13/40 for technology on the first seed and 12/40 on the second. It passed 10/40 for topology on both. The six-process test results remain the reference.
+
 ### Sampling and device-current attention
 
 - Ran 26 further continuations at fixed size. [Frozen test passes](transfer-study.md#test-results) rose to 13 and 12 for unseen technology and 12 and 11 for unseen topology across two seeds. Median topology MAPE improved on one seed. Deployment and the joint control are unchanged.

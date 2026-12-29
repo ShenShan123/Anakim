@@ -10,7 +10,7 @@
 
 ## Execution and provenance
 
-Pin each manifest before training and verify every file hash. For imported circuits start at `benchmarks.topologies`.
+Pin each manifest before training and verify every file hash. For imported circuits start at `benchmarks.topologies`. For the [ICsprout55 and analog additions](icsprout55.md), use `extension.added` for additional designs and `cells.csv` for totals. The earlier benchmark records describe the original draws.
 
 | Release | Split and functionality | Missing values | Simulator jobs |
 |---|---|---|---|
@@ -27,6 +27,7 @@ Pin each manifest before training and verify every file hash. For imported circu
 | `cells.csv` and `candidate_designs.csv` | Split and failure counts by topology and process, plus frozen design membership in the four-size subset. |
 | `coverage.csv` and `outcomes.csv` | Eligible, measured and missing counts by metric and process, with reasons for eligible blanks. |
 | `attempts.csv` | Match run, batch, bench and local row. Exclude superseded rows. Check simulator build and deck, row map, raw output and listing hashes. |
+| `extension_pilot.csv` | Nominal single, batch and reverse checks for the two new campaigns. Join by run and batch together. |
 | `corrections.csv` and `confirmations.csv` | Follow original, control and replacement IDs through both solver settings and sweep orders. |
 
 For later benches, use the original design and condition plus the accepted analysis and run. The original grid sorts by `design_id` within topology, PDK, corner and temperature. Subtract the batch offset to locate each row. Array audits give `batch` and `row_id` directly. Check the [raw artifacts](../README.md#trace-a-result) before counting retries. Summed job seconds can exceed wall time.
@@ -40,6 +41,7 @@ For later benches, use the original design and condition plus the accepted analy
 | `sky130` | Real | 1.8 V | 500 nm | nm | FF | TT | SS |
 | `gf180mcu` | Real | 3.3 V | 500 nm | nm | FF | TT | SS |
 | `ihp_sg13g2` | Real | 1.2 V | 500 nm | nm | FF | TT | SS |
+| [`icsprout55`](../pdks/README.md#icsprout55-source-process) | Real, preview | 1.2 V | 100 nm | nm | FF | TT | SS |
 | `freepdk45` | Predictive | 1.0 V | 100 nm | nm | FF | TT | SS |
 | `asap7` | Predictive | 0.7 V | 20 nm | fins | FF | TT | SS |
 | `freepdk3` | Predictive | 0.8 V | 15 nm | fins | TT | TT | TT |
@@ -54,7 +56,7 @@ Use single-device width in nm or integer fins for curve lookup. Multiply by inst
 |---|---|
 | [`ota`](../circuits/ota/) · transconductance amplifier | `inp`, `mir`, `tail` size the input, mirror/load and bias groups. `minp`, `mmir`, `mtail` are their multipliers. `vb` is the bias voltage divided by VDD. |
 | [`opamp`](../circuits/opamp/) · voltage amplifier | `inp`, `mir`, `tail`, `vb` as above. `drive` and `sink` size the pull-up and pull-down groups. `ccpf` sets compensation capacitance (pF). |
-| [`bandgap`](../circuits/bandgap/) · hybrid reference | `biasw` and `branch` size the mirror bias and output branches. `rbk` is bias resistance (kΩ). `kptat` weights the bipolar voltage difference in the ideal summer. |
+| [`bandgap`](../circuits/bandgap/) · reference | `biasw` and `branch` set MOS sizes in the bias and output branches. `rbk` is bias resistance (kΩ). `kptat` weights the bipolar voltage difference. In [current_sum](../circuits/bandgap/current_sum/dut.sp), it sets the branch resistance to 300 kΩ divided by `kptat`. Earlier variants use an ideal summer. |
 | [`ldo`](../circuits/ldo/) · linear regulator | `inp`, `mir`, `tail`, `vb` control the error amplifier. `drive` sizes the pass transistor. `ccpf` sets gate compensation (pF). |
 | [`buck`](../circuits/buck/) · switching regulator | `highw`, `loww` size the high- and low-side switches. `luh` sets inductance (µH), `cpf` output capacitance (pF) and `gainfb` feedback gain (V/V). |
 
@@ -380,6 +382,6 @@ After the initial campaigns, follow [benchmark imports](benchmarks.md#reproducti
 - Compare three nominal training designs singly and in both orders for every pilot. Compare full sweeps in both orders. Before reuse, verify rendered decks, model cards, parameters and row maps.
 - Apply the [metric tolerances](../src/anakim/simulation/performance.py), normally 0.1% relative with absolute floors including 1 fs, 1 pA, 1 pV/√Hz and 0.1 mV for code tones. Inspect listing times and stimulus boundaries. Mask conflicting crossings and both settling edges if either is disputed.
 - Raised GMINDC rejects both sweeps. Retry with tighter current balance or smaller Newton steps. After matrix rebuilds retain only unaffected readings. Repeat unresolved rows in shorter sweeps or singly. Missing required rows block export.
-- HSPICE V-2023.12-SP1 measured original functionality. N-2017.12-SP2 ran later benches. FreePDK45 warnings remain under review. Independent FreePDK3 OTA checks confirmed 217 changed readings, shifting 15 training functionality labels and no evaluation labels.
+- HSPICE V-2023.12-SP1 measured original functionality. N-2017.12-SP2 ran later benches. The [seventh-process expansion](icsprout55.md) used W-2024.09-SP1. FreePDK45 warnings remain under review. Independent FreePDK3 OTA checks confirmed 217 changed readings, shifting 15 training functionality labels and no evaluation labels.
 - LDO recovery starts at 10.005 µs. A zero requires the whole response to stay within ±1% of the 19–20 µs mean. Later crossings must reproduce before the original deadline. Verify op-amp 20% and 80% crossings on the same transition.
 - Buck `ripple_v`, `cycle_span_v` and `avg_v` retain default timestep controls. Prefer `steady_v` and `steady_ripple_v` for accuracy. See [solver sensitivity](precision.md#numerical-sensitivity), [circuit sources](circuit-sources.csv) and [simulation checks](plan.md#simulation-checks).

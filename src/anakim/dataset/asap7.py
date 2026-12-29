@@ -7,7 +7,8 @@ import pandas as pd
 
 from anakim.dataset.encoding import convert
 from anakim.dataset.endpoints import ALL_PORTS, TEST_PDKS, PerformanceCell, coordinates
-from anakim.dataset.joint import MANIFESTS, PROCESS, SPLITS, Task, partition, unit
+from anakim.dataset.files import original_cells
+from anakim.dataset.joint import MANIFESTS, PILOT_PROCESSES, SPLITS, Task, partition, unit
 from anakim.dataset.performance import FINAL_TARGETS, ONCE, SLOTS, TARGETS, performance
 from anakim.dataset.phases import PHASES, Dataset
 from anakim.dataset.transfer import TYPES, connectivity, device_inputs, device_table
@@ -94,7 +95,8 @@ def all_asap7(root: Path, method=None, *, paired=False, short_sources=None, hist
         raise ValueError("unexpected release")
     datasets = [Dataset(p, root) for p in PHASES]
     graphs = {t: g for ds in datasets for t, g in ds.load("graphs").items()}
-    roster = pd.concat([pd.read_csv(ds.folder / "cells.csv") for ds in datasets])
+    # This older rotating study fixed both its roster and its support population.
+    roster = pd.concat([original_cells(ds) for ds in datasets])
     targets = roster[roster.pdk.eq("asap7")]
     pdks = TEST_PDKS if paired else ("asap7",)
     if paired:
@@ -123,9 +125,11 @@ def all_asap7(root: Path, method=None, *, paired=False, short_sources=None, hist
             if not names:
                 continue
             table = performance(ds, kind, features=True)
-            keep = table.pdk.isin(pdks)
+            keep = table.pdk.isin(pdks) & table.topology.isin(names)
             if method:
-                keep |= table.topology.isin(pool) & ~table.pdk.isin(TEST_PDKS)
+                keep |= table.topology.isin(pool) & table.pdk.isin(PILOT_PROCESSES.keys() - set(TEST_PDKS))
+            if "extension" in ds.manifest and kind in ("ota", "ldo"):
+                keep &= ~ds.table(kind, ["stage"]).stage.eq("extension")
             for (top, pdk), rows in table[keep].groupby(["topology", "pdk"]):
                 cell = make_cell(rows, kind, graphs[top], models[pdk], points, curves, method, registry=registry)
                 if pdk in pdks:
@@ -138,7 +142,7 @@ def all_asap7(root: Path, method=None, *, paired=False, short_sources=None, hist
             or {(t.cell.topology, t.cell.pdk) for t in tasks} != {(t, p) for t in folds for p in pdks}
             or [sum(len(t.cell.indices(s)) for t in tasks) for s in SPLITS] != [q * len(pdks) for q in expected]
             or method and {(c.topology, c.pdk) for c in sources} !=
-            {(t, p) for t in pool for p in PROCESS.keys() - set(TEST_PDKS)}):
+            {(t, p) for t in pool for p in PILOT_PROCESSES.keys() - set(TEST_PDKS)}):
         raise ValueError("incomplete target population")
     schema = dict(manifests=MANIFESTS, categories=list(TARGETS), slots=SLOTS, nominal_only=list(ONCE),
                   device_types=list(DEVICE_TYPES), paired_holdouts=additions,
@@ -172,7 +176,7 @@ def paired_selection(sources, tasks, schema, fold):
                (clusters[t] not in used if fold == -1 else f == fold)}
     train = [c for c in sources if c.topology in names]
     held = [task for task in tasks if task.cell.topology in targets]
-    expected = {(t, p) for t in names for p in PROCESS.keys() - set(TEST_PDKS)}
+    expected = {(t, p) for t in names for p in PILOT_PROCESSES.keys() - set(TEST_PDKS)}
     queries = {(t, p) for t in targets for p in TEST_PDKS}
     if (not names or not targets or used.intersection(schema["reserved_clusters"])
             or used.intersection(clusters[t] for t in targets)

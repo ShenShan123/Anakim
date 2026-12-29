@@ -121,13 +121,26 @@ def rank_recipes(data, axes, *, adaptation=False):
 
 def load_frozen(path, device="cpu", *, axis="deployment"):
     """Load an optimizer-free checkpoint, checking the intended pretraining split."""
+    from pathlib import Path
+
+    from anakim.dataset.files import read
     from anakim.dataset.focus import AXES
     from anakim.dataset.joint import MANIFESTS
+    from anakim.pdk.catalog import digest
     from anakim.training.metric import MetricJob
 
     weights = torch.load(path, map_location="cpu", weights_only=True)
-    if weights["manifests"] != MANIFESTS or axis not in AXES or weights["axis"] != axis:
+    if axis not in AXES or weights["axis"] != axis:
         raise ValueError("unexpected transfer checkpoint")
+    if weights["manifests"] != MANIFESTS:
+        # Existing inference exports remain usable after appending measurements.
+        # Only the exact published files qualify. Training always checks the current pins.
+        reports = Path(__file__).resolve().parents[3] / "docs/performance"
+        previous = read(reports / "axes/evaluation.json")
+        expected = previous["frozen"] if axis == "deployment" else read(
+            reports / "transfer_study/evaluation.json")["weights"].get(f"{axis}-{weights['job']['seed']}.pt")
+        if weights["manifests"] != previous["manifests"] or digest(Path(path)) != expected:
+            raise ValueError("unrecognized earlier checkpoint")
     model = MetricJob(**weights["job"]).model(109)
     model.load_state_dict(weights["model"])
     norm = Inference(**weights["inference"]).configure(model, device)

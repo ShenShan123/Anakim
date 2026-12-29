@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from anakim.dataset.archive import SOURCES
+from anakim.dataset.files import original_models
 from anakim.dataset.performance import BALANCED, TARGETS, SLOTS, performance, schema_targets
 from anakim.dataset.phases import IDENTITY, PHASES, Dataset
 from anakim.dataset.quality import distinct_wiring
@@ -144,6 +145,7 @@ def load_endpoints(root: Path, *, multi: bool = False) -> list[EndpointCell]:
     sources = {t for t, g in graphs.items() if g["class"] in ENDPOINTS and t not in held.values()}
     for ds in datasets:
         sources.difference_update(ds.imported)
+        sources.difference_update(ds.manifest.get("extension", {}).get("new_topologies", []))
     targets = set(held.values())
     if multi:
         roster = {name: info for ds in datasets for name, info in ds.roster.items()}
@@ -152,6 +154,7 @@ def load_endpoints(root: Path, *, multi: bool = False) -> list[EndpointCell]:
     if {graphs[t]["cluster"] for t in sources} & {graphs[t]["cluster"] for t in targets}:
         raise ValueError("related circuits cross the joint holdout")
     models, lut = datasets[0].load("models"), device_table(datasets[0])
+    models = original_models(datasets[0].manifest, models)
     if any(ds.manifest["sha256"][f] != datasets[0].manifest["sha256"][f]
            for ds in datasets for f in ("models.json", "device_curves.csv")):
         raise ValueError("the datasets disagree on device models")
@@ -178,7 +181,7 @@ def load_endpoints(root: Path, *, multi: bool = False) -> list[EndpointCell]:
             metric = ENDPOINTS[kind][1]
             data = dataset.table(kind, [*IDENTITY, *dataset.variables(kind), metric])
         for (top, pdk), frame in data.groupby(["topology", "pdk"]):
-            if top not in (targets if pdk in TEST_PDKS else sources):
+            if pdk not in models or top not in (targets if pdk in TEST_PDKS else sources):
                 continue
             graph, model = graphs[top], models[pdk]
             frame = frame.sort_values(["temperature_c", "design_id"])

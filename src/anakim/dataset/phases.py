@@ -115,6 +115,7 @@ class Dataset:
     def _select_designs(self, category, columns, quotas, *, candidates=False, joint_source=False):
         import pandas as pd
         from anakim.dataset.candidate_balance import FIELDS, select
+        from anakim.dataset.files import original_models
 
         if not quotas:
             raise ValueError(f"{category} is outside the balanced population")
@@ -125,7 +126,8 @@ class Dataset:
             index = pd.read_csv(self.folder / "candidate_designs.csv")
             chosen = index[index.category.eq(category)]
         else:
-            chosen = select(rows, quotas, self.load("models"))
+            models = original_models(self.manifest, self.load("models"))
+            chosen = select(rows[rows.pdk.isin(models)], quotas, models)
         if joint_source:
             sources = transfer_sources(self.load("graphs"), self.transfer_holdouts)
             chosen = chosen[chosen.split.eq("train") & ~chosen.pdk.isin(self.manifest["test_pdks"])

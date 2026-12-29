@@ -56,6 +56,7 @@ def load_fit(path, schema, device):
     state = torch.load(path / "resume.pt", map_location="cpu", weights_only=True)
     contract = read(path / "contract.json")
     settings = contract["settings"]
+    designs = sum(count for count, _ in settings["sources"].values())
     fields = settings["job"]
     job = (MetricJob if fields["method"] == "metric" else Experiment)(**fields)
     expected = contract["schema"].copy()
@@ -65,7 +66,8 @@ def load_fit(path, schema, device):
             or job.cap or job.fold != -1 or job.batch != 24 or not settings.get("validation_only")
             or settings["critical"] != {kind: list(v) for kind,v in CRITICAL.items()}
             or settings["support_prefixes"] != {k: v["support"] for k,v in read(REFERENCE).items()}
-            or settings["sampled_designs"] != 905104 or settings["sampled_pvts"] != 2715312
+            or designs != sum(settings["phases"].values())
+            or settings["sampled_designs"] != designs or settings["sampled_pvts"] != 3 * designs
             or not pd.read_csv(path / "scores.csv.gz").split.eq("validation").all()
             or info["checks"] != 48 or state["empty_tasks"] != info["empty_tasks"]):
         raise ValueError(f"unexpected source, checks or schema in {path}")

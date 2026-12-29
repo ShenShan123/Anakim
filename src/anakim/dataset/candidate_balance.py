@@ -72,14 +72,15 @@ def select(rows, quotas, models):
     return designs.iloc[chosen]
 
 
-def design_index(folder, roster, models):
+def design_index(folder, roster, models, *, original_counts=None):
     """Freeze the measured design IDs once. This index contains only keys and split assignments."""
     import pandas as pd
 
     parts = []
     for kind in sorted({s["category"] for s in roster.values()}):
         quotas = {t: s["per_split"] for t, s in roster.items() if s["category"] == kind}
-        rows = pd.read_csv(folder / f"{kind}.csv.gz", usecols=FIELDS)
+        nrows = None if original_counts is None else int(3 * original_counts[kind])
+        rows = pd.read_csv(folder / f"{kind}.csv.gz", usecols=FIELDS, nrows=nrows)
         part = select(rows[rows.topology.isin(quotas)], quotas, models)
         parts.append(part.assign(category=kind, scale=part.topology.map(lambda t: roster[t]["scale"])))
     index = pd.concat(parts, ignore_index=True).sort_values(["scale", *FIELDS])

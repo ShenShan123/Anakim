@@ -53,6 +53,8 @@ RUNS = {
     "matched_drive": (replace(FOCUSED, backbone="drive"), MATCHED),
     "matched_outputs": (replace(FOCUSED, context="critical90"), MATCHED),
     "matched_both": (replace(FOCUSED, context="critical90", backbone="drive"), MATCHED),
+    "matched_drive_15": (replace(FOCUSED, backbone="drive"), MATCHED | {"matched": 15}),
+    "matched_both_15": (replace(FOCUSED, context="critical90", backbone="drive"), MATCHED | {"matched": 15}),
     "matched_pmos": (FOCUSED, MATCHED | {"short": dict.fromkeys(PMOS_INPUTS, 32)}),
     "short": (FOCUSED, dict.fromkeys(CRITICAL, 4) | {"short": 2}),
     **{name: (FOCUSED, 4) for name in SENSITIVITY},
@@ -103,13 +105,16 @@ def verify_tasks(tasks, schema):
         raise ValueError("changed transfer panel")
 
 
-def parent(schema, seed, device, identity=None, *, wide=False):
+def parent(schema, seed, device, identity=None, *, wide=False, parent_run=None):
     """The joint checkpoint saw neither the target processes nor the target clusters."""
     job = replace(CONTROL if wide else BASE, steps=38400, seed=seed)
     expected = schema.copy()
     expected.pop("axis", None)
     expected["partitions"] = {key: schema["partitions"][key] for key in read(REFERENCE)}
-    path = ROOT / "runs/experiments" / ("precision-duration" if wide else "precision-metric") / job.name
+    name = parent_run or ("precision-duration" if wide else "precision-metric")
+    if name == ".." or Path(name).name != name:
+        raise ValueError("expected a plain joint run ID")
+    path = ROOT / "runs/experiments" / name / job.name
     model, actual, settings, info = load_fit(path, expected, device)
     if actual != job or (identity is not None and any(identity.get(key) != ids
                                                      for key, ids in settings["sources"].items())):
@@ -117,13 +122,13 @@ def parent(schema, seed, device, identity=None, *, wide=False):
     return model, info["checkpoint"]
 
 
-def fit(cells, tasks, schema, grids, out, run, seed, device):
+def fit(cells, tasks, schema, grids, out, run, seed, device, *, parent_run=None):
     template, weight = RUNS[run]
     job = replace(template, seed=seed)
     axis = schema.get("axis", "joint")
     verify_tasks(tasks, schema)
     identity = source_ids(cells)
-    model, checkpoint = parent(schema, seed, device, identity, wide=run == "wide")
+    model, checkpoint = parent(schema, seed, device, identity, wide=run == "wide", parent_run=parent_run)
     if job.backbone != "base":
         variant = job.model(109)
         variant.load_state_dict(model.state_dict(), strict=True)
@@ -175,6 +180,7 @@ def main():
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--axis", choices=AXES, required=True)
+    parser.add_argument("--parent-run", help="joint run ID trained against the current manifests")
     parser.add_argument("--runs", choices=RUNS, nargs="+", required=True)
     parser.add_argument("--seeds", type=int, nargs="+", default=[SEED, SEED + 1])
     args = parser.parse_args()
@@ -190,7 +196,7 @@ def main():
     grids = training_grids(cells, args.device)
     for seed in args.seeds:
         for run in args.runs:
-            fit(cells, tasks, schema, grids, args.out, run, seed, args.device)
+            fit(cells, tasks, schema, grids, args.out, run, seed, args.device, parent_run=args.parent_run)
 
 
 if __name__ == "__main__":

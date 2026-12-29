@@ -1,0 +1,14 @@
+{
+  "transmitter_functional/ai_transmitter/icsprout55/TT/25": {"batch": 4},
+  "transmitter_functional/ai_transmitter/icsprout55/SS/125": {"batch": 4},
+  "transmitter_functional/ai_transmitter/icsprout55/FF/-40": {"batch": 4},
+  "pa_functional/ai_pa/icsprout55/TT/25": {"solver": "pivot"},
+  "pa_functional/ai_pa/icsprout55/FF/-40": {"solver": "pivot"},
+  "pa_functional/ai_pa/icsprout55/SS/125": {"solver": "pivot"},
+  "pa_rfac/ai_pa/icsprout55/TT/25": {"solver": "pivot"},
+  "pa_rfac/ai_pa/icsprout55/FF/-40": {"solver": "pivot"},
+  "pa_rfac/ai_pa/icsprout55/SS/125": {"solver": "pivot"},
+  "chargepump_functional/ag_quench/icsprout55/TT/25": {"solver": "pivot", "batch": 6},
+  "chargepump_functional/ag_quench/icsprout55/FF/-40": {"solver": "pivot"},
+  "chargepump_functional/ag_quench/icsprout55/SS/125": {"solver": "pivot", "batch": 6}
+}

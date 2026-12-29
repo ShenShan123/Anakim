@@ -10,7 +10,7 @@ A metric without valid support uses the same model’s zero-shot path. Other que
 
 ### Use the frozen checkpoint
 
-From the repository root with `PYTHONPATH=src`, after [exporting the weights](transfer.md#reproduction), predict two test designs. Each returned array has one row per PVT and one column per query. The interface also accepts other final metrics in the category.
+From the repository root with `PYTHONPATH=src`, after [exporting the weights](transfer.md#reproduction), predict two test designs. Each returned array has one row per PVT and one column per query. The interface also accepts other final metrics in the category. The original six-process exports remain usable for inference when their file hashes match the published records. New training runs must pin the [expanded releases](icsprout55.md).
 
 ```python
 from pathlib import Path
@@ -26,7 +26,7 @@ pred = predict_cell(model, norm, cell, cell.indices("train"), cell.indices("test
 print(cell.topology, cell.pdk, pred["supply_power_w"])
 ```
 
-For the [single-axis exports](transfer-study.md#reproduction), pass the expected pretraining split explicitly. For example, use `load_frozen("runs/transfer_study/report/technology-20261221.pt", axis="technology")`. Use `topology` in both places for the other study. Loading a checkpoint under the wrong split raises an error.
+For the [seven-process exports](icsprout55.md#retrain-and-score-validation), use `load_frozen("runs/ics55/model_report/technology-20261221.pt", axis="technology")`. Use `topology` in both places for the other study. Loading a checkpoint under the wrong split raises an error. The [earlier study](transfer-study.md#reproduction) used the same filenames under `runs/transfer_study/report/`.
 
 ## Transfer experiments
 

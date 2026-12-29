@@ -1,6 +1,10 @@
 # Unusual inputs in pretraining
 
-**All 1,384,936 eligible training designs fit the configured ranges.** Some legal settings frequently fail the circuit's functionality check. Bandgaps with high reference weights stand out. The releases contain simulated candidates and cannot establish how often these settings occur in production designs.
+**All 1,391,872 eligible training designs on the seven processes fit the configured ranges.** The [expanded sizing audit](performance/extension/ranges.csv) flags 141,168 in the outer group defined below. Of their observations, 48.86% were nonfunctional, compared with 38.83% elsewhere. The cutoff sets the approximate group size. The releases cannot establish how often these settings occur in production designs.
+
+### Earlier six-process study
+
+All 1,384,936 eligible training designs in the [earlier transfer experiments](transfer-study.md) fit the configured ranges. Some legal settings frequently fail the circuit's functionality check. Bandgaps with high reference weights stand out.
 
 The [counts by category and process](performance/transfer_study/ranges.csv) cover all 42 categories. The [four source pools](plan.md#transfer-studies) overlap. Each excludes the same eight target cells, including their train rows.
 

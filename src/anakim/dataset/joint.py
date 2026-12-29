@@ -14,12 +14,13 @@ from anakim.evaluation.performance import balanced_cell
 from anakim.pdk.catalog import digest
 
 MANIFESTS = {
-    "phase1": "1e65082802597ce0b23414973c883a8ea59a62c33f160de8e55bfa26158ce350",
-    "phase5": "caf7e6c110b3af6d07ed5427cb7937b424769c41a9019359f6289cb05df9e91e",
+    "phase1": "e1396ecec6a3035ee3abcc4713d98471be8e0a3f50319b011609c92311546bbd",
+    "phase5": "98b6efc085462b32c7d27a5543830aa7840f4c393614a957f6f203b994a9077f",
 }
 SPLITS = ("validation", "test")
-PROCESS = {"sky130": "real", "gf180mcu": "real", "ihp_sg13g2": "real",
-           "freepdk45": "predictive", "asap7": "predictive", "freepdk3": "predictive"}
+PILOT_PROCESSES = {"sky130": "real", "gf180mcu": "real", "ihp_sg13g2": "real",
+                   "freepdk45": "predictive", "asap7": "predictive", "freepdk3": "predictive"}
+PROCESS = {**PILOT_PROCESSES, "icsprout55": "real"}
 
 
 def unit(metric):
@@ -84,7 +85,7 @@ def benchmark(root: Path):
             small = balanced_cell(c, dict(train=132, validation=4, test=8))
             tasks.append(Task("balanced", roster[c.topology]["scale"], small))
     if ({(c.topology, c.pdk) for c in sources} !=
-            {(t, p) for t in roster.keys() - balanced - original for p in PROCESS.keys() - set(TEST_PDKS)}
+            {(t, p) for t in roster.keys() - balanced - original for p in PILOT_PROCESSES.keys() - set(TEST_PDKS)}
             or len(sources) != 96 or any(len(c.indices("train")) != 132 for c in sources)):
         raise ValueError("invalid joint source cells")
     for report, names, n in [("original", original, 9408), ("balanced", balanced, 128)]:

@@ -6,6 +6,7 @@ import shutil
 import numpy as np
 import pandas as pd
 
+from anakim.dataset.files import original_models
 from anakim.dataset.performance import NEW_TARGETS, TARGETS
 from anakim.dataset.phases import Dataset, PHASES
 from anakim.dataset.release import read
@@ -19,7 +20,7 @@ from anakim.simulation.range_check import KEYS
 def offset_values(folder, manifest, rows, audit):
     """Reconstruct the source-only population and every sweep mapping before accepting a null."""
     review = manifest["offset_review"]
-    verify_simulation_pins(review["models"], read(folder / "models.json"))
+    verify_simulation_pins(review["models"], original_models(manifest, read(folder / "models.json")))
     checks = pd.read_csv(folder / "offset_checks.csv").set_index("batch_id", verify_integrity=True)
     hashes = ["deck_sha256", "rows_sha256", "raw_sha256", "listing_sha256"]
     if (not checks.run_id.eq(review["run"]).all() or not checks.engine.eq("hspice").all()

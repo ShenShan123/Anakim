@@ -193,9 +193,13 @@ def episodes(cells, job, *, cover_short=False, category_weight=1, budgets=BUDGET
             take = (n // length) * length
             decks = math.ceil(len(where) * length / take)
             order = rng.permuted(np.broadcast_to(np.arange(n), (decks, n)), axis=1)
-            # At the longest prefix, deal the first deck's unused tail first
-            # in the next shuffle. This covers all PVT rows even at full size.
-            if k == max(BUDGETS) and decks > 1 and take < n:
+            # The largest budget is dealt last. If it cannot cover a cell
+            # alone, visit designs missed at earlier budgets first, keeping
+            # the seeded order within both groups and the task ratios intact.
+            if cover_short and k == max(BUDGETS) and decks == 1 and len(where) * length < n:
+                done = seen[cell, pvt, order[0]]
+                order[0] = np.r_[order[0, ~done], order[0, done]]
+            elif k == max(BUDGETS) and decks > 1 and take < n:
                 tail = order[0, take:]
                 order[1] = np.r_[tail, order[1, ~np.isin(order[1], tail)]]
             ids = order[:, :take].reshape(-1, length)[:len(where)]

@@ -10,6 +10,7 @@ import shutil
 import numpy as np
 import pandas as pd
 
+from anakim.dataset.files import original_attempts, original_cells, original_models
 from anakim.dataset.ota import key
 from anakim.dataset.outcomes import annotate, diagnostics, validate_reasons
 from anakim.dataset.performance import TARGETS
@@ -27,7 +28,7 @@ from anakim.design.retune import retune
 from anakim.design.scale import tier, transistor_count
 from anakim.pdk.catalog import digest, verify_simulation_pins
 from anakim.performance import radio
-from anakim.performance.arrays import METRICS as ARRAY_DC, SPAN, SYSTEMS, probe_names, transfer
+from anakim.performance.arrays import METRICS as ARRAY_DC, PORT, SPAN, SYSTEMS, dc_points, probe_names, transfer
 from anakim.performance.benchmarks import METRICS, PROBES, PUMP, RESPONSE, response
 from anakim.performance.interfaces import metrics
 from anakim.simulation.benchmarks import (AMPLIFIERS, PAIRED, RESPONSES, SKY_SPACE, SPACE, SPACES, candidates,
@@ -49,7 +50,13 @@ def convert(kind, rows, probes):
     if kind in SPAN:
         if not np.isfinite(base.to_numpy()).all():
             raise ValueError(f"incomplete DC measurements for {kind}")
-        return rows.join(base).join(transfer(kind, base, vd))
+        values = rows.join(base).join(transfer(kind, base, vd))
+        if kind + "_port" in probes:
+            port = probes[kind + "_port"]
+            if set(port) != set(PORT) or not np.isfinite(port).all().all() or port.le(0).any().any():
+                raise ValueError(f"unresolved array port measurements for {kind}")
+            values = values.join(dc_points(kind, base, vd)).join(port.rename(columns=PORT))
+        return values
     if kind in METRICS:
         return rows.join(list(probes.values()))
     if not np.isfinite(base.to_numpy()).all():
@@ -116,7 +123,7 @@ def rejected_dc_batches(folder, prior_runs, task):
                        warnings=sum("warning" in line.lower() for line in listing.splitlines()))
 
 
-def replay_run(repo, work, run, pilot, space):
+def replay_run(repo, work, run, pilot, space, *, check_nominal=None):
     folder, tasks, pins, graphs = prepare(repo, work, run, pilot, replay=True, space=space)
     record = read(folder / "run.json")
     if not record["complete"] or record["errors"] or any(record[k] != v for k, v in pins.items()):
@@ -144,20 +151,31 @@ def replay_run(repo, work, run, pilot, space):
                 e.update(condition_id=point["condition_id"], listing_sha256=digest(path / "result.lis"),
                          elapsed_s=attempt["elapsed_s"], warnings=len(attempt.get("warnings", [])))
             evidence.extend(proof)
-            if not pilot and test == primary_test(point["circuit_class"]):
+            review = test == "bandgap_temp" and group[0] == "current_sum"
+            if not pilot and (test == primary_test(point["circuit_class"]) or test.endswith("_port") or review):
                 primary, = [e for e in proof if e.get("status") != "rejected"
                             and e["batch_id"].endswith("-batch") and "-finer-" not in e["batch_id"]]
-                rows.loc[batch.index, "batch_id"] = primary["batch_id"]
-                rows.loc[batch.index, "run_id"] = primary["run_id"]
-                rows.loc[batch.index, "batch_warning_count"] = primary["warnings"]
-                rows.loc[batch.index, "row_id"] = np.arange(1, len(batch)+1)
+                prefix = "dc_" if review else "port_" if test.endswith("_port") else ""
+                column = "port_batch" if prefix == "port_" else prefix + "batch_id"
+                rows.loc[batch.index, column] = primary["batch_id"]
+                rows.loc[batch.index, prefix + "run_id"] = primary["run_id"]
+                if not prefix:
+                    rows.loc[batch.index, "batch_warning_count"] = primary["warnings"]
+                rows.loc[batch.index, prefix + "row_id"] = np.arange(1, len(batch)+1)
         if pilot:
             continue
         kind = point["circuit_class"]
         points[point["condition_id"]] = point
         rows[["row_id", "batch_warning_count"]] = rows[["row_id", "batch_warning_count"]].astype(int)
+        if "port_row_id" in rows:
+            rows["port_row_id"] = rows.port_row_id.astype(int)
         measures = {k: pd.concat(v, verify_integrity=True) for k,v in probes.items()}
+        if check_nominal is not None and point["temperature_c"] == 25:
+            check_nominal(rows, measures)
         frame = convert(kind, rows, measures)
+        if "dc_row_id" in rows:
+            frame["dc_row_id"] = frame.dc_row_id.astype(int)
+            frame = frame.join(measures["bandgap_temp"])
         parts[kind].append(frame)
     history = batch_records(evidence)
     for name in ("condition_id", "elapsed_s", "warnings"):
@@ -394,6 +412,7 @@ def publish(repo, work, run, check, staged, jobs, followers=None):
 def verify_benchmarks(repo, ds):
     """Recreate the design draw, bindings, PVT and HSPICE identifiers without simulator access."""
     graphs, models, points = (ds.load(k) for k in ("graphs", "models", "conditions"))
+    models = original_models(ds.manifest, models)
     record = ds.manifest["benchmarks"]
     if not record["campaigns"] or record["campaigns"].keys() - set(SPACES):
         raise ValueError("unexpected benchmark source")
@@ -401,13 +420,15 @@ def verify_benchmarks(repo, ds):
     if CANDIDATE_SPACE in record["campaigns"]:
         from anakim.dataset.candidate_balance import design_index, roster
         additions = {t for t, s in new.items() if s["space"] == CANDIDATE_SPACE}
-        expected = roster(graphs, pd.read_csv(ds.folder / "cells.csv"), models, ds.manifest["holdouts"],
+        prior = original_cells(ds)
+        expected = roster(graphs, prior, models, ds.manifest["holdouts"],
                           ds.roster, additions)
         if ds.candidate_roster != expected:
             raise ValueError("changed four-size candidate selection")
         if "array_ports" in ds.manifest or "candidate_designs.csv" in ds.manifest["sha256"]:
             index = pd.read_csv(ds.folder / "candidate_designs.csv")
-            pd.testing.assert_frame_equal(index, design_index(ds.folder, expected, models))
+            counts = prior.groupby("category")[["train", "validation", "test"]].sum().sum(axis=1)
+            pd.testing.assert_frame_equal(index, design_index(ds.folder, expected, models, original_counts=counts))
     if record["topologies"] != new or set(new).intersection(ds.roster):
         raise ValueError("benchmark roster or historical test population changed")
     configs = {s: read(repo / s) for s in record["campaigns"]}
@@ -419,6 +440,7 @@ def verify_benchmarks(repo, ds):
         verify_simulation_pins(record["campaigns"][space]["models"], models)
     trials = pd.read_csv(ds.folder / "benchmark_pilot.csv")
     events = pd.read_csv(ds.folder / "attempts.csv", low_memory=False)
+    events = original_attempts(ds.manifest, events)
     events = events[events.topology.isin(new)]
     for history in (events, trials):
         hashes = ("deck_sha256", "rows_sha256", "listing_sha256", "raw_sha256")
@@ -470,7 +492,7 @@ def verify_benchmarks(repo, ds):
         frame = ds.table(kind, fields).rename(columns={"batch": "batch_id"})
         if "family_group_id" not in frame:
             frame["family_group_id"] = frame.group_id
-        rows = frame[frame.topology.isin(new)]
+        rows = frame[frame.topology.isin(new) & ~frame.stage.eq("extension")]
         if kind == "opamp" and expected_masks:
             mask = rows.input_range_v_reason.eq("unconfirmed_operating_point")
             offset = rows.groupby("condition_id").cumcount()

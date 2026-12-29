@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from anakim.dataset.endpoints import ENDPOINTS, TEST_PDKS
+from anakim.dataset.files import original_attempts
 from anakim.dataset.outcomes import annotate, check_confirmations, check_dc_range, diagnostics, validate_reasons
 from anakim.dataset.performance import ONCE, TARGETS
 from anakim.dataset.phases import IDENTITY, PHASES, Dataset
@@ -106,6 +107,18 @@ def check_audit(folder, kind, rows, manifest):
     if not manifest.get("confirmation_run"):
         return []
     reasons = validate_reasons(kind, rows, audit)
+    if "extension" in manifest:
+        # Confirmation, optimization and retuning links refer to the original draw only.
+        previous = ~audit.stage.eq("extension")
+        if kind == "bandgap":
+            disputed = ~previous & audit.tempco_ppm_c_reason.eq("solver_disagreement")
+            declared = manifest["extension"]["temperature_review"]["by_pdk"]
+            found = rows.loc[disputed].groupby("pdk").size().to_dict()
+            if (not rows.loc[disputed, "topology"].eq("current_sum").all()
+                    or not rows.loc[disputed, "temperature_c"].eq(25).all()
+                    or found != {p: n for p, n in declared.items() if n}):
+                raise ValueError("unverified bandgap temperature mask")
+        rows, audit = rows[previous].reset_index(drop=True), audit[previous].reset_index(drop=True)
     original = ~rows.topology.isin(manifest.get("benchmarks", {}).get("topologies", {}))
     # Imports have their own training-only sizing grid. No historical confirmation or optimization applies.
     if not original.all() and "retune_outcome" in audit and audit.loc[~original, "retune_outcome"].notna().any():
@@ -157,6 +170,12 @@ def summarize(folder, manifest, kind):
     if imports:
         expected = pd.Series([imports.get(t, {}).get("designs", expected) for t, _ in cells.groups],
                              index=cells.size().index)
+    if "extension" in manifest:
+        for identity, counts in manifest["extension"]["added"].items():
+            top, kit = identity.split("/")
+            if (top, kit) in expected.index:
+                prior = imports[top]["designs"] if kit != "icsprout55" and top in imports else 0
+                expected.loc[(top, kit)] = prior + sum(counts.values())
     if (rows.duplicated(["design_id", "condition_id"]).any() or set(rows.topology) != set(manifest["topologies"][kind])
             or not cells.design_id.nunique().eq(expected).all() or not cells.size().eq(3 * expected).all()
             or not rows.groupby("design_id").agg(dict(split="nunique", temperature_c="nunique")).eq([1, 3]).all().all()):
@@ -176,7 +195,9 @@ def check_sweeps(dataset):
     attempts = pd.read_csv(dataset.folder / "attempts.csv", low_memory=False)
     if attempts.duplicated(["run_id", "batch_id"]).any():
         raise ValueError("duplicate attempt identity")
-    extra = attempts[attempts.bench.notna()]
+    # Additional runs can reuse a batch name on an existing topology and PVT.
+    # Their separate verification also checks qualification and row mappings.
+    extra = original_attempts(dataset.manifest, attempts[attempts.bench.notna()])
     checksums = ["deck_sha256", "rows_sha256", "raw_sha256"]
     steps = extra[extra.bench.eq("opamp_step")]
     if len(steps) and ("listing_sha256" not in steps or steps.listing_sha256.isna().any()):
@@ -192,8 +213,11 @@ def check_sweeps(dataset):
     if set(pairs) != {"batch", "reverse"} or not pairs.batch.eq(pairs.reverse).all():
         raise ValueError("missing or inconsistent sweep replay")
     points = {(p["pdk"], p["corner"], p["temperature_c"]) for p in dataset.load("conditions").values()}
+    if "extension" in dataset.manifest:
+        points = {p for p in points if p[0] != "icsprout55"}
     needed = {(test, top, pdk, corner, temp)
               for test in (*TESTS, *FULL_TESTS) for top in dataset.manifest["topologies"].get(category(test), [])
+              if top not in dataset.manifest.get("extension", {}).get("new_topologies", [])
               for pdk, corner, temp in points if test not in NOMINAL or temp == 25}
     scale = dataset.manifest.get("scale")
     if scale:

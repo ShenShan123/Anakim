@@ -1,6 +1,6 @@
 # Which circuit variants could improve transfer?
 
-**Only 20 of the 62 alternative topologies on ASAP7 and FreePDK3 can supply a 100-example training task.** None of the 20 has the PMOS input pair found in both the held-out OTA and LDO. Raising the sampling weight of long tasks alone cannot fill this gap. The searches below changed neither release nor any evaluation design.
+**The original search found only 20 of 62 alternative topologies on ASAP7 and FreePDK3 could supply a 100-example training task.** None of the 20 had the PMOS input pair found in both the held-out OTA and LDO. The [subsequent expansion](icsprout55.md) brings this to 25 of 63, including all four PMOS alternatives and the new bandgap. The counts below describe the six-process search.
 
 ## Coverage in the two releases
 
@@ -16,7 +16,7 @@ The [cross-topology roster](performance/transfer_study/variants.csv) excludes al
 
 The [sampler](../src/anakim/training/paired.py) needs 100 support and 32 query designs for a full task. The 42 shorter variants supply only 1.24% of the added designs, all on the five-example schedule. Of the 41 op-amp variants, 36 belong to the same `compensated` cluster. Every [bandgap](../circuits/bandgap/) uses a 1:8 external PNP pair and an ideal weighted voltage sum.
 
-**First data experiment.** Expand the two PMOS-input OTAs (`git_alfio_raffc_deg`, `git_fan_smc_deg`, eight train designs each per kit) and two PMOS-input LDOs (`ag_basic`, 24 and `git_lead_ldo`, eight). Reaching 132 per cell needs an estimated 960 additional train designs across both kits, or 2,880 observations at three operating points before pilots and retries. Extending all 42 short variants would take 9,264 train designs. Keep these target-kit additions out of cross-technology pretraining. The same four PMOS variants have equally small pools on the four source kits, where the corresponding expansion would cost 1,920 designs. Accuracy gains remain untested.
+**First data experiment.** The [PMOS collection](current-sum.md) brought two OTAs (`git_alfio_raffc_deg`, `git_fan_smc_deg`) and two LDOs (`ag_basic`, `git_lead_ldo`) to 132 training designs per cell. It added 960 designs on the target processes and 1,920 on the four earlier source processes. The target-process additions stay out of cross-technology pretraining. The [validation comparison](icsprout55.md#frozen-validation) measures the combined expansion, including ICsprout55 and the new bandgap. It cannot isolate the effect of PMOS examples.
 
 ## New candidates from public sources
 

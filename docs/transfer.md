@@ -1,6 +1,6 @@
 # Transfer to new technologies and new topologies
 
-See the [new single-axis study](transfer-study.md) for the comparison of circuit sampling, device-current attention, unusual sizing and two-stage calibration. The results here supply its previous model, joint control and separate deployment reference.
+See the [single-axis study](transfer-study.md) for the comparison of circuit sampling, device-current attention, unusual sizing and two-stage calibration. Both reports use the [six-process code and data](https://github.com/ShenShan123/Anakim/tree/7d96b98fea3594b36e8b616d10ca1d0bbe54247f). The [seven-process validation](icsprout55.md#frozen-validation) covers the expanded releases.
 
 **The frozen deployment model reduced median test MAPE from 32.44% to 27.56% at 100 examples.** It passed 13/40 comparisons on the first seed and 10/40 on the repeat. The 40/40 goal remains open. The original two single-axis studies each passed the same ten comparisons consistently across seeds.
 

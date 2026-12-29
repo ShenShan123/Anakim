@@ -47,12 +47,12 @@ def bind_response(kind, top):
     return f"{bias}Xdut {ports} {top}"
 
 
-def draw(repo, config, graph, pdk, model, params):
+def draw(repo, config, graph, pdk, model, params, *, bias=None):
     """Reuse original split assignments where a Git variant extends an imported family."""
     from anakim.simulation.benchmarks import candidates, SPACE
 
     kind, cluster = graph["class"], graph["cluster"]
-    if kind in ("opamp", "ldo", "chargepump"):
+    if bias is None and kind in ("opamp", "ldo", "chargepump"):
         _, parent = candidates(repo, read(repo / SPACE), graph, pdk, model)
         return pd.concat(
             [parent[parent.split.eq(s)].head(config[s]) for s in ("train", "validation", "test")],
@@ -64,8 +64,8 @@ def draw(repo, config, graph, pdk, model, params):
         raise ValueError("incorrect size grid")
     sizes = {v["size"] for v in graph["instances"].values() if "size" in v}
     grid = {name: widths["pilot_sizes"] for name in params if name in sizes}
-    if kind in BASES:
-        source = transients if kind in ("bandgap", "buck") else configuration(repo, True, True)
+    if kind in BASES or kind in ("opamp", "ldo"):
+        source = transients if kind in transients["classes"] else configuration(repo, True, True)
         grid.update(source["classes"][kind]["grid"])
     if kind in SPAN or kind == "voltageamp":
         grid["rk"] = read(repo / "configs/spaces/scale.json")["rk_kohm"]
@@ -74,7 +74,8 @@ def draw(repo, config, graph, pdk, model, params):
     if set(params) - {"vb"} != set(grid) or not sizes <= grid.keys() or any(min(x) <= 0 for x in grid.values()):
         raise ValueError(f"unbound sizing in {kind}")
     split = [s for s in ("train", "validation", "test") for _ in range(config[s])]
-    bias = transients["bias_vdd"][pdk]
+    if bias is None:
+        bias = transients["bias_vdd"][pdk]
     sid = key([config["seed"], cluster, pdk, grid, bias, split])
     rng = random.Random(sid)
     result = []

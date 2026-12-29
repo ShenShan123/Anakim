@@ -7,7 +7,7 @@ import pandas as pd
 
 from anakim.dataset.asap7 import FOLDS, SHORT_QUERIES, SHORT_SUPPORT, assign
 from anakim.dataset.endpoints import TEST_PDKS
-from anakim.dataset.files import read
+from anakim.dataset.files import original_cells, read
 from anakim.dataset.joint import MANIFESTS, SPLITS, unit
 from anakim.dataset.performance import FINAL_TARGETS, ONCE, TARGETS
 from anakim.dataset.phases import Dataset
@@ -30,7 +30,7 @@ def census(releases):
         if digest(folder / "manifest.json") != pin or any(
                 digest(folder / name) != manifest["sha256"][name] for name in ("cells.csv", "graphs.json")):
             raise ValueError("unrecognized release or census")
-        cells.append(pd.read_csv(folder / "cells.csv").assign(phase=phase))
+        cells.append(original_cells(Dataset(phase, releases)).assign(phase=phase))
         graphs.update(read(folder / "graphs.json"))
         reserved.update(manifest["holdouts"].values())
         reserved.update(manifest.get("paired_holdouts", {}).values())

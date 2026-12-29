@@ -15,6 +15,7 @@ if AVAILABLE:
     import pandas as pd
     import torch
 
+    from anakim.dataset.files import original_cells
     from anakim.dataset.phases import Dataset
     from anakim.dataset.release import read
     from anakim.dataset.transfer import METRIC, Cell, connectivity, decode, device_inputs, encode, features, relative_inputs
@@ -30,8 +31,11 @@ class TransferTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         dataset = Dataset("phase1", RELEASE.parent)
+        roster = original_cells(dataset)
+        cls.pdks = roster.pdk.unique()
+        original = set(roster.topology)
         cls.graphs = {t: g for t, g in dataset.load("graphs").items()
-                      if g["class"] in METRIC and t not in dataset.imported}
+                      if g["class"] in METRIC and t not in dataset.imported and t in original}
 
     def setUp(self) -> None:
         torch.manual_seed(7)
@@ -48,7 +52,7 @@ class TransferTests(unittest.TestCase):
 
     def test_each_regime_scores_once_and_joint_excludes_both_axes(self) -> None:
         cells = [replace(self.cell, topology=top, kind=g["class"], pdk=pdk)
-                 for top, g in self.graphs.items() for pdk in read(RELEASE / "models.json")]
+                 for top, g in self.graphs.items() for pdk in self.pdks]
         jobs = folds(cells)
         self.assertEqual(len(jobs), 41)
         for target in cells:
@@ -85,7 +89,7 @@ class TransferTests(unittest.TestCase):
     def test_familiar_folds_never_drop_a_class_or_leak_either_held_axis(self) -> None:
         initial = read(RELEASE.parent / "phase1-v2/graphs.json")
         cells = [replace(self.cell, topology=top, kind=g["class"], pdk=pdk, new_topology=top not in initial)
-                 for top, g in self.graphs.items() for pdk in read(RELEASE / "models.json")]
+                 for top, g in self.graphs.items() for pdk in self.pdks]
         jobs = folds(cells, "familiar")
         self.assertEqual(len(jobs), 13)
         for fold in jobs:

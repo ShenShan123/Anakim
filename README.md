@@ -5,9 +5,11 @@
 
 Anakim predicts analog circuit performance from a circuit graph, sizing, process and operating conditions. Following [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), it uses measured [support examples](docs/plan.md#in-context-regression) to predict new designs with frozen weights.
 
-**At 100 examples the shared frozen model passed 13/40 cross-technology and 12/40 cross-topology comparisons.** The repeat seed passed 12 and 11 respectively. Technology median MAPE improved on both seeds. Topology median MAPE improved on one. A separate deployment checkpoint passed 13 and 10. The goal is MAPE ≤10% and R² ≥0.9 together in all 40 comparisons.
+**[ICsprout55](docs/icsprout55.md) adds a seventh process across all 42 circuit categories.** Four PMOS-input circuits now support 100-example training tasks on the six original kits. The new bandgap uses a transistor amplifier and current mirrors.
 
-[Results](docs/transfer-study.md) · [Deployment](docs/transfer.md) · [Use the checkpoint](docs/architecture.md#use-the-frozen-checkpoint) · [Plan](docs/plan.md) · [Changelog](docs/CHANGELOG.md)
+In the [six-process test](docs/transfer-study.md), the shared frozen model passed 13/40 cross-technology and 12/40 cross-topology comparisons at 100 examples. The repeat seed passed 12 and 11 respectively. The goal is MAPE ≤10% and R² ≥0.9 together in all 40 comparisons.
+
+[Seven-process validation](docs/icsprout55.md#frozen-validation) · [Six-process test](docs/transfer-study.md) · [Deployment](docs/transfer.md) · [Use the checkpoint](docs/architecture.md#use-the-frozen-checkpoint) · [Plan](docs/plan.md) · [Changelog](docs/CHANGELOG.md)
 
 Both studies keep the same [four topologies](docs/challenge.md#choosing-the-variants), ASAP7 and FreePDK3, five metrics per circuit and 3,696 test designs. [Pretraining](docs/plan.md#transfer-studies) holds out either both processes or the four topology clusters. The deployment model uses all other topology–process combinations. Every frozen fit shares weights across circuits and predicts each metric directly. [Pooled fine-tuning and two-stage calibration](docs/transfer-study.md#calibration) are scored separately.
 
@@ -15,11 +17,11 @@ Both studies keep the same [four topologies](docs/challenge.md#choosing-the-vari
 
 | Dataset files | Categories | Topologies | Distinct designs | Observations | Stored metrics | Measured values |
 |---|---:|---:|---:|---:|---:|---:|
-| [Phase 1 schematics](data/releases/phase1/) | 17 | 5,257 | 819,908 | 2,459,724 | 284 | 37,710,584 |
-| [Phase 5 systems](data/releases/phase5/) | 25 | 1,820 | 772,580 | 2,317,740 | 314 | 24,484,319 |
-| **Total** | **42** | **7,077** | **1,592,488** | **4,777,464** | **598** | **62,194,903** |
+| [Phase 1 schematics](data/releases/phase1/) | 17 | 5,258 | 825,332 | 2,475,996 | 284 | 37,972,097 |
+| [Phase 5 systems](data/releases/phase5/) | 25 | 1,820 | 774,612 | 2,323,836 | 314 | 24,552,699 |
+| **Total** | **42** | **7,078** | **1,599,944** | **4,799,832** | **598** | **62,524,796** |
 
-**License restriction.** Eight Phase 1 `ampic_` adaptations use [CC BY-NC 4.0](docs/licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt). Check [attribution and filtering](docs/source-audit.md#rights-and-attribution) before use.
+**Usage limits.** Eight Phase 1 `ampic_` adaptations use [CC BY-NC 4.0](docs/licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt). Check [attribution and filtering](docs/source-audit.md#rights-and-attribution) before use. The [ICsprout55 preview kit](pdks/README.md#icsprout55-source-process) prohibits commercial mass-production tapeouts.
 
 The [loader](docs/dataset.md#load-a-dataset-in-python) returns inputs, targets in physical units, validity masks and observation keys. Seven transmitter probes remain in the raw data, leaving [591 final outputs](docs/performance/critical/outputs.csv). Use `joint_source=True` for the common pretraining pool and the [pair selector](docs/dataset.md#splits-and-holdouts) for each transfer study.
 

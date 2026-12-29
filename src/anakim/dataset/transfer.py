@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from anakim.dataset.archive import SOURCES
+from anakim.dataset.files import original_models
 from anakim.dataset.phases import IDENTITY, Dataset
 
 # Transfer runs record the exports behind the Phase 1 dataset, so earlier reports stay comparable.
@@ -194,12 +195,14 @@ def load_cells(root: Path) -> list[Cell]:
     if RELEASES.items() - dataset.manifest["origin"].items():
         raise ValueError("Phase 1 no longer matches the exports behind the transfer study")
     graphs, models, points = map(dataset.load, ("graphs", "models", "conditions"))
+    models = original_models(dataset.manifest, models)
+    excluded = set(dataset.imported) | set(dataset.manifest.get("extension", {}).get("new_topologies", []))
     lut = device_table(dataset)
     cells = []
     for kind, metric in METRIC.items():
         columns = [*IDENTITY, *dataset.variables(kind), "idd_a", "supply_power_w", metric, "functionality"]
         for (top, pdk), frame in dataset.table(kind, columns).groupby(["topology", "pdk"]):
-            if top in dataset.imported:
+            if pdk not in models or top in excluded:
                 continue
             graph, model = graphs[top], models[pdk]
             frame = frame.sort_values(["temperature_c", "design_id"])

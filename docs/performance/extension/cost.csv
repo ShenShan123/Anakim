@@ -1,0 +1,17 @@
+phase,stage,pdk,status,attempts,seconds,warnings
+phase1,pilot,asap7,completed,155,1367.429,20.0
+phase1,pilot,freepdk3,completed,155,1374.927,175.0
+phase1,pilot,freepdk45,completed,155,1377.036,175.0
+phase1,pilot,gf180mcu,completed,155,1400.432,20.0
+phase1,pilot,icsprout55,completed,360,3550.92,772.0
+phase1,pilot,ihp_sg13g2,completed,155,1956.079,232.0
+phase1,pilot,sky130,completed,155,1689.607,45.0
+phase1,grid,asap7,completed,476,4612.033,502.0
+phase1,grid,freepdk3,completed,182,2389.31,214.0
+phase1,grid,freepdk45,completed,958,10730.062,1167.0
+phase1,grid,gf180mcu,completed,182,4845.333,24.0
+phase1,grid,icsprout55,completed,424,6511.177,936.0
+phase1,grid,ihp_sg13g2,completed,266,25576.472,1368.0
+phase1,grid,sky130,completed,194,3840.379,60.0
+phase5,pilot,icsprout55,completed,310,3379.465,604.0
+phase5,grid,icsprout55,completed,566,10333.55,1170.0

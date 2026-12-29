@@ -21,8 +21,8 @@
 
 Keep [the same eight cells](docs/plan.md#transfer-studies) out of every pretraining run. They are `folded_cascode` (OTA), `nested_miller` (op-amp), `shunt_trim` (bandgap) and `pmos_input` (LDO) on ASAP7 and FreePDK3. Use only frozen train partitions.
 
-- **Joint control.** Exclude both kits and all four clusters. Use every other topology across the four source processes and all 42 categories.
-- **Cross-technology.** Add the four topologies on the four source processes. Exclude both target kits.
+- **Joint control.** Exclude both kits and all four clusters. Use every other available topology across the five source processes, including ICsprout55, and all 42 categories.
+- **Cross-technology.** Add the four topologies on the five source processes. Exclude both target kits.
 - **Cross-topology.** Add only the other OTAs, op-amps, bandgaps and LDOs on both target kits to the joint control. Exclude the four clusters everywhere.
 - **Deployment.** Use every available cell except the eight targets. Report this separately. Both axes are familiar.
 

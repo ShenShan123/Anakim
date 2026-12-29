@@ -1852112,5 +1852112,191 @@
     "behavioral": [
       "Ideal bias sources"
     ]
+  },
+  "current_sum": {
+    "topology_id": "157014e6cea6392342285cc575ac7b1be0fed242ac137b3e489805e78f8359e3",
+    "cluster": "current_sum",
+    "class": "bandgap",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Rbias": {
+        "terminals": {
+          "+": "vdd",
+          "-": "biasn"
+        },
+        "definition": "Rbias vdd biasn 'rbk*1k'"
+      },
+      "1": {
+        "terminals": {
+          "d": "biasn",
+          "g": "biasn",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "tail",
+          "g": "biasn",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "gate",
+          "g": "e1",
+          "s": "tail",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "4": {
+        "terminals": {
+          "d": "copy",
+          "g": "sense",
+          "s": "tail",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "5": {
+        "terminals": {
+          "d": "copy",
+          "g": "copy",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "6": {
+        "terminals": {
+          "d": "gate",
+          "g": "copy",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "Rstart": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Rstart gate vss 10meg"
+      },
+      "Cgate": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Cgate gate vss 100f"
+      },
+      "7": {
+        "terminals": {
+          "d": "e1",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "8": {
+        "terminals": {
+          "d": "sense",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "9": {
+        "terminals": {
+          "d": "out",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "Rsmall": {
+        "terminals": {
+          "+": "e1",
+          "-": "vss"
+        },
+        "definition": "Rsmall e1 vss 300k"
+      },
+      "Rlarge": {
+        "terminals": {
+          "+": "sense",
+          "-": "vss"
+        },
+        "definition": "Rlarge sense vss 300k"
+      },
+      "Rptat": {
+        "terminals": {
+          "+": "sense",
+          "-": "e8"
+        },
+        "definition": "Rptat sense e8 '300k/kptat'"
+      },
+      "Qsmall": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e1"
+        },
+        "definition": "Qsmall vss vss e1 external_pnp 1"
+      },
+      "Qlarge": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e8"
+        },
+        "definition": "Qlarge vss vss e8 external_pnp 8"
+      },
+      "Rout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Rout out vss 120k"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cout out vss 500f"
+      }
+    },
+    "behavioral": [
+      "Fractional current-mode reference with a MOS error amplifier and external matched PNPs."
+    ]
   }
 }

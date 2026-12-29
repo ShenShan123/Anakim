@@ -1,0 +1,53 @@
+{
+  "manifests": {
+    "phase1": "e1396ecec6a3035ee3abcc4713d98471be8e0a3f50319b011609c92311546bbd",
+    "phase5": "98b6efc085462b32c7d27a5543830aa7840f4c393614a957f6f203b994a9077f"
+  },
+  "studies": [
+    {
+      "axis": "joint",
+      "categories": 42,
+      "topologies": 7074,
+      "cells": 7722,
+      "train": 910288,
+      "observations": 2730864,
+      "added_train": 5184,
+      "added_values": 222073
+    },
+    {
+      "axis": "technology",
+      "categories": 42,
+      "topologies": 7078,
+      "cells": 7742,
+      "train": 965264,
+      "observations": 2895792,
+      "added_train": 5712,
+      "added_values": 249200
+    },
+    {
+      "axis": "topology",
+      "categories": 42,
+      "topologies": 7074,
+      "cells": 7848,
+      "train": 1058816,
+      "observations": 3176448,
+      "added_train": 6408,
+      "added_values": 280917
+    },
+    {
+      "axis": "deployment",
+      "categories": 42,
+      "topologies": 7078,
+      "cells": 8176,
+      "train": 1391872,
+      "observations": 4175616,
+      "added_train": 6936,
+      "added_values": 308044
+    }
+  ],
+  "queries": "7b8996ac827a7fbe3647425bdb5df04231ee92dc48f9bf6be07d3eccef8a4e91",
+  "cells": "75fd92a552a3a5c0a65b42af3facbc621081f9cb8c5b6b083d9405c38f3d8e89",
+  "cost": "4b6758d7634234a48c9686a4b8dbb4f7b422f481a86470be02127e1b4ecb39a2",
+  "sampling": "41c5ef83554efd4403acf25f666fce2fb1cd97b149f4d01b1203ea2960963d9c",
+  "sources": "90ff1684bcd62162d0e2569356832fa073fee47e1555c6875e2acb5dafa2fc73"
+}

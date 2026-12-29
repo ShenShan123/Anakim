@@ -9,6 +9,7 @@ import shutil
 import numpy as np
 import pandas as pd
 
+from anakim.dataset.files import original_models
 from anakim.dataset.phases import Dataset, IDENTITY, PHASES
 from anakim.dataset.release import read
 from anakim.dataset.updates import finish, write_table
@@ -154,7 +155,8 @@ def publish(repo, work, run, pilot, staged, jobs, timing=None):
 
 def verify_ports(ds):
     info = ds.manifest["array_ports"]
-    verify_simulation_pins(info["models"], ds.load("models"))
+    models = original_models(ds.manifest, ds.load("models"))
+    verify_simulation_pins(info["models"], models)
     jobs = pd.read_csv(ds.folder / "array_port_checks.csv", keep_default_na=False)
     hashes = ["deck_sha256", "rows_sha256", "raw_sha256", "listing_sha256"]
     if (jobs.duplicated(["run_id", "batch_id"]).any() or not jobs.engine.eq("hspice").all()
@@ -172,6 +174,8 @@ def verify_ports(ds):
     trials = Counter()
     for kind in set(ds.categories) & SPAN.keys():
         rows = ds.table(kind, [*KEYS, *LINK, *PORT.values()])
+        if "extension" in ds.manifest:
+            rows = rows[rows.condition_id.map(lambda cid: points[cid]["pdk"]).isin(models)]
         if rows.isna().any().any():
             raise ValueError(f"missing array port results in {kind}")
         for (run, batch), part in rows.groupby(LINK[:2]):

@@ -14,6 +14,7 @@ if AVAILABLE:
     import pandas as pd
     import torch
 
+    from anakim.dataset.files import original_cells
     from anakim.dataset.phases import Dataset
     from anakim.dataset.transfer import BUDGETS, METRIC, VARIANT_HOLDOUT, Cell, connectivity
     from anakim.evaluation.scaling import curves, forecast
@@ -31,15 +32,16 @@ class ScalingTests(unittest.TestCase):
         cls.dataset = Dataset("phase1", RELEASES)
 
     def setUp(self) -> None:
+        original = original_cells(self.dataset)
         graphs = self.dataset.load("graphs")
         ids = np.array([f"{i:064x}" for i in range(160)])
         splits = np.array(["train"] * 144 + ["validation"] * 10 + ["test"] * 6)
         self.cell = Cell("ota", "ota_5t", "sky130", "core", ids, splits, [{"vdd_v": 1.8}] * 3,
                          connectivity(graphs["ota_5t"]), np.zeros((3, 160, 34), dtype=np.float32),
                          np.zeros((3, 160, 5, 8), dtype=np.float32), np.zeros((3, 160, 4)))
-        self.cells = [replace(self.cell, topology=name, pdk=pdk, kind=g["class"], new_topology=name in VARIANT_HOLDOUT)
-                      for name, g in graphs.items() if g["class"] in METRIC and name not in self.dataset.imported
-                      for pdk in self.dataset.load("models")]
+        self.cells = [replace(self.cell, topology=name, pdk=pdk, kind=g, new_topology=name in VARIANT_HOLDOUT)
+                      for name, pdk, g in original[["topology", "pdk", "category"]].itertuples(index=False, name=None)
+                      if g in METRIC and name not in self.dataset.imported]
 
     def test_independent_axes_and_fixed_class_balance(self) -> None:
         for real, predictive in PAIRS:

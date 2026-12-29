@@ -11,6 +11,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from anakim.dataset.phases import PHASES, Dataset
+from anakim.dataset.files import original_models
 from anakim.dataset.quality import connectivity
 from anakim.design.scale import check_modules, size_band, tier, transistor_count
 
@@ -18,7 +19,7 @@ from anakim.design.scale import check_modules, size_band, tier, transistor_count
 def populations(ds):
     """Count measured designs from topology/PDK cells. PVT siblings count once."""
     graphs = ds.load("graphs")
-    pdks = len(ds.load("models"))
+    pdks = len(original_models(ds.manifest, ds.load("models")))
     with (ds.folder / "cells.csv").open() as stream:
         totals = defaultdict(int)
         for cell in csv.DictReader(stream):

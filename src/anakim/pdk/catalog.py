@@ -22,12 +22,15 @@ def verify_simulation_pins(pins, models):
             raise ValueError(f"unmatched simulation model files for {kit}")
 
 
-def inventory(repo: Path, pilot: dict, *, spice_only: bool = False) -> tuple[dict, dict[str, Path]]:
+def inventory(repo: Path, pilot: dict, *, spice_only: bool = False, additional=()) -> tuple[dict, dict[str, Path]]:
     local = repo / "configs/local/pdks.json"
     paths = json.loads(local.read_text()) if local.exists() else {}
     catalog, roots = {}, {}
     pins = json.loads((repo / "configs/pdks/checksums.json").read_text())
-    for pool, names in pilot["pdk_pools"].items():
+    # Preserve the six-kit pilot and its published checksums for historical replay.
+    if set(additional) - {"icsprout55"}:
+        raise ValueError("unknown additional PDK")
+    for pool, names in (*pilot["pdk_pools"].items(), ("core", additional)):
         for name in names:
             config = repo / f"configs/pdks/{name}.json"
             if not config.is_file():
@@ -49,7 +52,7 @@ def inventory(repo: Path, pilot: dict, *, spice_only: bool = False) -> tuple[dic
                 status = "ready"
             elif None in hashes.values():
                 status = "missing"
-            elif hashes != pins[name]:
+            elif hashes != pins.get(name, pdk.get("sha256")):
                 status = "changed"
             else:
                 status = "unsupported" if "unsupported" in pdk else "ready"
@@ -91,6 +94,8 @@ def model_lines(name: str, pdk: dict, root: Path, corner: str, staging: Path) ->
     paths = [root / f.format(corner=section) for f in pdk["files"]]
     if name == "freepdk3":
         return "\n".join(f".lib '{paths[0]}' {part}" for part in section)
+    if name == "icsprout55":
+        return f".lib '{paths[0]}' {section}\n.lib '{paths[0]}' pre_layout"
     if name == "ihp_sg13g2":
         return ihp_cards(paths, section)
     if name == "gf180mcu":

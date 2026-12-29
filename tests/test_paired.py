@@ -16,7 +16,8 @@ if AVAILABLE:
     import torch
     from anakim.dataset.asap7 import assign, paired_selection
     from anakim.dataset.endpoints import PerformanceCell, TEST_PDKS
-    from anakim.dataset.files import read
+    from anakim.dataset.files import original_cells, read
+    from anakim.dataset.phases import Dataset
     from anakim.dataset.focus import inventory, split_roster
     from anakim.dataset.joint import MANIFESTS, Task
     from anakim.dataset.phases import TRANSFER_HOLDOUTS
@@ -311,7 +312,7 @@ class PairedTests(unittest.TestCase):
             root = ROOT / "data/releases" / p
             manifest = read(root / "manifest.json")
             graphs.update(read(root / "graphs.json"))
-            rows.extend(pd.read_csv(root / "cells.csv").itertuples())
+            rows.extend(original_cells(Dataset(p, root.parent)).itertuples())
             reserved.update(manifest["holdouts"].values())
             reserved.update(t for t, r in manifest["scale"]["topologies"].items() if r["holdout"])
         tasks = [Task("paired", "all", r) for r in rows if r.pdk in TEST_PDKS]
@@ -350,8 +351,8 @@ class PairedTests(unittest.TestCase):
     def test_challenge_split_covers_all_remaining_sources_and_only_four_targets(self):
         _, graphs, held, train, test = inventory(ROOT / "data/releases")
         self.assertEqual(held, TRANSFER_HOLDOUTS)
-        self.assertEqual((train.topology.nunique(), train.category.nunique(), len(train)), (7073, 42, 7676))
-        self.assertEqual((train.train.sum(), test.validation.sum(), test.test.sum()), (905104, 1848, 3696))
+        self.assertEqual((train.topology.nunique(), train.category.nunique(), len(train)), (7074, 42, 7722))
+        self.assertEqual((train.train.sum(), test.validation.sum(), test.test.sum()), (910288, 1848, 3696))
         self.assertEqual(set(train.topology), set(graphs) - set(held.values()))
         self.assertFalse(set(train.pdk) & set(TEST_PDKS))
         self.assertEqual(set(zip(test.topology, test.pdk)), {(t, p) for t in held.values() for p in TEST_PDKS})
@@ -380,7 +381,7 @@ class PairedTests(unittest.TestCase):
                            for ds in datasets], ignore_index=True)
         common = set(zip(base.topology, base.pdk))
         reserved = set(zip(test.topology, test.pdk))
-        expected = {"technology": (7692, 959552), "topology": (7800, 1052408), "deployment": (8124, 1384936)}
+        expected = {"technology": (7742, 965264), "topology": (7848, 1058816), "deployment": (8176, 1391872)}
         for axis, counts in expected.items():
             sources, queries = split_roster(cells, graphs, held, axis=axis)
             pd.testing.assert_frame_equal(queries, test)
@@ -393,7 +394,7 @@ class PairedTests(unittest.TestCase):
                 self.assertEqual(keys - common, {(t, kit) for t in held.values() for kit in base.pdk.unique()})
             elif axis == "topology":
                 added = sources[sources.pdk.isin(TEST_PDKS)]
-                self.assertEqual((added.topology.nunique(), set(added.category)), (62, set(held)))
+                self.assertEqual((added.topology.nunique(), set(added.category)), (63, set(held)))
                 self.assertFalse({graphs[t]["cluster"] for t in held.values()} &
                                  {graphs[t]["cluster"] for t in sources.topology})
             else:
@@ -422,6 +423,22 @@ class PairedTests(unittest.TestCase):
             for row in batch:
                 n = 8 if row[0] == 2 else cycle[i % len(cycle)] + 32
                 self.assertEqual(len(row[2:2+n].unique()), n)
+
+    def test_final_budget_uses_designs_unseen_in_earlier_budgets(self):
+        # One K=100 episode cannot cover all 240 designs at a given PVT.
+        # The six budgets together can, without any change to task ratios.
+        c = replace(self.cell(), ids=np.arange(240))
+        job = Experiment("distance", steps=6, batch=3)
+        plan, stats = episodes([c], job, cover_short=True)
+        self.assertEqual((stats["sampled_designs"], stats["sampled_pvts"]), (240, 720))
+        for pvt in range(3):
+            seen = set()
+            for k, batch in zip(BUDGETS, plan):
+                row, = batch[batch[:, 1].eq(pvt)]
+                ids = set(row[2:k + 34].tolist())
+                self.assertEqual(len(ids), k + 32)
+                seen.update(ids)
+            self.assertEqual(seen, set(range(240)))
 
     def test_choose_one_rule_for_all_panels(self):
         panels = ("technology", "topology", "deployment")

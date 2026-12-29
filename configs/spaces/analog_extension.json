@@ -1,0 +1,14 @@
+{
+  "seed": 20261230,
+  "pdks": ["sky130", "gf180mcu", "ihp_sg13g2", "freepdk45", "asap7", "freepdk3"],
+  "train": 132,
+  "validation": 4,
+  "test": 8,
+  "circuits": {
+    "current_sum": {"category": "bandgap", "cluster": "current_sum", "source": "anakim"},
+    "git_alfio_raffc_deg": {"category": "ota", "cluster": "gym_degenerated", "source": "git"},
+    "git_fan_smc_deg": {"category": "ota", "cluster": "gym_degenerated", "source": "git"},
+    "ag_basic": {"category": "ldo", "cluster": "ag_basic", "source": "analoggym"},
+    "git_lead_ldo": {"category": "ldo", "cluster": "ag_basic", "source": "git"}
+  }
+}

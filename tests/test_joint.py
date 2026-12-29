@@ -17,7 +17,8 @@ if AVAILABLE:
     from anakim.dataset.asap7 import assign, selection
     from anakim.dataset.encoding import bindings, compact_graph, tabular_devices
     from anakim.dataset.endpoints import ALL_PORTS, PerformanceCell
-    from anakim.dataset.files import read
+    from anakim.dataset.files import original_cells, read
+    from anakim.dataset.phases import Dataset
     from anakim.dataset.joint import MANIFESTS, Task, partition
     from anakim.dataset.performance import SLOTS, TARGETS
     from anakim.dataset.transfer import connectivity
@@ -157,7 +158,7 @@ class JointTests(unittest.TestCase):
             manifest = read(folder / "manifest.json")
             reserved.update(manifest["holdouts"].values())
             reserved.update(t for t, spec in manifest["scale"]["topologies"].items() if spec["holdout"])
-            counts.append(pd.read_csv(folder / "cells.csv"))
+            counts.append(original_cells(Dataset(phase, folder.parent)))
         census = pd.concat(counts)
         target = census[census.pdk.eq("asap7")]
         self.assertEqual((len(target), target.category.nunique(), target.test.sum()), (220, 42, 16888))

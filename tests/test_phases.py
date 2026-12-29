@@ -21,8 +21,8 @@ from anakim.dataset.quality import combined_coverage
 class DatasetTests(unittest.TestCase):
     def test_complete_phase_streams_preserve_design_groups_and_splits(self) -> None:
         expected = {
-            "phase1": (17, {"train": 705936, "validation": 41902, "test": 72070}, "ota"),
-            "phase5": (25, {"train": 706224, "validation": 23494, "test": 42862}, "sampler"),
+            "phase1": (17, {"train": 711084, "validation": 42010, "test": 72238}, "ota"),
+            "phase5": (25, {"train": 708012, "validation": 23594, "test": 43006}, "sampler"),
         }
         for phase, (categories, splits, example) in expected.items():
             with self.subTest(phase=phase):
@@ -41,6 +41,7 @@ class DatasetTests(unittest.TestCase):
                     temperatures.add(temperature)
                 expected = sum(data.imported.get(top, {}).get("designs", 4096) * 6
                                for top in data.manifest["topologies"][example])
+                expected += {"ota": 288 + 2 * 124 * 6, "sampler": 144}[example]
                 self.assertEqual(len(designs), expected)
                 self.assertTrue(all(t == {-40, 25, 125} for _, t in designs.values()))
                 with self.assertRaises(ValueError):

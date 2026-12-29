@@ -1,4 +1,4 @@
-"""Measure the benchmark circuit adaptations across the six pinned processes."""
+"""Measure the benchmark circuit adaptations on pinned processes."""
 
 import argparse
 import json
@@ -11,6 +11,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from anakim.design import ampic, interfaces
+from anakim.simulation import icsprout55
 from anakim.simulation.benchmarks import (AMPLIFIERS, BLOCK_SPACE, CANDIDATE_SPACE, GIT_SPACE, MODULE_SPACE,
                                           PAIRED, RADIO, RESPONSES, SKY_SPACE, SPACE, run_sweeps)
 
@@ -24,6 +25,7 @@ def main():
     source = parser.add_mutually_exclusive_group()
     parser.set_defaults(space=SPACE)
     for option, space, help_text in (
+        ("--icsprout55", icsprout55.SPACE, "Qualify or collect the 42-category ICsprout55 source grid"),
         ("--paired-targets", PAIRED, "Complete category coverage on ASAP7 and FreePDK3"),
         ("--interfaces", interfaces.SPACE, "SKY130 RF, current-input and additional control ports"),
         ("--ampic", ampic.SPACE, "AMPICBench for noncommercial research (CC BY-NC 4.0)"),
@@ -49,8 +51,12 @@ def main():
         from anakim.simulation.array_ports import run_ports
         run_ports(REPO, root, args.run_id, args.pilot, args.jobs, args.reuse)
         return
-    run_sweeps(REPO, root, args.run_id, args.jobs, args.pilot, args.reuse, space=args.space,
-               settings=json.loads(args.settings.read_text()) if args.settings else None)
+    settings = {}
+    if args.space == icsprout55.SPACE and not args.pilot:
+        settings = json.loads((REPO / icsprout55.SOLVERS).read_text())
+    if args.settings:
+        settings.update(json.loads(args.settings.read_text()))
+    run_sweeps(REPO, root, args.run_id, args.jobs, args.pilot, args.reuse, space=args.space, settings=settings)
 
 
 if __name__ == "__main__":

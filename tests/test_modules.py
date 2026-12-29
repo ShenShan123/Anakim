@@ -136,6 +136,7 @@ class SystemMeasurements(unittest.TestCase):
 
         self.assertEqual(len(BALANCED), 19)
         self.assertFalse(set(BALANCED).intersection(SYSTEMS))
+        sprout = read(ROOT / "configs/spaces/icsprout55.json")["circuits"]
         count = values = 0
         for phase in PHASES:
             ds = Dataset(phase, ROOT / "data/releases")
@@ -161,11 +162,15 @@ class SystemMeasurements(unittest.TestCase):
                 self.assertTrue(added.specification.eq("not_run").all())
                 self.assertTrue(np.isfinite(added[fields]).all().all())
                 self.assertTrue(added.groupby("family_group_id").split.nunique().eq(1).all())
-                self.assertTrue(
-                    added.groupby("family_group_id").topology.nunique().eq(added.topology.nunique()).all()
-                )
-                self.assertTrue(added.groupby(["topology", "pdk"]).design_id.nunique().eq(12).all())
+                originals = {top for top, spec in SPECS.items() if spec["category"] == kind}
+                for pdk, group in added.groupby("pdk"):
+                    n = 32 if pdk == "icsprout55" else 12
+                    self.assertEqual(set(group.topology), originals.intersection(sprout)
+                                     if pdk == "icsprout55" else originals)
+                    self.assertTrue(group.groupby("family_group_id").topology.nunique().eq(
+                        group.topology.nunique()).all())
+                    self.assertTrue(group.groupby("topology").design_id.nunique().eq(n).all())
                 check_transfer(kind, added)
                 count += len(added)
                 values += len(added) * len(ds.targets(kind))
-        self.assertEqual((count, values), (10368, 209088))
+        self.assertEqual((count, values), (10368 + 4 * 96, 209088 + (24 * 3 + 23) * 96))

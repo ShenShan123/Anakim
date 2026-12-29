@@ -21,6 +21,7 @@ from anakim.design.modules import SPACE as MODULE_SPACE, CANDIDATE_SPACE, system
 from anakim.performance import radio
 from anakim.performance.arrays import SPAN
 from anakim.performance.benchmarks import RESPONSE
+from anakim.simulation import analog_extension, icsprout55
 from anakim.simulation.git_circuits import BASES, primary, draw, bind_response
 from anakim.design.transient import render_dut
 from anakim.pdk.catalog import digest, inventory, model_lines
@@ -200,8 +201,52 @@ def loaded_fixture(text, test):
     return updated
 
 
+def bind_bench(file, test, params, top, spec, source, dut, graph, model, *, loaded=False, git=False, dc_controls=False):
+    """Use identical DUT rendering and port connections for each process."""
+    kind = spec["category"]
+    text = file.read_text().replace("$top", top)
+    if loaded:
+        text = loaded_fixture(text, test)
+    if dc_controls:
+        # Avoid repeated pseudo-transient fallbacks at high-gain operating points.
+        text = re.sub(r"^\.option kcltest=1 .*",
+                      ".option kcltest=1 itl1=300 absvdc=1e-10 relvdc=1e-9 "
+                      "dv=0.025 converge=1 absi=1e-14 reli=1e-7", text, flags=re.M)
+    if source == interfaces.SPACE and kind in radio.METRICS:
+        if spec.get("gear"):
+            if test.endswith("_functional"):
+                text = text.replace("runlvl=5 delmax=4p", "method=gear runlvl=5 delmax=2p pivot=1")
+            else:
+                text = text.replace("kcltest=1", "kcltest=1 pivot=1")
+        text = text.replace(f"Xdut ip im a b op om vdd 0 {top}", "$connections")
+        text = text.replace("$connections", radio_connections(top, spec))
+    elif kind == "voltageamp":
+        connection = (f"Edrive drive cm vin 0 1\nXdut drive op vdd 0 {top}\nVzero om 0 0"
+                      if top == "ai_csva" else f"Xdut ip im op om vdd 0 {top}")
+        text = text.replace("$connections", connection)
+    elif kind in RESPONSE:
+        text = text.replace("$connections", bind_response(kind, top) if git else connections(top, spec))
+        if spec.get("startup"):
+            text = text.replace("500n SWEEP", "500n UIC SWEEP")
+        if spec.get("refined"):
+            text = finer(text)
+            if ".option runlvl=6 delmax=0.5n" not in text:
+                raise ValueError(f"unexpected transient controls for {top}")
+    elif test.endswith("_functional"):
+        text = text.replace(BASE.get(kind, BASES.get(kind, "shared")) + "\n", top + "\n")
+    if text.split(".DATA candidates rid ")[1].splitlines()[0].split() != params:
+        raise ValueError(f"{test} columns do not match {params}")
+    body = break_loop(dut) if test == "ldo_loop" else dut
+    if kind == "ota":
+        body = re.sub(r"(\$\{(inp|mir|tail)\})$", r"\1 M='m\2'", body, flags=re.M)
+    return render_dut(body, graph, model) + text
+
+
 def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
-    if space not in SPACES:
+    if space == icsprout55.SPACE:
+        return icsprout55.prepare(repo, work, run, pilot, replay)
+    analog = space == analog_extension.SPACE
+    if space not in SPACES and not analog:
         raise ValueError(f"unknown benchmark space {space}")
     sky = space in (SKY_SPACE, BLOCK_SPACE, AMPLIFIERS, RESPONSES, ampic.SPACE, interfaces.SPACE)
     git = space == GIT_SPACE
@@ -211,11 +256,16 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
     if not replay:
         folder.mkdir(parents=True)
     models, roots = inventory(repo, read(repo / "configs/pilot.json"), spice_only=True)
+    if analog:
+        models = {k: models[k] for k in config["pdks"]}
     prior = work / "data/releases/phase1"
     devices = {p["device_condition_id"]: p for p in read(prior / "conditions.json").values()}
     catalog = read(prior / "models.json")
     paths = {repo / space, repo / "configs/spaces/transient.json", *(repo / "configs/spaces/ota_5t").glob("*.json")}
-    if space == PAIRED:
+    if analog:
+        paths = {repo / p for p in (space, SPACE, GIT_SPACE, "configs/spaces/transient.json")}
+        paths.update(repo / f"configs/spaces/ota_5t/{kit}.json" for kit in models)
+    elif space == PAIRED:
         paths.update(repo / p for p in (*config["sources"], "configs/spaces/scale.json",
                                          "configs/benchmark_sources.json"))
     elif space == interfaces.SPACE:
@@ -266,13 +316,18 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
         path = repo / "circuits" / kind / top / "dut.sp"
         dut = path.read_text()
         parse = radio_graph if source == RADIO else system_graph if modules else graph_for_git if git else graph_of
+        if analog and spec["source"] != "analoggym":
+            parse = graph_for_git
         graph = graphs[top] = parse(kind, top, dut, spec["cluster"])
         files = inputs(repo, kind)
         paths.update([path, *files.values()])
         for kit, model in models.items():
             if kit not in config.get("pdks", models) or (space != PAIRED and (sky or kind in RESPONSE) and kit != "sky130"):
                 continue
-            if source == interfaces.SPACE and kind in ("voltageamp", "mixer"):
+            if analog:
+                params = files[primary(kind)].read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
+                rows = analog_extension.additional_draw(repo, sampling, graph, kit, model, params)
+            elif source == interfaces.SPACE and kind in ("voltageamp", "mixer"):
                 params = files[primary(kind)].read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
                 rows = radio_subset(repo, sampling, graph, kit, model, params)
             elif git or modules or source in (AMPLIFIERS, RADIO) or (source == ampic.SPACE and kind == "opamp"):
@@ -310,42 +365,12 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
                 for test, file in files.items():
                     if test in NOMINAL and group[3] != 25:
                         continue
-                    text = file.read_text().replace("$top", top)
-                    if loaded:
-                        text = loaded_fixture(text, test)
-                    if modules and kind in config["dc_controls"].get(kit, []):
-                        # Avoid repeated pseudo-transient fallbacks at high-gain operating points.
-                        text = re.sub(r"^\.option kcltest=1 .*",
-                                      ".option kcltest=1 itl1=300 absvdc=1e-10 relvdc=1e-9 "
-                                      "dv=0.025 converge=1 absi=1e-14 reli=1e-7", text, flags=re.M)
-                    if source == interfaces.SPACE and kind in radio.METRICS:
-                        if spec.get("gear"):
-                            if test.endswith("_functional"):
-                                text = text.replace("runlvl=5 delmax=4p", "method=gear runlvl=5 delmax=2p pivot=1")
-                            else:
-                                text = text.replace("kcltest=1", "kcltest=1 pivot=1")
-                        text = text.replace(f"Xdut ip im a b op om vdd 0 {top}", "$connections")
-                        text = text.replace("$connections", radio_connections(top, spec))
-                    elif kind == "voltageamp":
-                        connection = (f"Edrive drive cm vin 0 1\nXdut drive op vdd 0 {top}\nVzero om 0 0"
-                                      if top == "ai_csva" else f"Xdut ip im op om vdd 0 {top}")
-                        text = text.replace("$connections", connection)
-                    elif kind in RESPONSE:
-                        text = text.replace("$connections", bind_response(kind, top) if git else connections(top, spec))
-                        if startup:
-                            text = text.replace("500n SWEEP", "500n UIC SWEEP")
-                        if spec.get("refined"):
-                            text = finer(text)
-                            if ".option runlvl=6 delmax=0.5n" not in text:
-                                raise ValueError(f"unexpected transient controls for {top}")
-                    elif test.endswith("_functional"):
-                        text = text.replace(BASE.get(kind, BASES.get(kind, "shared")) + "\n", top + "\n")
-                    if text.split(".DATA candidates rid ")[1].splitlines()[0].split() != params:
-                        raise ValueError(f"{test} columns do not match {params}")
-                    body = break_loop(dut) if test == "ldo_loop" else dut
-                    if kind == "ota":
-                        body = re.sub(r"(\$\{(inp|mir|tail)\})$", r"\1 M='m\2'", body, flags=re.M)
-                    deck = headers[cid] + render_dut(body, graph, model) + text
+                    deck = headers[cid] + bind_bench(file, test, params, top, spec, source, dut, graph, model,
+                                                     loaded=loaded, git=git,
+                                                     dc_controls=modules and kind in config["dc_controls"].get(kit, []))
+                    if analog and test == "bandgap_temp" and kit == "ihp_sg13g2":
+                        # Default Newton steps raised GMINDC on a nominal pilot singleton.
+                        deck = solver_deck(test, deck, "pivot")
                     tasks.append((test, group, params, batch, deck, 0, point))
     pins = dict(inputs={str(p.relative_to(repo)): digest(p) for p in sorted(paths)},
                 models={p: m["sha256"] for p, m in models.items()}, candidates=frozen, pilot=pilot)
@@ -359,6 +384,31 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
 def solver_deck(test, deck, solver):
     if solver is None:
         return deck
+    if test == "ota_open" and solver == "adaptive" and ".option unwrap=1" in deck:
+        return deck.replace(".option unwrap=1", ".option unwrap=1 converge=100")
+    if test == "bandgap_temp" and solver in ("startup", "startup_alt") and ".subckt current_sum " in deck:
+        # Initialize Newton on the conducting branch. The node voltages remain free.
+        e8 = 0.61 if solver == "startup" else 0.6
+        initial = f".nodeset v(xdut.e1)=0.65 v(xdut.sense)=0.65 v(xdut.e8)={e8}"
+        deck = deck.replace(".dc temp", initial + "\n.dc temp")
+        solver = "adaptive"
+    if test.startswith("bandgap") and solver in ("adaptive", "limited"):
+        controls = "itl1=150 itl2=100 converge=100" if solver == "adaptive" else "itl1=200 itl2=100 dv=0.1"
+        adjusted, count = re.subn(r"^\.option kcltest=1 itl1=.*? absvdc=",
+                                  f".option kcltest=1 {controls} absvdc=", deck, flags=re.M)
+        if count == 1:
+            return adjusted
+    if solver == "pivot" and test in ("pa_functional", "pa_rfac", "chargepump_functional"):
+        # Use the same matrix ordering from the first row in both directions.
+        return deck.replace(".ENDDATA\n", ".ENDDATA\n.option pivot=1\n", 1)
+    if solver == "pivot" and test in ("bandgap_temp", "bandgap_supply") and "itl1=5000" in deck:
+        return deck.replace("itl1=5000", "itl1=400 itl2=300 pivot=1 absi=1e-14 reli=1e-7")
+    if solver == "damped" and test in ("bandgap_temp", "bandgap_supply") and "itl1=5000" in deck:
+        return deck.replace("itl1=5000", "itl1=5000 dv=0.1")
+    if solver == "bounded" and test in ("ota_static", "ldo_dc", "ldo_supply"):
+        extra = "" if "dv=0.1" in deck else " dv=0.1"
+        if "itl1=5000" in deck:
+            return deck.replace("itl1=5000", "itl1=120 itl2=100" + extra)
     if solver == "limited" and test == "rdac_dc" and "itl1=120 " in deck:
         return deck.replace("itl1=120 absvdc=1e-10 relvdc=1e-9",
                             "itl1=300 absvdc=1e-10 relvdc=1e-9 dv=0.1")
@@ -409,7 +459,7 @@ def refinements(tasks, settings):
         options = settings[name]
         size = options.get("batch", len(rows))
         solver = options.get("solver")
-        if (options.keys() - {"batch", "solver", "overrides", "isolate"} or type(size) != int
+        if (options.keys() - {"batch", "solver", "overrides", "isolate", "cuts"} or type(size) != int
                 or not 1 <= size <= len(rows)):
             raise ValueError(f"invalid retry for {name}")
         overrides = options.get("overrides", {})
@@ -419,6 +469,13 @@ def refinements(tasks, settings):
             raise ValueError(f"invalid isolation for {name}")
         offsets = [i for block in blocks for i in range(block, min(block + size, len(rows)),
                                                        1 if block in isolate else size)]
+        if "cuts" in options:
+            cuts = options["cuts"]
+            if ("batch" in options or isolate or not isinstance(cuts, list)
+                    or any(type(i) != int or not 0 < i < len(rows) for i in cuts)
+                    or sorted(set(cuts)) != cuts):
+                raise ValueError(f"invalid batch boundaries for {name}")
+            offsets = [0, *cuts]
         if overrides.keys() - {str(i) for i in offsets}:
             raise ValueError(f"unknown offset in {name}")
         for offset, end in zip(offsets, offsets[1:] + [len(rows)]):
@@ -445,7 +502,7 @@ def run_sweeps(repo, work, run, jobs, pilot, reuse, *, space=SPACE, settings=Non
             print("FAILED", failure, flush=True)
             return failure
     tasks.sort(key=lambda t: (t[1][1] != "ihp_sg13g2" or t[0] != "opamp_open", t[0] not in ("opamp_step", "chargepump_functional")))
-    if space == RADIO:
+    if space in (RADIO, icsprout55.SPACE):
         # Launch the long cold-corner, fast-process transmitter measurements first.
         tasks.sort(key=lambda t: (t[0] != "transmitter_functional", t[1][1] != "freepdk45", t[1][2] != "FF"))
     if space in (MODULE_SPACE, CANDIDATE_SPACE):

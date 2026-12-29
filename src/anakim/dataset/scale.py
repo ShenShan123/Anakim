@@ -6,6 +6,7 @@ import shutil
 import numpy as np
 import pandas as pd
 
+from anakim.dataset.files import original_attempts, original_cells, original_models
 from anakim.dataset.ota import key
 from anakim.dataset.phases import Dataset, IDENTITY, PHASES, variable_units
 from anakim.dataset.quality import distinct_wiring
@@ -133,7 +134,8 @@ def verify_scale(repo, ds):
     config = read(repo / "configs/spaces/scale.json")
     graphs, models, points = (ds.load(k) for k in ("graphs", "models", "conditions"))
     scale = ds.manifest["scale"]
-    expected = roster(ds.phase, graphs, config, ds.manifest["holdouts"], pd.read_csv(ds.folder / "cells.csv"))
+    models = original_models(ds.manifest, models)
+    expected = roster(ds.phase, graphs, config, ds.manifest["holdouts"], original_cells(ds))
     if (any(scale[k] != v for k, v in expected.items()) or not distinct_wiring(graphs.values())
             or set(graphs) != {t for names in ds.manifest["topologies"].values() for t in names}):
         raise ValueError("inconsistent balanced topology inventory")
@@ -144,6 +146,7 @@ def verify_scale(repo, ds):
         if pins != model["sha256"]:
             raise ValueError(f"wrong model bindings for {pdk}")
     attempts = pd.read_csv(ds.folder / "attempts.csv", low_memory=False)
+    attempts = original_attempts(ds.manifest, attempts)
     attempts = attempts[attempts["class"].isin(SPAN) & ~attempts.topology.isin(ds.imported)].set_index(["run_id", "batch_id"])
     cells = pd.read_csv(ds.folder / "cells.csv").set_index(["topology", "pdk"])
     pilot = pd.read_csv(ds.folder / "scale_pilot.csv")

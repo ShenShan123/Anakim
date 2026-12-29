@@ -138,10 +138,10 @@ def clean(path, order):
     the row before or after the message, so exclude both. DC benches iterate until the voltages settle to 0.1 nV, so
     the pivot order cannot move them."""
     order, log = list(order), (path / "result.lis").read_bytes()
-    at = log.find(b"rebuilding matrix with pivot option")
-    if at < 0 or len(order) == 1 or (path / RAW["dc"]).exists():
+    rebuild = re.search(rb"rebuilding matrix with(?:out)? pivot option", log)
+    if rebuild is None or len(order) == 1 or (path / RAW["dc"]).exists():
         return set(order)
-    marks = re.findall(rb"data name = candidates\s*, index =\s*(\d+)", log[:at])
+    marks = re.findall(rb"data name = candidates\s*, index =\s*(\d+)", log[:rebuild.start()])
     return set(order[:int(marks[-1]) - 1] if marks else ())
 
 

@@ -1,0 +1,62 @@
+{
+  "seed": 20261231,
+  "pdks": [
+    "icsprout55"
+  ],
+  "bias_vdd": [
+    0.25,
+    0.6
+  ],
+  "loaded_fixtures": [
+    "ai_pa",
+    "ai_transmitter"
+  ],
+  "circuits": {
+    "ota_5t": {"category": "ota", "train": 132, "validation": 4, "test": 8},
+    "folded_cascode": {"category": "ota", "train": 132, "validation": 4, "test": 8},
+    "miller_2stage": {"category": "opamp", "train": 132, "validation": 4, "test": 8},
+    "nested_miller": {"category": "opamp", "train": 132, "validation": 4, "test": 8},
+    "dual_pnp": {"category": "bandgap", "train": 132, "validation": 4, "test": 8},
+    "shunt_trim": {"category": "bandgap", "train": 132, "validation": 4, "test": 8},
+    "pmos_feedback": {"category": "ldo", "train": 132, "validation": 4, "test": 8},
+    "pmos_input": {"category": "ldo", "train": 132, "validation": 4, "test": 8},
+    "synchronous_pwm": {"category": "buck", "train": 132, "validation": 4, "test": 8},
+    "bridge_readout": {"category": "sensor", "train": 132, "validation": 4, "test": 8},
+    "dual_stage": {"category": "differential", "train": 132, "validation": 4, "test": 8},
+    "gm_c_biquad": {"category": "filter", "train": 132, "validation": 4, "test": 8},
+    "flash_3b": {"category": "adc", "train": 132, "validation": 4, "test": 8},
+    "r2r_3b": {"category": "dac", "train": 132, "validation": 4, "test": 8},
+    "flying_cap_2to1": {"category": "converter", "train": 132, "validation": 4, "test": 8},
+    "tg_hold": {"category": "sampler", "train": 132, "validation": 4, "test": 8},
+    "tg_mux": {"category": "mux", "train": 132, "validation": 4, "test": 8},
+    "p_latch": {"category": "comparator", "train": 132, "validation": 4, "test": 8},
+    "delay_pair": {"category": "delay", "train": 132, "validation": 4, "test": 8},
+    "pair_sum_7": {"category": "linearizer", "train": 24, "validation": 4, "test": 4},
+    "shunt_gated_11": {"category": "shunt", "train": 24, "validation": 4, "test": 4},
+    "flash_pair_3b": {"category": "flash", "train": 24, "validation": 4, "test": 4},
+    "string_stack_3b": {"category": "rdac", "train": 24, "validation": 4, "test": 4},
+    "ag_quench": {"category": "chargepump", "train": 132, "validation": 4, "test": 8},
+    "gap_at_0239": {"category": "currentstage", "train": 24, "validation": 4, "test": 4},
+    "port_at_0238": {"category": "currentport", "train": 24, "validation": 4, "test": 4},
+    "gap_at_0009": {"category": "gainstage", "train": 24, "validation": 4, "test": 4},
+    "blk_at_2237": {"category": "passbank", "train": 24, "validation": 4, "test": 4},
+    "gap_at_0112": {"category": "biasref", "train": 24, "validation": 4, "test": 4},
+    "blk_at_0386": {"category": "samplebank", "train": 24, "validation": 4, "test": 4},
+    "port_at_0814": {"category": "clockbank", "train": 24, "validation": 4, "test": 4},
+    "blk_at_0749": {"category": "slicer", "train": 24, "validation": 4, "test": 4},
+    "blk_at_1148": {"category": "tuning", "train": 24, "validation": 4, "test": 4},
+    "blk_at_1410": {"category": "lcstage", "train": 24, "validation": 4, "test": 4},
+    "ai_csva": {"category": "voltageamp", "train": 24, "validation": 4, "test": 4},
+    "ai_lna": {"category": "lna", "train": 24, "validation": 4, "test": 4},
+    "ai_pa": {"category": "pa", "train": 24, "validation": 4, "test": 4},
+    "port_at_0449": {"category": "rfstage", "train": 24, "validation": 4, "test": 4},
+    "ai_mixer": {"category": "mixer", "train": 24, "validation": 4, "test": 4},
+    "ai_receiver": {"category": "receiver", "train": 24, "validation": 4, "test": 4},
+    "ai_vco": {"category": "vco", "train": 24, "validation": 4, "test": 4},
+    "ai_transmitter": {"category": "transmitter", "train": 24, "validation": 4, "test": 4},
+    "sys_powergate_header_8": {"category": "powergate", "train": 24, "validation": 4, "test": 4},
+    "sys_gainbank_open_8": {"category": "gainbank", "train": 24, "validation": 4, "test": 4},
+    "sys_currentdac_steer_8": {"category": "currentdac", "train": 24, "validation": 4, "test": 4},
+    "sys_sensorhub_direct_8": {"category": "sensorhub", "train": 24, "validation": 4, "test": 4}
+  }
+}

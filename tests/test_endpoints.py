@@ -15,6 +15,7 @@ if AVAILABLE:
 
     from anakim.dataset.endpoints import (ALL_PORTS, COORDINATES, ENDPOINTS, FEATURES, TEST_PDKS,
                                           EndpointCell, coordinates)
+    from anakim.dataset.files import original_cells
     from anakim.dataset.phases import Dataset
     from anakim.dataset.transfer import BUDGETS, connectivity
     from anakim.evaluation.endpoints import forecasts, summarize
@@ -36,7 +37,7 @@ class EndpointTests(unittest.TestCase):
 
     def test_freeze_by_coverage_and_exclude_each_axis_even_in_other_folds(self) -> None:
         datasets = (self.first, self.systems)
-        cells = pd.concat([pd.read_csv(ds.folder / "cells.csv") for ds in datasets])
+        cells = pd.concat([original_cells(ds) for ds in datasets])
         # The imported amplifiers and regulators share category names with the frozen experiment.
         imported = {t for ds in datasets for t in ds.imported}
         cells = cells[cells.category.isin(ENDPOINTS) & ~cells.topology.isin(imported)]

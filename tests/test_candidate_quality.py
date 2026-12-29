@@ -82,6 +82,7 @@ class CandidateQuality(unittest.TestCase):
         import pandas as pd
         from anakim.dataset.phases import Dataset, PHASES
         from anakim.dataset.release import read
+        from anakim.dataset.files import original_models
         from anakim.design.modules import CANDIDATE_SPACE, SPACE
         from anakim.design.scale import check_modules, transistor_count
         from anakim.simulation.git_circuits import draw
@@ -97,7 +98,7 @@ class CandidateQuality(unittest.TestCase):
                 check_modules(g)
                 self.assertEqual(transistor_count(g), config["circuits"][top]["transistors"])
                 counts[phase, config["circuits"][top]["scale"]] += 1
-                for kit, model in models.items():
+                for kit, model in original_models(ds.manifest, models).items():
                     before = draw(ROOT, parent, g, kit, model, PARAMS)
                     after = draw(ROOT, config, g, kit, model, PARAMS)
                     pd.testing.assert_frame_equal(before, after.iloc[:len(before)])

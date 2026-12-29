@@ -1,0 +1,18 @@
+{
+  "manifests": {
+    "phase1": "e1396ecec6a3035ee3abcc4713d98471be8e0a3f50319b011609c92311546bbd",
+    "phase5": "98b6efc085462b32c7d27a5543830aa7840f4c393614a957f6f203b994a9077f"
+  },
+  "queries": "7b8996ac827a7fbe3647425bdb5df04231ee92dc48f9bf6be07d3eccef8a4e91",
+  "run": "matched_both",
+  "selection_seed": 20261221,
+  "weights": {
+    "technology-20261221.pt": "fce9ed95cdf6443bd3721d35d6665f50d358e517133f5bf6f763ec118e5aa279",
+    "technology-20261222.pt": "38b69a56395520368c34e5f9acd43ef4c3bfd811eb75fb145040de926448d4b0",
+    "topology-20261221.pt": "ac6ae039abd0e45d7e8f5f24c48991a58752cc30bc5805912ddd5a62d80bb463",
+    "topology-20261222.pt": "048ae7f53595e419294681ad45dd6643e1ec638fd6074795fdd8483ae232388e"
+  },
+  "checks": 240,
+  "fits": "868a01dde8be75a0a4baa0f9d73646f3c219a294ed23ac600c0f06746813de86",
+  "validation": "0a14da03454a4f37b32053b90192e9f0df18d1ead87ab8377b216046959b0ef9"
+}

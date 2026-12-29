@@ -16,6 +16,7 @@ sys.path.insert(0, str(REPO / "src"))
 from anakim.dataset.consolidate import build, compare
 from anakim.dataset.confirmation import complete
 from anakim.dataset.dc_range import extend_dc
+from anakim.dataset.files import original_models
 from anakim.dataset.performance import BALANCED, schema_targets
 from anakim.dataset.optimization import publish
 from anakim.dataset.phases import PHASES, Dataset
@@ -29,6 +30,9 @@ def verify(root, jobs, *, archive=False):
     """Recount every table and compare it with the stored manifest and coverage."""
     datasets = [Dataset(phase, root) for phase in PHASES]
     if not archive and any("scale" in ds.manifest for ds in datasets):
+        if any("extension" in ds.manifest for ds in datasets):
+            from anakim.dataset.extension import verify_extension
+            verify_extension(REPO, datasets)
         from anakim.dataset.quality import distinct_wiring
         graphs = [ds.load("graphs") for ds in datasets]
         if (any(datasets[0].manifest["sha256"][f] != datasets[1].manifest["sha256"][f]
@@ -48,6 +52,11 @@ def verify(root, jobs, *, archive=False):
             raise ValueError("incomplete scale expansion or duplicate circuit connectivity")
     frozen = {}
     with ProcessPoolExecutor(max_workers=jobs) as pool:
+        # Benchmark replay is independent of the category recounts and reads the same sealed files.
+        background = []
+        if not archive and jobs > 1 and all("extension" in ds.manifest for ds in datasets):
+            from anakim.dataset.benchmarks import verify_benchmarks
+            background = [pool.submit(verify_benchmarks, REPO, ds) for ds in datasets]
         for ds in datasets:
             kinds = ds.categories
             if not archive:
@@ -58,11 +67,12 @@ def verify(root, jobs, *, archive=False):
                         raise ValueError(f"changed source {path}")
                 check_sweeps(ds)
                 if "timing_review" in ds.manifest:
-                    verify_simulation_pins(ds.manifest["timing_review"]["models"], ds.load("models"))
+                    verify_simulation_pins(ds.manifest["timing_review"]["models"],
+                                           original_models(ds.manifest, ds.load("models")))
                 if "array_ports" in ds.manifest:
                     from anakim.dataset.array_ports import verify_ports
                     verify_ports(ds)
-                if "benchmarks" in ds.manifest:
+                if "benchmarks" in ds.manifest and not background:
                     from anakim.dataset.benchmarks import verify_benchmarks
                     for space, draws in verify_benchmarks(REPO, ds).items():
                         frozen.setdefault(space, {}).update(draws)
@@ -87,6 +97,9 @@ def verify(root, jobs, *, archive=False):
             print(f"{ds.phase}: {ds.designs:,} designs, {ds.observation_count:,} observations, "
                   f"{sum(map(len, ds.manifest['targets'].values()))} metrics, {stored.measured.sum():,} of "
                   f"{stored.eligible.sum():,} values, {stored.test_measured.sum():,} held-out test values", flush=True)
+        for job in background:
+            for space, draws in job.result().items():
+                frozen.setdefault(space, {}).update(draws)
     if frozen:
         from anakim.dataset.ota import key
         for space, campaign in datasets[0].manifest["benchmarks"]["campaigns"].items():
@@ -121,9 +134,32 @@ def release_pins(releases):
     return {phase: digest(path) for phase in PHASES if (path := releases / phase / "manifest.json").is_file()}
 
 
+def verify_and_audit(root, jobs):
+    """Both checks finish on the same read-only staging tree before installation."""
+    from anakim.dataset.trainability import audit_training
+    if jobs == 1:
+        verify(root, jobs)
+        return audit_training(root, jobs)
+    with ProcessPoolExecutor(max_workers=1) as pool:
+        audit = pool.submit(audit_training, root, jobs)
+        verify(root, jobs)
+        return audit.result()
+
+
+def save_report(report, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    report.to_csv(path, index=False)
+    print(f"Checked {report.observations.sum():,} observations, "
+          f"{report.train_values.sum():,} measured targets in the train partitions")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--extension", nargs=2, metavar=("GRID", "PILOT"),
+                      help="Append the icsprout55 campaign together with --analog")
+    parser.add_argument("--analog", nargs=2, metavar=("GRID", "PILOT"),
+                        help="With --extension, append PMOS and bandgap measurements on the six original kits")
     mode.add_argument("--benchmarks", nargs=2, metavar=("GRID", "PILOT"),
                       help="Replay imported circuits and append observations to the two datasets")
     mode.add_argument("--scale", nargs=2, metavar=("GRID", "PILOT"),
@@ -137,8 +173,8 @@ def main():
     mode.add_argument("--repair", help="Replay a confirmed operating-point run and the pinned supply sweeps")
     mode.add_argument("--recover", metavar="RUN",
                       help="Replay source-only OTA offset checks and derive final errors from saved voltage windows")
-    mode.add_argument("--audit-training", type=Path, metavar="CSV",
-                      help="Verify both datasets and report training readiness by category and process")
+    parser.add_argument("--audit-training", type=Path, metavar="CSV",
+                        help="Audit training readiness on both releases or on the staged --extension")
     mode.add_argument("--from-archive", action="store_true",
                       help="Rebuild and check the original measurements. Install only in an empty workspace")
     parser.add_argument("--followers", help="With --benchmarks, replay isolated op-amp DC confirmations")
@@ -147,6 +183,8 @@ def main():
                         help="With --runs, refresh just these benches on all processes")
     parser.add_argument("--jobs", type=int, default=5, help="Parallel categories")
     args = parser.parse_args()
+    if bool(args.analog) != bool(args.extension):
+        parser.error("--extension and --analog must be staged together")
     if args.followers and (not args.benchmarks or Path(args.followers).name != args.followers or args.followers == ".."):
         parser.error("use --followers with --benchmarks and a plain collection ID")
     if args.kinds and (not args.runs or len(set(args.kinds)) != len(args.kinds)):
@@ -154,14 +192,24 @@ def main():
     special = next((s for s in (args.confirm, args.extend_dc, args.optimize, args.repair, args.recover)
                     if s is not None), None)
     ids = [special] if special is not None else args.benchmarks or args.scale or args.array_ports or args.runs or []
+    if args.extension:
+        ids = [*args.extension, *args.analog]
+        if len(set(ids)) != len(ids):
+            parser.error("use separate pilot and grid run IDs for each campaign")
     if args.timing_review:
-        if special or args.benchmarks or args.scale or args.runs or args.from_archive or args.audit_training:
+        if any((special, args.extension, args.benchmarks, args.scale, args.runs,
+                args.from_archive, args.audit_training)):
             parser.error("--timing-review can run separately or together with --array-ports")
         ids = [*ids, args.timing_review]
     if args.jobs < 1 or any(not s or Path(s).name != s or s == ".." for s in ids):
         parser.error("use a positive job count and plain collection IDs")
+    if args.audit_training and (args.from_archive or ids and not args.extension):
+        parser.error("use --audit-training alone or with --extension and --analog")
     work = Path(os.getenv("ANAKIM_WORKDIR") or REPO).resolve()
     releases = work / "data/releases"
+    if args.extension and args.audit_training and any(
+            args.audit_training.resolve().is_relative_to(releases / phase) for phase in PHASES):
+        parser.error("write the training report outside the release directories")
     if ids or args.from_archive:
         name = "-".join(ids or ["archive"])
         backup = work / "runs/replaced" / name
@@ -170,7 +218,10 @@ def main():
             parser.error(f"{backup} already holds a previous dataset")
         with TemporaryDirectory(dir=releases) as tmp:
             staged = Path(tmp)
-            if args.benchmarks:
+            if args.extension:
+                from anakim.dataset.extension import publish as publish_extension
+                publish_extension(REPO, work, args.extension, args.analog, staged, args.jobs)
+            elif args.benchmarks:
                 from anakim.dataset.benchmarks import publish as publish_benchmarks
                 publish_benchmarks(REPO, work, *args.benchmarks, staged, args.jobs, args.followers)
             elif args.array_ports:
@@ -203,7 +254,10 @@ def main():
                 with ProcessPoolExecutor(max_workers=args.jobs) as pool:
                     counts = pool.map(compare, *zip(*((releases, p, k, staged / p) for p, k in pairs)))
                     print(f"{sum(counts):,} archived values unchanged")
-            verify(staged, args.jobs, archive=args.from_archive)
+            if args.audit_training:
+                report = verify_and_audit(staged, args.jobs)
+            else:
+                verify(staged, args.jobs, archive=args.from_archive)
             if args.from_archive and any((releases / phase).exists() for phase in PHASES):
                 print("Archived source audit passed. Existing datasets retained.")
                 return
@@ -211,15 +265,14 @@ def main():
             with exclusive(work / "runs/.dataset-publish.lock"):
                 if release_pins(releases) != original:
                     raise ValueError("the release changed during verification; replay against the current tables")
+                if args.audit_training:
+                    save_report(report, args.audit_training)
                 replace(staged, releases, backup)
     else:
         verify(releases, args.jobs)
         if args.audit_training:
             from anakim.dataset.trainability import audit_training
-            report = audit_training(releases, args.jobs)
-            report.to_csv(args.audit_training, index=False)
-            print(f"Checked {report.observations.sum():,} observations, "
-                  f"{report.train_values.sum():,} measured targets in the train partitions")
+            save_report(audit_training(releases, args.jobs), args.audit_training)
 
 
 if __name__ == "__main__":
