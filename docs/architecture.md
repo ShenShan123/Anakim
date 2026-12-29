@@ -19,7 +19,7 @@ The graph context lays out all 24 transformed values, then 24 standardized value
 
 In the [output table](performance/critical/outputs.csv), `category_index` is zero-based within the 42 flags. The first category flag is at global input index 67. Output `slot` is one-based. For example, sensor hub uses index 67 + 41 = 108 and returns 23 physical outputs. The `train_measured` column counts observed values before repeated sampling. Every final metric has source measurements. See the [historical fold counts](performance/systems/outputs.csv) for the earlier rotating comparison.
 
-The three topology-free models use up to seven distinct MOS bindings. Each binding has the same eight device inputs as the graph model, two polarity flags and ten width-field flags. A zero MOS flag masks a padded binding. The graph uses actual device-to-net wiring. Width and layer sweeps change capacity within these paths. See the [matched tiers](paired-scaling.md#matching-the-models).
+The three topology-free models use up to seven distinct MOS bindings. Each binding has the same eight device inputs as the graph model, two polarity flags and ten width-field flags. A zero MOS flag masks a padded binding. The graph uses actual device-to-net wiring. The [paired trainer](../src/anakim/training/paired.py) sets width and depth for each model size.
 
 ## From an example to a prediction
 
@@ -51,7 +51,11 @@ The same design can play either role during pretraining. If it supplies an examp
 | Residuals | B × Q × 24 | Standardized predictions |
 | Physical output | B × Q × M | The M named [final metrics](../src/anakim/dataset/performance.py) for the category |
 
-The [graph variants](geometry.md#model-and-selection) share the same shapes. The distance variant subtracts a penalty based on standardized sizing distance from three heads. The fourth head has no distance penalty. Metric permutations reorder labels and masks together across a training task. At inference, restore the original order before combining predictions. A query attends only to support rows and itself. At zero support it sees only itself.
+### Joint graph attention
+
+A query attends only to support rows and itself. At zero support it sees only itself. The [distance variant](../src/anakim/models/circuit.py) standardizes sizing coordinates on the support rows and drops coordinates with variance at or below 10⁻⁸. The four heads subtract 0, 0.5, 2 or 8 times the mean squared standardized distance to each support design from their attention scores. Self-attention has no distance penalty.
+
+For the joint graph with distance bias and metric permutations, the [trainer](../src/anakim/training/paired.py) shuffles all 24 slots together on 25% of tasks with support. It uses the same permutation for every design, moving labels and validity flags together. Restore the original slot order before combining predictions.
 
 Divide each physical measurement by its reference u. Compute s from the magnitudes of the visible ratios using the [chosen scale](challenge.md#training). The earlier graph control uses 0.2 times the arithmetic mean. Use a floor of 10⁻¹² and a fallback of one for missing or all-zero support. Let μ and σ be the [support statistics](plan.md#output-labels) of asinh(y / (u s)). A predicted residual r decodes to **u s sinh(μ + σ r)**. Unused slots never contribute to loss or scoring. The three design spreads have only one nominal label per design.
 
@@ -77,6 +81,8 @@ print(dict(zip(cell.metrics, cell.y[1, j])))
 
 
 ## How the selected predictions are combined
+
+The [four-circuit hybrid](physical.md#how-the-hybrid-chooses-a-predictor) selects one predictor per circuit and support budget. The diagram below describes an earlier experiment that averaged predictions.
 
 The [historical rotating experiment](systems.md#prediction-with-fewer-forward-passes) uses two copies of the same graph architecture, independently pretrained on the same fold. The graph-only and hybrid comparisons choose their own weights on validation. The example below shows the hybrid at 100 examples.
 

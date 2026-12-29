@@ -23,7 +23,7 @@ This leaves **588 final category–metric pairs** across 42 categories, with 61,
 
 ## Which designs reached the model
 
-The [previous training pool](geometry.md#validation-experiment) required 100 support designs plus 32 queries per topology and process. It already included Phase 5 circuits up to 642 transistors. It skipped every system with 1,000 or more because those cells have only 8 or 16 training designs.
+The previous training pool (`4a7f72e`) required 100 support designs plus 32 queries per topology and process. It already included Phase 5 circuits up to 642 transistors. It skipped every system with 1,000 or more because those cells have only 8 or 16 training designs.
 
 The [paired loader](../src/anakim/dataset/asap7.py) now keeps the previously assigned folds and adds every eligible six-process schematic with 8, 16 or 24 source training designs per cell. The original, balanced and additional reserved clusters stay excluded. Within each fold, the full target clusters are held out on every process, and ASAP7 and FreePDK3 are held out across all topologies. This is stricter than excluding only the exact schematic. A topology can supply training data in another fold. Predictions always come from its own held-out fold.
 
@@ -40,7 +40,7 @@ The eight extra-large Phase 5 schematics span flash, resistor DAC, current DAC a
 
 ### Training schedule
 
-We trained six [graph Transformers](architecture.md) with 24,415,224 parameters, two seeds per fold, 9,600 updates per fit and 24 tasks per update. The architecture, distance penalties, metric permutation probability, optimizer and asinh scaling follow [the previous selected model](geometry.md#model-and-selection). Every fourth five-support update uses **five examples and three distinct queries** on the short source cells. These 400 updates per fit replace 32-query batches. The other 9,200 updates use the original pool and 32 queries. No training episode borrows a validation or test design. The fixed scaling holdout still reserves these short cells for evaluation.
+We trained six [graph Transformers](architecture.md) with 24,415,224 parameters, two seeds per fold, 9,600 updates per fit and 24 tasks per update. We kept the [distance penalties and metric permutations](architecture.md#joint-graph-attention), AdamW and an asinh scale of 0.2 times the mean absolute support value for each metric. Every fourth five-support update uses **five examples and three distinct queries** on the short source cells. These 400 updates per fit replace 32-query batches. The other 9,200 updates use the original pool and 32 queries. No training episode borrows a validation or test design. The fixed scaling holdout still reserves these short cells for evaluation.
 
 The [episode audit](../scripts/audit_paired_sources.py) found that both seeds visited every source design at every PVT as support or query. Each fit saw 230,400 tasks and 14,198,400 design–PVT visits including repeats, down from 14,476,800. The comparison holds update count fixed. It changes both the source distribution and the number of query labels per short task. It cannot isolate the effect of transistor count alone.
 
@@ -61,7 +61,7 @@ The four-pass graph below passed 62 of 308 defined extra-large Phase 5 triples, 
 
 ## Prediction with fewer forward passes
 
-**Use the four-pass graph ensemble as the frozen neural model. Report the graph plus local regression as a separate hybrid.** Both reuse the same two seeds in the query's own fold. Both see identical nested [herded prefixes](accuracy.md#support-selection-and-local-baselines). Each example costs one distinct design measured at all three PVTs. No target example updates a neural weight.
+**Use the four-pass graph ensemble as the frozen neural model. Report the graph plus local regression as a separate hybrid.** Both reuse the same two seeds in the query's own fold. Both see identical nested [support sets selected by kernel herding](plan.md#support-selection). Each example costs one distinct design measured at all three PVTs. No target example updates a neural weight.
 
 1. **Direct.** Average the two graph predictions in transformed units in the usual metric order.
 2. **Graph.** For K > 0 each seed also predicts with only the 30 sizing coordinates and the visible support context. This repeats the [context dropout](../src/anakim/models/circuit.py) used during pretraining. It removes the other 79 global features and 32 pooled graph features in that pass. Combine this view with the direct one. The design distances and measured support remain available.
@@ -103,9 +103,14 @@ The [single graph fits](performance/systems/transfer-curves.csv) passed 1,038 an
 
 ## Reproduction
 
-Use the [training dependencies](../pyproject.toml) at the repository root. The measured runs used Python 3.10, PyTorch 2.6.0+cu124, pandas 2.3.3, NumPy 2.2.6 and SciPy 1.15.3. Two RTX 4090s ran one seed each. Summed training time was 377.4 seconds, excluding input preparation and evaluation. There were no empty tasks. The 3,488 single-fit checks and the [1,744 validation and 1,744 test checks](performance/systems/blend.json) for the blend passed independent perturbations of hidden values and masks. These counts describe tasks checked across budgets, not additional simulations.
+Use the code, release manifests and report tables at commit `e4d3e5c` for exact replay. The [later measurement update](measurements.md#source-training-measurements-for-the-critical-metric-study) changed both release hashes. Run the commands from the repository root with the [training dependencies](../pyproject.toml). The measured runs used Python 3.10, PyTorch 2.6.0+cu124, pandas 2.3.3, NumPy 2.2.6 and SciPy 1.15.3. Two RTX 4090s ran one seed each. Summed training time was 377.4 seconds, excluding input preparation and evaluation. There were no empty tasks. The 3,488 single-fit checks and the [1,744 validation and 1,744 test checks](performance/systems/blend.json) for the blend passed independent perturbations of hidden values and masks. These counts describe tasks checked across budgets, not additional simulations.
 
-Use fresh run IDs to retrain, or reuse a matching ID to resume. Reusing a completed fit verifies the recorded evidence. For the optional local comparison, use the existing control folder or regenerate it with the [control command](geometry.md#reproduction) and pinned TabPFN checkpoint. Omit `--controls` if it is unavailable. The other commands need no TabPFN checkpoint.
+Use fresh run IDs to retrain, or reuse a matching ID to resume. Reusing a completed fit verifies the recorded evidence. For the optional local comparison, use the existing control folder or run [the control script](../scripts/transfer_controls.py) with the pinned TabPFN checkpoint. If the checkpoint and control folder are unavailable, omit `--controls` in the training commands below.
+
+```sh
+python3 scripts/transfer_controls.py --device cuda:0 --out "${ANAKIM_WORKDIR:-$PWD}/runs/experiments/all42-controls" \
+    --tabpfn-checkpoint "$HOME/.cache/tabpfn/tabpfn-v2-regressor.ckpt"
+```
 
 The archived scores use GPU inference. Repeating `support_blend.py` with `--device cpu` in a separate output directory matched the support digest, policy, score coverage and all 161,400 validation and test pass flags across the three methods. Across the summary rows the maximum absolute difference was below 0.0004 percentage points for median MAPE and 0.00003 for median R². The CPU replay verifies numerical agreement on the same designs, without adding independent test evidence.
 

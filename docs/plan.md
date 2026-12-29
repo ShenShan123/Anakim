@@ -100,7 +100,7 @@ Keep the [frozen splits](dataset.md#splits-and-holdouts). Before comparing model
 
 ## Part III. Phases 2–5 — Modeling, transfer, and validation
 
-**Multi-metric experiment.** The source population covers 591 final category–metric pairs across 42 categories. Use [five outputs per circuit](critical.md#frozen-protocol) for both the target examples and scoring. This gives 20 circuit–metric pairs and 40 comparisons per budget. The earlier [full-output study](challenge.md) used 72 outputs and 144 comparisons. Seven of the 598 stored pairs are [internal transmitter diagnostics](dataset.md#multi-metric-performance-targets). The earlier [accuracy study](accuracy.md) covered 343 in 24 categories. The historical benchmark covered 239 combinations in 19 categories. Report mean absolute error (MAE) in each metric's physical unit, mean absolute percentage error (MAPE) and R². Include measured supply power where modeled. Score only the registered physical targets. Keep intermediate probes, status, functionality and training loss outside the accuracy comparison. Retain valid measurements from nonfunctional designs.
+**Multi-metric experiment.** The source population covers 591 final category–metric pairs across 42 categories. Use [five outputs per circuit](critical.md#frozen-protocol) for both the target examples and scoring. This gives 20 circuit–metric pairs and 40 comparisons per budget. The earlier [full-output study](challenge.md) used 72 outputs and 144 comparisons. Seven of the 598 stored pairs are [internal transmitter diagnostics](dataset.md#multi-metric-performance-targets). Report mean absolute error (MAE) in each metric's physical unit, mean absolute percentage error (MAPE) and R². Include measured supply power where modeled. Score only the registered physical targets. Keep intermediate probes, status, functionality and training loss outside the accuracy comparison. Retain valid measurements from nonfunctional designs.
 
 **Implementation.** [Audit both releases](critical.md#reproduction), then use the [current reproduction commands](precision.md#reproduction) to compare [shared scalar](../scripts/metric_performance.py) and [joint](../scripts/paired_performance.py) training on the same designs. The [report](../scripts/report_precision.py) selects the frozen and adapted recipes on validation before scoring test. The [historical commands](systems.md#reproduction) describe the three rotating folds. Exact historical scores require the earlier commit and its pinned metrics.
 
@@ -141,7 +141,13 @@ Compare [TabPFN](https://github.com/PriorLabs/TabPFN), Gaussian processes and tr
 
 #### In-context regression
 
-Sample tasks defined by topology, PDK revision and testbench. Provide the simulated support designs, their valid measurements and a new query design. Vary the number of examples, including zero. Train on the query's valid targets. At evaluation, freeze the weights and verify that hidden query outcomes cannot affect predictions.
+The **visible examples** are the K simulated designs in the **support set**. For example, at K = 10, give the model ten folded-cascode OTA designs on ASAP7 and the available measurements of [transconductance, gain, gain-bandwidth product, phase margin and supply power](critical.md#frozen-protocol). To predict an eleventh OTA at the same operating point, give it the design inputs alone. Hide every query measurement and validity flag across all operating points.
+
+Sample tasks by topology, PDK revision and testbench. Vary K, including zero. Use valid query targets for the training loss. At evaluation, freeze the weights and verify that changing hidden query outcomes cannot affect predictions.
+
+#### Support selection
+
+For each target topology and process, [kernel herding](../src/anakim/evaluation/support.py) orders the training designs using only their sizing coordinates. Standardize varying coordinates on that pool. Choose designs that represent the pool while reducing the priority of designs similar to those already selected. Use the first K entries at each budget, so the ten-example set includes the first five. Keep the [same support order and query IDs](performance/challenge/queries.json) across methods. Each support design costs three PVT observations.
 
 #### Shared predictor
 
@@ -156,11 +162,14 @@ flowchart TD
     X["Sizing and independent LUT · 8 per device"] --> J
     J --> D["Design projection · 141 → W"]
     C["Design, process, PVT and category · 109"] --> D
-    S["Visible examples · 73 → W"] --> T["Shared Transformer · 4 layers"]
-    D --> T
+    S["Support measurements and flags · 73 → W"] --> A["Add per design"]
+    D --> A
+    A --> T["Shared Transformer · 4 layers"]
     T --> R["Shared linear readout · W → 24"]
     R --> Y["Seven to 24 named metrics in physical units"]
 ```
+
+In this joint model, **73 → W** projects each design's measurement vector to the Transformer width W. The 73 entries are 24 scaled values, 24 standardized values, 24 validity flags and one support flag. A query has 73 zeros before projection. The [current frozen model](precision.md#metric-separable-graph-transformer) encodes each requested metric separately with six entries per example.
 
 See the [architecture and vector diagrams](architecture.md). Compare two [topology-free backbones](../src/anakim/models/tabular.py) on the same design IDs. The scratch model initializes upstream TabPFN v2 feature and item attention layers at random, with circuit feature groups and a joint regression head. The pure Transformer uses source tokens for design variables, PVT and independent device characterizations. It encodes visible support measurements and decodes a target token per metric with a shared scalar readout. Both receive the same drawn widths and multiplicities through [MOS bindings](../src/anakim/dataset/encoding.py). Only the graph model receives connectivity.
 
@@ -214,7 +223,7 @@ Read the [metric definitions](measurements.md#multi-metric-performance-targets) 
 | Other times | 1 ns | Temperature coefficient | 10³ ppm/°C |
 | Code metrics | 4 LSB | Supply sensitivity of delay | 1 ns/V |
 
-Noise, slew rate, output resistance and several times span many decades. Keep the fixed physical input transforms above. For the [original paired study](paired-scaling.md#normalization), let x denote the target divided by its physical reference. For each task and metric compute s as the mean absolute x over observed support values, floored at 10⁻¹². Use s = 1 if the support is missing or all zero. Encode as asinh(x / s) and decode with s × sinh before restoring physical units. The historical signed logarithm sign(x) × log(1 + |x|) remains a control.
+Noise, slew rate, output resistance and several times span many decades. Keep the fixed physical input transforms above. For the original paired study (`8eae9b0`), let x denote the target divided by its physical reference. For each task and metric compute s as the mean absolute x over observed support values, floored at 10⁻¹². Use s = 1 if the support is missing or all zero. Encode as asinh(x / s) and decode with s × sinh before restoring physical units. The historical signed logarithm sign(x) × log(1 + |x|) remains a control.
 
 Compute the mean and population variance of each scaled metric separately over its valid support entries. The standardized value is the deviation from that mean divided by √(variance + 0.001²). With no valid support for a metric, use mean zero and scale one. Fill invalid support values and standardized values with zero and clear their validity flags. Decode each predicted residual with its own scale, mean and physical reference. Preserve signed outputs and measured zeros.
 
@@ -230,13 +239,7 @@ For the [challenge sweeps](challenge.md#scaling), keep all 7,676 cells. Cap trai
 
 **Challenge scaling result.** Both seeds improved the 100-example validation MAE ratio through width 768. At width 1,536 the change was small and the direction differed across seeds. Carrying the width-768 value forward forecast relative MAE and MAPE more accurately than a fitted power law at every budget. Keep the 24.42M-parameter graph as the reference. Revisit model size after improving transfer on the four circuits.
 
-The [historical scaling experiment](paired-scaling.md) held 252 source cells fixed across 33,264–677,088 designs. Use the same ordered circuit episodes at each scale across backbones. Compare trainable parameter counts within 3% at roughly 1.25M, 2.44M and 7.1M. Distinguish the [TabPFN-initialized circuit encoder](paired-scaling.md#matching-the-models) from random initialization and from frozen, local TabPFN. Use AdamW for 9,600 updates, a peak learning rate of 0.0002 and resumable checkpoints every 600 updates. Compare the largest validation point with a forecast from the smaller scales and a flat forecast. Keep test results out of model selection.
-
-The historical [balanced sweep](performance.md#frozen-benchmark-and-scaling) varied the number of schematics per tier and used both fixed updates and matched estimated arithmetic. Its width and data effects apply to that training population.
-
-**Historical paired result.** The graph encoder led on ten-example MAE. The [fixed scaling study](paired-scaling.md#scaling-the-graph-model) found a 15.0% drop in test MAE ratio from 1.27M to 7.09M graph parameters at 677,088 training designs. Increasing designs on the same source schematics gave much smaller changes. R² and MAPE did not improve consistently. Across [all 202 topologies](performance.md#all-202-topologies-across-both-predictive-processes), the small graph model led on five-example MAE ratio and scratch PFN led on median MAPE and R².
-
-**Earlier multi-metric result.** On [ASAP7 alone](performance.md#how-accuracy-changes-with-width), each graph size increase improved ten-example validation and test MAE. At five examples the graph model plateaued near width 384 and the validation-selected scratch TabPFN at width 256 scored best among neural backbones. The [balanced training study](performance.md#results-on-the-two-benchmark-holdouts) favored increased schematic coverage over a wider model. No single decreasing law predicted all settings.
+**Historical comparisons.** In the paired study (`8eae9b0`), increasing the graph model from 1.27M to 7.09M parameters at 677,088 training designs reduced the ten-example test MAE ratio by 15.0%. Increasing the number of designs on the same schematics had a smaller effect. MAPE and R² did not improve consistently. The earlier single-process and balanced studies used different holdouts. The [changelog](CHANGELOG.md#report-cleanup-and-model-terminology) links to the archived reports and tables.
 
 **Historical single-output result.** Across 120 fits, all 57,600 hidden-label checks passed. At ten support designs and 4,800 updates the 1.55M model scored 0.209 times the ten-example support-mean MAE on the topology holdout and 1.018 times on the family holdout, using a geometric mean across cells. At 10.84M parameters the scores rose to 0.231 and 1.089. The historical validation forecasts give little support for extrapolating a decreasing power law. Prioritize more independent schematics and larger test partitions.
 
@@ -244,9 +247,11 @@ The historical [balanced sweep](performance.md#frozen-benchmark-and-scaling) var
 
 **Current comparison.** The [frozen model](precision.md#test-results) uses 4,776,209 parameters, 38,400 updates, sign-sensitive asinh scaling and the pooled physical objective. With support, average one full prediction and one using sizing geometry and examples alone in transformed units. Keep the 24,415,224-parameter joint graph for [separate fine-tuning](precision.md#separate-fine-tuning) with mixed support prefixes and up to 512 updates per target. Use the [all-output validation rule](precision.md#decision-rule-and-measurement-budget) at K = 100. Prefer joint passes and then both-kit passes. Extra training to 76,800 steps did not improve the count.
 
-**Accuracy.** At K = 100, the same 10 of 40 comparisons passed with frozen weights on both seeds, including bandgap power from K = 10 and OTA power at K = 100 on both kits. First-seed median MAPE rose from 39.94% to 41.12% while R² improved from 0.798 to 0.845. Fine-tuning passed 14 with medians 13.94% and 0.945. A [circuit-specific hybrid](physical.md) passed 23, then [25 with op-amp power and bandgap reference fits](precision.md#follow-up-experiments). These local fits assume the target schematic is known. No method passed all 40. Retain the original unclipped scores and keep [solver checks](precision.md#numerical-sensitivity) separate from training.
+**Accuracy.** At K = 100, the same 10 of 40 comparisons passed with frozen weights on both seeds, including bandgap power from K = 10 and OTA power at K = 100 on both kits. First-seed median MAPE rose from 39.94% to 41.12% while R² improved from 0.798 to 0.845. Fine-tuning passed 14 with medians 13.94% and 0.945.
 
-**Previous model.** Keep one topology GNN, four shared Transformer layers and one linear readout. Use [distance-biased attention and training-time metric permutations](geometry.md#model-and-selection). In [the critical-metric experiment](critical.md#what-worked-on-validation), mask half of supported source tasks down to five randomly chosen outputs. Use support-only profile likelihood to select the asinh scale. Pool the physical error penalties by output before applying their logarithms. For K above 20, average the full context prediction with a second pass on the nearest 20 examples in the original context’s transformed units. Keep target adaptation separate.
+**Local adaptation.** The [circuit-specific hybrid](physical.md#how-the-hybrid-chooses-a-predictor) uses a schematic-specific fit for the bandgap when K > 0 and for the OTA when K ≥ 20. It uses the joint graph everywhere else, fine-tuned when support is available. At K = 100 it passed 23 of 40 comparisons. [Exploratory op-amp power and bandgap reference fits](precision.md#follow-up-experiments) raised this to 25. No method passed all 40. Retain the original unclipped scores and keep [solver checks](precision.md#numerical-sensitivity) separate from training.
+
+**Previous model.** Keep one topology GNN, four shared Transformer layers and one linear readout. Use [distance-biased attention and training-time metric permutations](architecture.md#joint-graph-attention). In [the critical-metric experiment](critical.md#what-worked-on-validation), mask half of supported source tasks down to five randomly chosen outputs. Use support-only profile likelihood to select the asinh scale. Pool the physical error penalties by output before applying their logarithms. For K above 20, average the full context prediction with a second pass on the nearest 20 examples in the original context’s transformed units. Keep target adaptation separate.
 
 **Previous validation decision.** Rank all six budgets together and require K = 100 median MAPE, median R² and relative MAE to match or improve upon the same-data control. No architectural addition passed all checks alone. The [selected frozen recipe](critical.md#adding-changes-one-at-a-time) uses the original 24.42M parameters. Use all 591 final outputs for pretraining, and only the five specified measurements for each target. Preserve the complete registered tables, including missing and nonfunctional observations.
 
@@ -254,7 +259,7 @@ The historical [balanced sweep](performance.md#frozen-benchmark-and-scaling) var
 
 **Previous full-output outcome.** The [selected recipe](challenge.md#training) uses `distance_physical` and `asinh_min` at 9,600 updates. At K = 100 it reduced median test MAPE from 146.28% to 59.31% and improved joint passes from 11 to 14 of 144 versus the previous graph. Median R² fell from 0.754 to 0.564. MAE improved on only 40 comparisons. The separate 38,400-update fit reached 53.93% and 0.623. Local TabPFN passed 19 comparisons. The goal remains open.
 
-**Accuracy decision.** Use [kernel herding](accuracy.md#support-selection-and-local-baselines) on the target train input pool alone. Match support prefixes and queries across all methods. Keep these eight cells fixed at every budget. Count comparisons passing both thresholds and topology–metric pairs passing on both kits. Report pooled MAPE as well as medians. Compare with the [historical graph ensemble](systems.md#prediction-with-fewer-forward-passes) only on the same four variants. The earlier 84-topology and 220-topology aggregates describe different populations.
+**Accuracy decision.** Use [kernel herding](#support-selection) on the target train input pool alone. Match support prefixes and queries across all methods. Keep these eight cells fixed at every budget. Count comparisons passing both thresholds and topology–metric pairs passing on both kits. Report pooled MAPE as well as medians. Compare with the [historical graph ensemble](systems.md#prediction-with-fewer-forward-passes) only on the same four variants. The earlier 84-topology and 220-topology aggregates describe different populations.
 
 Compare frozen-weight predictions at 0, 5, 10, 20, 50 and 100 support designs on fixed queries. Evaluate fine-tuning and training from scratch separately. Report MAE, MAPE, R², valid counts and missing counts by category, PDK and named metric. Only MAPE excludes measured zeros. Leave R² undefined for constant or singleton targets. For per-condition metrics include worst-PVT MAE. Keep the first-slot comparison separate to detect regressions on prior tasks.
 

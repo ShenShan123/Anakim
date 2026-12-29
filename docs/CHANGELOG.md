@@ -4,6 +4,11 @@ This log records changes to the datasets, training protocol and accuracy evidenc
 
 ## 2026-12-28
 
+### Report cleanup and model terminology
+
+- Retired four superseded model reports, 34 CSV exports and 15 accompanying files. The [previous snapshot](https://github.com/ShenShan123/Anakim/tree/b4f8e7922cb6050021f4e52b32630e83a71208fa/docs) preserves them. Kept both releases and the inputs for the [historical comparison](systems.md#reproduction) and the [current challenge](challenge.md#choosing-the-variants).
+- Explained [which measurements the model sees](plan.md#in-context-regression) and [how the hybrid chooses a predictor](physical.md#how-the-hybrid-chooses-a-predictor) for each circuit and support budget.
+
 ### Accuracy across all 40 comparisons
 
 - [Evaluated 15 more pretrained fits](precision.md) on the same releases. At 100 examples, the shared scalar model passed 10 of 40 comparisons with frozen weights, up from 5. The separately fine-tuned joint graph passed 14, up from 9.
@@ -36,8 +41,8 @@ This log records changes to the datasets, training protocol and accuracy evidenc
 ### Paired coverage and model selection
 
 - Added the [18 missing categories](paired-targets.md) on ASAP7 and FreePDK3, bringing paired evaluation to 220 topologies across 42 categories (`a04466c`).
-- Compared [sizing distance and metric permutations](geometry.md) in a 24.42M-parameter graph Transformer. The two-seed ensemble reached both median thresholds on each kit at 100 examples on the 84 eligible topologies (`4a7f72e`).
-- Recorded [scaling](paired-scaling.md) and [support selection](accuracy.md) on the earlier 202-topology population (`8eae9b0`).
+- Compared [sizing distance and metric permutations](architecture.md#joint-graph-attention) in a 24.42M-parameter graph Transformer. The two-seed ensemble reached both median thresholds on each kit at 100 examples on the 84 eligible topologies (`4a7f72e`).
+- Recorded scaling and [support selection](plan.md#support-selection) on the earlier 202-topology population (`8eae9b0`).
 
 ## 2026-12-26
 

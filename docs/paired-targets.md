@@ -2,7 +2,7 @@
 
 This report describes the historical 220-topology experiment. The [current challenge](challenge.md) tests four variants and uses all other topologies for pretraining on the source processes. The released measurements and design splits are unchanged.
 
-**All 42 categories now have test designs on both ASAP7 and FreePDK3.** The [frozen selection](../configs/spaces/paired_targets.json) adds two process cells for each of 18 existing schematics. The previous 202 topologies retain their queries and fold assignments. The [model comparison](geometry.md) reports both populations separately.
+**All 42 categories now have test designs on both ASAP7 and FreePDK3.** The [frozen selection](../configs/spaces/paired_targets.json) adds two process cells for each of 18 existing schematics. The previous 202 topologies retain their queries and fold assignments. The [rotating study](systems.md#test-results) reports results on the expanded population.
 
 The [subsequent audit](systems.md#data-audit) reproduces the stored totals and separates the seven internal transmitter quantities from the final circuit metrics. No stored measurements changed.
 

@@ -1,6 +1,6 @@
 # Accuracy across all 40 critical comparisons
 
-**The 40/40 target remains open.** At 100 examples per topology and process, frozen in-context prediction passed **10/40**, up from 5. Separate fine-tuning passed **14/40**, up from 9. The hybrid passed **23/40**. The [exploratory follow-up](#follow-up-experiments) reached **25/40** with local models of op-amp power and bandgap voltage. Each success requires MAPE ≤ 10% and R² ≥ 0.9 on the same output. Eight of the remaining fifteen misses are op-amp metrics.
+**The 40/40 target remains open.** At 100 examples per topology and process, frozen in-context prediction passed **10/40**, up from 5. Separate fine-tuning passed **14/40**, up from 9. The [circuit-specific hybrid](physical.md#how-the-hybrid-chooses-a-predictor) passed **23/40**. The [exploratory follow-up](#follow-up-experiments) reached **25/40** with local models of op-amp power and bandgap voltage. Each success requires MAPE ≤ 10% and R² ≥ 0.9 on the same output. Eight of the remaining fifteen misses are op-amp metrics.
 
 [Scorecard including follow-up](performance/precision/extra/scorecard.svg) · [All original errors](performance/precision/metrics.csv.gz) · [First passing budgets](performance/precision/budgets.csv) · [Validation experiments](#validation-experiments) · [Simulator audit](#how-repeatable-are-the-smallest-measurements) · [Reproduction](#reproduction)
 

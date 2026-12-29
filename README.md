@@ -5,27 +5,17 @@
 
 Anakim aims to build a **large pretrained foundation model for analog circuit performance regression**. Given a circuit’s topology, design parameters, fabrication process and operating conditions, the model will predict quantities such as gain in dB, bandwidth in Hz and power in watts.
 
-Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim uses simulated designs as examples at prediction time. Our central experiment asks how far a few examples can take us when both the topology and the process are new. For instance, can ten simulated amplifier designs help predict the performance of an eleventh **without updating the model’s weights**?
+Inspired by [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), Anakim uses simulated designs as [support examples](docs/plan.md#in-context-regression) at prediction time. Our central experiment asks how far a few examples can take us when both the topology and the process are new. For instance, can ten simulated amplifier designs help predict the performance of an eleventh **without updating the model’s weights**?
 
 **[Current joint transfer results](docs/precision.md)** · [Architecture and vectors](docs/architecture.md) · [Data audit](docs/critical.md#measurements-and-coverage) · [Changelog](docs/CHANGELOG.md)
 
 We test [four challenging variants](docs/challenge.md#choosing-the-variants) on **ASAP7 and FreePDK3**. The frozen test split contains **3,696 designs** on `folded_cascode` (OTA), `nested_miller` (op-amp), `shunt_trim` (bandgap) and `pmos_input` (LDO). This round uses [five critical metrics per circuit](docs/critical.md#frozen-protocol) for both the measured examples and scoring. That gives 40 comparisons at each budget.
 
-**The goal is 40 of 40 comparisons at 100 examples or fewer.** At 100 examples per topology and kit, [frozen prediction](docs/precision.md#test-results) passed **10/40**, up from 5. Bandgap power passed on both kits from ten examples. Median R² improved from 0.798 to 0.845, while median MAPE rose from 39.94% to 41.12% on the first seed. Separate support-only fine-tuning passed **14/40**, up from 9. Adding circuit-specific fits reached **23/40**. [Exploratory power and voltage fits](docs/precision.md#follow-up-experiments) raised this to **25/40**. The [remaining misses](docs/precision.md#remaining-misses) include op-amp dynamics and numerically sensitive reference voltages.
+**The goal is 40 of 40 comparisons at 100 examples or fewer.** At 100 examples per topology and kit, [frozen prediction](docs/precision.md#test-results) passed **10/40**, up from 5. Bandgap power passed on both kits from ten examples. Median R² improved from 0.798 to 0.845, while median MAPE rose from 39.94% to 41.12% on the first seed. Separate support-only fine-tuning passed **14/40**, up from 9. The [circuit-specific hybrid](docs/physical.md#how-the-hybrid-chooses-a-predictor) reached **23/40**. [Exploratory power and voltage fits](docs/precision.md#follow-up-experiments) raised this to **25/40**. The [remaining misses](docs/precision.md#remaining-misses) include op-amp dynamics and numerically sensitive reference voltages.
 
 Pretraining uses all **7,073 other topologies**, 905,104 designs and 34,724,469 final measurements on the four source processes. The [measurement update](docs/measurements.md#source-training-measurements-for-the-critical-metric-study) added 513,793 source labels. The [selected frozen model](docs/precision.md#metric-separable-graph-transformer) has 4.78M parameters and shares a graph encoder, four Transformer layers and one scalar readout across metrics. [All 40 scores](docs/performance/precision/extra/scorecard.svg) · [Validation results](docs/precision.md#validation-experiments) · [Reproduction](docs/precision.md#reproduction) · [Earlier five-metric study](docs/critical.md) · [Original challenge](docs/challenge.md)
 
 The [previous rotating experiment](docs/systems.md) covered 220 test topologies. Its 7.54% median MAPE and 0.967 median R² at 100 examples describe 84 eligible topologies. The current challenge uses a different population. Compare models on the [same four circuits](docs/precision.md#test-results).
-
-The earlier [paired scaling study](docs/paired-scaling.md) tests joint transfer on **FreePDK3 and ASAP7**, covering 202 topologies and 33,676 frozen test designs. It compares the [graph model](src/anakim/models/circuit.py), [token Transformer and PFNs](src/anakim/models/tabular.py) with matched circuit data and similar trainable parameter counts. A fixed subset of 139 target topologies permits a sweep from 33,264 to 677,088 source designs. The [plan](docs/plan.md#model-inputs-and-dimensions) defines the inputs and multi-output readout. The [dataset guide](docs/dataset.md#multi-metric-performance-targets) defines the metrics for all 42 categories.
-
-**[Accuracy targets and support selection](docs/accuracy.md)** · [Models through 97.19M parameters](docs/performance/accuracy-curves.csv) · [Test results with kernel herding](docs/performance/accuracy-herding.csv)
-
-**[Paired results](docs/performance.md)** · [Scaling curves](docs/performance/paired-curves.csv) · [MAE, MAPE and R² by metric](docs/performance/paired-metrics.csv.gz) · [Training and resume](docs/paired-scaling.md#reproduction-and-resume)
-
-**[Earlier ASAP7-only report](docs/performance/asap7.html)** · [By topology](docs/performance/asap7-topologies.csv) · [By category](docs/performance/asap7-categories.csv) · [Model size and support budgets](docs/performance/asap7-curves.csv)
-
-Open the HTML report locally to compare model widths and support budgets. Select a topology to see every metric in physical units.
 
 ## Use the dataset
 
@@ -49,7 +39,7 @@ The model uses [591 final category–metric pairs](docs/performance/critical/out
 
 The [retuning audit](docs/measurements.md#retuning-designs) links missing metrics to the settings that produced them. On the historical grid, [35 shared settings](docs/measurements.md#targeted-parameter-optimization) covered the remaining 224,677 physical gaps. The initial imports also have [123 newly confirmed op-amp input ranges](docs/benchmarks.md#confirmed-input-ranges) and measured training alternatives for 3,640 designs. Each setting keeps its own measurements and design ID.
 
-The [paired trainer](scripts/paired_performance.py) excludes ASAP7 and FreePDK3 independently of the [held-out topology clusters](docs/plan.md#joint-holdout). Use `joint_source=True` with `load_samples` to select the same source rows. See the [current training commands](docs/critical.md#reproduction) and [historical commands](docs/systems.md#reproduction). The short example below checks the historical graph model on CPU.
+The [paired trainer](scripts/paired_performance.py) excludes ASAP7 and FreePDK3 independently of the [held-out topology clusters](docs/plan.md#joint-holdout). Use `joint_source=True` with `load_samples` to select the same source rows. See the [current training commands](docs/precision.md#reproduction) and [historical commands](docs/systems.md#reproduction). The short example below checks the historical graph model on CPU.
 
 ```sh
 PYTHONPATH=src python3 -c 'from anakim.dataset import load_samples; print(load_samples("gainstage", scale="small", split="train").inputs.head())'

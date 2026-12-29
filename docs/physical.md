@@ -2,7 +2,19 @@
 
 These estimators fit the [same K measured supports](critical.md#frozen-protocol) on each topology and kit. They use circuit-specific knowledge of the schematics and their benches. Report them as local adaptation, separately from frozen in-context prediction. They require no new device curves or query simulations.
 
-The [test comparison and subsequent refinements](precision.md#follow-up-experiments) distinguish the original physical models below from additional support-only calibration.
+## How the hybrid chooses a predictor
+
+The **circuit-specific hybrid** chooses one predictor for all five outputs of a circuit. The [selection rule](../scripts/report_precision.py) uses the schematic and the number K of measured support designs. It applies to both ASAP7 and FreePDK3 and never uses query outcomes.
+
+| K per topology and process | `shunt_trim` bandgap | `folded_cascode` OTA | `nested_miller` op-amp and `pmos_input` LDO |
+|---|---|---|---|
+| 0 | Pretrained joint graph | Pretrained joint graph | Pretrained joint graph |
+| 5 or 10 | Local bandgap fit | Fine-tuned joint graph | Fine-tuned joint graph |
+| 20, 50 or 100 | Local bandgap fit | Local OTA fit | Fine-tuned joint graph |
+
+The [bandgap fit](#shunt-trimmed-bandgap) models branch currents, the PNP pair and the output clamp. The [OTA fit](#folded-ota) uses transistor width ratios, bias and an approximate phase relation. Each fit uses the same K examples as the [fine-tuned joint graph](precision.md#separate-fine-tuning). At K = 0 the joint graph keeps its pretrained weights.
+
+At K = 100 the hybrid passed [23 of 40 test comparisons](precision.md#test-results). The separate experiment using local fits for **all four** circuits also passed 23, with different errors. The [exploratory follow-up](precision.md#follow-up-experiments) changed only op-amp power and bandgap reference voltage in the hybrid and reached 25. All three results include target-specific fitting.
 
 ## Protocol and checks
 
