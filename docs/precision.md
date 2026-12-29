@@ -1,4 +1,6 @@
-# Accuracy on the four held-out circuits
+# Historical joint holdout on the four challenge circuits
+
+See the [single-pass transfer studies](transfer.md) for current results. This earlier study used two averaged passes for frozen prediction and a separate fit per cell for fine-tuning.
 
 **Frozen in-context prediction passed 10/40 comparisons at 100 examples, up from 5.** Separate support-only fine-tuning passed 14/40, up from 9. The goal is 40 frozen passes. Each requires MAPE ≤10% and R² ≥0.9 together.
 
@@ -67,7 +69,7 @@ The [4,776,209-parameter model](../src/anakim/models/metric.py) shares a GNN, fo
 - **No support.** Add a learned slot embedding, apply SiLU and predict each output. Use this branch for missing support columns.
 - **With support.** Sample two observed slots per training task without replacement. Evaluate all five requested slots independently with shared weights. Encode standardized response z, |z|, asinh and sign of the transformed response, validity and a support bit.
 - **Attention.** For standardized sizing x clipped at ±5, center x² on supports to give q. Compute a = mean(zx) and b = mean(zq) over valid examples. Project x, q, ax and bq. One head is unrestricted, one uses −2 times ordinary squared distance and two use −2 and −8 times distance weighted by normalized 0.08 + a² + 0.25b². Mask other queries.
-- **Decode.** With support, average [two passes of the same model](architecture.md#how-the-selected-predictions-are-combined) before inverting [signed asinh scaling](../src/anakim/training/normalization.py). Restore physical units.
+- **Decode.** With support, average [two passes of the same model](architecture.md#one-prediction-per-metric) before inverting [signed asinh scaling](../src/anakim/training/normalization.py). Restore physical units.
 
 ## Validation experiments
 

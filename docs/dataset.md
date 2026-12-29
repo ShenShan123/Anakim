@@ -14,7 +14,7 @@
 
 ### Load a dataset in Python
 
-Run from the repository root with pandas and `PYTHONPATH=src`. Omit filters for a full category or pass `joint_source=True` for pretraining rows.
+Run from the repository root with pandas and `PYTHONPATH=src`. Omit filters for a full category or pass `joint_source=True` for the common pretraining pool.
 
 ```python
 from anakim.dataset import Dataset, load_samples
@@ -60,7 +60,21 @@ See the [design variable dictionary](measurements.md#design-variables) and [enco
 | Phase 5 | 706,224 | 23,494 | 42,862 |
 | **Total** | **1,412,160** | **65,396** | **114,932** |
 
-The [joint holdout](plan.md#joint-holdout) reserves four clusters on every process and both target kits everywhere. Use [all other source topologies](performance/challenge/sources.csv.gz). Fit preprocessing on training rows only. Keep `group_id`, `family_group_id` and PVT siblings together. The [historical folds](paired-targets.md) apply only to replay.
+The [joint control](plan.md#joint-holdout) excludes four clusters on every process and both target kits everywhere. For the [single-axis studies](plan.md#transfer-studies), use the same releases and filter by exact topology–process pairs. All eight target cells stay outside pretraining, including their training partitions used for support.
+
+```python
+from pathlib import Path
+from anakim.dataset.focus import inventory
+
+# Use "technology", "topology", "deployment" or the default "joint".
+_, _, _, sources, targets = inventory(Path("data/releases"), axis="topology")
+assert sources.train.sum() == 1_052_408 and targets.test.sum() == 3_696
+keys = ["topology", "pdk"]
+ota = ds.table("ota")  # ds is the Phase 1 dataset above
+train = ota[ota.split.eq("train")].merge(sources[keys], on=keys, validate="many_to_one")
+```
+
+Fit preprocessing on training rows only. Keep `group_id`, `family_group_id` and PVT siblings together. The [historical folds](paired-targets.md) apply only to replay.
 
 ## Circuit taxonomy
 

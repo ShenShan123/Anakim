@@ -1,22 +1,30 @@
 # How the shared predictor works
 
-**One graph encoder, four Transformer layers and one scalar readout serve all 591 final outputs.** The [frozen model](precision.md#metric-separable-graph-transformer) has 4.78M parameters. Each task contains K measured examples and Q queries at one topology, process and PVT. Query measurements and masks stay hidden.
+**One graph encoder, four Transformer layers and one scalar readout serve all 591 final outputs.** The [frozen model](transfer.md) has 4.78M parameters. Each task contains K measured examples and Q queries at one topology, process and PVT. Query measurements and masks stay hidden.
 
-## How the selected predictions are combined
+## One prediction per metric
 
-For each requested metric the model runs a separate sequence with the same weights. With support, the second pass masks the physical design projection and slot embedding. Both passes use the support measurements.
+Use one set of weights across the [transfer studies](plan.md#transfer-studies) within each fit. The graph encodes the circuit and the device inputs. For each requested metric, combine its slot embedding and design projection with support-standardized sizing, support responses and distances. The shared Transformer processes these sequences together. A single scalar readout predicts each query in transformed units. Invert signed asinh scaling to restore physical units.
 
-```mermaid
-flowchart TD
-    A["Support measurements and design inputs"] --> G["Full pass"]
-    A --> S["Sizing and support pass"]
-    G --> M["Average transformed predictions"]
-    S --> M
-    M --> O["Restore physical units"]
-    Z["No support · direct prediction"] --> O
+A metric without valid support uses the same model’s zero-shot path. Other queries cannot influence a prediction. The [previous study](precision.md#metric-separable-graph-transformer) averaged two predictions. The current model runs the full path once, with no averaging. [Pooled fine-tuning](transfer.md#pooled-fine-tuning) updates one copy across all eight cells.
+
+### Use the frozen checkpoint
+
+From the repository root with `PYTHONPATH=src`, after [exporting the weights](transfer.md#reproduction), predict two test designs. Each returned array has one row per PVT and one column per query. The interface also accepts other final metrics in the category.
+
+```python
+from pathlib import Path
+from anakim.dataset.focus import CRITICAL, focused_transfer
+from anakim.evaluation.axes import load_frozen, predict_cell
+from anakim.evaluation.support import herd
+
+model, norm = load_frozen("runs/axes/report/frozen.pt")
+_, tasks, _ = focused_transfer(Path("data/releases"), "graph", targets_only=True)
+cell = next(herd(tasks, 100)).cell
+pred = predict_cell(model, norm, cell, cell.indices("train"), cell.indices("test")[:2],
+                    CRITICAL[cell.kind])
+print(cell.topology, cell.pdk, pred["supply_power_w"])
 ```
-
-A metric with no valid support at that PVT uses the zero-shot branch. The [protocol](plan.md#shared-predictor) excludes circuit-specific hybrids. [Fine-tuning](precision.md#separate-fine-tuning) starts from the larger joint graph and has its own score.
 
 ## Reading the four paths
 
@@ -76,7 +84,7 @@ print(dict(zip(cell.metrics, cell.y[1, j])))
 
 ## Check the implementation
 
-This six-update CPU check requires the pinned TabPFN v2 checkpoint. It tests compatibility and hidden labels. See the [full evaluation](precision.md#reproduction) for accuracy.
+This six-update CPU check requires the pinned TabPFN v2 checkpoint. It tests compatibility and hidden labels. See the [full evaluation](transfer.md#reproduction) for accuracy.
 
 ```sh
 export TABPFN_DISABLE_TELEMETRY=1

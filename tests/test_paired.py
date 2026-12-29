@@ -21,6 +21,7 @@ if AVAILABLE:
     from anakim.dataset.joint import MANIFESTS, Task
     from anakim.dataset.phases import TRANSFER_HOLDOUTS
     from anakim.dataset.transfer import BUDGETS
+    from anakim.evaluation.axes import rank_recipes
     from anakim.evaluation.joint import checked
     from anakim.evaluation.focus import rank_variants, scaling_curves, scaling_forecasts
     from anakim.evaluation.paired import BlendGrid, EnsembleGrid, errors, evaluate, local_prediction
@@ -372,6 +373,65 @@ class PairedTests(unittest.TestCase):
         pd.testing.assert_frame_equal(rank_variants(data), ranks)
         with self.assertRaises(ValueError):
             rank_variants(data[~(data.support.eq(10) & data.pdk.eq("asap7"))])
+
+    def test_transfer_axes_keep_identical_queries_and_exact_train_additions(self):
+        datasets, graphs, held, base, test = inventory(ROOT / "data/releases")
+        cells = pd.concat([pd.read_csv(ds.folder / "cells.csv").assign(phase=ds.phase)
+                           for ds in datasets], ignore_index=True)
+        common = set(zip(base.topology, base.pdk))
+        reserved = set(zip(test.topology, test.pdk))
+        expected = {"technology": (7692, 959552), "topology": (7800, 1052408), "deployment": (8124, 1384936)}
+        for axis, counts in expected.items():
+            sources, queries = split_roster(cells, graphs, held, axis=axis)
+            pd.testing.assert_frame_equal(queries, test)
+            self.assertEqual((len(sources), sources.train.sum()), counts)
+            keys = set(zip(sources.topology, sources.pdk))
+            self.assertTrue(common <= keys)
+            self.assertFalse(keys & reserved)
+            self.assertEqual(sources.category.nunique(), 42)
+            if axis == "technology":
+                self.assertEqual(keys - common, {(t, kit) for t in held.values() for kit in base.pdk.unique()})
+            elif axis == "topology":
+                added = sources[sources.pdk.isin(TEST_PDKS)]
+                self.assertEqual((added.topology.nunique(), set(added.category)), (62, set(held)))
+                self.assertFalse({graphs[t]["cluster"] for t in held.values()} &
+                                 {graphs[t]["cluster"] for t in sources.topology})
+            else:
+                self.assertEqual(keys | reserved, set(zip(cells.topology, cells.pdk)))
+        with self.assertRaises(ValueError):
+            split_roster(cells, graphs, held, axis="typo")
+        with self.assertRaises(ValueError):
+            training_cells([replace(self.cell(), pdk="asap7")], 0, axis="topology")
+        for axis in expected:
+            with self.assertRaises(ValueError):
+                training_cells([replace(self.cell(), topology="shunt_trim", kind="bandgap", pdk="freepdk3")],
+                               0, axis=axis)
+
+    def test_weighted_long_context_does_not_drop_short_cells(self):
+        c = self.cell()
+        short = self.cell()
+        short.splits[8:140] = "validation"
+        cells = training_cells([c, replace(c, kind="ota"), short], 0)
+        job = Experiment("distance", steps=80, batch=15)
+        cycle = (*BUDGETS, 100, 100)
+        plan, seen = episodes(cells, job, cover_short=True, category_weight=4, budgets=cycle)
+        self.assertEqual((seen["sampled_designs"], seen["sampled_pvts"]), (288, 864))
+        counts = torch.bincount(plan[:, :, 0].flatten())
+        self.assertEqual(counts[1], 4 * counts[0])
+        for i, batch in enumerate(plan):
+            for row in batch:
+                n = 8 if row[0] == 2 else cycle[i % len(cycle)] + 32
+                self.assertEqual(len(row[2:2+n].unique()), n)
+
+    def test_choose_one_rule_for_all_panels(self):
+        panels = ("technology", "topology", "deployment")
+        rows = pd.DataFrame([dict(axis=axis, run=name, mode="asinh_signed", gain=1., center=False,
+                                  checks=8, seed=3, passed=n, pairs=1, relative_mae=.2, violation=11.)
+                             for name, counts in (("a", [15, 11, 11]), ("b", [13, 13, 13]), ("partial", [40]))
+                             for axis, n in zip(panels, counts)])
+        self.assertEqual(rank_recipes(rows, panels).run.tolist(), ["b", "a"])
+        with self.assertRaises(ValueError):
+            rank_recipes(pd.concat([rows, rows.iloc[:1]]), panels)
 
     def test_challenge_forecasts_exclude_test_and_largest_scale(self):
         old = pd.read_csv(ROOT / "docs/performance/systems/blend-metrics.csv.gz")

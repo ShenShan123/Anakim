@@ -1,4 +1,4 @@
-"""One joint transfer split with every remaining schematic available for pretraining."""
+"""Fixed challenge queries with joint, single-axis and deployment source populations."""
 
 from dataclasses import replace
 
@@ -40,7 +40,10 @@ def critical_rows(rows):
     return rows[pd.MultiIndex.from_frame(rows[["category", "metric"]]).isin(selected)].copy()
 
 
-def split_roster(cells, graphs, holdouts):
+AXES = ("joint", "technology", "topology", "deployment")
+
+
+def split_roster(cells, graphs, holdouts, *, axis="joint"):
     """Use observed source cells, even if a topology has no target-kit measurements."""
     if (holdouts != TRANSFER_HOLDOUTS
             or any(t not in graphs or graphs[t]["class"] != k for k, t in holdouts.items())
@@ -56,10 +59,29 @@ def split_roster(cells, graphs, holdouts):
             or set(zip(targets.topology, targets.pdk)) != {(t, p) for t in held for p in TEST_PDKS}
             or targets.groupby("topology")[["train", *SPLITS]].nunique().ne(1).any().any()):
         raise ValueError("missing source, overlapping cluster or incomplete joint transfer targets")
+    if axis in ("technology", "deployment"):
+        required = {(t, p) for t in held for p in PROCESS.keys() - set(TEST_PDKS)}
+        if not required.issubset(zip(cells.topology, cells.pdk)):
+            raise ValueError("missing same-topology source process")
+    if axis == "technology":
+        sources = cells[~test]
+    elif axis == "topology":
+        # On the target kits, add only other designs in the four challenge categories.
+        eligible = cells.topology.isin(sources.topology)
+        additions = cells[test & cells.category.isin(holdouts) & eligible]
+        if set(zip(additions.category, additions.pdk)) != {(k, p) for k in holdouts for p in TEST_PDKS}:
+            raise ValueError("topology transfer requires each category on both target processes")
+        sources = cells[eligible & (~test | cells.category.isin(holdouts))]
+    elif axis == "deployment":
+        sources = cells[~(test & cells.topology.isin(held))]
+        if set(sources.topology) != graphs.keys() or set(sources.pdk) != PROCESS.keys():
+            raise ValueError("deployment requires both axes to be familiar")
+    elif axis != "joint":
+        raise ValueError("unknown transfer split")
     return sources, targets
 
 
-def inventory(root):
+def inventory(root, *, axis="joint"):
     if {p: digest(root / p / "manifest.json") for p in PHASES} != MANIFESTS:
         raise ValueError("unexpected release")
     datasets = [Dataset(p, root) for p in PHASES]
@@ -67,13 +89,13 @@ def inventory(root):
     cells = pd.concat([pd.read_csv(ds.folder / "cells.csv").assign(phase=ds.phase)
                        for ds in datasets], ignore_index=True)
     holdouts = {k: t for ds in datasets for k, t in ds.transfer_holdouts.items()}
-    sources, targets = split_roster(cells, graphs, holdouts)
+    sources, targets = split_roster(cells, graphs, holdouts, axis=axis)
     return datasets, graphs, holdouts, sources, targets
 
 
-def focused_transfer(root, method=None, *, targets_only=False):
+def focused_transfer(root, method=None, *, targets_only=False, axis="joint"):
     """Load the fixed tasks. Local controls and inference need only target graphs."""
-    datasets, graphs, holdouts, train, targets = inventory(root)
+    datasets, graphs, holdouts, train, targets = inventory(root, axis=axis)
     targets_only = targets_only or not method
     chosen = targets if targets_only else pd.concat([train, targets])
     expected = {(r.topology, r.pdk): (r.train, r.validation, r.test) for r in chosen.itertuples()}
@@ -91,7 +113,7 @@ def focused_transfer(root, method=None, *, targets_only=False):
                 if tuple(len(c.indices(s)) for s in ("train", *SPLITS)) != expected.pop((top, pdk)):
                     raise ValueError(f"changed split sizes for {top}/{pdk}")
                 partitions[f"{top}/{pdk}"] = partition(c)
-                if pdk in TEST_PDKS:
+                if pdk in TEST_PDKS and top == holdouts.get(kind):
                     tasks.append(Task("focus", "all", c))
                 else:
                     sources.append(c)
@@ -104,4 +126,6 @@ def focused_transfer(root, method=None, *, targets_only=False):
                   mask="finite, including zero and nonfunctional",
                   targets={k: [[m, unit(m)] for m in names] for k, names in FINAL_TARGETS.items()},
                   partitions=partitions)
+    if axis != "joint":
+        schema["axis"] = axis
     return sources, tasks, schema

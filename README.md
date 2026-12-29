@@ -5,11 +5,11 @@
 
 Anakim predicts analog circuit performance from a circuit graph, sizing, process and operating conditions. Following [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), it uses measured [support examples](docs/plan.md#in-context-regression) to predict new designs with frozen weights.
 
-**The frozen model passes 10 of 40 comparisons at 100 examples.** The goal is 40/40 at that budget or less. Each metric must reach MAPE ≤10% and R² ≥0.9 together. Separate fine-tuning passes 14/40. The [shared predictor](docs/plan.md#shared-predictor) excludes circuit-specific hybrids and hand-built corrections.
+**At 100 examples the shared frozen model passed 10/40 cross-technology and 11/40 cross-topology comparisons.** A separate deployment checkpoint passed 13/40, with median MAPE of 27.56% and median R² of 0.884. The repeat seed passed 11, 10 and 10 respectively. The goal is MAPE ≤10% and R² ≥0.9 together in all 40 comparisons.
 
-[Results](docs/precision.md) · [Scorecard](docs/performance/precision/scorecard.svg) · [Plan](docs/plan.md) · [Architecture](docs/architecture.md) · [Changelog](docs/CHANGELOG.md)
+[Results](docs/transfer.md) · [Use the checkpoint](docs/architecture.md#use-the-frozen-checkpoint) · [Plan](docs/plan.md) · [Changelog](docs/CHANGELOG.md)
 
-The [challenge](docs/challenge.md#choosing-the-variants) holds out four topologies and both target processes, ASAP7 and FreePDK3. Five metrics per circuit give 40 comparisons on 3,696 test designs. The model trains on 905,104 designs from the other 7,073 topologies. See the [metric list](docs/critical.md#frozen-protocol) and [training commands](docs/precision.md#reproduction).
+Both studies keep the same [four topologies](docs/challenge.md#choosing-the-variants), ASAP7 and FreePDK3, five metrics per circuit and 3,696 test designs. [Pretraining](docs/plan.md#transfer-studies) holds out either both processes or the four topology clusters. The deployment model uses all other topology–process combinations. Every fit shares weights across circuits and predicts each metric directly. [Pooled fine-tuning](docs/transfer.md#pooled-fine-tuning) is scored separately.
 
 ## Use the dataset
 
@@ -21,7 +21,7 @@ The [challenge](docs/challenge.md#choosing-the-variants) holds out four topologi
 
 **License restriction.** Eight Phase 1 `ampic_` adaptations use [CC BY-NC 4.0](docs/licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt). Check [attribution and filtering](docs/source-audit.md#rights-and-attribution) before use.
 
-The [loader](docs/dataset.md#load-a-dataset-in-python) returns inputs, targets in physical units, validity masks and observation keys. Seven transmitter probes remain in the raw data, leaving [591 final outputs](docs/performance/critical/outputs.csv). Use `joint_source=True` for eligible pretraining rows.
+The [loader](docs/dataset.md#load-a-dataset-in-python) returns inputs, targets in physical units, validity masks and observation keys. Seven transmitter probes remain in the raw data, leaving [591 final outputs](docs/performance/critical/outputs.csv). Use `joint_source=True` for the common pretraining pool and the [pair selector](docs/dataset.md#splits-and-holdouts) for each transfer study.
 
 Run from the project root with pandas for the first command and PyTorch for the last. The short run checks the historical graph model on CPU.
 

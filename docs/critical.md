@@ -1,6 +1,6 @@
 # Five critical metrics per circuit
 
-**Use the protocol below for the [current comparison](precision.md).** The first five-metric study (`1d027d3`) passed 5/40 with frozen weights and 9/40 after separate fine-tuning at K = 100. Bandgap supply power first passed on both kits at 50 examples, replicated on both seeds.
+**Use the protocol below for the [current comparison](transfer.md).** The first five-metric study (`1d027d3`) passed 5/40 with frozen weights and 9/40 after separate fine-tuning at K = 100. Bandgap supply power first passed on both kits at 50 examples, replicated on both seeds.
 
 [Measured test results](#test-results) · [Source coverage](#measurements-and-coverage) · [Validation decisions](#what-worked-on-validation) · [First passing budgets](performance/critical/budgets.csv) · [Reproduction](#reproduction)
 
@@ -64,7 +64,7 @@ At K = 100 the frozen model improved MAE on 37 comparisons and R² on 38. The se
 
 ## Model selection
 
-Use the [challenge criterion](challenge.md#training) on the eight cells across all six budgets. A frozen replacement must also match or improve median MAPE, median R² and relative MAE at K = 100. Select one rule on validation seed 20261221 and check seed 20261222. The [current study](precision.md#decision-rule-and-measurement-budget) ranks by passes at K = 100.
+Use the [challenge criterion](challenge.md#training) on the eight cells across all six budgets. A frozen replacement must also match or improve median MAPE, median R² and relative MAE at K = 100. Select one rule on validation seed 20261221 and check seed 20261222. The [joint study](precision.md#decision-rule-and-measurement-budget) ranks by passes at K = 100.
 
 ### Graph Transformer variants
 

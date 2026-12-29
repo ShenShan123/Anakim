@@ -134,6 +134,9 @@ class MetricRegressor(nn.Module):
         self.ratios = variant in ("ratio", "ratio_kernel")
         self.kernel = variant in ("kernel", "ratio_kernel")
         self.homogeneous = variant == "homogeneous"
+        # Scale the input projection once, before attention. Zero-shot stays unchanged.
+        self.prior_gain = 1.
+        self.center_prior = False
         self.n_coordinates = COORDINATES
         self.metrics = metrics
         self.graph = CircuitEncoder(len(ALL_PORTS), len(DEVICE_TYPES))
@@ -156,7 +159,7 @@ class MetricRegressor(nn.Module):
             h = block(h, allowed)
         return self.readout(F.silu(h.unsqueeze(2) + self.slot.weight.to(h.dtype))).squeeze(-1).float()
 
-    def forward(self, graph, x, devices, support, *, sizing_only=False):
+    def forward(self, graph, x, devices, support, *, sizing_only=False, requested=None):
         b, n = x.shape[:2]
         k = support.size(1)
         inputs = torch.cat((x, self.graph(graph, devices)), -1)
@@ -166,6 +169,8 @@ class MetricRegressor(nn.Module):
         if self.training:
             # The training sampler has already masked all but these slots.
             slots = support.isfinite().any(1).float().topk(self.metrics).indices
+        elif requested is not None:
+            slots = requested
         else:
             category = x[:, 0, -len(FINAL_TARGETS):].argmax(-1)
             slots = self.requested[category]
@@ -192,6 +197,10 @@ class MetricRegressor(nn.Module):
         # Keep sizing geometry visible when masking the circuit prior.
         physical = self.design(inputs).repeat_interleave(m, 0)
         physical = physical + .15 * self.slot(slots.flatten())[:, None].to(physical.dtype)
+        if self.center_prior:
+            physical = physical - physical[:, :k].mean(1, keepdim=True)
+        if self.prior_gain != 1.:
+            physical = physical * self.prior_gain
         if self.training:
             physical = physical * (torch.rand(b * m, 1, 1, device=x.device) > .5)
         elif sizing_only:

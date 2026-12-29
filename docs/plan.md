@@ -1,19 +1,32 @@
-# Anakim project plan v0.37
+# Anakim project plan v0.38
 
-**How many simulations does a frozen model need when both the circuit topology and process are new?** The goal is MAPE ≤10% and R² ≥0.9 on each of 40 comparisons at a single budget of at most 100 designs per topology and process.
+**How well does one frozen model transfer to a new technology or a new topology?** The goal is MAPE ≤10% and R² ≥0.9 on each of 40 comparisons at a single budget of at most 100 designs per topology and process.
 
-[Current results](precision.md) · [Architecture](architecture.md) · [Datasets](dataset.md) · [Changelog](CHANGELOG.md) · [Early proposals](original_plan.md)
+[Current results](transfer.md) · [Architecture](architecture.md) · [Datasets](dataset.md) · [Changelog](CHANGELOG.md) · [Early proposals](original_plan.md)
 
 ## Decisions and priorities
 
-- **Frozen transfer is the primary result.** At 100 examples the model passed 10/40 on both seeds. Separate fine-tuning passed 14/40. Use one [shared predictor](#shared-predictor) across all circuits.
-- **Improve transfer before increasing capacity.** The [30 frozen misses](precision.md#remaining-misses) include all ten op-amp comparisons. Investigate transient convergence, bandgap reference voltages near zero and LDO load regulation. Keep unclipped scores and [solver rechecks](precision.md#numerical-sensitivity) separate.
-- **Isolate the value of new labels.** Repeat [sparse supervision](critical.md#actual-pretraining-supervision) at identical episode order and context sampling. More distinct labels are confirmed. Their accuracy effect remains open.
-- **Check generalization.** Confirm power results on independent designs and real processes. Extend to [Phase 5 systems](modules.md) with block families and target processes held out independently. Report finite-window RF responses separately from verified system performance.
+- **Keep the test fixed.** Compare single-axis transfer on the same eight cells, measured outputs, support prefixes and queries. Evaluate deployment separately.
+- **Use one predictor.** Share all weights across the 42 categories. Select one recipe on validation. Evaluate the frozen checkpoint first, then report joint fine-tuning on pooled support separately.
+- **Improve transfer before increasing capacity.** Check the [validation comparisons](transfer.md#validation) and [numerical sensitivity](precision.md#numerical-sensitivity) of the op-amp transients and near-zero bandgap outputs. Preserve signed and unclipped scores.
+- **Check generalization.** Test fresh designs, real processes and held-out [Phase 5 systems](modules.md). Report finite-window RF responses separately from verified system performance.
+
+## Transfer studies
+
+The [source selector](../src/anakim/dataset/focus.py) always reserves all eight topology–process cells below. Use only train partitions in the other eligible cells. Each study starts from the same joint pretraining for a given seed.
+
+| Study | Additions to joint pretraining | Designs | PVT observations | Measured final values |
+|---|---|---:|---:|---:|
+| Joint control | None | 905,104 | 2,715,312 | 34,724,469 |
+| Cross-technology | Four target topologies on SKY130, FreePDK45, GF180MCU and IHP SG13G2 | 959,552 | 2,878,656 | 37,362,101 |
+| Cross-topology | 62 other topologies in the same four categories on ASAP7 and FreePDK3 | 1,052,408 | 3,157,224 | 42,192,503 |
+| Deployment | Every remaining cell outside the eight targets | 1,384,936 | 4,154,808 | 53,768,266 |
+
+For cross-technology, both target kits are unseen. For cross-topology, the four clusters are unseen everywhere. For deployment both axes are familiar, but their test combinations are unseen. Use one checkpoint at a time. See the [source audit and reproduction](transfer.md).
 
 ## Joint holdout
 
-Exclude ASAP7 and FreePDK3 from pretraining everywhere. Exclude the four target clusters on every process. The [validation ranking](challenge.md#choosing-the-variants) chose one of six eligible variants per class before scoring. Both examples and queries use the [same five metrics per class](critical.md#frozen-protocol).
+The common starting checkpoint excludes ASAP7 and FreePDK3 everywhere and the four target clusters on every process. The [validation ranking](challenge.md#choosing-the-variants) chose one of six eligible variants per class before scoring. Both examples and queries use the [same five metrics per class](critical.md#frozen-protocol).
 
 | Category | Test topology | Train pool for support per kit | Validation per kit | Test per kit | Metrics |
 |---|---|---:|---:|---:|---:|
@@ -48,8 +61,8 @@ Each task fixes topology, PDK revision, fixture and PVT. Train on valid query ta
 **Exclude circuit-specific hybrids.** Building a new predictor for each schematic defeats the transfer test. Never route predictions by topology or substitute a hand-built fit for any output. Keep the model numerical. Functionality is auxiliary. Language models may help prune the design space during data preparation.
 
 1. Bind each MOS instance to its sizing and independent gate-sweep curve. Encode topology with a device–net GNN.
-2. Use the [4,776,209-parameter frozen model](precision.md#metric-separable-graph-transformer). Share four width-336 Transformer layers and a scalar readout across metrics. With support, train on two sampled slots and evaluate the five requested slots. Average full and sizing-only predictions before inverse scaling. At zero support use the full model once.
-3. Report [fine-tuning](precision.md#separate-fine-tuning) separately. Reset the 24,415,224-parameter joint graph to its pretrained checkpoint for each budget and target. Apply the same update rule everywhere.
+2. Use the [4,776,209-parameter graph Transformer](architecture.md). Share four width-336 Transformer layers and one scalar readout across outputs. Sample two supported outputs during training. Evaluate the requested outputs directly with one pass. Exclude ensembles and averaging.
+3. For the [separate fine-tuning study](transfer.md#pooled-fine-tuning), start from the same frozen checkpoint at each budget. Update one model on support designs from all eight cells. Never train separate circuit predictors.
 
 ### Model inputs and dimensions
 
@@ -114,7 +127,7 @@ Keep the GNN small. Test Transformer width and training data separately at match
 
 ## Data and simulation
 
-Start with the [two audited releases](dataset.md). Preserve split assignments and geometry groups. Pin schema, units, derivations and masks with the manifests. Use [the audit](critical.md#reproduction) before [training](precision.md#reproduction).
+Start with the [two audited releases](dataset.md). Preserve split assignments and geometry groups. Pin schema, units, derivations and masks with the manifests. Run the [audits and training commands](transfer.md#reproduction) in order.
 
 ### Sampling and coverage
 

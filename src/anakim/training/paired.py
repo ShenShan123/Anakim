@@ -11,7 +11,8 @@ import torch
 
 from anakim.dataset.asap7 import SHORT_QUERIES, SHORT_SUPPORT
 from anakim.dataset.endpoints import TEST_PDKS
-from anakim.dataset.focus import CRITICAL
+from anakim.dataset.focus import AXES, CRITICAL
+from anakim.dataset.phases import TRANSFER_HOLDOUTS
 from anakim.dataset.joint import fingerprint
 from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.joint import subset
@@ -86,11 +87,17 @@ class Experiment:
         return model
 
 
-def training_cells(sources, cap):
+def training_cells(sources, cap, *, axis="joint"):
     """Nested train-only samples, independent of model, training seed and labels."""
+    if axis not in AXES:
+        raise ValueError("unknown transfer split")
     selected = []
     for c in sources:
-        if c.pdk in TEST_PDKS:
+        target = c.pdk in TEST_PDKS
+        reserved = c.topology in TRANSFER_HOLDOUTS.values()
+        if axis == "topology" and (reserved or target and c.kind not in CRITICAL):
+            raise ValueError("invalid topology transfer source")
+        if target and (axis in ("joint", "technology") or reserved):
             raise ValueError("test process in training")
         rng = np.random.default_rng([20261227, int(str(c.ids[0])[:8], 16)])
         ids = rng.permutation(c.indices("train"))[:cap or None]
@@ -119,7 +126,7 @@ def source_ids(cells):
     return {f"{c.topology}/{c.pdk}": [len(c.ids), fingerprint(c.ids)] for c in cells}
 
 
-def episodes(cells, job, *, cover_short=False):
+def episodes(cells, job, *, cover_short=False, category_weight=1, budgets=BUDGETS):
     """Balance cells and PVTs at each K, using shuffled decks without replacement.
 
     The data RNG is independent of all model and augmentation draws. Materialize
@@ -128,7 +135,8 @@ def episodes(cells, job, *, cover_short=False):
     rng = np.random.default_rng(job.seed + 1)
     sizes = np.array([len(c.ids) for c in cells])
     boundary = pool_boundary(cells)
-    if job.steps % len(BUDGETS) or min(sizes) < SHORT_SUPPORT + SHORT_QUERIES:
+    if (set(budgets) != set(BUDGETS) or budgets.count(SHORT_SUPPORT) != 1 or job.steps % len(budgets)
+            or min(sizes) < SHORT_SUPPORT + SHORT_QUERIES or category_weight < 1):
         raise ValueError("incomplete training cycle or insufficient data")
     shape = (job.steps, job.batch, FULL_LENGTH + 2)
     plan = np.zeros(shape, dtype=np.int32)
@@ -142,6 +150,10 @@ def episodes(cells, job, *, cover_short=False):
         if cover:
             # One complete pass through each 8-, 16- or 24-design cell and PVT.
             deck = np.repeat(deck, np.repeat(sizes[start:stop] // length, 3))
+        elif category_weight != 1 and start == 0:
+            # Vary only the frequency of long tasks. Always deal the complete short deck.
+            weights = [category_weight if c.kind in CRITICAL else 1 for c in cells[start:stop]]
+            deck = np.repeat(deck, np.repeat(weights, 3))
         task = rng.permuted(np.broadcast_to(deck,
                             (math.ceil(count / len(deck)), len(deck))), axis=1).ravel()[:count]
         rows = np.zeros((count, shape[2]), dtype=np.int32)
@@ -169,8 +181,9 @@ def episodes(cells, job, *, cover_short=False):
     # single-process cells, spread one complete pass over the K=5 updates.
     short = boundary < len(cells)
     extra = {}
+    schedule = np.tile(budgets, job.steps // len(budgets))
     for offset, k in enumerate(BUDGETS):
-        steps = np.arange(offset, job.steps, len(BUDGETS))
+        steps = np.flatnonzero(schedule == k)
         if short and k == SHORT_SUPPORT:
             if cover_short:
                 length = k + SHORT_QUERIES
@@ -236,7 +249,8 @@ def sample_context(y, k, slots=None):
     return y.masked_fill((reduce & ~slots)[:, None], torch.nan)
 
 
-def train(model, grid, norm, plan, job, path, contract, *, short_grid=None, interval=600, stop_after=None):
+def train(model, grid, norm, plan, job, path, contract, *, short_grid=None, interval=600, stop_after=None,
+          budgets=BUDGETS):
     """Persist the next episode, optimizer, weights, RNGs, and cumulative counters."""
     device = grid.x.device
     physical = job.method == "distance_physical"
@@ -312,7 +326,7 @@ def train(model, grid, norm, plan, job, path, contract, *, short_grid=None, inte
     since = first
     end = min(job.steps, stop_after or job.steps)
     for step in range(first, end):
-        k = BUDGETS[step % len(BUDGETS)]
+        k = budgets[step % len(budgets)]
         short = short_steps[step]
         key = (k, short)
         current.copy_(plan[step])

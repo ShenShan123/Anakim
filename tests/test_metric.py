@@ -1,5 +1,6 @@
 """Supervision and query isolation for metric-separable pretraining."""
 
+from dataclasses import replace
 from importlib.util import find_spec
 from pathlib import Path
 import sys
@@ -15,7 +16,8 @@ if AVAILABLE:
     from anakim.dataset.endpoints import PerformanceCell
     from anakim.dataset.focus import CRITICAL
     from anakim.dataset.performance import FINAL_TARGETS, SLOTS
-    from anakim.evaluation.joint import checked
+    from anakim.evaluation.axes import Inference, pooled_updates, predict_cell
+    from anakim.evaluation.joint import checked, subset
     from anakim.evaluation.paired import EvaluationGrid
     from anakim.models.metric import (COLUMNS, MetricRegressor, VARIANTS, homogeneous_geometry, kernel_skip,
                                       metric_geometry, ratio_coordinates)
@@ -137,6 +139,48 @@ class MetricTests(unittest.TestCase):
             model = MetricRegressor(109, 32, layers=2, variant=variant).eval()
             for k in (0, 5, 100):
                 self.assertTrue(np.isfinite(checked(grid, model, 140, k)).all())
+
+    def test_one_pooled_update_uses_both_cells_and_ignores_hidden_rows(self):
+        model = self.model.requires_grad_(False)
+        norm = Inference(gain=.5).configure(model, "cpu")
+        a, b = self.cell(), replace(self.cell(), pdk="asap7")
+        before = model.readout[-1].weight.clone()
+
+        def update():
+            supports = [subset(c, c.indices("train")[:10]) for c in (a, b)]
+            return next(pooled_updates(model, norm, supports, "cpu", steps=1, lr=1e-4))
+
+        fitted = update()
+        self.assertFalse(torch.equal(fitted.readout[-1].weight, before))
+        torch.testing.assert_close(model.readout[-1].weight, before)
+        b.y[:, 10:] = np.nan
+        torch.testing.assert_close(fitted.state_dict(), update().state_dict(), equal_nan=True)
+        b.y[:, :10] *= -1
+        self.assertFalse(torch.equal(fitted.readout[-1].weight, update().readout[-1].weight))
+        grid = EvaluationGrid([a, b], "cpu", norm)
+        self.assertTrue(np.isfinite(checked(grid, fitted, 140, 10)).all())
+        with self.assertRaises(ValueError):
+            next(pooled_updates(model, norm, [a, b], "cpu", steps=1, lr=1e-4))
+
+    def test_named_predictions_match_grid_and_do_not_read_query_values(self):
+        c = self.cell()
+        grid = EvaluationGrid([c], "cpu", self.norm)
+        for k in (0, 10):
+            output = checked(grid, self.model, 140, k)[0] * c.unit
+            for chunk in (1, 4):
+                result = predict_cell(self.model, self.norm, c, list(range(k)), [140, 141], CRITICAL["ota"],
+                                      chunk=chunk)
+                for name in result:
+                    np.testing.assert_allclose(result[name], output[:, :2, c.metrics.index(name)],
+                                               rtol=2e-5, atol=1e-10)
+        extra = ["gm_span_s"]
+        designed = predict_cell(self.model, self.norm, c, [0, 1], [140], extra)
+        c.y[:, 140:] = 123456.
+        changed = predict_cell(self.model, self.norm, c, [0, 1], [140], extra)
+        np.testing.assert_equal(designed[extra[0]], changed[extra[0]])
+        self.assertTrue(np.isnan(changed[extra[0]][[0, 2]]).all())
+        with self.assertRaises(ValueError):
+            predict_cell(self.model, self.norm, c, [140], [140], extra)
 
     def test_checkpoint_resume_with_sampled_metrics(self):
         job = MetricJob(steps=12, batch=2)

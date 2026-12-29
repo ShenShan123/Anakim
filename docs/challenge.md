@@ -1,6 +1,6 @@
 # How the four challenge circuits were chosen
 
-**The [current benchmark](precision.md) keeps these four circuits and scores five metrics each.** This earlier study at `6636d55` scored 144 comparisons. At 100 examples, the selected graph passed 14/144 versus 11 for the previous graph. Median MAPE fell from 146.28% to 59.31%, but median R² fell from 0.754 to 0.564.
+**The [current benchmark](transfer.md) keeps these four circuits and scores five metrics each.** This earlier study at `6636d55` scored 144 comparisons. At 100 examples, the selected graph passed 14/144 versus 11 for the previous graph. Median MAPE fell from 146.28% to 59.31%, but median R² fell from 0.754 to 0.564.
 
 [Variant ranking](performance/challenge/difficulty.csv) · [Source roster](performance/challenge/sources.csv.gz) · [Coverage](performance/challenge/coverage.csv) · [Training records](performance/challenge/fits.csv) · [Physical errors](performance/challenge/metrics.csv.gz) · [Reproduction](#reproduction)
 

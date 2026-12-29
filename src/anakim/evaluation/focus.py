@@ -68,7 +68,9 @@ def coverage(datasets, graphs, sources, targets, previous, *, critical=False):
                 if expected.empty:
                     continue
                 metrics = list(CRITICAL[kind] if critical and split != "train" else FINAL_TARGETS[kind])
-                part = data[data.split.eq(split) & data.topology.isin(expected.topology) & data.pdk.isin(expected.pdk)]
+                # Deployment holds out particular pairs even though both margins are familiar.
+                keys = ["topology", "pdk"]
+                part = data[data.split.eq(split)].merge(expected[keys], on=keys, validate="many_to_one")
                 sizes = part.groupby(["topology", "pdk"]).design_id.nunique()
                 if not sizes.equals(expected.set_index(["topology", "pdk"])[split].sort_index()):
                     raise ValueError("mismatched design counts")

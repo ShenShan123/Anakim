@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO / "src"))
 
 from anakim.dataset.asap7 import all_asap7
 from anakim.dataset.files import read
-from anakim.dataset.focus import inventory
+from anakim.dataset.focus import AXES, inventory
 from anakim.dataset.joint import fingerprint
 from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.focus import coverage, rank_variants
@@ -40,10 +40,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--critical", action="store_true", help="count only the five selected metrics on targets")
+    parser.add_argument("--axis", choices=AXES, default="joint")
     args = parser.parse_args()
     prior = REPO / "docs/performance/systems"
     root = Path(os.getenv("ANAKIM_WORKDIR") or REPO) / "data/releases"
-    datasets, graphs, held, sources, targets = inventory(root)
+    datasets, graphs, held, sources, targets = inventory(root, axis=args.axis)
     ranking = rank_variants(pd.read_csv(prior / "blend-metrics.csv.gz"))
     if ranking[ranking["rank"].eq(1)].set_index("category").topology.to_dict() != held:
         raise ValueError("fixed targets disagree with prior validation")

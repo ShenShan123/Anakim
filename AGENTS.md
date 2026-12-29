@@ -1,6 +1,6 @@
 # Anakim project guidance
 
-**Build one pretrained regressor for analog circuit performance.** At ≤100 simulated support designs per topology and process, aim for MAPE ≤10% and R² ≥0.9 on the same metric in all 40 comparisons. Both topology and process must be unseen.
+**Build one pretrained regressor for analog circuit performance.** At ≤100 simulated support designs per topology and process, aim for MAPE ≤10% and R² ≥0.9 on the same metric in all 40 comparisons. Measure unseen technology and unseen topology separately on the same designs. Retain the joint holdout as a control.
 
 ## Working agreement
 
@@ -13,13 +13,18 @@
 ## Predictor design
 
 - Prioritize simplicity, predictable model and data scaling, then transferability. Test scaling on validation before increasing capacity.
-- Use a [shared predictor](docs/plan.md#shared-predictor). Bind sizing and independent device characteristics to GNN instances. Share one Transformer and one linear readout across metrics. Exclude circuit-specific hybrids and hand-built output corrections.
+- Use a [shared predictor](docs/plan.md#shared-predictor). Bind sizing and independent device characteristics to GNN instances. Share one Transformer and one linear readout across metrics. Exclude ensembles, averaged predictions, circuit-specific models and hand-built output corrections. Fine-tune one copy on pooled support when testing adaptation.
 - Regress numerical targets in physical units. Functionality classification is auxiliary. Keep language modeling and text generation outside the predictor. The Phase 1 LLM helps prune the design space.
 - Evaluate [frozen in-context learning](docs/plan.md#in-context-regression) first. Reveal measured outcomes only for support designs. Report fine-tuning and generic baselines separately.
 
 ## Experiments
 
-Use [the four challenge variants](docs/challenge.md#choosing-the-variants) on ASAP7 and FreePDK3. Hold out `folded_cascode` (OTA), `nested_miller` (op-amp), `shunt_trim` (bandgap) and `pmos_input` (LDO) and their clusters on every process. Exclude both target kits from pretraining. Use frozen train partitions of every other topology on the four source processes, including source-only designs across all 42 categories. Historical folds are for reproduction.
+Keep [the same eight cells](docs/plan.md#transfer-studies) out of every pretraining run. They are `folded_cascode` (OTA), `nested_miller` (op-amp), `shunt_trim` (bandgap) and `pmos_input` (LDO) on ASAP7 and FreePDK3. Use only frozen train partitions.
+
+- **Joint control.** Exclude both kits and all four clusters. Use every other topology across the four source processes and all 42 categories.
+- **Cross-technology.** Add the four topologies on the four source processes. Exclude both target kits.
+- **Cross-topology.** Add only the other OTAs, op-amps, bandgaps and LDOs on both target kits to the joint control. Exclude the four clusters everywhere.
+- **Deployment.** Use every available cell except the eight targets. Report this separately. Both axes are familiar.
 
 - Collect every final performance metric. Exclude intermediate probes. Separate simulation status, functionality and specification compliance. Timeouts leave functionality unknown without other evidence. Retain valid measurements from nonfunctional designs.
 - Freeze evaluation candidates before adaptive sampling. Group near duplicates and all PVT observations of a design in one split. Count designs and observations separately. Fit preprocessing on training data only.
