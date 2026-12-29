@@ -8,6 +8,7 @@
 - Resolve ambiguity with the user before coding. Wait for their decision on critical departures from the plan.
 - Check simulation results against measurements, logs and simulated waveforms.
 - Maintain the plan and [changelog](docs/CHANGELOG.md). Commit and push to `main` at the end of each task.
+- Use concise and easy-to-follow language to write all documents. Structure each doc from a summary/conclusion to details. No jargon, explain key concepts.
 
 ## Predictor design
 
