@@ -129,19 +129,7 @@
       "fits": 40,
       "adapt_seconds": 69.15900035854429,
       "evaluation_seconds": 1.4582540564006194
-    },
-    "ard": {
-      "checks": 40,
-      "fit_predict_seconds": 2.8601450179703534
-    },
-    "physical": {
-      "checks": 40,
-      "fit_predict_seconds": 28.278824649751186
     }
   },
-  "controls": "1cefea837acf5b149b6b489a8012109a677b561eaa15145950bdcf2e5a9e76eb",
-  "local_validation": {
-    "checks": 40,
-    "fit_predict_seconds": 25.50190857902635
-  }
+  "controls": "1cefea837acf5b149b6b489a8012109a677b561eaa15145950bdcf2e5a9e76eb"
 }

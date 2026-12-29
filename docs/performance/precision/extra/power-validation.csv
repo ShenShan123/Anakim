@@ -1,3 +1,0 @@
-category,topology,pdk,metric,unit,first,support,split,draw,queries,missing,scored,mae,worst_pvt,mape_n,mape,r2,ref_scored,ref_mae,ref_worst_pvt,ref_mape_n,ref_mape,ref_r2
-opamp,nested_miller,asap7,supply_power_w,W,False,100,validation,herding,256,0,768,3.26525388283e-06,4.28827612252e-06,768,9.90666576833,0.958571508342,768,2.68241817664e-05,3.12607167009e-05,768,4944.49931791,-0.0544661794521
-opamp,nested_miller,freepdk3,supply_power_w,W,False,100,validation,herding,256,0,768,2.08215056949e-06,2.67835503899e-06,768,5.66943447621,0.988264176611,768,4.33650620236e-05,7.46381776932e-05,768,4314.09884737,0.0809753068493

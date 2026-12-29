@@ -1,56 +1,44 @@
 # Anakim project guidance
 
-Anakim aims to build a **large pretrained foundation model for analog circuit performance regression**. The primary experiment uses TabPFN-style in-context learning. Given a few simulated target designs, the pretrained regressor predicts continuous metrics for new designs with its weights fixed. Measure how many target simulations it needs to reach a given error when both the topology and the process are new.
+**Build one pretrained regressor for analog circuit performance.** At ≤100 simulated support designs per topology and process, aim for MAPE ≤10% and R² ≥0.9 on the same metric in all 40 comparisons. Both topology and process must be unseen.
 
-## Goal
+## Working agreement
 
-Aim for MAPE ≤ 10% and R² ≥ 0.9 on the same final circuit metric when both topology and process are new. Prefer a simple shared backbone. Test scaling with model and data size on validation before increasing capacity. Evaluate frozen in-context learning first and report few-shot fine-tuning separately.
-
-## Where to start
-
-Maintain the [project plan](docs/plan.md) as the record of current research decisions. The two audited datasets are the starting point for model construction and training. Consult the [original discussion](docs/original_plan.md) for historical context when tracing a research choice. It contains earlier proposals that the plan has since revised.
-
-## Principle During Development
-
-- Grill me when you are confused before coding.
-- Wait for my decision for critical changes that diverge from the plan.
-- Always check the simulation results from measurements/logs/simulated waveforms.
-- Git commit&push to `main` at the end of each task.
-- Maintain a `CHANGELOG.md` with brief description on what we have changed.
-
-## Repo Structure
-
-Use the [repository layout](README.md#repository-layout) for path conventions and the [workspace setup](README.md#workspace-setup) when moving to a new machine.
-
-- Keep each circuit and its testbenches together in `circuits/<class>/<topology>/`. Put reusable class-wide testbenches in `circuits/<class>/shared/` and standalone checks in `circuits/smoke/`.
-- Store local PDK files in [pdks/](pdks/README.md) by process and revision. Keep portable model mappings in `configs/pdks/`, sizing bounds in `configs/spaces/`, and machine-specific paths in `configs/local/`.
-- Implement reusable logic in `src/anakim/`. Keep script entry points in `scripts/` and reproducible checks in `tests/`. Run `python3 -m unittest discover -s tests` from the repository root for offline checks.
-- Under the workspace root, keep source snapshots and versioned domain tables in `data/` and execution evidence in `runs/`. Pin inputs with the dataset manifest before training. Keep generated device characterization in `data/pdk/`.
-- There are two datasets, `data/releases/phase1/` and `data/releases/phase5/`, with one table per category. Add new metrics to them as columns through [scripts/datasets.py](scripts/datasets.py). Never create dataset versions or layers that loaders must choose between.
-
-## Rules in Experiments
-
-- Test the [four challenge variants](docs/challenge.md#choosing-the-variants) on ASAP7 and FreePDK3. Use `folded_cascode` (OTA), `nested_miller` (op-amp), `shunt_trim` (bandgap) and `pmos_input` (LDO). Keep these clusters out of every fit on every process. Withhold both target processes from all pre-training. Use the frozen train partitions of every other topology on the four source processes, including source-only topologies and all 42 categories. The historical rotating folds are for reproduction.
-- Collect full performance metrics for each circuit category. Do not use intermediate measurements as final performance metrics.
-- Track the source netlist, topology cluster, PDK and model revision, testbench, simulator version, parameter configuration, and random seed for each run. Keep model adaptations reproducible and respect the redistribution terms of each source.
-- Validate proposed parameter ranges against device constraints. Keep the original legal bounds available for exploration. Record why a range changed and which observations supported the change.
-- Separate simulation status, circuit functionality, and specification compliance. A timeout leaves functionality unknown unless other measurements establish it. Retain valid measurements from nonfunctional designs.
-- Count distinct designs separately from PVT observations. Keep a design, its near duplicates, and all their PVT observations in one split. Freeze evaluation candidates before adaptive sampling and fit preprocessing on training data only.
-- The [pilot grid](configs/pilot.json) includes SS, FF, TT, SF, and FS, 90%, 100%, and 110% of nominal VDD, and −40, 0, 25, 75, and 125 °C. Record supported conditions in `pdk/` and the actual corner, voltage and temperature for each `condition_id` in `performance/`. Supply the selected PVT values as model inputs.
+- Start with the [current plan](docs/plan.md) and the two audited datasets. Use the [original discussion](docs/original_plan.md) for history.
+- Resolve ambiguity with the user before coding. Wait for their decision on critical departures from the plan.
+- Check simulation results against measurements, logs and simulated waveforms.
+- Maintain the plan and [changelog](docs/CHANGELOG.md). Commit and push to `main` at the end of each task.
 
 ## Predictor design
 
-Rank design choices by simplicity first, predictable scaling with model and data size second, and transferability third. Follow the [shared predictor](docs/plan.md#shared-predictor) and [in-context regression protocol](docs/plan.md#in-context-regression).
+- Prioritize simplicity, predictable model and data scaling, then transferability. Test scaling on validation before increasing capacity.
+- Use a [shared predictor](docs/plan.md#shared-predictor). Bind sizing and independent device characteristics to GNN instances. Share one Transformer and one linear readout across metrics. Exclude circuit-specific hybrids and hand-built output corrections.
+- Regress numerical targets in physical units. Functionality classification is auxiliary. Keep language modeling and text generation outside the predictor. The Phase 1 LLM helps prune the design space.
+- Evaluate [frozen in-context learning](docs/plan.md#in-context-regression) first. Reveal measured outcomes only for support designs. Report fine-tuning and generic baselines separately.
 
-- Keep the GNN for topology. Bind sizing and independent device characteristics to the correct instances. Use one shared Transformer and one linear readout across metrics.
-- Train on numerical regression targets and report errors in the original units. Treat functionality classification as auxiliary. Keep language modeling and text generation outside the predictor. The LLM agent in Phase 1 assists with design-space pruning during data preparation.
-- During in-context evaluation, supply measured values only for support designs. Keep query outcomes hidden and model weights fixed. Report fine-tuning separately.
+## Experiments
 
-## Verify the work
+Use [the four challenge variants](docs/challenge.md#choosing-the-variants) on ASAP7 and FreePDK3. Hold out `folded_cascode` (OTA), `nested_miller` (op-amp), `shunt_trim` (bandgap) and `pmos_input` (LDO) and their clusters on every process. Exclude both target kits from pretraining. Use frozen train partitions of every other topology on the four source processes, including source-only designs across all 42 categories. Historical folds are for reproduction.
 
-- **Simulation changes.** Check the RC example and the [analytic fixtures](scripts/check_measures.py), then compare representative single runs with batched and reordered sweeps for each engine. Match every result by run, batch and row ID. Compare FineSim SPICE against HSPICE before accepting accelerated labels in the main dataset. Keep screening results separate. Investigate missing rows, changed labels, and values outside the agreed metric tolerances before scaling up.
-- **Dataset changes.** Check units, graph-to-parameter mappings, missing-value masks, duplicate groups, and split overlap. Report coverage and failure counts by circuit class and process. Keep the fixed test distribution intact when balancing training data.
-- **Model changes.** Compare against zero-shot prediction and applicable baselines, including TabPFN for fixed topologies. Match support and query designs across methods at each budget. Verify that changing hidden query labels leaves predictions unchanged. Account separately for device characterization, pilot runs, and adaptation.
-- **Documentation changes.** Keep project guidance and the English plan consistent. Recalculate affected sample counts and check links, examples, and section references.
+- Collect every final performance metric. Exclude intermediate probes. Separate simulation status, functionality and specification compliance. Timeouts leave functionality unknown without other evidence. Retain valid measurements from nonfunctional designs.
+- Freeze evaluation candidates before adaptive sampling. Group near duplicates and all PVT observations of a design in one split. Count designs and observations separately. Fit preprocessing on training data only.
+- Validate ranges against device constraints. Preserve legal bounds and document evidence for changes.
+- Record netlist, cluster, PDK and model revision, testbench, simulator version, parameters and seed. Keep adaptations reproducible and respect redistribution terms.
+- The [pilot grid](configs/pilot.json) crosses SS/FF/TT/SF/FS, 90/100/110% nominal VDD and −40/0/25/75/125 °C. Record supported conditions in `pdk/` and actual PVT per `condition_id` in `performance/`. Supply actual PVT to the model.
 
-In the handoff, distinguish measured results from estimates. State what ran, what passed, and which checks remain unverified. If HSPICE or a required model is unavailable, run the applicable offline checks and identify the missing dependency.
+## Repository
+
+Follow the [layout](README.md#repository-layout) and [workspace setup](README.md#workspace-setup). Keep DUTs and benches together, shared benches by class, PDK libraries local and machine paths in `configs/local/`. Keep source snapshots and versioned domain tables in `data/`, characterization in `data/pdk/` and run evidence in `runs/`.
+
+Use only `data/releases/phase1/` and `data/releases/phase5/` for training. Pin manifests. Add metrics as columns through [scripts/datasets.py](scripts/datasets.py), one table per category. Never introduce selectable dataset versions or layers.
+
+## Verification
+
+Run `python3 -m unittest discover -s tests` from the repository root.
+
+- **Simulation.** Check RC and [analytic fixtures](scripts/check_measures.py). Match single, batched and reordered results by run, batch and row ID for each engine. Compare FineSim SPICE against HSPICE before accepting accelerated labels. Separate screening. Investigate missing rows, label changes and tolerance failures before scaling.
+- **Data.** Check units, graph bindings, masks, duplicate groups and split overlap. Report coverage and failures by class and process. Preserve the test distribution during training balance.
+- **Model.** Match support and query IDs across budgets and methods, including zero-shot and applicable baselines such as fixed-topology TabPFN. Verify hidden query labels cannot change predictions. Separate characterization, pilot and adaptation costs.
+- **Docs.** Align this guide and the English plan. Recalculate affected counts and check links, examples and section references.
+
+In handoffs distinguish measurements from estimates. State what ran, passed and remains unverified. If HSPICE or a model is missing, run applicable offline checks and identify the dependency.

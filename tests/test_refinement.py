@@ -1,4 +1,4 @@
-"""Protocol checks for adaptation, physical baselines and validation routing."""
+"""Protocol checks for shared model selection, support-only adaptation and reporting."""
 
 from dataclasses import replace
 from importlib.util import find_spec
@@ -20,17 +20,11 @@ if AVAILABLE:
     from anakim.dataset.performance import FINAL_TARGETS, SLOTS
     from anakim.dataset.phases import TRANSFER_HOLDOUTS
     from anakim.evaluation.joint import checked
-    from anakim.evaluation.nested import nested_power
-    from anakim.evaluation.physical import folded_gain_candidates, physical_predict
-    from anakim.evaluation.refinement import (Recipe, evaluate_recipe, local_scores, pack_conditions,
-                                              relative_sizing)
+    from anakim.evaluation.refinement import Recipe, evaluate_recipe, pack_conditions, relative_sizing
     from anakim.models.circuit import CircuitRegressor
-    from anakim.evaluation.regulator import regulator_power
-    from anakim.evaluation.shunt import reference_candidates, weighted_median
-    from audit_signed import mape_constant
-    from extend_precision import better, gain_rows, pair, power_rows
+    from extend_precision import better, pair
     from refine_performance import METRIC, SEED, selection_stats
-    from report_precision import choose, stack
+    from report_precision import choose, validate_panel
 
 
 @unittest.skipUnless(AVAILABLE, "requires training dependencies")
@@ -101,17 +95,6 @@ class RefinementTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate_recipe(model,[self.task()],"cpu",recipe,validation_only=False,checkpoints=(2,))
 
-    def test_local_regression_hides_outcomes_and_is_invariant_to_other_queries(self):
-        for kind in ("ldo", "opamp"):
-            task = self.task(kind)
-            scores, meta = local_scores([task],physical_predict,budgets=(20,))
-            self.assertEqual((len(scores),meta["checks"]),(5,1))
-            c=task.cell
-            y=c.y[:,:20,[c.metrics.index(m) for m in CRITICAL[kind]]]
-            p=physical_predict(kind,c.x[:,:20],y,c.x[:,100:])
-            q=physical_predict(kind,c.x[:,:20],y,c.x[:,[104,101]])
-            np.testing.assert_allclose(p[:,[4,1]],q,rtol=1e-8,atol=1e-9)
-
     def test_selection_requires_40_and_ignores_repeat_seed(self):
         with self.assertRaises(ValueError):
             selection_stats(pd.DataFrame([{"split":"test"}]))
@@ -131,90 +114,42 @@ class RefinementTests(unittest.TestCase):
         self.assertEqual(choice["adapted"]["candidate"],"tuned")
         self.assertEqual(choice["adapted_repeat"]["fit"],repeat.name)
 
-    def test_specialist_route_cannot_depend_on_a_score(self):
-        df=pd.DataFrame([dict(category=c,support=k,method="neural",mape=1.) for c in CRITICAL for k in (0,5,20)])
-        tab=stack(df,df[df.support>0].assign(mape=500.),"hybrid")
-        self.assertEqual(len(tab),len(df))
-        self.assertEqual(set(zip(tab[tab.mape.eq(500)].category,tab[tab.mape.eq(500)].support)),
-                         {("bandgap",5),("bandgap",20),("ota",20)})
+    def test_same_frozen_model_handles_every_circuit_at_zero_and_positive_support(self):
+        model = CircuitRegressor(109, 16, 1, True, ports=19, coordinates=30, outputs=24,
+                                 numeric_only=True, device_types=11).eval().requires_grad_(False)
+        tasks = [self.task(kind) for kind in CRITICAL]
+        with patch("anakim.evaluation.refinement.checked", wraps=checked) as predict:
+            rows, info = evaluate_recipe(model, tasks, "cpu", Recipe("asinh_signed"), budgets=(0, 5, 20, 100))
+        self.assertEqual(info["fits"], 0)
+        self.assertEqual(predict.call_count, len(tasks) * 4)
+        self.assertTrue(all(call.args[1] is model for call in predict.call_args_list))
+        self.assertEqual(set(rows.support), {0, 5, 20, 100})
+        self.assertTrue(rows.groupby(["category", "support"]).size().eq(5).all())
 
-    def test_constant_uses_nonzero_denominators_and_zero_for_empty_neighborhood(self):
-        values = np.array([-7., 0., np.nan, 1., 4.]) * 1e-26
-        self.assertEqual(mape_constant(values), 1e-26)
-        result = weighted_median(np.array([3., -1.]), np.array([[0., 0.], [1., 3.]]))
-        np.testing.assert_array_equal(result, [0., -1.])
-
-    def test_nested_power_uses_only_positive_support_power_and_query_sizing(self):
-        task = self.task("opamp")
-        c = task.cell
-        slot = c.metrics.index("supply_power_w")
-        c.y[:, :100, slot] = 1e-6 * (np.exp(c.x[:, :100, 22]) + 4 * np.exp(c.x[:, :100, 24]))
-        x = c.x[0]
-        values = c.y[0, :100, slot]
+    def test_final_panel_requires_complete_shared_predictions(self):
+        metrics = pd.read_csv(ROOT / "docs/performance/precision/metrics.csv.gz")
+        validate_panel(metrics)
         with self.assertRaises(ValueError):
-            nested_power(x[:100], values * 0, x[100:])
+            validate_panel(metrics.iloc[1:])
         with self.assertRaises(ValueError):
-            nested_power(x[:100], values[:99], x[100:])
-        first = power_rows([task], True)
-        self.assertEqual(first.metric.tolist(), ["supply_power_w"])
-        c.y[:, :100, :slot] = np.nan
-        c.y[:, :100, slot+1:] = np.nan
-        pd.testing.assert_frame_equal(first, power_rows([task], False).query("split == 'validation'"))
+            validate_panel(metrics.replace({"method": {"adapted": "other"}}))
+        mismatched = metrics.copy()
+        mismatched.loc[0, "missing"] += 1
+        with self.assertRaises(ValueError):
+            validate_panel(mismatched)
+        with self.assertRaises(ValueError):
+            validate_panel(metrics.replace({"pdk": {"asap7": "other"}}))
+        for method in ("frozen", "adapted"):
+            altered = metrics.copy()
+            altered.loc[altered.method.eq(method) & altered.category.eq("ota"), "updates"] = 1
+            with self.assertRaises(ValueError):
+                validate_panel(altered)
 
     def test_followup_requires_more_passes_and_preserves_other_scores(self):
         previous = dict(passed=10, pairs=2, median_mape=30., median_r2=.86, relative_mae=.18)
         self.assertFalse(better(previous, previous))
         self.assertFalse(better(dict(previous, passed=11, pairs=1), previous))
         self.assertTrue(better(dict(previous, passed=11), previous))
-
-    def test_regulator_power_uses_support_and_is_query_independent(self):
-        x = self.task("ldo").cell.x[0].astype(float)
-        values = np.full(100, .7 * 17e-6 * .7**2)
-        with self.assertRaises(ValueError):
-            regulator_power(x[:100], -values, x[100:])
-        pred = regulator_power(x[:100], values, x[100:])
-        self.assertTrue(np.isfinite(pred).all())
-        np.testing.assert_allclose(pred[1:2], regulator_power(x[:100], values, x[101:102]))
-
-    def test_folded_gain_calibration_reuses_only_the_ordered_support(self):
-        with self.assertRaises(ValueError):
-            gain_rows([], False, (0., 1.))
-        task = self.task()
-        x = task.cell.x[0]
-        y = np.arange(100, dtype=float)
-        calls = []
-
-        def prediction(features, targets, q):
-            calls.append(targets.copy())
-            return np.full(len(q), .001)
-
-        with patch("anakim.evaluation.physical._kernel", side_effect=prediction):
-            estimates = folded_gain_candidates(x[:100], y, x[100:], (0., 1.))
-        np.testing.assert_equal(estimates[0], np.full(6, .001))
-        np.testing.assert_equal(estimates[1], np.zeros(6))
-        for i, seen in enumerate(calls[1:]):
-            np.testing.assert_equal(seen, y[y % 5 != i])
-
-    def test_reference_calibration_only_adjusts_estimates_inside_the_support_error_band(self):
-        x = np.zeros((3, 104, 109))
-        x[:, :, 60] = .35
-        x[:, :, 62] = .04
-        x[:, :, 25:27] = np.log(3.) - 1.3
-        x[:, 101:, 2] = np.log(np.array([501, 502, 503]) / 500)
-        labels = np.zeros((3, 100, 5))
-        labels[0, :, 0] = -2e-25
-        labels[:, 0, 0] = .001
-
-        def raw(params, rows, supply, temperature):
-            return (rows[:, 1] - 500.) * .001001, np.ones(len(rows))
-
-        with patch("anakim.evaluation.shunt._fit_corner", return_value=None), \
-                patch("anakim.evaluation.shunt._response", side_effect=raw):
-            pred = reference_candidates(x[:, :100], labels, x[:, 100:], (0., 1.5))
-        self.assertEqual(pred.shape, (2, 3, 4))
-        np.testing.assert_allclose(pred[0, 0], [-2e-25, .001, .002, .003], atol=1e-30)
-        np.testing.assert_allclose(pred[1, 0], [-2e-25, -2e-25, .002, .003], atol=1e-30)
-        np.testing.assert_allclose(pred[1, 1], [0., 0., .002, .003], atol=1e-30)
 
     def test_paired_adaptation_is_independent_of_query_labels(self):
         task = self.task()

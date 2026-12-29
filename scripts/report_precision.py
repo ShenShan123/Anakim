@@ -1,4 +1,4 @@
-"""Compare frozen ICL, full-model adaptation and separate circuit-specific estimates."""
+"""Score one shared frozen predictor and one separate fine-tuning recipe across the full panel."""
 
 import argparse
 from dataclasses import asdict, replace
@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 import sys
 
-import numpy as np
 import pandas as pd
 import torch
 
@@ -16,15 +15,16 @@ sys.path.insert(0, str(REPO / "src"))
 from refine_performance import CHECKPOINTS, GROUPS, SEED, load_fit, selection_stats, tasks_and_schema, trials
 from report_critical import export_selected, final_curves
 from report_focus import export
+from anakim.dataset.endpoints import TEST_PDKS
 from anakim.dataset.files import read
 from anakim.dataset.focus import CRITICAL
-from anakim.dataset.joint import MANIFESTS
+from anakim.dataset.joint import MANIFESTS, SPLITS
+from anakim.dataset.phases import TRANSFER_HOLDOUTS
 from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.critical import budget_table
 from anakim.evaluation.focus import local_comparison, summary
 from anakim.evaluation.paired_report import QUERY
-from anakim.evaluation.physical import kernel_predict, physical_predict
-from anakim.evaluation.refinement import Recipe, evaluate_recipe, local_scores, scorecard
+from anakim.evaluation.refinement import Recipe, evaluate_recipe, scorecard
 from anakim.evaluation.transfer import TABPFN_SHA256
 from anakim.pdk.catalog import digest
 from anakim.simulation.qualification import write_json
@@ -94,13 +94,22 @@ def choose(ranking, runs, jobs, previous):
     return winners
 
 
-def stack(neural, local, name):
-    """Route entire topology/budget groups using fixed rules shared by both kits."""
-    def use_specialist(d):
-        return (d.category.eq("bandgap") & d.support.gt(0)) | (d.category.eq("ota") & d.support.ge(20))
-
-    routed = pd.concat([neural[~use_specialist(neural)], local[use_specialist(local)]], ignore_index=True)
-    return routed.assign(method=name)
+def validate_panel(metrics):
+    """Require the same neural methods and measured targets across the full challenge."""
+    methods = {"frozen", "frozen_repeat", "adapted", "adapted_repeat", "previous_frozen", "previous_adapted"}
+    expected = {(split, kind, TRANSFER_HOLDOUTS[kind], kit, metric, k)
+                for kind, outputs in CRITICAL.items() for metric in outputs
+                for kit in TEST_PDKS for split in SPLITS for k in BUDGETS}
+    observed = set(metrics[[*QUERY, "support"]].itertuples(index=False, name=None))
+    if set(metrics.method) != methods or observed != expected or not metrics.draw.eq("herding").all():
+        raise ValueError("expected complete frozen and fine-tuned neural panels")
+    same_population(metrics, "method")
+    frozen = metrics.method.isin(["frozen", "frozen_repeat"])
+    tuned = metrics.method.isin(["adapted", "adapted_repeat"])
+    if (not metrics.loc[frozen, "updates"].eq(0).all()
+            or metrics.loc[tuned, "updates"].isna().any()
+            or metrics[tuned].groupby("support").updates.nunique().ne(1).any()):
+        raise ValueError("expected frozen weights and a shared fine-tuning schedule at each budget")
 
 
 def census(sources, paths, schema, final):
@@ -133,7 +142,7 @@ def census(sources, paths, schema, final):
     return pd.DataFrame(records), scores, jobs
 
 
-def evaluate_final(winners, paths, schema, tasks, device, local, out):
+def evaluate_final(winners, paths, schema, tasks, device, out):
     """All selection and declarations above this point use validation scores only."""
     old = REPO / "docs/performance/critical"
     controls = read(old / "evaluation.json")
@@ -147,35 +156,21 @@ def evaluate_final(winners, paths, schema, tasks, device, local, out):
         panels.append(scores.assign(method=name))
         del model
         print(name, stats, flush=True)
-    for name, fn in (("ard", kernel_predict), ("physical", physical_predict)):
-        result, stats = local_scores(tasks, fn, validation_only=False)
-        timings[name] = stats
-        panels.append(result.assign(method=name))
-        print(name, stats, flush=True)
-    current = pd.concat(panels, ignore_index=True)
-    specialist = current[current.method.eq("physical")]
-    for name in ("adapted", "adapted_repeat"):
-        panels.append(stack(current[current.method.eq(name)], specialist, name.replace("adapted", "hybrid")))
     prior = pd.read_csv(old / "metrics.csv.gz")
     panels.append(prior[prior.method.isin(["frozen", "adapted"])].assign(
         method=lambda d: "previous_" + d.method))
     metrics = pd.concat(panels, ignore_index=True)
-    full = metrics[~metrics.method.isin(["ard", "physical"])]
-    same_population(full, "method")
-    same_population(metrics[metrics.support.gt(0)], "method")
-    if (len(full) != full.method.nunique()*480 or len(metrics) != len(full)+800
-            or not metrics.draw.eq("herding").all()):
-        raise ValueError("incomplete panels")
+    validate_panel(metrics)
     comparison = local_comparison(pd.read_csv(old / "local-metrics.csv.gz"), metrics, schema["partitions"],
                                   controls["support"])
     export(metrics, out / "metrics.csv.gz")
     export(final_curves(metrics), out / "curves.csv")
     export(summary(metrics, ["method", "split", "category", "support"]), out / "categories.csv")
     export(comparison, out / "controls.csv")
-    export(budget_table(full), out / "budgets.csv")
+    export(budget_table(metrics), out / "budgets.csv")
     write_json(out / "evaluation.json", dict(manifests=MANIFESTS, support=controls["support"], critical=CRITICAL,
                device=device, torch=str(torch.__version__), checks=timings,
-               controls=controls["controls"]["scores"], local_validation=local))
+               controls=controls["controls"]["scores"]))
     chart = out / "scorecard.svg"
     scorecard(metrics).savefig(chart, metadata={"Date": None})
     chart.write_text("\n".join(line.rstrip() for line in chart.read_text().splitlines()) + "\n")
@@ -208,15 +203,13 @@ def main():
     export(validation, out / "validation.csv.gz")
     previous = pd.read_csv(REPO / "docs/performance/critical/curves.csv")
     winners = choose(ranking, runs, jobs, previous)
-    local, costs = local_scores(tasks, physical_predict)
-    export(local, out / "local-validation.csv.gz")
     print(winners, flush=True)
-    write_json(out / "selection.json", dict(neural=winners, routing=dict(ota=20, bandgap=5)))
+    write_json(out / "selection.json", dict(neural=winners))
     if args.test:
         spec = winners["frozen"]
         export_selected(paths, {"frozen": [spec["fit"], spec["recipe"]["view"]]}, out,
                         job_type=type(jobs[spec["fit"]]))
-        evaluate_final(winners, paths, schema, tasks, args.device, costs, out)
+        evaluate_final(winners, paths, schema, tasks, args.device, out)
 
 
 if __name__ == "__main__":

@@ -215,35 +215,7 @@ def evaluate_recipe(model, held, device, recipe, *, validation_only=True, budget
                                                     evaluation_seconds=monotonic() - start - seconds)
 
 
-def local_scores(held, predictor, *, validation_only=True, budgets=BUDGETS[1:]):
-    """Use only features and the K shown measurements. Repeat after changing all hidden outcomes."""
-    rows, checks, seconds = [], 0, 0.
-    maximum = max(BUDGETS)
-    for task in critical_tasks(held):
-        c, splits = partition(task, validation_only)
-        columns = [c.metrics.index(name) for name in CRITICAL[c.kind]]
-        for k in budgets:
-            if not 0 < k <= maximum:
-                raise ValueError("local fit requires support")
-
-            def run(labels):
-                return predictor(c.kind, c.x[:, :k], labels[:, :k, columns].copy(), c.x[:, maximum:])
-
-            start = monotonic()
-            prediction = run(c.y)
-            seconds += monotonic() - start
-            hidden = c.y.copy()
-            hidden[:, k:] = np.where(np.isfinite(hidden[:, k:]), np.nan, 1e6)
-            if not np.array_equal(prediction, run(hidden)) or not np.isfinite(prediction).all():
-                raise ValueError("invalid prediction or dependence on hidden query outcomes")
-            checks += 1
-            padded = np.zeros_like(c.y[:, maximum:])
-            padded[..., columns] = prediction
-            rows.append(physical_scores(c, padded, k, splits))
-    return pd.concat(rows, ignore_index=True), dict(checks=checks, fit_predict_seconds=seconds)
-
-
-def scorecard(metrics, *, follow_up=False):
+def scorecard(metrics):
     """Display each original-unit comparison separately so a median cannot conceal a miss."""
     from matplotlib.patches import Rectangle
     from anakim.evaluation.figures import INK, MUTED, plt
@@ -255,21 +227,18 @@ def scorecard(metrics, *, follow_up=False):
               "load_regulation_v": "Load regulation", "dropout_v": "Dropout"}
     data = metrics[metrics.split.eq("test") & metrics.support.eq(100)].set_index(
         ["method", "pdk", "category", "metric"], verify_integrity=True)
-    columns = [("frozen", "Frozen"), ("adapted", "Fine-tuned"), ("physical", "Circuit fit"), ("hybrid", "Hybrid")]
-    if follow_up:
-        columns = [*columns[:2], ("hybrid", "Hybrid"), ("hybrid_reference", "Follow-up")]
-    fig, ax = plt.subplots(figsize=(15.5, 9.8))
+    columns = [("frozen", "Frozen"), ("adapted", "Fine-tuned")]
+    fig, ax = plt.subplots(figsize=(11, 9.8))
     fig.subplots_adjust(left=.03, right=.98, bottom=.045, top=.87)
     fig.text(.03, .942, "Which metrics pass at 100 examples?", fontsize=21, weight="bold")
-    label = "Exploratory follow-up after power and voltage fits" if follow_up else "First seed"
-    fig.text(.031, .898, f"Test MAPE (%)  /  R²     •     {label}     •     Green meets both targets on unrounded scores",
-             color=MUTED, fontsize=12)
+    fig.text(.031, .898, "Test MAPE (%)  /  R²     •     First seed     •     Green meets both targets on unrounded scores",
+             color=MUTED, fontsize=11)
     ax.set_axis_off()
-    ax.set_xlim(-2.55, 8.15)
+    ax.set_xlim(-2.55, 4.15)
     ax.set_ylim(21.8, -2.1)
     for kit, (pdk, label) in enumerate((("asap7", "ASAP7"), ("freepdk3", "FreePDK3"))):
-        offset = 4.15 * kit
-        ax.text(offset+2, -1.53, label, weight="bold", ha="center", va="center", fontsize=13)
+        offset = 2.15 * kit
+        ax.text(offset+1, -1.53, label, weight="bold", ha="center", va="center", fontsize=13)
         for j, (method, title) in enumerate(columns):
             left = offset + j
             ax.text(left + .5, -.53, title, ha="center", va="center", weight="bold", fontsize=11)

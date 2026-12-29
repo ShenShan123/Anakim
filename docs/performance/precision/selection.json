@@ -52,9 +52,5 @@
         "view": "direct"
       }
     }
-  },
-  "routing": {
-    "ota": 20,
-    "bandgap": 5
   }
 }
