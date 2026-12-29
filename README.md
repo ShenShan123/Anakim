@@ -5,11 +5,11 @@
 
 Anakim predicts analog circuit performance from a circuit graph, sizing, process and operating conditions. Following [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), it uses measured [support examples](docs/plan.md#in-context-regression) to predict new designs with frozen weights.
 
-**At 100 examples the shared frozen model passed 10/40 cross-technology and 11/40 cross-topology comparisons.** A separate deployment checkpoint passed 13/40, with median MAPE of 27.56% and median R² of 0.884. The repeat seed passed 11, 10 and 10 respectively. The goal is MAPE ≤10% and R² ≥0.9 together in all 40 comparisons.
+**At 100 examples the shared frozen model passed 13/40 cross-technology and 12/40 cross-topology comparisons.** The repeat seed passed 12 and 11 respectively. Technology median MAPE improved on both seeds. Topology median MAPE improved on one. A separate deployment checkpoint passed 13 and 10. The goal is MAPE ≤10% and R² ≥0.9 together in all 40 comparisons.
 
-[Results](docs/transfer.md) · [Use the checkpoint](docs/architecture.md#use-the-frozen-checkpoint) · [Plan](docs/plan.md) · [Changelog](docs/CHANGELOG.md)
+[Results](docs/transfer-study.md) · [Deployment](docs/transfer.md) · [Use the checkpoint](docs/architecture.md#use-the-frozen-checkpoint) · [Plan](docs/plan.md) · [Changelog](docs/CHANGELOG.md)
 
-Both studies keep the same [four topologies](docs/challenge.md#choosing-the-variants), ASAP7 and FreePDK3, five metrics per circuit and 3,696 test designs. [Pretraining](docs/plan.md#transfer-studies) holds out either both processes or the four topology clusters. The deployment model uses all other topology–process combinations. Every fit shares weights across circuits and predicts each metric directly. [Pooled fine-tuning](docs/transfer.md#pooled-fine-tuning) is scored separately.
+Both studies keep the same [four topologies](docs/challenge.md#choosing-the-variants), ASAP7 and FreePDK3, five metrics per circuit and 3,696 test designs. [Pretraining](docs/plan.md#transfer-studies) holds out either both processes or the four topology clusters. The deployment model uses all other topology–process combinations. Every frozen fit shares weights across circuits and predicts each metric directly. [Pooled fine-tuning and two-stage calibration](docs/transfer-study.md#calibration) are scored separately.
 
 ## Use the dataset
 

@@ -1,8 +1,16 @@
 # Anakim changelog
 
-[Current plan](plan.md) · [Results](transfer.md) · [Dataset audit](dataset.md#measured-coverage)
+[Current plan](plan.md) · [Results](transfer-study.md) · [Dataset audit](dataset.md#measured-coverage)
 
 ## 2026-12-29
+
+### Sampling and device-current attention
+
+- Ran 26 further continuations at fixed size. [Frozen test passes](transfer-study.md#test-results) rose to 13 and 12 for unseen technology and 12 and 11 for unseen topology across two seeds. Median topology MAPE improved on one seed. Deployment and the joint control are unchanged.
+- Tested causal attention, single-estimator TabPFN and a separate learned calibration model. Pooled fine-tuning passed 14/40 on both seeds and both studies.
+- Verified [four candidate schematics](transfer-variants.md) and audited [sizing ranges](design-ranges.md). Reducing the weight of unusual designs produced no additional validation passes. Neither release changed.
+
+### Original single-axis studies
 
 - Kept the eight original test cells and [separated transfer studies](plan.md#transfer-studies). Audited 959,552 cross-technology, 1,052,408 cross-topology and 1,384,936 deployment training designs. Both releases are unchanged.
 - Compared 33 continued fits. Increased category sampling, the frequency of 100-example contexts and exposure to requested metrics. The [frozen deployment model](transfer.md) reduced median test MAPE from 32.44% to 27.56% on the first seed. Frozen passes were 13/40 and 10/40 across seeds.

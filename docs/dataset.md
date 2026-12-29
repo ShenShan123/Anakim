@@ -76,6 +76,8 @@ train = ota[ota.split.eq("train")].merge(sources[keys], on=keys, validate="many_
 
 Fit preprocessing on training rows only. Keep `group_id`, `family_group_id` and PVT siblings together. The [historical folds](paired-targets.md) apply only to replay.
 
+The [sizing audit](design-ranges.md) checks the eligible training designs against configured limits and counts unusual combinations separately. The [variant roster](transfer-variants.md) lists training coverage and input transistor polarity in the four transfer categories.
+
 ## Circuit taxonomy
 
 | Phase | Circuit group | Category names |

@@ -11,7 +11,7 @@ from anakim.dataset.performance import FINAL_TARGETS, SLOTS
 from anakim.models.circuit import (CircuitEncoder, DecoderBlock, linear_attention_features, retrieval_features,
                                     support_coordinates, support_stats)
 
-VARIANTS = ("base", "ratio", "kernel", "ratio_kernel", "homogeneous")
+VARIANTS = ("base", "ratio", "kernel", "ratio_kernel", "homogeneous", "causal", "drive")
 COLUMNS = {name: j for j, name in enumerate((*PARAMETERS, *WIDTHS))}
 
 
@@ -96,7 +96,28 @@ def kernel_skip(bias, support, valid):
     return kernel[:, k:] @ weights
 
 
-def metric_geometry(coordinates, support, valid):
+def drive_distance(graph, devices, k):
+    """Compare relative MOS strengths using only independent device sweeps.
+
+    Use the three highest gate biases. A parallel multiplier scales the
+    measured current. A compact graph count repeats the device in the mean.
+    """
+    counts = graph[2] if len(graph) == 5 else graph[0].sum(-1)
+    count = counts[:, None, :, None] * devices[:, :1, :, 2:3]
+    current = (20 * devices[..., 5:]).sinh().abs() * (3 * devices[..., 1:2]).exp()
+    log_drive = current.clamp_min(1.).log()  # currents in pA
+    relative = log_drive - (count * log_drive).sum(2, keepdim=True) / count.sum(2, keepdim=True).clamp_min(1)
+    variance, mean = torch.var_mean(relative[:, :k], dim=1, correction=0, keepdim=True)
+    weight = count * (variance > 1e-8)
+    total = weight.sum((2, 3), keepdim=True)
+    z = (relative - mean) * variance.clamp_min(1e-8).rsqrt()
+    rows = (z.clamp(-5., 5.) * (weight / total.clamp_min(1)).sqrt()).flatten(2)
+    norm = rows.square().sum(-1, keepdim=True)
+    distance = norm + norm[:, :k].transpose(1, 2) - 2 * rows @ rows[:, :k].transpose(1, 2)
+    return distance.clamp_min(0), total.squeeze(-1) > 0
+
+
+def metric_geometry(coordinates, support, valid, *, drive=None, causal=False):
     """Support-only marginal associations determine a second sizing distance."""
     k = support.size(1)
     x, dimensions = support_coordinates(coordinates, k)
@@ -114,9 +135,15 @@ def metric_geometry(coordinates, support, valid):
     norm = rows.square().sum(-1, keepdim=True)
     distance = norm + norm[:, :, :k].transpose(-1, -2) - 2 * rows @ rows[:, :, :k].transpose(-1, -2)
     plain, adaptive = distance.clamp_min(0).unbind(1)
+    if drive is not None:
+        current, varying = drive
+        plain = torch.where(varying, .5 * (plain + current), plain)
     bias = torch.stack((torch.zeros_like(plain), -2 * plain, -2 * adaptive, -8 * adaptive), dim=1)
     bias = F.pad(bias, (0, coordinates.size(1) - k), value=-torch.inf)
     bias.diagonal(dim1=-2, dim2=-1).zero_()
+    if causal:
+        # Keep the same support-set normalization. Only attention changes.
+        bias[:, :, :k, :k].masked_fill_(torch.ones(k, k, dtype=torch.bool, device=x.device).triu(1), -torch.inf)
     features = torch.cat((x, quadratic, x * slope, quadratic * bend), -1)
     local = retrieval_features(bias, support, valid)
     linear = linear_attention_features(x, support, valid)
@@ -134,6 +161,8 @@ class MetricRegressor(nn.Module):
         self.ratios = variant in ("ratio", "ratio_kernel")
         self.kernel = variant in ("kernel", "ratio_kernel")
         self.homogeneous = variant == "homogeneous"
+        self.causal = variant == "causal"
+        self.drive = variant == "drive"
         # Scale the input projection once, before attention. Zero-shot stays unchanged.
         self.prior_gain = 1.
         self.center_prior = False
@@ -185,7 +214,11 @@ class MetricRegressor(nn.Module):
             mean, scale = support_stats(labels)
             raw = labels.masked_fill(~valid, 0.)
             residual = (raw - mean) * valid / scale
-            features, bias = metric_geometry(coordinates.repeat_interleave(m, 0), residual, valid)
+            drive = None
+            if self.drive:
+                drive = tuple(t.repeat_interleave(m, 0) for t in drive_distance(graph, devices, k))
+            features, bias = metric_geometry(coordinates.repeat_interleave(m, 0), residual, valid,
+                                             drive=drive, causal=self.causal)
             prior = 0.
             if self.kernel:
                 prior = kernel_skip(bias, residual, valid)

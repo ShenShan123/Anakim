@@ -2,11 +2,13 @@
 
 import argparse
 from dataclasses import asdict, replace
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import sys
 
+import numpy as np
 import torch
 
 REPO = Path(__file__).resolve().parents[1]
@@ -14,8 +16,10 @@ sys.path.insert(0, str(REPO / "src"))
 
 from refine_performance import CONTROL, REFERENCE, SEED, load_fit, selection_stats
 from anakim.dataset.files import read
+from anakim.dataset.endpoints import COORDINATES, PARAMETERS
 from anakim.dataset.focus import AXES, CRITICAL, critical_rows, critical_tasks, focused_transfer
 from anakim.dataset.joint import MANIFESTS, fingerprint
+from anakim.dataset.ranges import far_designs
 from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.axes import sizing_coverage
 from anakim.evaluation.paired import evaluate
@@ -29,6 +33,11 @@ from anakim.training.paired import episodes, source_ids, train, training_cells, 
 ROOT = Path(os.getenv("ANAKIM_WORKDIR") or REPO)
 BASE = MetricJob(steps=38400)
 CONTINUE = MetricJob(steps=9600, peak_lr=.00008)
+FOCUSED = replace(CONTINUE, context="critical")
+SENSITIVITY = ("outer", "random", "kptat")
+MATCHED = dict.fromkeys(CRITICAL, 2) | {"matched": 12}
+# Four PMOS-input alternatives identified by audit_transfer_variants.py.
+PMOS_INPUTS = ("git_alfio_raffc_deg", "git_fan_smc_deg", "ag_basic", "git_lead_ldo")
 # (job, frequency of long tasks in the four benchmark categories)
 RUNS = {
     "uniform": (CONTINUE, 1),
@@ -36,11 +45,49 @@ RUNS = {
     "critical": (replace(CONTINUE, context="critical"), 1),
     "combined": (replace(CONTINUE, context="critical"), 4),
     "long": (CONTINUE, 4),
-    "focused": (replace(CONTINUE, context="critical"), 4),
+    "focused": (FOCUSED, 4),
+    "causal": (replace(FOCUSED, backbone="causal"), 4),
+    "drive": (replace(FOCUSED, backbone="drive"), 4),
+    "rebalance": (FOCUSED, dict(ota=3, opamp=5, bandgap=5, ldo=3)),
+    "matched": (FOCUSED, MATCHED),
+    "matched_drive": (replace(FOCUSED, backbone="drive"), MATCHED),
+    "matched_outputs": (replace(FOCUSED, context="critical90"), MATCHED),
+    "matched_both": (replace(FOCUSED, context="critical90", backbone="drive"), MATCHED),
+    "matched_pmos": (FOCUSED, MATCHED | {"short": dict.fromkeys(PMOS_INPUTS, 32)}),
+    "short": (FOCUSED, dict.fromkeys(CRITICAL, 4) | {"short": 2}),
+    **{name: (FOCUSED, 4) for name in SENSITIVITY},
     "profile": (replace(CONTINUE, mode="asinh_profile"), 4),
     "wide": (replace(CONTROL, context="critical", peak_lr=.00004), 4),
 }
-LONG = ("long", "focused", "profile", "wide")
+LONG = tuple(run for run in RUNS if run not in ("uniform", "balanced", "critical", "combined"))
+
+
+def sensitivity_weights(grids, run, seed):
+    """Reduce the loss weight of selected training queries. Keep the support and all tasks fixed."""
+    if run not in SENSITIVITY:
+        return None, {}
+    rng = np.random.default_rng(seed + 3)
+    result, flags = {}, []
+    for grid in grids:
+        if grid is None:
+            continue
+        weights = np.ones((len(grid.cells), grid.x.size(2)), dtype=np.float32)
+        for i, cell in enumerate(grid.cells):
+            if not np.all(cell.splits == "train"):
+                raise ValueError("sensitivity check requires train-only inputs")
+            x = cell.x[0, :, :COORDINATES]
+            if run == "kptat":
+                # Original levels are <=18, the extension starts at 24. Input is log(kptat/20).
+                flag = (cell.kind == "bandgap") & (x[:, list(PARAMETERS).index("kptat")] > 0)
+            else:
+                flag = far_designs(x)
+                if run == "random":
+                    rng.shuffle(flag)
+            flags.append(flag)
+            weights[i, np.flatnonzero(flag)] = .25
+        result[grid] = torch.as_tensor(weights, device=grid.x.device)
+    mask = np.concatenate(flags)
+    return result, dict(downweighted=int(mask.sum()), weight=.25, mask=sha256(mask).hexdigest())
 
 
 def verify_tasks(tasks, schema):
@@ -77,9 +124,15 @@ def fit(cells, tasks, schema, grids, out, run, seed, device):
     verify_tasks(tasks, schema)
     identity = source_ids(cells)
     model, checkpoint = parent(schema, seed, device, identity, wide=run == "wide")
+    if job.backbone != "base":
+        variant = job.model(109)
+        variant.load_state_dict(model.state_dict(), strict=True)
+        model = variant.to(device)
     model.requires_grad_(True)
     budgets = (*BUDGETS, 100, 100) if run in LONG else BUDGETS
     plan, counts = episodes(cells, job, cover_short=True, category_weight=weight, budgets=budgets)
+    query_weights, sensitivity = sensitivity_weights(grids, run, seed)
+    counts.update(sensitivity)
     # Actual frequency includes the complete short-cell pass.
     counts["tasks"] = {kind: 0 for kind in schema["categories"]}
     for c, n in zip(cells, torch.bincount(plan[:, :, 0].flatten(), minlength=len(cells)).tolist()):
@@ -105,7 +158,7 @@ def fit(cells, tasks, schema, grids, out, run, seed, device):
     torch.manual_seed(job.seed + 2)
     print("fitting", axis, seed, run, counts["sampled_designs"], counts["sampled_pvts"], flush=True)
     result = train(model, grids[0], norm, plan, job, path, contract, short_grid=grids[1], interval=2400,
-                   budgets=budgets)
+                   budgets=budgets, query_weights=query_weights)
     scores, checks = evaluate(model, norm, tasks, [100], [None], device, validation_only=True)
     scores = critical_rows(scores).assign(draw="herding")
     metrics = selection_stats(scores)

@@ -1,0 +1,14 @@
+{
+  "selection": "a2412f0d62ec98e218511126811a5f9c379c6f08c5b05d2c42875b1eab6037ae",
+  "weights": {
+    "technology-20261221.pt": "c3ea75b73b4929125c97aeb060df4b7b3ef9dbdad6fa258634b34fd1948ca8af",
+    "technology-20261222.pt": "3102ef7445f17e9db28824b99dd6951e99bb747eb6140640da908c8d40845a61",
+    "topology-20261221.pt": "5b395936f2dd8f4cad1638fe744d719347a098736bb4a0a9d407b34f41a55a8b",
+    "topology-20261222.pt": "a2bdd8b5dc8743260c446e60c3cac9fa99d1db76e7732dc2441211cda729f7a4"
+  },
+  "prior": "bc00d43820a14711b9eebeb05f3f7fe476f08a07794c4054b2b8a27e2904f860",
+  "metrics": "f3ea222faef33eb2b24339dc704087cc6c36df82ad64f9eabb8b840b37fe9b87",
+  "device": "cuda:2,cuda:1",
+  "torch": "2.6.0+cu124",
+  "checks": 576
+}

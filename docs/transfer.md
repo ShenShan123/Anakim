@@ -1,6 +1,8 @@
 # Transfer to new technologies and new topologies
 
-**The frozen deployment model reduced median test MAPE from 32.44% to 27.56% at 100 examples.** It passed 13/40 comparisons on the first seed and 10/40 on the repeat. The 40/40 goal remains open. The two single-axis studies each passed the same ten comparisons consistently across seeds.
+See the [new single-axis study](transfer-study.md) for the comparison of circuit sampling, device-current attention, unusual sizing and two-stage calibration. The results here supply its previous model, joint control and separate deployment reference.
+
+**The frozen deployment model reduced median test MAPE from 32.44% to 27.56% at 100 examples.** It passed 13/40 comparisons on the first seed and 10/40 on the repeat. The 40/40 goal remains open. The original two single-axis studies each passed the same ten comparisons consistently across seeds.
 
 [Use the checkpoint](architecture.md#use-the-frozen-checkpoint) · [Data audit](#data-audit) · [Validation](#validation) · [Reproduction](#reproduction)
 

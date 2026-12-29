@@ -1,6 +1,6 @@
 # How the shared predictor works
 
-**One graph encoder, four Transformer layers and one scalar readout serve all 591 final outputs.** The [frozen model](transfer.md) has 4.78M parameters. Each task contains K measured examples and Q queries at one topology, process and PVT. Query measurements and masks stay hidden.
+**One graph encoder, four Transformer layers and one scalar readout serve all 591 final outputs.** Both the [transfer](transfer-study.md) and [deployment](transfer.md) models have 4.78M parameters. Each task contains K measured examples and Q queries at one topology, process and PVT. Query measurements and masks stay hidden.
 
 ## One prediction per metric
 
@@ -25,6 +25,17 @@ pred = predict_cell(model, norm, cell, cell.indices("train"), cell.indices("test
                     CRITICAL[cell.kind])
 print(cell.topology, cell.pdk, pred["supply_power_w"])
 ```
+
+For the [single-axis exports](transfer-study.md#reproduction), pass the expected pretraining split explicitly. For example, use `load_frozen("runs/transfer_study/report/technology-20261221.pt", axis="technology")`. Use `topology` in both places for the other study. Loading a checkpoint under the wrong split raises an error.
+
+## Transfer experiments
+
+The [scalar graph model](../src/anakim/models/metric.py) uses four attention heads. One has no distance penalty. One uses the mean squared distance between standardized sizing coordinates. Two emphasize the sizing coordinates associated with the requested response on the support examples.
+
+- **Device-current attention** changes the sizing head. At the three highest independent gate biases, multiply each MOS current magnitude by its parallel multiplicity. Take logs with a 1 pA floor and subtract the mean across MOS instances in that design at the same bias. Count repeated instances in compact graphs. Standardize each feature on supports, skip constant coordinates and limit the standardized coordinates to ±5. Give the resulting mean squared distance and the original sizing distance equal weight in this head. If there is no variation, keep sizing alone. The raw graph and the single readout stay in place.
+- **Causal attention** limits each support token to earlier examples and itself. Queries can still attend to every support and themselves. The preprocessing still uses the whole support set. This tests an attention mask, without an autoregressive training objective.
+
+The [learned calibration comparison](transfer-study.md#calibration) has a separate network trained on pooled support errors. It is excluded from the shared checkpoint exports.
 
 ## Reading the four paths
 

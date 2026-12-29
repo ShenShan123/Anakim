@@ -1,0 +1,16 @@
+{
+  "run": "matched_drive",
+  "inference": {
+    "mode": "asinh_signed",
+    "gain": 1.0,
+    "center": false
+  },
+  "calibration_steps": 128,
+  "manifests": {
+    "phase1": "1e65082802597ce0b23414973c883a8ea59a62c33f160de8e55bfa26158ce350",
+    "phase5": "caf7e6c110b3af6d07ed5427cb7937b424769c41a9019359f6289cb05df9e91e"
+  },
+  "queries": "7b8996ac827a7fbe3647425bdb5df04231ee92dc48f9bf6be07d3eccef8a4e91",
+  "fits": "a028d2d5c88f294c9cd3a5a58a223962d3464e53b6e662860a372a4c05f23cb8",
+  "calibration": "c28b2a20ac3954d84fd3d6bbaa765c12b34c5b8f01449fa3f17a947a20d4c6ec"
+}

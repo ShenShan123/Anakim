@@ -1,14 +1,15 @@
-# Anakim project plan v0.38
+# Anakim project plan v0.39
 
 **How well does one frozen model transfer to a new technology or a new topology?** The goal is MAPE ≤10% and R² ≥0.9 on each of 40 comparisons at a single budget of at most 100 designs per topology and process.
 
-[Current results](transfer.md) · [Architecture](architecture.md) · [Datasets](dataset.md) · [Changelog](CHANGELOG.md) · [Early proposals](original_plan.md)
+[Transfer results](transfer-study.md) · [Deployment](transfer.md) · [Architecture](architecture.md) · [Datasets](dataset.md) · [Changelog](CHANGELOG.md) · [Early proposals](original_plan.md)
 
 ## Decisions and priorities
 
 - **Keep the test fixed.** Compare single-axis transfer on the same eight cells, measured outputs, support prefixes and queries. Evaluate deployment separately.
 - **Use one predictor.** Share all weights across the 42 categories. Select one recipe on validation. Evaluate the frozen checkpoint first, then report joint fine-tuning on pooled support separately.
-- **Improve transfer before increasing capacity.** Check the [validation comparisons](transfer.md#validation) and [numerical sensitivity](precision.md#numerical-sensitivity) of the op-amp transients and near-zero bandgap outputs. Preserve signed and unclipped scores.
+- **Improve transfer before increasing capacity.** Compare [task weights and attention](transfer-study.md#validation) at fixed size. Check the [numerical sensitivity](precision.md#numerical-sensitivity) of op-amp transients and near-zero bandgap outputs. Preserve signed and unclipped scores.
+- **Expand coverage where it is missing.** Prioritize the [four small PMOS-input alternatives](transfer-variants.md) for new training simulations. Preserve the original evaluation groups. Keep unusual but valid inputs in training after the [sizing checks](design-ranges.md).
 - **Check generalization.** Test fresh designs, real processes and held-out [Phase 5 systems](modules.md). Report finite-window RF responses separately from verified system performance.
 
 ## Transfer studies
@@ -22,7 +23,7 @@ The [source selector](../src/anakim/dataset/focus.py) always reserves all eight 
 | Cross-topology | 62 other topologies in the same four categories on ASAP7 and FreePDK3 | 1,052,408 | 3,157,224 | 42,192,503 |
 | Deployment | Every remaining cell outside the eight targets | 1,384,936 | 4,154,808 | 53,768,266 |
 
-For cross-technology, both target kits are unseen. For cross-topology, the four clusters are unseen everywhere. For deployment both axes are familiar, but their test combinations are unseen. Use one checkpoint at a time. See the [source audit and reproduction](transfer.md).
+For cross-technology, both target kits are unseen. For cross-topology, the four clusters are unseen everywhere. For deployment both axes are familiar, but their test combinations are unseen. Use one checkpoint at a time. See the [source audit](transfer.md#data-audit) and [single-axis experiments](transfer-study.md).
 
 ## Joint holdout
 
@@ -114,7 +115,7 @@ Use [signed asinh scaling](../src/anakim/training/normalization.py) for the froz
 
 ## Evaluation and scaling
 
-Choose one checkpoint and inference rule per experiment on the full validation panel. Compare the frozen predictor with zero-shot, support mean, trees, Gaussian processes and fixed-topology TabPFN. Report fine-tuning and training from scratch independently.
+Choose one checkpoint and inference rule per experiment on the full validation panel. Compare the frozen predictor with zero-shot, support mean, trees, Gaussian processes and fixed-topology TabPFN. Report fine-tuning and training from scratch independently. The [two-stage calibration baseline](transfer-study.md#calibration) learns from held-out predictions within the pooled supports. Keep it separate from model selection and the shared predictor.
 
 - Report per-metric physical MAE, worst-PVT MAE, MAPE, R², measured counts and gaps by category and kit. Only MAPE excludes exact zeros. Leave R² undefined for constant or singleton targets.
 - Count simultaneous passes and pairs passing on both kits. Report pooled MAPE alongside medians. Keep the first output separate to spot regressions.

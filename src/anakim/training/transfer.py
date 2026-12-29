@@ -149,12 +149,15 @@ def loss(pred: Tensor, truth: Tensor, relative: bool = False) -> Tensor:
             + .1 * (aux * mask[..., 3]).sum() / mask[..., 3].sum().clamp_min(1))
 
 
-def performance_loss(pred: Tensor, truth: Tensor, support: Tensor, *, physical=False, objective="default") -> Tensor:
+def performance_loss(pred: Tensor, truth: Tensor, support: Tensor, *, physical=False, objective="default",
+                     query_weight=None) -> Tensor:
     """Weight observed metrics equally. New objectives all require asinh targets."""
     if objective != "default" and objective not in OBJECTIVES:
         raise ValueError("unknown objective")
     mask = torch.isfinite(truth)
-    count = mask.sum(1)
+    observed = mask if query_weight is None else mask * query_weight
+    floor = 1 if query_weight is None else 1e-8
+    count = observed.sum(1)
     _, scale = support_stats(support)
     delta = torch.where(mask, pred - truth, 0.) / scale
     if objective == "cauchy":
@@ -174,9 +177,12 @@ def performance_loss(pred: Tensor, truth: Tensor, support: Tensor, *, physical=F
         if objective == "pooled":
             # Penalize the mean error per slot before taking logarithms.
             # A zero target contributes through the residual and squared terms.
-            nonzero = values.ne(0.)
-            percentage = (relative * nonzero).sum(1) / nonzero.sum(1).clamp_min(1)
-            squared = (error / spread).square().sum(1) / count.clamp_min(1)
+            nonzero = values.ne(0.) if query_weight is None else values.ne(0.) * query_weight
+            percentage = (relative * nonzero).sum(1) / nonzero.sum(1).clamp_min(floor)
+            square = (error / spread).square()
+            if query_weight is not None:
+                square = square * query_weight
+            squared = square.sum(1) / count.clamp_min(floor)
             costs = costs + .1 * (percentage.log1p() + squared.log1p())[:, None]
         elif objective == "multiscale":
             # Judge the same prediction at a coarser resolution to preserve
@@ -186,7 +192,7 @@ def performance_loss(pred: Tensor, truth: Tensor, support: Tensor, *, physical=F
             costs = costs + .1 * relative.log1p() + .25 * coarse
         else:
             costs = costs + .1 * (relative.log1p() + (error / spread).square().log1p())
-    metrics = (costs * mask).sum(1) / count.clamp_min(1)
+    metrics = (costs * observed).sum(1) / count.clamp_min(floor)
     active = (count > 0).sum(1)
     return (metrics.sum(1) / active.clamp_min(1)).sum() / (active > 0).sum().clamp_min(1)
 

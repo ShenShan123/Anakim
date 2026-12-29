@@ -119,14 +119,15 @@ def rank_recipes(data, axes, *, adaptation=False):
         ["passed", "pairs", "log_violation", "log_mae"], ascending=[False, False, True, True]).reset_index()
 
 
-def load_frozen(path, device="cpu"):
-    """Load an optimizer-free deployment checkpoint for use with EvaluationGrid."""
+def load_frozen(path, device="cpu", *, axis="deployment"):
+    """Load an optimizer-free checkpoint, checking the intended pretraining split."""
+    from anakim.dataset.focus import AXES
     from anakim.dataset.joint import MANIFESTS
     from anakim.training.metric import MetricJob
 
     weights = torch.load(path, map_location="cpu", weights_only=True)
-    if weights["manifests"] != MANIFESTS or weights["axis"] != "deployment":
-        raise ValueError("unexpected deployment checkpoint")
+    if weights["manifests"] != MANIFESTS or axis not in AXES or weights["axis"] != axis:
+        raise ValueError("unexpected transfer checkpoint")
     model = MetricJob(**weights["job"]).model(109)
     model.load_state_dict(weights["model"])
     norm = Inference(**weights["inference"]).configure(model, device)

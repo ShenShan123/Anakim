@@ -35,7 +35,7 @@ METHODS = ("graph", "tokens", "scratch", "tabpfn_init", *GRAPHS[1:])
 CAPS = (132, 264, 528, 1056, 2112, 0)
 FULL_LENGTH = max(BUDGETS) + QUERIES
 SHORT_PERIOD = 4 * len(BUDGETS)
-CONTEXTS = ("all", "sparse", "critical")
+CONTEXTS = ("all", "sparse", "critical", "critical90")
 
 
 @dataclass(frozen=True)
@@ -126,6 +126,33 @@ def source_ids(cells):
     return {f"{c.topology}/{c.pdk}": [len(c.ids), fingerprint(c.ids)] for c in cells}
 
 
+def task_weights(cells, category_weight):
+    """Integer frequencies per cell. Short cells repeat whole passes at K=5."""
+    if isinstance(category_weight, int):
+        category_weight = dict.fromkeys(CRITICAL, category_weight)
+    short = category_weight.get("short", 1)
+    if isinstance(short, dict):
+        names = {c.topology for c in cells if len(c.ids) < FULL_LENGTH and c.kind in CRITICAL}
+        if not short.keys() <= names:
+            raise ValueError("unknown short training topology")
+    values = [v for key, v in category_weight.items() if key != "short"]
+    values.extend(short.values() if isinstance(short, dict) else [short])
+    if (not set(category_weight) <= {*CRITICAL, "matched", "short"}
+            or any(type(v) is not int or v < 1 for v in values)):
+        raise ValueError("expected positive integer sampling weights")
+
+    def weight(c):
+        if c.kind not in CRITICAL:
+            return 1
+        if len(c.ids) < FULL_LENGTH:
+            return short.get(c.topology, 1) if isinstance(short, dict) else short
+        if "matched" in category_weight and (c.pdk in TEST_PDKS or c.topology == TRANSFER_HOLDOUTS[c.kind]):
+            return category_weight["matched"]
+        return category_weight.get(c.kind, 1)
+
+    return np.array([weight(c) for c in cells])
+
+
 def episodes(cells, job, *, cover_short=False, category_weight=1, budgets=BUDGETS):
     """Balance cells and PVTs at each K, using shuffled decks without replacement.
 
@@ -135,8 +162,9 @@ def episodes(cells, job, *, cover_short=False, category_weight=1, budgets=BUDGET
     rng = np.random.default_rng(job.seed + 1)
     sizes = np.array([len(c.ids) for c in cells])
     boundary = pool_boundary(cells)
+    weights = task_weights(cells, category_weight)
     if (set(budgets) != set(BUDGETS) or budgets.count(SHORT_SUPPORT) != 1 or job.steps % len(budgets)
-            or min(sizes) < SHORT_SUPPORT + SHORT_QUERIES or category_weight < 1):
+            or min(sizes) < SHORT_SUPPORT + SHORT_QUERIES):
         raise ValueError("incomplete training cycle or insufficient data")
     shape = (job.steps, job.batch, FULL_LENGTH + 2)
     plan = np.zeros(shape, dtype=np.int32)
@@ -148,12 +176,10 @@ def episodes(cells, job, *, cover_short=False, category_weight=1, budgets=BUDGET
         tasks = 3 * (stop - start)
         deck = np.arange(tasks)
         if cover:
-            # One complete pass through each 8-, 16- or 24-design cell and PVT.
-            deck = np.repeat(deck, np.repeat(sizes[start:stop] // length, 3))
-        elif category_weight != 1 and start == 0:
-            # Vary only the frequency of long tasks. Always deal the complete short deck.
-            weights = [category_weight if c.kind in CRITICAL else 1 for c in cells[start:stop]]
-            deck = np.repeat(deck, np.repeat(weights, 3))
+            repeats = weights[start:stop] * (sizes[start:stop] // length)
+            deck = np.repeat(deck, np.repeat(repeats, 3))
+        elif start == 0:
+            deck = np.repeat(deck, np.repeat(weights[start:stop], 3))
         task = rng.permuted(np.broadcast_to(deck,
                             (math.ceil(count / len(deck)), len(deck))), axis=1).ravel()[:count]
         rows = np.zeros((count, shape[2]), dtype=np.int32)
@@ -189,7 +215,9 @@ def episodes(cells, job, *, cover_short=False, category_weight=1, budgets=BUDGET
                 length = k + SHORT_QUERIES
                 if np.any(sizes[boundary:] % length):
                     raise ValueError("short cells require complete distinct-design episodes")
-                needed = math.ceil(3 * int(sizes[boundary:].sum()) / (length * job.batch))
+                needed = math.ceil(3 * int(sizes[boundary:] @ weights[boundary:]) / (length * job.batch))
+                if needed > len(steps) and np.any(weights[boundary:] > 1):
+                    raise ValueError("insufficient K=5 steps for repeated short cells")
                 # A smoke run may have fewer K=5 updates than a complete deck.
                 updates = min(needed, len(steps))
                 small = steps[np.arange(updates) * len(steps) // updates]
@@ -234,8 +262,8 @@ def context_slots(grid):
                         device=grid.y.device)
 
 
-def sample_context(y, k, slots=None):
-    """Train half the supported tasks with a smaller set of outputs.
+def sample_context(y, k, slots=None, *, probability=.5):
+    """Train a fraction of supported tasks with a smaller set of outputs.
 
     Select from supported columns only for the random ablation. Apply the same
     mask to every design before normalization and permutations.
@@ -245,12 +273,12 @@ def sample_context(y, k, slots=None):
         keys = torch.rand(available.shape, device=y.device).masked_fill(~available, 2.)
         slots = keys.argsort().argsort() < 5
         slots = (slots & available) | ~available.any(-1, keepdim=True)
-    reduce = torch.rand((len(y), 1), device=y.device) < .5
+    reduce = torch.rand((len(y), 1), device=y.device) < probability
     return y.masked_fill((reduce & ~slots)[:, None], torch.nan)
 
 
 def train(model, grid, norm, plan, job, path, contract, *, short_grid=None, interval=600, stop_after=None,
-          budgets=BUDGETS):
+          budgets=BUDGETS, query_weights=None):
     """Persist the next episode, optimizer, weights, RNGs, and cumulative counters."""
     device = grid.x.device
     physical = job.method == "distance_physical"
@@ -258,7 +286,7 @@ def train(model, grid, norm, plan, job, path, contract, *, short_grid=None, inte
         raise ValueError("physical loss requires asinh targets")
     if job.context not in CONTEXTS:
         raise ValueError("unknown context sampling")
-    subsets = {g: context_slots(g) for g in (grid, short_grid) if g is not None and job.context == "critical"}
+    subsets = {g: context_slots(g) for g in (grid, short_grid) if g is not None and job.context.startswith("critical")}
     cuda = device.type == "cuda"
     model.train().to(device)
     lr = torch.tensor(job.peak_lr, device=device) if cuda else job.peak_lr
@@ -307,14 +335,17 @@ def train(model, grid, norm, plan, job, path, contract, *, short_grid=None, inte
         x, d = norm.inputs(x, d)
         y = source.y[cell[:, None], pvt[:, None], ids]
         if k and job.context != "all":
-            y = sample_context(y, k, subsets[source][cell] if subsets else None)
+            y = sample_context(y, k, subsets[source][cell] if subsets else None,
+                               probability=.9 if job.context == "critical90" else .5)
         targets, _ = norm.targets(y, k)
         if k and job.method in PERMUTATION:
             targets = permute_metrics(targets, PERMUTATION[job.method])
         optimizer.zero_grad(set_to_none=False)
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=cuda):
             pred = model(graph, x, d, targets[:, :k])
-        loss = performance_loss(pred, targets[:, k:], targets[:, :k], physical=physical, objective=job.objective)
+        weights = None if query_weights is None else query_weights[source][cell[:, None], ids[:, k:], None]
+        loss = performance_loss(pred, targets[:, k:], targets[:, :k], physical=physical,
+                                objective=job.objective, query_weight=weights)
         empty.add_((~torch.isfinite(targets[:, k:]).any(dim=(1, 2))).sum())
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
