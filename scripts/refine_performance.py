@@ -18,7 +18,7 @@ from anakim.dataset.focus import CRITICAL, critical_tasks, focused_transfer
 from anakim.dataset.joint import MANIFESTS, fingerprint
 from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.accuracy import passes
-from anakim.evaluation.focus import goal_ratio
+from anakim.evaluation.focus import goal_ratio, require_panel
 from anakim.evaluation.refinement import Recipe, evaluate_recipe
 from anakim.evaluation.support import herd
 from anakim.pdk.catalog import digest
@@ -80,9 +80,9 @@ def load_fit(path, schema, device):
 
 def selection_stats(frame):
     """Count complete passes, then rank remaining violations without excluding hard outputs."""
-    if (len(frame) != 40 or frame.duplicated(["category", "pdk", "metric"]).any()
-            or not frame.split.eq("validation").all() or not frame.support.eq(100).all()
-            or not np.isfinite(frame[["mae", "mape", "r2"]]).all().all()
+    require_panel(frame, validation_only=True)
+    if (not np.isfinite(frame[["mae", "mape", "r2"]]).all().all()
+            or not np.isfinite(frame.ref_mae).all() or not frame.ref_mae.gt(0).all()
             or not frame.scored.eq(frame.ref_scored).all()):
         raise ValueError("selection requires all 40 validation scores at 100 examples")
     ok = passes(frame)

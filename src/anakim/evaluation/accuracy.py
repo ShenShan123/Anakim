@@ -5,9 +5,13 @@ import pandas as pd
 
 from anakim.evaluation.paired_report import CONFIG, KEYS, QUERY, physical
 
+MAX_MAPE = 10.
+MAX_UNEXPLAINED = .1
+MIN_R2 = 1 - MAX_UNEXPLAINED
+
 
 def passes(data):
-    return data.mape.le(10) & data.r2.ge(.9)
+    return data.mape.le(MAX_MAPE) & data.r2.ge(MIN_R2)
 
 
 def results(scores):
@@ -29,8 +33,8 @@ def summarize(data, keys):
     defined = data.mape.notna() & data.r2.notna()
     passed = passes(data)
     by = data.assign(defined=defined, passed=passed, every=data.passed_draws.eq(data.draws),
-                     mape_only=defined & data.mape.le(10) & ~passed,
-                     r2_only=defined & data.r2.ge(.9) & ~passed,
+                     mape_only=defined & data.mape.le(MAX_MAPE) & ~passed,
+                     r2_only=defined & data.r2.ge(MIN_R2) & ~passed,
                      ape=data.mape * data.mape_n).groupby(keys)
     out = by.agg(topologies=("topology", "nunique"), triples=("metric", "size"),
                  measured=("scored", "sum"), missing=("missing", "sum"), mape_n=("mape_n", "sum"),

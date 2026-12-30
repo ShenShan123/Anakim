@@ -17,7 +17,8 @@ sys.path.insert(0, str(REPO / "src"))
 from refine_performance import CONTROL, REFERENCE, SEED, load_fit, selection_stats
 from anakim.dataset.files import read
 from anakim.dataset.endpoints import COORDINATES, PARAMETERS
-from anakim.dataset.focus import AXES, CRITICAL, critical_rows, critical_tasks, focused_transfer, inventory
+from anakim.dataset.focus import (AXES, CRITICAL, INDEPENDENT, Axis, critical_rows, critical_tasks,
+                                  focused_transfer, inventory)
 from anakim.dataset.operation import require_quality, study_counts
 from anakim.dataset.joint import MANIFESTS, fingerprint
 from anakim.dataset.ranges import far_designs
@@ -63,10 +64,11 @@ RUNS = {
     "wide": (replace(CONTROL, context="critical", peak_lr=.00004), 4),
 }
 LONG = tuple(run for run in RUNS if run not in ("uniform", "balanced", "critical", "combined"))
-INDEPENDENT = ("technology", "topology")
 
 
-def study_job(axis, run, seed):
+def study_job(axis: Axis, run, seed):
+    if axis not in AXES:
+        raise ValueError("unknown transfer split")
     template, _ = RUNS[run]
     if axis in INDEPENDENT:
         # Match the historical total update count in one uninterrupted learning-rate schedule.
@@ -74,7 +76,9 @@ def study_job(axis, run, seed):
     return replace(template, seed=seed)
 
 
-def initialize(job, axis, schema, device, identity, parent_run):
+def initialize(job, axis: Axis, schema, device, identity, parent_run):
+    if axis not in AXES:
+        raise ValueError("unknown transfer split")
     if axis in INDEPENDENT:
         if parent_run is not None:
             raise ValueError("single-axis training starts from scratch")

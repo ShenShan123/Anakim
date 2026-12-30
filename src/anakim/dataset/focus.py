@@ -1,6 +1,7 @@
 """Fixed challenge queries with joint, single-axis and deployment source populations."""
 
 from dataclasses import replace
+from typing import Literal, get_args
 
 import numpy as np
 import pandas as pd
@@ -40,10 +41,13 @@ def critical_rows(rows):
     return rows[pd.MultiIndex.from_frame(rows[["category", "metric"]]).isin(selected)].copy()
 
 
-AXES = ("joint", "technology", "topology", "deployment")
+IndependentAxis = Literal["technology", "topology"]
+Axis = Literal["joint", IndependentAxis, "deployment"]
+INDEPENDENT = get_args(IndependentAxis)
+AXES = get_args(Axis)
 
 
-def split_roster(cells, graphs, holdouts, *, axis="joint"):
+def split_roster(cells, graphs, holdouts, *, axis: Axis = "joint"):
     """Use observed source cells, even if a topology has no target-kit measurements."""
     if (holdouts != TRANSFER_HOLDOUTS
             or any(t not in graphs or graphs[t]["class"] != k for k, t in holdouts.items())
@@ -81,7 +85,7 @@ def split_roster(cells, graphs, holdouts, *, axis="joint"):
     return sources, targets
 
 
-def inventory(root, *, axis="joint"):
+def inventory(root, *, axis: Axis = "joint"):
     if {p: digest(root / p / "manifest.json") for p in PHASES} != MANIFESTS:
         raise ValueError("unexpected release")
     datasets = [Dataset(p, root) for p in PHASES]
@@ -93,7 +97,7 @@ def inventory(root, *, axis="joint"):
     return datasets, graphs, holdouts, sources, targets
 
 
-def focused_transfer(root, method=None, *, targets_only=False, axis="joint"):
+def focused_transfer(root, method=None, *, targets_only=False, axis: Axis = "joint"):
     """Load the fixed tasks. Local controls and inference need only target graphs."""
     datasets, graphs, holdouts, train, targets = inventory(root, axis=axis)
     targets_only = targets_only or not method

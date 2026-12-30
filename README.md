@@ -15,15 +15,11 @@ The studies share the [four held-out variants](docs/plan.md#holdout-designs-for-
 
 ## Use the dataset
 
-| Dataset files | Categories | Topologies | Distinct designs | Observations | Stored metrics | Measured values |
-|---|---:|---:|---:|---:|---:|---:|
-| [Phase 1 schematics](data/releases/phase1/) | 17 | 5,268 | 945,330 | 2,835,990 | 284 | 43,755,408 |
-| [Phase 5 systems](data/releases/phase5/) | 25 | 1,833 | 903,786 | 2,711,358 | 314 | 28,754,430 |
-| **Total** | **42** | **7,101** | **1,849,116** | **5,547,348** | **598** | **72,509,838** |
+[The two audited releases](docs/dataset.md#read-the-complete-collections) cover 7,101 topologies and 1,849,116 designs at three operating points each. The [dataset guide](docs/dataset.md) records splits, measurements and eligibility.
 
 **Usage limits.** Eight Phase 1 `ampic_` adaptations use [CC BY-NC 4.0](docs/licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt). Check [attribution and filtering](docs/source-audit.md#rights-and-attribution) before use. The [ICsprout55 preview kit](pdks/README.md#icsprout55-source-process) prohibits commercial mass-production tapeouts.
 
-The [loader](docs/dataset.md#load-a-dataset-in-python) returns inputs, targets in physical units, validity masks and observation keys. Seven transmitter probes remain in the raw data, leaving [591 final outputs](docs/performance/pretraining/outputs.csv). Use `joint_source=True` for the separate joint control and the [pair selector](docs/dataset.md#splits-and-holdouts) for each transfer study.
+The [loader](docs/dataset.md#load-a-dataset-in-python) returns inputs, physical targets, validity masks and observation keys. The [study selector](docs/dataset.md#splits-and-holdouts) determines which cells contribute to pretraining.
 
 Run from the project root with pandas for the first command and PyTorch for the last. The short run checks the historical graph model on CPU.
 
@@ -42,8 +38,11 @@ Use Python 3.10+ and the [dependencies](pyproject.toml) for your task. Offline t
 
 ```sh
 python3 scripts/init_workspace.py
+python3 scripts/check_project.py
 python3 -m unittest discover -s tests
 ```
+
+The [project check](scripts/check_project.py) checks repository paths, local links, section references and example syntax. The [study tests](tests/test_study_contract.py) need the training dependencies. See the [guidance audit](docs/guidance.md) for the context experiment.
 
 To store generated files elsewhere, set `ANAKIM_WORKDIR` to an absolute path before initialization.
 

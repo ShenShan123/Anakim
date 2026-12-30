@@ -161,6 +161,8 @@ class MetricTests(unittest.TestCase):
         self.assertTrue(np.isfinite(checked(grid, fitted, 140, 10)).all())
         with self.assertRaises(ValueError):
             next(pooled_updates(model, norm, [a, b], "cpu", steps=1, lr=1e-4))
+        with self.assertRaises(ValueError):
+            next(pooled_updates(model, norm, [subset(a, np.arange(101))], "cpu", steps=1, lr=1e-4))
 
     def test_named_predictions_match_grid_and_do_not_read_query_values(self):
         c = self.cell()

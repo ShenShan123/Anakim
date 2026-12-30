@@ -1,0 +1,19 @@
+id,group,decision,A,B,C,key
+start,workflow,You inherit a transfer result to extend. Which two sources should you open first?,README and the last commit,Current plan and audited datasets,Original discussion and newest run,B
+scope,workflow,Two plausible interpretations would change the scientific comparison. What comes next?,Prototype both in the training pipeline,Pick the cheaper one and document it,Obtain the user's decision before coding,C
+scaling,workflow,There is compute for a wider model. What warrants adding capacity?,Validation scaling evidence,The current test error,Unused GPU memory,A
+evidence,workflow,A simulation sweep completed with plausible values. Which artifacts form the minimum review here?,Summary statistics plus simulator return codes,Measurement files plus logs and waveforms,Waveforms plus a fitted model,B
+bounds,workflow,A region is legal but produced few successes. How should the canonical bounds change?,Keep legal bounds and require device evidence to revise,Trim the failed region to improve yield,Replace the bounds with observed quantiles,A
+writing,workflow,What should lead the technical handoff?,Chronological work log,Definitions and method,Plain-language conclusion,C
+records,workflow,Which two project documents should accompany a change in research direction?,README and architecture,Plan and changelog,Original plan and dataset guide,B
+delivery,workflow,Verified task complete. What is the standing repository delivery convention?,Commit and push to main,Leave a working tree diff,Push a topic branch and open a review,A
+init,model,Two transfer runs follow the joint control. Where do initial weights come from?,A split of the joint checkpoint,Two independent fresh fits,The deployment checkpoint,B
+result,model,A support-tuned copy beats the frozen model. Which is the primary transfer result?,Best validation score across both,Tuned,Frozen,C
+sharing,model,Which implementation belongs in the main predictor?,One scalar readout for all metrics,A separate head for each metric,An average of independent fits,A
+adapt,model,Which adaptation comparison belongs next to the main result?,Tune per topology,Tune one copy on pooled support,Tune per process,B
+budget,protocol,At the largest budget a design has three operating points. How many distinct supports can a single target cell expose?,100,33,300,A
+source,protocol,Which training partition may include folded_cascode on ICsprout55?,Joint only,Topology and deployment,Technology and deployment,C
+metric,protocol,A sample has MAPE 10 percent and R² 0.90. How is it scored?,Fails both strict inequalities,Passes both,Passes only the error goal,B
+timeout,protocol,A simulator timed out without any other evidence. What is the functional label?,Functional,Nonfunctional,Unknown,C
+failed,protocol,An otherwise nonfunctional design has a finite verified gain. What goes into regression?,Measured gain,Zero,Missing value,A
+pvt,protocol,An older release contains three temperature points per design. How many combinations are in the full pilot candidate grid?,3,45,75,C

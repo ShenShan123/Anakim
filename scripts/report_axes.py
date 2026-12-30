@@ -39,7 +39,8 @@ def restore(fits, axis, seed, run, roster, device):
     job = study_job(axis, run, seed)
     expected = {f"{r.topology}/{r.pdk}": r.train for r in roster.itertuples()}
     schedule = (*BUDGETS, 100, 100) if run in LONG else BUDGETS
-    if (settings["job"] != asdict(job) or state["step"] != job.steps or not settings["validation_only"]
+    if (settings["job"] != asdict(job) or info["job"] != settings["job"]
+            or state["step"] != job.steps or not settings["validation_only"]
             or settings["axis"] != axis or settings["run"] != run or schema["manifests"] != MANIFESTS
             or schema.get("axis", "joint") != axis or (settings["parent"] is None) != (axis in INDEPENDENT)
             or settings["queries"] != read(REFERENCE) or info["checks"] != 8

@@ -4,13 +4,13 @@
 
 ## One prediction per metric
 
-Initialize the [two transfer studies](plan.md#transfer-studies) independently. Share weights across circuits and metrics within each model. The graph encodes the circuit and the device inputs. For each requested metric, combine its slot embedding and design projection with support-standardized sizing, support responses and distances. The shared Transformer processes these sequences together. A single scalar readout predicts each query in transformed units. Invert signed asinh scaling to restore physical units.
+[The graph encoder](../src/anakim/models/circuit.py) combines the wiring and device inputs. Each metric has a slot that identifies the requested output. The [scalar predictor](../src/anakim/models/metric.py) combines that slot with the design and six values per measured example. It predicts in transformed units. [Decoding](../src/anakim/training/normalization.py) restores physical units.
 
-A metric without valid support uses the same model’s zero-shot path. Other queries cannot influence a prediction. The [previous study](precision.md#metric-separable-graph-transformer) averaged two predictions. The current model runs the full path once, with no averaging. [Pooled fine-tuning](transfer.md#pooled-fine-tuning) updates one copy across all eight cells.
+A metric without a valid example uses the same model’s zero-shot path. [Isolation tests](../tests/test_metric.py) vary other queries and hidden outcomes. [Pooled fine-tuning](transfer.md#pooled-fine-tuning) updates one copy across all eight cells.
 
 ### Use the frozen checkpoint
 
-From the repository root with `PYTHONPATH=src`, after [exporting the weights](pretraining.md#pretraining), predict two test designs. Each returned array has one row per PVT and one column per query. The interface also accepts other final metrics in the category. The original six-process exports remain usable for inference when their file hashes match the published records. The published seven-process exports also remain usable with their original hashes. New training runs must pin the [current releases](pretraining.md).
+After [exporting weights](pretraining.md#pretraining), run from the repository root with `PYTHONPATH=src`. Each array has one row per operating point and one column per query.
 
 ```python
 from pathlib import Path
@@ -27,16 +27,16 @@ pred = predict_cell(model, norm, cell, cell.indices("train"), cell.indices("test
 print(cell.topology, cell.pdk, pred["supply_power_w"])
 ```
 
-For [deployment](transfer.md#reproduction), use `load_frozen("runs/axes/report/frozen.pt")`. For the [previous independent models](foundations.md), use the same filenames under `runs/foundations/report/`. The [initial seven-process study](icsprout55.md#retrain-and-score-validation) used `runs/ics55/model_report/` and the [six-process study](transfer-study.md#reproduction) used `runs/transfer_study/report/`. Loading a checkpoint under the wrong split raises an error.
+[`load_frozen`](../src/anakim/evaluation/axes.py) checks the split and release hashes. Earlier exports work only with their published file hashes. See [deployment](transfer.md#reproduction), [earlier independent fits](foundations.md) and [six-process results](transfer-study.md#reproduction).
 
 ## Transfer experiments
 
-The [scalar graph model](../src/anakim/models/metric.py) uses four attention heads. One has no distance penalty. One uses the mean squared distance between standardized sizing coordinates. Two emphasize the sizing coordinates associated with the requested response on the support examples.
+The four attention heads use no distance penalty, sizing distance or two estimates of which coordinates matter to the response. [`drive_distance` and `metric_geometry`](../src/anakim/models/metric.py) implement two variations.
 
-- **Device-current attention** changes the sizing head. At the three highest independent gate biases, multiply each MOS current magnitude by its parallel multiplicity. Take logs with a 1 pA floor and subtract the mean across MOS instances in that design at the same bias. Count repeated instances in compact graphs. Standardize each feature on supports, skip constant coordinates and limit the standardized coordinates to ±5. Give the resulting mean squared distance and the original sizing distance equal weight in this head. If there is no variation, keep sizing alone. The raw graph and the single readout stay in place.
-- **Causal attention** limits each support token to earlier examples and itself. Queries can still attend to every support and themselves. The preprocessing still uses the whole support set. This tests an attention mask, without an autoregressive training objective.
+- Device-current attention gives sizing distance and relative current distance equal weight when current varies across supports.
+- Causal attention limits each support to itself and earlier examples. Preprocessing still sees the full support set.
 
-The [learned calibration comparison](transfer-study.md#calibration) has a separate network trained on pooled support errors. It is excluded from the shared checkpoint exports.
+[Calibration](transfer-study.md#calibration) is a separate baseline.
 
 ## Reading the four paths
 
@@ -53,7 +53,7 @@ Only the graph receives connectivity. The other paths use up to seven MOS bindin
 
 ### Joint graph attention
 
-The [joint reference](plan.md#model-inputs-and-dimensions) predicts 24 slots at once. Its 73 context entries are three 24-wide blocks and a support flag. The frozen scalar model instead uses six entries per response.
+The [joint reference](../src/anakim/models/circuit.py) predicts 24 slots at once. Its 73 context entries are three 24-wide blocks and a support flag. The frozen scalar model instead uses six entries per response.
 
 Queries attend to supports and themselves. Standardize sizing on supports, ignoring variances ≤10⁻⁸. The four heads subtract 0, 0.5, 2 or 8 times mean squared sizing distance. Self-attention has no penalty. The [trainer](../src/anakim/training/paired.py) permutes labels and masks together on 25% of supported tasks in the distance-and-permutation experiment.
 
@@ -61,37 +61,10 @@ Queries attend to supports and themselves. Standardize sizing on supports, ignor
 
 ![Global input, support context, hidden queries and a 23-metric Phase 5 sensor hub output](assets/model-vectors.svg)
 
-At SKY130 TT, 25 °C and 1.8 V, sensor hub `sys_sensorhub_direct_96` has 1,451 instances, 24 device groups and 17 net messages. Design `14e0c7f0…` uses `width = 1800` nm, `mir = 1400` nm and `rk = 40` kΩ. Its [category flag](performance/critical/outputs.csv) is 67 + 41 = 108. Input indices start at zero and output slots at one.
+[The sensor hub test](../tests/test_study_contract.py) rebuilds design `14e0c7f0…` from Phase 5 at SKY130 TT, 25 °C and 1.8 V. It checks the graph, all 109 global inputs, the first MOS device’s eight inputs and two physical outputs against the released data. For a support example the model sees 0.70217 V/V gain and 3.88816 mW supply power. For a query it sees neither.
 
-```text
-x[0:30]     sizing         x[12] = 2.07944, x[21] = −0.27038, x[29] = −0.01907
-x[30:60]    presence       x[42] = x[51] = x[59] = 1
-x[60:67]    process / PVT  [0.9, 0.25, 1, 0, 1, 0, 0]
-x[67:109]   category       x[108] = 1
-                             All other entries are zero.
-
-One MOS     [log width, log multiplicity, MOS, five current samples]
-            [0.96346, 0, 1, 0.04448, 0.51969, 0.90018, 0.98691, 1.02442]
-```
-
-As support, this design shows 0.70217 V/V DC gain in slot 1 and 3.88816 mW supply power in slot 6. As a query it contributes only design inputs. To inspect it, set `PYTHONPATH=src` and run from the root.
-
-```python
-from anakim.dataset import Dataset
-from anakim.dataset.asap7 import make_cell
-from anakim.dataset.performance import performance
-from anakim.dataset.transfer import device_table
-
-ds = Dataset("phase5")
-top = "sys_sensorhub_direct_96"
-rows = performance(ds, "sensorhub", features=True)
-rows = rows[rows.topology.eq(top) & rows.pdk.eq("sky130")]
-cell = make_cell(rows, "sensorhub", ds.load("graphs")[top], ds.load("models")["sky130"],
-                 ds.load("conditions"), device_table(ds), "graph")
-j = cell.indices("train")[0]
-print(cell.ids[j], cell.x[1, j])
-print(cell.devices[1, j, cell.devices[1, j, :, 2] > 0][0])
-print(dict(zip(cell.metrics, cell.y[1, j])))
+```sh
+python3 -m unittest discover -s tests -p test_study_contract.py
 ```
 
 ## Check the implementation

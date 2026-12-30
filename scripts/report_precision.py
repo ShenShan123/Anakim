@@ -15,14 +15,12 @@ sys.path.insert(0, str(REPO / "src"))
 from refine_performance import CHECKPOINTS, GROUPS, SEED, load_fit, selection_stats, tasks_and_schema, trials
 from report_critical import export_selected, final_curves
 from report_focus import export
-from anakim.dataset.endpoints import TEST_PDKS
 from anakim.dataset.files import read
 from anakim.dataset.focus import CRITICAL
-from anakim.dataset.joint import MANIFESTS, SPLITS
-from anakim.dataset.phases import TRANSFER_HOLDOUTS
+from anakim.dataset.joint import MANIFESTS
 from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.critical import budget_table
-from anakim.evaluation.focus import local_comparison, summary
+from anakim.evaluation.focus import local_comparison, require_panel, summary
 from anakim.evaluation.paired_report import QUERY
 from anakim.evaluation.refinement import Recipe, evaluate_recipe, scorecard
 from anakim.evaluation.transfer import TABPFN_SHA256
@@ -97,12 +95,10 @@ def choose(ranking, runs, jobs, previous):
 def validate_panel(metrics):
     """Require the same neural methods and measured targets across the full challenge."""
     methods = {"frozen", "frozen_repeat", "adapted", "adapted_repeat", "previous_frozen", "previous_adapted"}
-    expected = {(split, kind, TRANSFER_HOLDOUTS[kind], kit, metric, k)
-                for kind, outputs in CRITICAL.items() for metric in outputs
-                for kit in TEST_PDKS for split in SPLITS for k in BUDGETS}
-    observed = set(metrics[[*QUERY, "support"]].itertuples(index=False, name=None))
-    if set(metrics.method) != methods or observed != expected or not metrics.draw.eq("herding").all():
+    if set(metrics.method) != methods:
         raise ValueError("expected complete frozen and fine-tuned neural panels")
+    for _, rows in metrics.groupby("method"):
+        require_panel(rows)
     same_population(metrics, "method")
     frozen = metrics.method.isin(["frozen", "frozen_repeat"])
     tuned = metrics.method.isin(["adapted", "adapted_repeat"])

@@ -58,8 +58,8 @@ See the [design variable dictionary](measurements.md#design-variables) and [enco
 
 ### Multi-metric performance targets
 
-- `targets` follows the [registry](../src/anakim/dataset/performance.py) in physical units. `target_mask` includes measured zeros and valid outputs from nonfunctional designs. NaN marks ineligible, undefined or unconfirmed values. Hide query outcomes, masks and audit fields.
-- Score `gm_span_s`, `ref_span_v` and `tempco_ppm_c` only at 25 °C.
+- `targets` follows the [registry](../src/anakim/dataset/performance.py) in physical units. `target_mask` includes measured zeros and valid outputs from nonfunctional designs. NaN marks ineligible, undefined or unconfirmed values. [Prediction tests](../tests/test_metric.py) check that query labels and validity masks stay hidden.
+- The [slot registry](performance/pretraining/outputs.csv) identifies three design-wide outputs scored once at 25 °C.
 - `Dataset.targets` and `Dataset.table` preserve all stored fields. Seven [transmitter tank probes](../circuits/transmitter/shared/tb_tran.sp) contribute 7,224 diagnostic readings. Removing them leaves **72,502,614 measured final values out of 74,631,270 eligible**. The standalone VCO measures its own output.
 
 ## Splits and holdouts
@@ -70,21 +70,33 @@ See the [design variable dictionary](measurements.md#design-variables) and [enco
 | Phase 5 | 837,186 | 23,594 | 43,006 |
 | **Total** | **1,668,268** | **65,604** | **115,244** |
 
-The [joint control](plan.md#joint-holdout) excludes four clusters on every process and both target kits everywhere. For the [single-axis studies](plan.md#transfer-studies), use the same releases and filter by exact topology–process pairs. All eight target cells stay outside pretraining, including their training partitions used for support.
+[The study selector](../src/anakim/dataset/focus.py) maps each [transfer study](plan.md#transfer-studies) to eligible cells. It checks the [two manifest hashes](../src/anakim/dataset/joint.py) before loading data. Use only `phase1` and `phase5` for training. Historical snapshots support replay.
+
+The [reserved designs](performance/pretraining/holdouts.csv.gz) cover the same four variants on ASAP7 and FreePDK3. The table shows distinct designs **per kit**. [The study tests](../tests/test_study_contract.py) check each split and every ranked support prefix against the [original fingerprints](performance/challenge/queries.json).
+
+| Category | Held variant | Support pool | Validation | Test |
+|---|---|---:|---:|---:|
+| ota | `folded_cascode` | 3,328 | 256 | 512 |
+| opamp | `nested_miller` | 3,328 | 256 | 512 |
+| bandgap | `shunt_trim` | 3,628 | 156 | 312 |
+| ldo | `pmos_input` | 3,328 | 256 | 512 |
+
+For example, `folded_cascode` on ICsprout55 contributes training rows to technology transfer and deployment. It belongs to a reserved cluster for topology transfer and the joint control.
 
 ```python
 from pathlib import Path
+from anakim.dataset import Dataset
 from anakim.dataset.focus import inventory
 
 # Use "technology", "topology", "deployment" or the default "joint".
 _, _, _, sources, targets = inventory(Path("data/releases"), axis="topology")
 assert sources.train.sum() == 1_586_044 and targets.test.sum() == 3_696
 keys = ["topology", "pdk"]
-ota = ds.table("ota")  # ds is the Phase 1 dataset above
+ota = Dataset("phase1").table("ota")
 train = ota[ota.split.eq("train")].merge(sources[keys], on=keys, validate="many_to_one")
 ```
 
-All targeted additions belong to train. The [668 repairs](functional.md), [39,696 designs on intermediate widths](pretraining.md#additional-measurements) and [7,011 switch designs](pretraining.md#sampler-and-multiplexer-measurements) preceded the [201,797-design ICsprout55 expansion](balance55.md). The latter added 43 topology–process cells and expanded 17 existing cells. Exclude the four clusters on every process for cross-topology. For cross-technology exclude both target processes entirely. Fit preprocessing on training rows only. Keep `group_id`, `family_group_id` and PVT siblings together. The [historical folds](paired-targets.md) apply only to replay.
+All targeted additions belong to train. The [668 repairs](functional.md), [39,696 designs on intermediate widths](pretraining.md#additional-measurements) and [7,011 switch designs](pretraining.md#sampler-and-multiplexer-measurements) preceded the [201,797-design ICsprout55 expansion](balance55.md). The latter added 43 topology–process cells and expanded 17 existing cells. [Split tests](../tests/test_phases.py) check design groups and operating points. [Preprocessing](../src/anakim/training/normalization.py) fits on training rows. The [historical folds](paired-targets.md) apply only to replay.
 
 The [sizing audit](design-ranges.md) checks the eligible training designs against configured limits and counts unusual combinations separately. The [updated variant roster](performance/pretraining/variants.csv) lists training coverage and input transistor polarity in the four transfer categories.
 
@@ -122,12 +134,19 @@ Count flattened MOS and bipolar instances, excluding test fixtures and multiplic
 
 ### Processes and operating conditions
 
-SKY130, GF180MCU, IHP SG13G2 and ICsprout55 are real kits. FreePDK45, ASAP7 and FreePDK3 are predictive. The [three operating points](measurements.md#processes-and-operating-conditions) couple temperature and corner except on FreePDK3.
+The [pilot](../configs/pilot.json) offers 75 combinations of process corner, supply voltage and temperature (PVT). [Workspace tests](../tests/test_workspace.py) check each grid axis. SKY130, GF180MCU, IHP SG13G2 and ICsprout55 are real kits. FreePDK45, ASAP7 and FreePDK3 are predictive. The [three operating points](measurements.md#processes-and-operating-conditions) couple temperature and corner except on FreePDK3.
 
 | Process group | Designs | Observations | Measured values | Eligible values |
 |---|---:|---:|---:|---:|
 | Real | 1,091,624 | 3,274,872 | 42,633,548 | 43,831,026 |
 | Predictive | 757,492 | 2,272,476 | 29,876,290 | 30,807,468 |
+
+## Changes and verification
+
+Add measurements as columns through [the dataset builder](../scripts/datasets.py), one table per category. Record units, masks and provenance here. [Release checks](../tests/test_study_contract.py) verify the counts above, output order, units and nominal-only flags. The guidance audit changed no rows, thresholds, splits or release hashes.
+
+- [Sampling and sizing](design-ranges.md) · [Training quality](pretraining.md) · [Process balance](balance55.md)
+- [Bench definitions and recovery](measurements.md) · [Numerical limits](performance-limits.md) · [Source rights](source-audit.md#rights-and-attribution)
 
 ## Measured coverage
 

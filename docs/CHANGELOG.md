@@ -4,6 +4,12 @@
 
 ## 2026-12-30
 
+### Executable project checks
+
+- Reduced the automatic guide from 957 to 252 tokens. [Blinded trials](guidance.md) measured decisions and code under different guides. The short revision matched the original on the coding probes and missed four of 54 decisions.
+- Added [repository checks](../scripts/check_project.py) and [study tests](../tests/test_study_contract.py). Selecting a model now checks the identity, units, measurement counts and physical ranges of all 40 scores.
+- Replayed both frozen fits on CPU. All 960 pass decisions agreed with the published GPU scores. The numerical errors differed. [Release data](dataset.md), model weights and published scores remain unchanged.
+
 ### Full performance limits and ICsprout55 balance
 
 - All 42 categories meet the [10% full performance minimum](pretraining.md#full-performance-results) in the releases, all training partitions and both transfer studies. The [591 numerical limits](performance-limits.md) are unchanged from the proposal. LDOs rose from 3.22% to 16.01% and op-amps from 7.55% to 13.59% in the releases. The 25% original and 50% basic minimums still hold.

@@ -23,7 +23,7 @@ from anakim.dataset.joint import MANIFESTS
 from anakim.dataset.operation import require_quality, study_counts
 from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.axes import Inference, load_frozen
-from anakim.evaluation.focus import local_comparison, summary
+from anakim.evaluation.focus import local_comparison, require_panel, summary
 from anakim.evaluation.paired import evaluate
 from anakim.evaluation.transfer import TABPFN_SHA256
 from anakim.pdk.catalog import digest
@@ -72,8 +72,9 @@ def main():
         model, norm = load_frozen(args.out / f"{axis}-{SEED}.pt", args.device, axis=axis)
         data, checks = evaluate(model, norm, tasks, BUDGETS, [None], args.device)
         rows = critical_rows(data).assign(method=axis, draw="herding")
-        val = rows[rows.split.eq("validation") & rows.support.eq(100)]
-        if (checks["checks"] != 8 * len(BUDGETS) or len(rows) != 2 * 40 * len(BUDGETS)
+        require_panel(rows)
+        val = rows[rows.split.eq("validation") & rows.support.eq(max(BUDGETS))]
+        if (checks["checks"] != len(tasks) * len(BUDGETS)
                 or selection_stats(val)["passed"] != record["passed"]):
             raise ValueError("incomplete panel or validation disagreement")
         record.update(checks)

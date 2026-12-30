@@ -22,6 +22,24 @@ KEYS = [*CONFIG, "support", "split"]
 MEASURES = ["mae", "worst_pvt", "mape", "r2"]
 
 
+def require_measurements(rows: pd.DataFrame) -> None:
+    """Reconcile physical scores with the number of applicable query observations."""
+    counts = rows[["queries", "scored", "missing", "mape_n"]]
+    points = np.where(rows.metric.isin(ONCE), 1, 3)
+    if (counts.isna().any().any() or counts.lt(0).any().any() or counts.mod(1).ne(0).any().any()
+            or not rows.queries.gt(0).all()
+            or not rows.metric.map(unit).equals(rows.unit)
+            or not (rows.scored + rows.missing).eq(rows.queries * points).all()
+            or not rows.mae.isna().eq(rows.scored.eq(0)).all()
+            or not rows.worst_pvt.isna().eq(rows.scored.eq(0)).all()
+            or not rows.mape.isna().eq(rows.mape_n.eq(0)).all()
+            or not rows.mape_n.between(0, rows.scored).all()
+            or (rows.r2.notna() & rows.scored.lt(2)).any()
+            or rows[["mae", "worst_pvt", "mape"]].lt(0).any().any() or rows.r2.gt(1).any()
+            or np.isinf(rows[MEASURES]).any().any()):
+        raise ValueError("invalid query coverage, units or physical errors")
+
+
 def census(releases):
     cells, graphs, reserved = [], {}, set()
     for phase, pin in MANIFESTS.items():
@@ -83,15 +101,9 @@ def verify(rows, info, settings, registry):
     observed = rows.groupby(["topology", "pdk", "category", "split", "support", "draw", "queries"]).size()
     if (observed.to_dict() != requested or info["checks"] * len(splits) != len(requested)
             or rows.duplicated([*QUERY, "support", "draw"]).any()
-            or any(set(v.metric) != set(registry[k]) for k, v in rows.groupby("category"))
-            or not rows.metric.map(unit).equals(rows.unit)
-            or not (rows.scored + rows.missing).eq(rows.queries * np.where(rows.metric.isin(ONCE), 1, 3)).all()
-            or not rows.mae.isna().eq(rows.scored.eq(0)).all()
-            or not rows.mape.isna().eq(rows.mape_n.eq(0)).all()
-            or not rows.mape_n.between(0, rows.scored).all()
-            or (rows.r2.notna() & rows.scored.lt(2)).any()
-            or np.isinf(rows[MEASURES]).any().any()):
-        raise ValueError("invalid query coverage, units or physical errors")
+            or any(set(v.metric) != set(registry[k]) for k, v in rows.groupby("category"))):
+        raise ValueError("invalid query coverage")
+    require_measurements(rows)
     return job
 
 

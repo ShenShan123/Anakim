@@ -5,17 +5,38 @@ import pandas as pd
 
 from anakim.dataset.endpoints import TEST_PDKS
 from anakim.dataset.focus import CRITICAL
-from anakim.dataset.joint import unit
+from anakim.dataset.joint import SPLITS, unit
 from anakim.dataset.performance import FINAL_TARGETS, NEW_TARGETS, ONCE
 from anakim.dataset.phases import TRANSFER_HOLDOUTS
 from anakim.dataset.transfer import BUDGETS
-from anakim.evaluation.accuracy import passes, summarize
+from anakim.evaluation.accuracy import MAX_MAPE, MAX_UNEXPLAINED, passes, summarize
+from anakim.evaluation.paired_report import QUERY, require_measurements
 from anakim.evaluation.scaling import forecast
+
+
+def require_panel(rows: pd.DataFrame, *, validation_only: bool = False) -> None:
+    """One method must predict every frozen comparison at every requested budget."""
+    splits = ("validation",) if validation_only else SPLITS
+    budgets = (max(BUDGETS),) if validation_only else BUDGETS
+    expected = {(split, kind, TRANSFER_HOLDOUTS[kind], kit, metric, k)
+                for kind, outputs in CRITICAL.items() for metric in outputs
+                for kit in TEST_PDKS for split in splits for k in budgets}
+    first = {kind: metrics[0] for kind, metrics in CRITICAL.items()}
+    if (len(rows) != len(expected) or ("method" in rows and rows.method.nunique(dropna=False) != 1)
+            or set(rows[[*QUERY, "support"]].itertuples(index=False, name=None)) != expected
+            or not rows.draw.eq("herding").all()
+            or not rows["first"].eq(rows.metric.eq(rows.category.map(first))).all()):
+        raise ValueError("expected the complete fixed transfer panel")
+    require_measurements(rows)
+    counts = ["queries", "scored", "missing", "mape_n"]
+    if (rows.groupby(QUERY)[counts].nunique().gt(1).any().any()
+            or rows.groupby(QUERY[:-1]).queries.nunique().gt(1).any()):
+        raise ValueError("query population changed across budgets or metrics")
 
 
 def goal_ratio(rows):
     """Both thresholds hold exactly when the larger error ratio is at most one."""
-    return np.maximum(rows.mape / 10, (1 - rows.r2) / .1)
+    return np.maximum(rows.mape / MAX_MAPE, (1 - rows.r2) / MAX_UNEXPLAINED)
 
 
 def rank_variants(previous):

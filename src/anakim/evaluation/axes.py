@@ -9,6 +9,7 @@ import pandas as pd
 import torch
 
 from anakim.dataset.focus import critical_rows
+from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.joint import subset
 from anakim.evaluation.paired import evaluate
 from anakim.training.normalization import Normalization
@@ -50,7 +51,7 @@ class Inference:
 def pooled_updates(model, norm, cells, device, *, steps, lr, mixed=True):
     """Optimize one model for all cells. Only accept the K support designs, including all PVTs."""
     k = len(cells[0].ids)
-    if (k < 4 or steps <= 0 or lr <= 0 or any(len(c.ids) != k or not np.all(c.splits == "train")
+    if (not 4 <= k <= max(BUDGETS) or steps <= 0 or lr <= 0 or any(len(c.ids) != k or not np.all(c.splits == "train")
             or len(set(c.ids)) != k for c in cells)):
         raise ValueError("expected only distinct support designs at one positive budget")
     grid = Grid(cells, device, relative=True)
@@ -169,7 +170,7 @@ def predict_cell(model, norm, cell, support, queries, metrics, *, chunk=128):
     from anakim.dataset.performance import ONCE
 
     s, q = np.asarray(support), np.asarray(queries)
-    if (s.ndim != 1 or q.ndim != 1 or not len(q) or len(s) > 100 or chunk < 1 or model.training
+    if (s.ndim != 1 or q.ndim != 1 or not len(q) or len(s) > max(BUDGETS) or chunk < 1 or model.training
             or not len(metrics) or len(set(metrics)) != len(metrics)
             or any(len(a) and (a.dtype.kind not in "iu" or a.min() < 0 or a.max() >= len(cell.ids))
                    for a in (s, q))):

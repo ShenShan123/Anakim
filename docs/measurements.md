@@ -1,16 +1,14 @@
 # Measurement and verification reference
 
-**Use final circuit measurements with their original units and validity masks.** Of 598 stored category–measurement pairs, [591 are regression targets](performance/critical/outputs.csv). Seven internal transmitter signals remain diagnostic. The [current challenge](critical.md#frozen-protocol) supplies and scores five metrics per circuit.
+**Transient results depend on the simulator timestep.** [Numerical checks](#numerical-checks) found changes in functionality. These results describe schematic simulations. Silicon accuracy remains unverified.
 
-- Keep measured zeros and valid values from nonfunctional designs. A blank means ineligible, undefined or unconfirmed. Exclude exact zeros only from MAPE.
-- Keep simulation status, functionality and specification compliance separate. Hide query outcomes, masks, raw probes and solver metadata from predictors.
-- Treat transient accuracy as provisional. [Numerical checks](#numerical-checks) found timestep sensitivity and changed functionality. These are schematic simulations. Silicon accuracy remains unverified.
+The [dataset guide](dataset.md#multi-metric-performance-targets) distinguishes final outputs from probes. [Mask tests](../tests/test_phases.py) preserve measured zeros and values from failed designs. [Scoring](../src/anakim/evaluation/paired.py) excludes exact zeros only from percentage error. The [challenge](critical.md#frozen-protocol) evaluates five metrics per circuit.
 
 [Read the data](dataset.md) · [Metric definitions](#multi-metric-performance-targets) · [Trace a measurement](#execution-and-provenance) · [Validate or collect](#add-or-reproduce-metrics)
 
 ## Execution and provenance
 
-Pin each manifest before training and verify every file hash. For imported circuits start at `benchmarks.topologies`. For the [ICsprout55 and analog additions](icsprout55.md), use `extension.added` for additional designs and `cells.csv` for totals. The earlier benchmark records describe the original draws. The [functional additions](functional.md) use the original functionality criteria. The [design audit](pretraining.md#operating-checks) counts the original unrelaxed passes, basic operation and [full performance passes](performance-limits.md) across all three points. The [new switch designs](pretraining.md#sampler-and-multiplexer-measurements) use the same stimuli and limits. For the two direct-drive LDOs, the input pair compares 0.80 times the reference with 0.64 times the output. For temperature checks, join on design and condition, then match the ramp run, batch and row.
+[The loader](../src/anakim/dataset/phases.py) verifies release files. [Training](../src/anakim/dataset/focus.py) also checks the manifest hashes. For imported circuits start at `benchmarks.topologies`. For the [ICsprout55 and analog additions](icsprout55.md), use `extension.added` for additional designs and `cells.csv` for totals. The earlier benchmark records describe the original draws. The [functional additions](functional.md) use the original functionality criteria. The [design audit](pretraining.md#operating-checks) counts the original unrelaxed passes, basic operation and [full performance passes](performance-limits.md) across all three points. The [new switch designs](pretraining.md#sampler-and-multiplexer-measurements) use the same stimuli and limits. For the two direct-drive LDOs, the input pair compares 0.80 times the reference with 0.64 times the output. For temperature checks, join on design and condition, then match the ramp run, batch and row.
 
 | Release | Split and functionality | Missing values | Simulator jobs |
 |---|---|---|---|
@@ -379,7 +377,7 @@ After the initial campaigns, follow [benchmark imports](benchmarks.md#reproducti
 
 ### Numerical checks
 
-- Compare three nominal training designs singly and in both orders for every pilot. Compare full sweeps in both orders. Before reuse, verify rendered decks, model cards, parameters and row maps.
+- Each pilot compares three nominal training designs singly and in both batch orders. [Sweep tests](../tests/test_validity.py) cover reordered rows. [Reuse checks](../tests/test_balance55.py) bind the deck to the ordered mapping.
 - Apply the [metric tolerances](../src/anakim/simulation/performance.py), normally 0.1% relative with absolute floors including 1 fs, 1 pA, 1 pV/√Hz and 0.1 mV for code tones. Inspect listing times and stimulus boundaries. Mask conflicting crossings and both settling edges if either is disputed.
 - Raised GMINDC rejects both sweeps. Retry with tighter current balance or smaller Newton steps. After matrix rebuilds retain only unaffected readings. Repeat unresolved rows in shorter sweeps or singly. Missing required rows block export.
 - HSPICE V-2023.12-SP1 measured original functionality. N-2017.12-SP2 ran later benches. The [seventh-process expansion](icsprout55.md) and [circuit repairs](functional.md) used W-2024.09-SP1. FreePDK45 warnings remain under review. Independent FreePDK3 OTA checks confirmed 217 changed readings, shifting 15 training functionality labels and no evaluation labels.
