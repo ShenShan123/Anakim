@@ -14,7 +14,7 @@ if AVAILABLE:
     import pandas as pd
 
     from anakim.dataset.files import read
-    from anakim.dataset.operation import design_status, operating, require_quality, study_counts
+    from anakim.dataset.operation import additions_needed, design_status, operating, require_quality, study_counts
     from anakim.dataset.performance import FINAL_TARGETS
     from anakim.dataset.phases import Dataset, PHASES
     from anakim.dataset.specifications import LIMITS, check_metric, limits, validate_limits
@@ -63,8 +63,8 @@ class DesignTests(unittest.TestCase):
                 self.assertEqual(operating(kind, frame).tolist(), [True, False])
 
     def test_exact_cutoff_and_missing_categories(self):
-        categories = pd.DataFrame([dict(axis=a, category=k, designs=20, working=10, original_working=5,
-                                        full_pass=2, unknown_points=0)
+        categories = pd.DataFrame([dict(axis=a, category=k, designs=20, working=14, original_working=9,
+                                        full_pass=6, unknown_points=0)
                                    for a in ("train", "release", "technology", "topology") for k in FINAL_TARGETS])
         require_quality(categories)
         with self.assertRaises(ValueError):
@@ -72,14 +72,24 @@ class DesignTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             require_quality(categories.drop(columns="original_working"))
         for axis in categories.axis.unique():
-            for basic, strict, full in ((50000, 25001, 10001), (100001, 25000, 10001), (100001, 100002, 10001),
-                                        (100001, None, 10001), (50001, 25001, 10000), (50001, 25001, 25002),
-                                        (50001, 25001, None)):
+            for basic, strict, full in ((70000, 45001, 30001), (100001, 45000, 30001), (100001, 100002, 30001),
+                                        (100001, None, 30001), (70001, 45001, 30000), (70001, 45001, 45002),
+                                        (70001, 45001, None)):
                 bad = categories.copy()
                 mask = bad.axis.eq(axis) & bad.category.eq("sampler")
                 bad.loc[mask, ["designs", "working", "original_working", "full_pass"]] = [100001, basic, strict, full]
                 with self.assertRaisesRegex(ValueError, "quality|incomplete"):
                     require_quality(bad)
+
+    def test_additions_grow_the_denominator(self):
+        for percent in (30, 45, 70):
+            for total in (1, 7, 20, 100001):
+                for passes in (0, total // 4, total // 2, total):
+                    extra = additions_needed(total, passes, percent)
+                    self.assertGreaterEqual(extra, 0)
+                    self.assertGreaterEqual((passes + extra) * 100, (total + extra) * percent)
+                    if extra:
+                        self.assertLess((passes + extra - 1) * 100, (total + extra - 1) * percent)
 
     def test_one_strict_failure_is_enough_even_if_all_points_work(self):
         rows = pd.DataFrame(dict(design_id="a", split="train", topology="series_hold", pdk="icsprout55",
@@ -150,7 +160,10 @@ class DesignTests(unittest.TestCase):
         summary, processes = study_counts(datasets)
         require_quality(summary)
         totals = summary.groupby("axis").sum(numeric_only=True)
-        self.assertEqual(totals.added.tolist(), [39696 + 7011 + 201797] * 4)
+        shared = 39696 + 7011 + 201797 + 432396
+        self.assertEqual(totals.added.to_dict(), {a: shared + (5 if a == "technology" else 7) * 4096
+                                                  for a in totals.index})
+        self.assertFalse(summary.shortfall.any())
         self.assertFalse(summary.strict_shortfall.any())
         self.assertFalse(summary.full_shortfall.any())
         self.assertTrue(summary.full_pass.le(summary.within_limits).all())
@@ -158,7 +171,9 @@ class DesignTests(unittest.TestCase):
         self.assertTrue(summary.within_limits.le(summary.complete).all())
         self.assertTrue(summary.strict_fraction.eq(summary.original_working / summary.designs).all())
         self.assertFalse(totals.lost.any())
-        self.assertEqual(set(processes[processes.added.gt(0)].pdk), {"icsprout55"})
+        other = processes.loc[processes.added.gt(0) & processes.pdk.ne("icsprout55")]
+        self.assertEqual(set(other.category), {"bandgap"})
+        self.assertTrue(other.added.eq(4096).all())
         own = summary[summary.axis.eq("release")].set_index("category")
         checks = datasets[1].design_status("samplebank")
         self.assertTrue(checks.design_id.is_unique)

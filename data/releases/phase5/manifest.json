@@ -2020,29 +2020,29 @@
   },
   "rows_sha256": {
     "sensor": "9bfa199baf43e646b119d3ae187b44d6e0b5a8d48ee81e103e93ef8a82df7c05",
-    "differential": "e2d40dd2916c119be39a926747449746e69b1cdf9ba2d1871a1f4814b90168da",
+    "differential": "46e7e8adb493c5e1e90242fde0bfbd95ab9c3b83e85286b3e5d10189d32473f4",
     "filter": "69a625a3fed51b66672d4cfb277a52f7c9b6699ea7e5e088d941011e18d615c0",
     "adc": "0519a13c70dd800e75d7e96c058c477f619e4ccef6adcbf540e47da0ac9c87c1",
-    "dac": "85e22db38c8d0a02255268f50f3180cbd59bf2d9ea43ecebeb41848bb16d158f",
-    "converter": "eaa4f31e8e3f607e6fba0ee6b7f8fac03bb950af68d6d507f21679e6c653b7eb",
-    "sampler": "879ed1055482216a0d4cb069cae3a1eb00cb4ebe9394e122fae6ccab6519092c",
-    "mux": "7c3e6265b34e363cd169b15980ae9ad494f5270e956926575e5eedc630a48060",
-    "comparator": "a0c05c5e9cd0dc4f4e3f8ec9eddb842817aaa0f87ce99bbbb3b5d81b2ecef957",
+    "dac": "1527f9415bdb3b4ecdeb58a6df62a6edd0959c2d99a8df871740e85747336d41",
+    "converter": "db2f7bb523b0219c9d9bc1df3d9542f31faf8472d415e18aae1f06a60ed0851e",
+    "sampler": "13cb89a060dbc08d9df0e2c4a5050ea581158d93e19023d3fbe31ebef0a3ac94",
+    "mux": "0793691d952bb65140d07257b84239049a69bcbc616fb30f5564e68c9707a278",
+    "comparator": "cb1f1aab0292df7c8d33bef112bb466e88ec4cfbb54f3f9a9cc7474f34d756e4",
     "delay": "54ce61a3ac74f589beb432c5c2e7b6242c1c50026e1987ee7407d46b4a6da06a",
     "flash": "8c2203e51b07532dd75a33e743d10e7cb7e6a819e9dcacbfc62a8dcf675cb49f",
     "rdac": "f76291a94e65c644d1f7edf721729302855090bf945bcb38ac0e1c144d7651df",
-    "clockbank": "317efbf511d1fc161092228ba7279d7a028454c2bcbfe307e82ed5b09480ba45",
-    "currentstage": "a9fc2a9aed8394d99e1a7f2ff182256f47b82f42a39d4029a7466384ad9bc36f",
-    "lcstage": "73e0317ce936c281fe13cb0a122a323483085b41bf20596399290b4b128fd470",
-    "samplebank": "06951abc1ed7b4cb19dc7d3313e941985780574ccbaca5f5ffb8284c3a7316c3",
-    "slicer": "ea887967b9553b2c24688efa9deeeac4ba8cdef24bad360df377208adb9c7016",
-    "tuning": "4c9a9878db64475692b2b8e29d05653e5318cccf19e8f488982f5246cb56111a",
+    "clockbank": "6462b5206e22c407b40f9b7434c2e324fd68e1b3bdf2a01e612035bb69aa35f5",
+    "currentstage": "c1a049ba4880d0aa01182d6bf97f3d60a2fd51b7dde35d579d2947771388cdcd",
+    "lcstage": "17b0f282281bb4a3a496ec3dbf48e81d1a374b738432fc7fd377b9c2ef432142",
+    "samplebank": "a0bd9daa147789183886abf0ee49edbc6ed607e6ba5a099f1b0e2b42617ff7c9",
+    "slicer": "7dbd63757c6563f9a0a4604738f2d2190aa31d9ba28991dd9eb8de2e0c1f8822",
+    "tuning": "554928d412e036f8fd5b8352b7e0eeff3fdbfe30ffad05df9a825c5434507545",
     "chargepump": "44cee10b8946650d2401b912e8ffeff5944fdbe4edf209f15ceb3c38e5966911",
     "currentdac": "4b913ccf477360ab5dd3d9f6d69e1c7fe74af32114e42bfddb787bce92e59d1f",
     "sensorhub": "4def33b588112dcc46a2d040e0980f803fac978751986d834b6a3a03cbda8c26",
     "mixer": "cf951f163032159d13a439682ab5fb21530de67fadf2b7cb40c59c7e9e1fc06c",
-    "receiver": "def96818c50338e01375389a5612c7f7a87ca62eec9e9740a97c6a2f724134d7",
-    "transmitter": "1934c1041ed5e9a542fdd179e8c4f5843889cd70d9559541abd1b9d8a02e464a",
+    "receiver": "95803459e0beb272068b45ba7044a368e5a435e707cf93cd7c1b3d724c9ad8fe",
+    "transmitter": "0216c88103895660810ea095f3f76496776a46d1ea668269bd6f45f020ac717d",
     "vco": "2de15c2b475ea99762ee28d0aaae28cfe2217594f72d784230a682a3aee2c0ce"
   },
   "benches": {
@@ -9282,7 +9282,7 @@
     "circuits/samplebank/split_hold_bank/dut.sp": "270913d1eb85ca45d8411f8196c9bebfa97d561e56c2167c964c3fa34bfcde98",
     "configs/spaces/reliability.json": "00b0c2bc7361ea0a94c8ec0f332995942296b23ba7f5ca353a58998b66b46881",
     "src/anakim/simulation/reliability.py": "0bdb0c2557a2a6f37c036d2d0f50791c4359f2b166d9a95a1af5193a950efc52",
-    "src/anakim/dataset/operation.py": "de5dd2e1327e522516451c6823041212fbf11324aa81302899d16f36545b599d",
+    "src/anakim/dataset/operation.py": "58d2d06ec58c3ef0bf9a44659be7830074aab38faf5ea4f7eb7cf0a7cc94e0da",
     "configs/spaces/strict_switches.json": "5e351f4a3e48c9654c9bbc8324e1c943217961e66851dc321b1fb226d72b8ebe",
     "circuits/bandgap/cascode_reference/dut.sp": "718cdc7e2e6e2297cf8bd2b5b3c9f7d3a91e49b2aa8deeca57e46385b2381719",
     "circuits/bandgap/emitter_ballast/dut.sp": "2207c5ee9ef051d99e2d7989a9501c3a14435e2ae34d4ec2f11bc6fa39a1195b",
@@ -9307,7 +9307,19 @@
     "src/anakim/simulation/balance55.py": "dd6be52fda9ec4576da174ad7c7b91f7a8196b905beb0a47423c52889a3e268d",
     "configs/performance_limits.csv": "27adb5f35b48aa793079b5b9d38a7e77c496366daa1d7db913aa59ea3a3ed2b1",
     "src/anakim/dataset/specifications.py": "9e9db9de118df66ae62c801df46a6684b85e579e3154e8839a358d8ed3beb180",
-    "configs/spaces/balance55_batches.json": "8c112d8c0adccdb3d1cd2e36dc4c72e8793999aa12873b2fc021dfb29e7b51cc"
+    "configs/spaces/balance55_batches.json": "8c112d8c0adccdb3d1cd2e36dc4c72e8793999aa12873b2fc021dfb29e7b51cc",
+    "configs/spaces/quality.json": "bbdf63b3638f09e14d744969556e4cfb0375f856187366ea32b57dedcc5ab5f6",
+    "src/anakim/simulation/quality.py": "21df6bb8803302de55f79010fb8233752208ec372009b265a6d23b3cc3e8452a",
+    "circuits/bandgap/complementary_bias/dut.sp": "fbbc3cf1d7a25f938f0aabf27cd7f892e1a1528cc63ecfb16a7bda73426c9849",
+    "circuits/bandgap/degenerate_mirror/dut.sp": "b7144646463ff034297cdc435bbd52bf55aee3c019a2e0f64052aaaf160de3e3",
+    "circuits/bandgap/emitter_bridge/dut.sp": "5cef2003b0ea416c10a59d1cb961cc8f457dcefd38b8a3f763df896f9dd28c05",
+    "circuits/bandgap/emitter_control/dut.sp": "7bdd071571e402cc5c3740f0cdd42bcd6c7dfaf5b3332b074d6ee4416c574717",
+    "circuits/bandgap/local_supply/dut.sp": "837ea3394fba18df8bd5defa35a27d79be3d2e1b8e40b21921dddf03ee9db675",
+    "circuits/bandgap/parallel_feed/dut.sp": "fa9af2bffe71e6291a9ae606e4976b3a9f1e5b9b2aaa57c2e8630ba51bb3985f",
+    "circuits/bandgap/replica_bias/dut.sp": "a7d0b028f850fee3cf439e713a6fdd29a02306306162f57f8cc691d5216081c0",
+    "circuits/bandgap/tracking_cascode/dut.sp": "80b6ca33b07d8c3566d8036dacd117ff2fdb4a27c6a06c0acbe3f63afe637a5e",
+    "configs/spaces/references.json": "b97829ab4bfa1d7f7fd352e943aeb1657d4382e51c56aae6ea6a9bb641ea067d",
+    "src/anakim/simulation/references.py": "97d927fe87f1819fb5d3d3d9f50f75dd6bf72e55444b3f46edd098b75042e476"
   },
   "origin": {
     "phase5-v4": "78fda6f9a69793b1508a73a0ba5e63c0bc214612b35870907660c3e0a2444db1",
@@ -9680,12 +9692,12 @@
     ]
   },
   "splits": {
-    "train": 837186,
+    "train": 1014278,
     "validation": 23594,
     "test": 43006
   },
-  "designs": 903786,
-  "observations": 2711358,
+  "designs": 1080878,
+  "observations": 3242634,
   "holdouts": {
     "sensor": "half_bridge",
     "differential": "cascode_chain",
@@ -9706,72 +9718,72 @@
     "adc.csv.gz": "2091582fc5e9c803070da189ca678c85e8eb4619137fadbf38488dab7689270c",
     "adc_audit.csv.gz": "658c8ada97078b721f11f3d055c875df109ebb46340fc381b713773b269e46a0",
     "array_port_checks.csv": "7e39fb4e14f3ae14023152556852b030f9ca3c6e043e6ef168a37532932edec5",
-    "attempts.csv": "463536f8bcafc47498c6e6c1b9d45c9a25c4e34ed8d36a9bd9280e1f75756ac3",
+    "attempts.csv": "4a96698af9bdd191ee5ae13c8a8c533e3501e216b1bb71945e9db70c9e0f4369",
     "benchmark_pilot.csv": "839c77dde5ad8f62b0617b8fb91c4b3619b1a4d899a355fd0d43388c04526952",
     "candidate_designs.csv": "15a0d41bbc8314c7cc09a746e7ec937a0747f059dbb09fca0d1f4101368ade72",
-    "cells.csv": "f4e9edc78383e6a5bd6fd528bf8fc47f2cf45133964c13f29d5df7bde7b665eb",
+    "cells.csv": "db051ef62c27c6a034f3a518e1dfa05aa2c57f06bb61ed42ca2b394e2b025a07",
     "chargepump.csv.gz": "0424a66fd5c32448f44408680c4b028819b1a23cd195822fe505666a29dadd34",
     "chargepump_audit.csv.gz": "d176b8ecb8f24ea5f898fffe82f9cb9d4285f473112ed7fde2d231e0382274c7",
-    "clockbank.csv.gz": "203bc44c4ef7d28b525f4ded1ce9d7b49f0da46a14a24ac489a24d81d77becd3",
-    "clockbank_audit.csv.gz": "b1fb85e5402d4cc0fea0af2e5ea4e8bcffbc8c76828a0743b8e2fd598ddfdd04",
-    "comparator.csv.gz": "2fd141586e39fc6e31fa8f9f2895299a990360d4cf12c704f1ed49b230d368c6",
-    "comparator_audit.csv.gz": "9f7f50bfface4264059d1fbd9b950f09330bdbfd00167e86da82e577f368e1fd",
+    "clockbank.csv.gz": "f80257526303a57f1e1cde80bed52240952ed089a573f53d99dcb1b4260c3704",
+    "clockbank_audit.csv.gz": "c71c68220ac97b35a00fdd8ff99d52696425594a3644c3085959ed1617a99bf7",
+    "comparator.csv.gz": "2c982ecab37e4cb433b211c7dc917d13b4aeaafc7063619521a03b3c6aceb0a5",
+    "comparator_audit.csv.gz": "0a364e82cc6f87eec0224957029e30df0174a301fc0d581d69727cad22e07ea5",
     "conditions.json": "846586d1661e9e88aa4f2ba8fe0b4d41f2afb29f3722aac5e53dc51475b3dd74",
     "confirmations.csv": "5f21626ba501df8c77a79b6fa591fc60247bc941b145f2db91d099e95bc09b86",
-    "converter.csv.gz": "4555c68897c77ae8142e5da135ea3921a58d5ec462c35340c64f9a7e06f712b7",
-    "converter_audit.csv.gz": "58d8019114cf5994dc822b1ac52f767282a5c6aaf4fdfd1469fbe1a68598ad7f",
+    "converter.csv.gz": "c03c959991bd9af4f05b16ad3cb317152fa530d5f2fc973a3f74c1e2641a8ad9",
+    "converter_audit.csv.gz": "570df4dd3eb73ba352fc116604f1fcb5453d9fdc49d9e30e8203eaffe66c360a",
     "corrections.csv": "93ec2f5bf47fd46e49fb37833675fabac6b731d470fd830f6d075e12324ea728",
-    "coverage.csv": "bb2909e15bd42c056787043ae9d4f92e08fe28c96bee86a5cd9345aa25c6be3e",
+    "coverage.csv": "584de2745f0db32ab5839a66783de16a956a1a1124d095b7063685f35886ae7a",
     "currentdac.csv.gz": "38874f75855268a3fd0f66842b7feb01f2626fdb1cbcf6dbb1dc0350312d18ce",
     "currentdac_audit.csv.gz": "0a7216bdd6285caa60a50ff1c2841c7f7517e9124f525ab6fc0bc2d79590d8ad",
-    "currentstage.csv.gz": "9a0fc13ec9603e26f2b6e0e9713eba961e99302e502a229377b805c382c21b12",
-    "currentstage_audit.csv.gz": "4d3d13ac5e9a3064108b735c39b7475cf83ea8389aac1c7936b8eb205e1884df",
-    "dac.csv.gz": "a0680aea21655f6e5bec935d58446e424e7f38fdd5cbd07eff9d541a2f5578e2",
-    "dac_audit.csv.gz": "a3537190a68e84bc5def1ad9c818219611134d493ce05d9eb8dc9c388ca37009",
+    "currentstage.csv.gz": "4c584a26debfdb026da5e9f5ab9f250e8f98ab348baf29f1c4ce307d326c1dda",
+    "currentstage_audit.csv.gz": "a07689548ebe1463409c6f22df3b9d038f71ea143e0df0418f4b152170d01458",
+    "dac.csv.gz": "ab657abdbd4adbd213df27ccb5ba845d6889e506696dcceb57abcbde4ec0de49",
+    "dac_audit.csv.gz": "4a458e9a4d7222ecd4ae7458bc1fe321eca2d272cd96e94f5ea987715d8ea93e",
     "dc_checks.csv": "00f8093e7ffd8a4f1b00d14aa7a77865548a313f84bfcee758968fa1c7f03a2d",
     "delay.csv.gz": "727b5c6695ea571fedd33f628c98395a69040592f39b954f4b263c5d7a48f4a3",
     "delay_audit.csv.gz": "d8efaed50f71c68111a31625b99a203a53580cce89d2805e28d7805c719e6fe1",
-    "design_checks.csv": "49400003292acba688b8a1222b8eaf77c1d98d53ae4c4fb9f5ed2693fa9cdb6f",
-    "device_curves.csv": "d6e611ba17963d191076ce79546bddb2864329f4421b8b3a5f5e5b1ac442fcc7",
-    "differential.csv.gz": "f5a0833d9798324178e6ae26d4d5ef96c0e2c664341ea62d73e3126daa3e5a19",
-    "differential_audit.csv.gz": "d4ec101a5b56d4871ade58fb0230e2ee20936aad9596978880f9750d17523169",
-    "extension_pilot.csv": "b1001e676353e864e4c9eb875f8254796d1daf5316c7d304fdc16ece81cdd668",
+    "design_checks.csv": "b9ca86bc16eb9b98bba6b97ef6d60d65599a534ec47aaea66c9ab07ed115b4f0",
+    "device_curves.csv": "51436831c24d9d05d3f782247e1a70927a13127bc5dd1d86f0b4be499151049c",
+    "differential.csv.gz": "17f14389c435e8f450edf06ea81f2fd92438e86c3fbcb3dd8e389d83ec15a813",
+    "differential_audit.csv.gz": "72fce571f069cf1287d40bfbefee788aa39c76e9c9ca6c5dd76537abd74a1d88",
+    "extension_pilot.csv": "33205542e29cdd24645877771a5aa9bbf29fc0bad291d5c3755b04b1d85d3585",
     "filter.csv.gz": "19c312f03d848feb81385d25c43d2abb974d13b799d7dc02c6011684d3bf2c4d",
     "filter_audit.csv.gz": "3f84982428b4e0d7b02957e88e4ad8a0e681f172afdf523f8e571e9a6f013c95",
     "flash.csv.gz": "da03da010f92166306c0fa32cd7a6875475a33d38619489da31f1d50c5fcf342",
     "flash_audit.csv.gz": "6f6988ae9d601733bae3ccd2de17224de589936a972c1545fa090ce3571d52d1",
     "graphs.json": "05bf24b88cd1c7e7f1be6a57d3c5e35b38ea5b11638d867a5866a8c4eb399ca2",
-    "lcstage.csv.gz": "bb6deaca28ea3c88ce19ce7af366e313fa8774a2ecb56d13287495b137f6771b",
-    "lcstage_audit.csv.gz": "c56849ddaf60492900d323dec0c8bd9df441218015a8b1260fd824f3ac5a1bd0",
+    "lcstage.csv.gz": "1b1e16889361b418c195ea320f2cf731a6c4e48a8619b74a993541d37af76d0d",
+    "lcstage_audit.csv.gz": "3eb14e285c7b47ed1449cbb94e38e5e363f1a91f274d3e152e56f9a7d41078b0",
     "mixer.csv.gz": "815ba874be52f1de38f8867856df0d03b396bf6ef8b14cdd84f7bc015b904268",
     "mixer_audit.csv.gz": "7d4e4c3888000b0dbe0dcc576115d66522b0b8f88983bb36a35e4d2c928f6aa4",
     "models.json": "b8ec37c82ca80b1af41988abb965ab32724943b497020becd760436075dea1c8",
-    "mux.csv.gz": "06afd0f9ff0d0be739b56dee61492179885d4a607b38faf54c99bce5b33e5f12",
-    "mux_audit.csv.gz": "559197d917a45e7cd829ec738d47faadc5b07e301dd263c9cd8910390c15e959",
+    "mux.csv.gz": "abcfee059adde9f519f1f6ce5fd9dd88b77d2948976a81868b8a700e458246b1",
+    "mux_audit.csv.gz": "cee4ea1eb493255920beab8f9f196afa5e6d0f4e9c1752fad215a0f0af64ae40",
     "optimization_checks.csv": "8efcbb65e1c9f3c93f20d3aca0ec97f25426174ac09dba48e909137ce1c09c7b",
-    "outcomes.csv": "315a2a813c0ecee74e65182423b2f6372f232b69778163a9919613ef88d357eb",
+    "outcomes.csv": "8420a6bc7680e9ea5b1d262d848fe0bf506f328194ad5b10483b37d4f9fb4cb4",
     "point_checks.csv": "4c2cf47fe51974b713f2e4855c2ca412db2d356d7fd299483c8b0f5870265bd9",
     "point_results.csv": "6c0462ef2c22adb0bc17b53c02d47006942fffb2e3f07bb30054c19e769781e5",
     "rdac.csv.gz": "33119e6dd216e19f7239ecfb50a35bcf3ff0122984dad265c11740015fdbfddd",
     "rdac_audit.csv.gz": "893e9188035dfeab72f9cf69427db0b7e4586787ce87fa2d199769cea8ac018e",
-    "receiver.csv.gz": "0f3dd02a23d688b1a32ec39aa375501ed3465ee8f3bcf9dda6eb11946f7674cf",
-    "receiver_audit.csv.gz": "d70e602e2d441103113164b3bf254ae229c186f09797043d42f30f048a103821",
-    "samplebank.csv.gz": "a3c2b5882b702458f469eb88bec51e5ef4f18dcb32f434465362981abe07f15a",
-    "samplebank_audit.csv.gz": "363eaa8c7983a42ef98c2b044c6768a9d1e3ea65189081d87c1cfa410d30edd2",
-    "sampler.csv.gz": "e45bd14109e8f233760829211764372dc72b7a96ce0d52d1c4a0566e6419aefd",
-    "sampler_audit.csv.gz": "6d9a4ed90919525d8b039657ff857d67fd00fafef475297be87be79fde34bca2",
+    "receiver.csv.gz": "5ef0a0b14cc180e9abf1f8c73055f943ead8e7a001719023b386bc6b9efcc2c3",
+    "receiver_audit.csv.gz": "8caad0d4b45ae93aaa652d1e25e3beba00f2dd3035870b80d34b0a36beace715",
+    "samplebank.csv.gz": "2ca09492d9362370ac4ec9d33c5de5787e2f78df7ac8af9cc5129007560f1f34",
+    "samplebank_audit.csv.gz": "b8994d8feaf689450d0f4508b64978e1160e9a7b41266bacba3525c07d2378c5",
+    "sampler.csv.gz": "63e2b5d9007b77f0367a1c2385af5a11fd432102ff29e173c1eb0b7f4bc25a5f",
+    "sampler_audit.csv.gz": "eb34bacd0a74670e12b1f113e562f2cef4d922d23f4bdf3aec800d720fa109c8",
     "scale_pilot.csv": "e386618cf6a47322e5003aa01faa58c5620ef3df33bcfe3a11c4466f54e450d0",
     "sensor.csv.gz": "d4be9c08833875aeb82aeefa494634b57d16f02d9642bd9efbcd94aed440c902",
     "sensor_audit.csv.gz": "b5f1545569db8f846862c74307da1db272dacb90be8c701d14753968661b8469",
     "sensorhub.csv.gz": "d990b06e56f6dbac08901510fd2bd2090a3c747ce986d3014cfa80ed4fe7359d",
     "sensorhub_audit.csv.gz": "82b72cc094691f46513b734aae0b4d5953a11ba5dfd8d32de38dfdd19ce3acd3",
-    "slicer.csv.gz": "3554f03d914b92d4e7785d702ec3fdb8944a7b9d3ef28e61f6b330fc18603c9e",
-    "slicer_audit.csv.gz": "72dc03d0c2f5bc6ede708cbe32a8776d5892a5363cbf8454a6221076251d53d6",
+    "slicer.csv.gz": "82e0e258996167e4b267e4b300c41c206c9d230c78eacffb81f0c34d3b1ef2f8",
+    "slicer_audit.csv.gz": "17981370d28243df58f74f46fefb0fee67ab874f666601966b8f7b8f9825e0db",
     "timing_checks.csv": "a01eed51b1941165487b394b7ca9a9367a4b16307a68e74efda1ef3ea79afb14",
-    "transmitter.csv.gz": "56ee2c50e16f526144570b62f81d3935e1e697b19dbf82178b116348fc7ab7ce",
-    "transmitter_audit.csv.gz": "6591fbc1c7f29db25c8829206d46ce5aeb13fe75d01b9cf3ac746032a2556ec1",
-    "tuning.csv.gz": "33f4e5f8d11e067d696d75db605605fb1b366a266ec88dd5faf8c1a09f3b9d03",
-    "tuning_audit.csv.gz": "cf97805b1c5430d242bfc291987f876d50d6f84e920be5e39176bf6b9dff5d2d",
+    "transmitter.csv.gz": "8bfd7989a86efc4fa86bc606c918c392a90504fbd54aef41d8a540a0b0e1d975",
+    "transmitter_audit.csv.gz": "a40c903cfc689f677d6c4f1eb4e753501bc820db9464975837f28098e2a53fae",
+    "tuning.csv.gz": "e4d44c3e06b829d63192c3c55e7d1298bc509de15bcd512af8e46e83650b9d4b",
+    "tuning_audit.csv.gz": "eb69527417fbbc863a73e32a7c2671b7bb2576b3478a607d2e832b6155ae9eae",
     "vco.csv.gz": "9c59398e2d5e4203b03bd08a7f24477e33b585f10eee632febecbc5e4ba148e0",
     "vco_audit.csv.gz": "9d651c86ea22ba679df70fd558ea8671e86faf3e7e0b828911b663e873d2b003"
   },
@@ -28671,6 +28683,2849 @@
             "deck_sha256": "f2cbc331594c9601311acb0ed6c04c0b7ddc18f2202e68061e6633a07e97d7f8"
           }
         ]
+      },
+      "configs/spaces/quality.json": {
+        "run": "quality30-complete",
+        "pilot": "quality30-pilot",
+        "reuse": [
+          "quality30-grid"
+        ],
+        "pilot_reuse": [],
+        "models": {
+          "icsprout55": {
+            "model/hspice/ICsprout_55LLULP1225_V1p1_hsp.lib": "20fce7bf65e306f38e684e8cfa73d105167d2c6842c9ce160677463df853988e",
+            "model/hspice/model_wrapper1_hsp.lib": "f6ea4ac547d6a7a3c879daaf45e2779c11d8870687f652aa4ef770d2b609b98e",
+            "model/hspice/mos/nhvt.mdl": "a1bf855bf86014bbd54391e701dc8fb5d22581e4b46791dea931a9486c97b014",
+            "model/hspice/mos/nio25.mdl": "83e56efaa3ce68521eb7aaf9eca83d0b1b9191b8e221c26e1ec49ff2903d5705",
+            "model/hspice/mos/nio25od33.mdl": "142fdf4301381d3d50255564e9264b47bef4c504a7c0a43ec0a1b37fb7ceeda2",
+            "model/hspice/mos/nlvt.mdl": "f7f600fc685536a5568e15d51f3878d9a5f5e23246e8296753cf8878f88bd838",
+            "model/hspice/mos/nnat1p2_lp.mdl": "d9d97406b42b05394fdf4307578d1362ff7ccded726ff8fc76b0fcb789a566dc",
+            "model/hspice/mos/nsvt.mdl": "d1fa4d7b1a99c6cf776f9655de2d126c9ce2a79a5641d7c0b502ad3e7b1df9da",
+            "model/hspice/mos/nt25.mdl": "4e4af20c76fb7850c20ce733ef4c2e08c79c6fa1cc788fa288b18dcfbe383ecb",
+            "model/hspice/mos/nt25od33.mdl": "344a0ced4c7948ee1c484c213ced88ea2bf5980751b1cf9afc7d748ea8b22bc4",
+            "model/hspice/mos/phvt.mdl": "5c726b183dbde55b94c0377da04c2bdd696c3f1372ebfc4202d38da8cab4bac9",
+            "model/hspice/mos/pio25.mdl": "6a5a2181f4d34bd0613f7ab146ef9c1f6b7d91af6a87dd04e8c2c7fd796676b3",
+            "model/hspice/mos/piood33.mdl": "c12c3e13250f0d26435f093a62218b2d087800a7a0f1eeb7df090608ea877353",
+            "model/hspice/mos/plvt.mdl": "28580a020eaad2b87dfc40dc37e10b57ec3a0722732e2e247dc139af2ce2d924",
+            "model/hspice/mos/psvt.mdl": "37ae635f729b2a96da31aa176d1c8065cda7612c8f46fad2b10da0e3ee870f89"
+          }
+        },
+        "candidates": "66bbbbfa9fb43514279f869cc1abd24ace60f906234288ae8d4af02ae9abd147",
+        "version": "W-2024.09-SP1 linux64",
+        "settings": {
+          "opamp_functional/miller_2stage/icsprout55/TT/25": {
+            "batch": 1950
+          },
+          "opamp/miller_2stage/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "opamp_dc/miller_2stage/icsprout55/TT/25": {
+            "batch": 2000
+          },
+          "opamp_open/miller_2stage/icsprout55/TT/25": {
+            "batch": 2000
+          },
+          "opamp_range/miller_2stage/icsprout55/TT/25": {
+            "batch": 1750
+          },
+          "opamp_step/miller_2stage/icsprout55/TT/25": {
+            "batch": 860
+          },
+          "opamp_functional/miller_2stage/icsprout55/SS/125": {
+            "batch": 1950
+          },
+          "opamp/miller_2stage/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "opamp_dc/miller_2stage/icsprout55/SS/125": {
+            "batch": 2000
+          },
+          "opamp_open/miller_2stage/icsprout55/SS/125": {
+            "batch": 2000
+          },
+          "opamp_range/miller_2stage/icsprout55/SS/125": {
+            "batch": 1750
+          },
+          "opamp_step/miller_2stage/icsprout55/SS/125": {
+            "batch": 860
+          },
+          "opamp_functional/miller_2stage/icsprout55/FF/-40": {
+            "batch": 1950
+          },
+          "opamp/miller_2stage/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "opamp_dc/miller_2stage/icsprout55/FF/-40": {
+            "batch": 2000
+          },
+          "opamp_open/miller_2stage/icsprout55/FF/-40": {
+            "batch": 2000
+          },
+          "opamp_range/miller_2stage/icsprout55/FF/-40": {
+            "batch": 1750
+          },
+          "opamp_step/miller_2stage/icsprout55/FF/-40": {
+            "batch": 860
+          },
+          "opamp_functional/nulling_resistor/icsprout55/TT/25": {
+            "batch": 1950
+          },
+          "opamp/nulling_resistor/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "opamp_dc/nulling_resistor/icsprout55/TT/25": {
+            "batch": 2000
+          },
+          "opamp_open/nulling_resistor/icsprout55/TT/25": {
+            "batch": 2000
+          },
+          "opamp_range/nulling_resistor/icsprout55/TT/25": {
+            "batch": 1750
+          },
+          "opamp_step/nulling_resistor/icsprout55/TT/25": {
+            "batch": 860
+          },
+          "opamp_functional/nulling_resistor/icsprout55/SS/125": {
+            "batch": 1950
+          },
+          "opamp/nulling_resistor/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "opamp_dc/nulling_resistor/icsprout55/SS/125": {
+            "batch": 2000
+          },
+          "opamp_open/nulling_resistor/icsprout55/SS/125": {
+            "batch": 2000
+          },
+          "opamp_range/nulling_resistor/icsprout55/SS/125": {
+            "batch": 1750
+          },
+          "opamp_step/nulling_resistor/icsprout55/SS/125": {
+            "batch": 860
+          },
+          "opamp_functional/nulling_resistor/icsprout55/FF/-40": {
+            "batch": 1950
+          },
+          "opamp/nulling_resistor/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "opamp_dc/nulling_resistor/icsprout55/FF/-40": {
+            "batch": 2000
+          },
+          "opamp_open/nulling_resistor/icsprout55/FF/-40": {
+            "batch": 2000
+          },
+          "opamp_range/nulling_resistor/icsprout55/FF/-40": {
+            "batch": 1750
+          },
+          "opamp_step/nulling_resistor/icsprout55/FF/-40": {
+            "batch": 860
+          },
+          "opamp_functional/split_source/icsprout55/TT/25": {
+            "batch": 1950
+          },
+          "opamp/split_source/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "opamp_dc/split_source/icsprout55/TT/25": {
+            "batch": 2000
+          },
+          "opamp_open/split_source/icsprout55/TT/25": {
+            "batch": 2000
+          },
+          "opamp_range/split_source/icsprout55/TT/25": {
+            "batch": 1750
+          },
+          "opamp_step/split_source/icsprout55/TT/25": {
+            "batch": 860
+          },
+          "opamp_functional/split_source/icsprout55/SS/125": {
+            "batch": 1950
+          },
+          "opamp/split_source/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "opamp_dc/split_source/icsprout55/SS/125": {
+            "batch": 2000
+          },
+          "opamp_open/split_source/icsprout55/SS/125": {
+            "batch": 2000
+          },
+          "opamp_range/split_source/icsprout55/SS/125": {
+            "batch": 1750
+          },
+          "opamp_step/split_source/icsprout55/SS/125": {
+            "batch": 860
+          },
+          "opamp_functional/split_source/icsprout55/FF/-40": {
+            "batch": 1950
+          },
+          "opamp/split_source/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "opamp_dc/split_source/icsprout55/FF/-40": {
+            "batch": 2000
+          },
+          "opamp_open/split_source/icsprout55/FF/-40": {
+            "batch": 2000
+          },
+          "opamp_range/split_source/icsprout55/FF/-40": {
+            "batch": 1750
+          },
+          "opamp_step/split_source/icsprout55/FF/-40": {
+            "batch": 860
+          },
+          "ldo_functional/stacked_input/icsprout55/TT/25": {
+            "batch": 1650
+          },
+          "ldo/stacked_input/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ldo_dc/stacked_input/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ldo_load/stacked_input/icsprout55/TT/25": {
+            "batch": 1120
+          },
+          "ldo_loop/stacked_input/icsprout55/TT/25": {
+            "batch": 1850
+          },
+          "ldo_noise/stacked_input/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ldo_supply/stacked_input/icsprout55/TT/25": {
+            "batch": 1200
+          },
+          "ldo_functional/stacked_input/icsprout55/SS/125": {
+            "batch": 1650
+          },
+          "ldo/stacked_input/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ldo_dc/stacked_input/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ldo_load/stacked_input/icsprout55/SS/125": {
+            "batch": 1120
+          },
+          "ldo_loop/stacked_input/icsprout55/SS/125": {
+            "batch": 1850
+          },
+          "ldo_noise/stacked_input/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ldo_supply/stacked_input/icsprout55/SS/125": {
+            "batch": 1200
+          },
+          "ldo_functional/stacked_input/icsprout55/FF/-40": {
+            "batch": 1650
+          },
+          "ldo/stacked_input/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ldo_dc/stacked_input/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ldo_load/stacked_input/icsprout55/FF/-40": {
+            "batch": 1120
+          },
+          "ldo_loop/stacked_input/icsprout55/FF/-40": {
+            "batch": 1850
+          },
+          "ldo_noise/stacked_input/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ldo_supply/stacked_input/icsprout55/FF/-40": {
+            "batch": 1200
+          },
+          "ldo_functional/stacked_pair/icsprout55/TT/25": {
+            "batch": 1650
+          },
+          "ldo/stacked_pair/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ldo_dc/stacked_pair/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ldo_load/stacked_pair/icsprout55/TT/25": {
+            "batch": 1120
+          },
+          "ldo_loop/stacked_pair/icsprout55/TT/25": {
+            "batch": 1850
+          },
+          "ldo_noise/stacked_pair/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ldo_supply/stacked_pair/icsprout55/TT/25": {
+            "batch": 1200
+          },
+          "ldo_functional/stacked_pair/icsprout55/SS/125": {
+            "batch": 1650
+          },
+          "ldo/stacked_pair/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ldo_dc/stacked_pair/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ldo_load/stacked_pair/icsprout55/SS/125": {
+            "batch": 1120
+          },
+          "ldo_loop/stacked_pair/icsprout55/SS/125": {
+            "batch": 1850
+          },
+          "ldo_noise/stacked_pair/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ldo_supply/stacked_pair/icsprout55/SS/125": {
+            "batch": 1200
+          },
+          "ldo_functional/stacked_pair/icsprout55/FF/-40": {
+            "batch": 1650
+          },
+          "ldo/stacked_pair/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ldo_dc/stacked_pair/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ldo_load/stacked_pair/icsprout55/FF/-40": {
+            "batch": 1120
+          },
+          "ldo_loop/stacked_pair/icsprout55/FF/-40": {
+            "batch": 1850
+          },
+          "ldo_noise/stacked_pair/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ldo_supply/stacked_pair/icsprout55/FF/-40": {
+            "batch": 1200
+          },
+          "ldo_functional/stacked_mirror/icsprout55/TT/25": {
+            "batch": 1650
+          },
+          "ldo/stacked_mirror/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ldo_dc/stacked_mirror/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ldo_load/stacked_mirror/icsprout55/TT/25": {
+            "batch": 1120
+          },
+          "ldo_loop/stacked_mirror/icsprout55/TT/25": {
+            "batch": 1850
+          },
+          "ldo_noise/stacked_mirror/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ldo_supply/stacked_mirror/icsprout55/TT/25": {
+            "batch": 1200
+          },
+          "ldo_functional/stacked_mirror/icsprout55/SS/125": {
+            "batch": 1650
+          },
+          "ldo/stacked_mirror/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ldo_dc/stacked_mirror/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ldo_load/stacked_mirror/icsprout55/SS/125": {
+            "batch": 1120
+          },
+          "ldo_loop/stacked_mirror/icsprout55/SS/125": {
+            "batch": 1850
+          },
+          "ldo_noise/stacked_mirror/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ldo_supply/stacked_mirror/icsprout55/SS/125": {
+            "batch": 1200
+          },
+          "ldo_functional/stacked_mirror/icsprout55/FF/-40": {
+            "batch": 1650
+          },
+          "ldo/stacked_mirror/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ldo_dc/stacked_mirror/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ldo_load/stacked_mirror/icsprout55/FF/-40": {
+            "batch": 1120
+          },
+          "ldo_loop/stacked_mirror/icsprout55/FF/-40": {
+            "batch": 1850
+          },
+          "ldo_noise/stacked_mirror/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ldo_supply/stacked_mirror/icsprout55/FF/-40": {
+            "batch": 1200
+          },
+          "buck_functional/snubber_pwm/icsprout55/TT/25": {
+            "batch": 600
+          },
+          "buck_load/snubber_pwm/icsprout55/TT/25": {
+            "batch": 352
+          },
+          "buck_functional/snubber_pwm/icsprout55/SS/125": {
+            "batch": 600
+          },
+          "buck_load/snubber_pwm/icsprout55/SS/125": {
+            "batch": 352
+          },
+          "buck_functional/snubber_pwm/icsprout55/FF/-40": {
+            "batch": 600
+          },
+          "buck_load/snubber_pwm/icsprout55/FF/-40": {
+            "batch": 352
+          },
+          "buck_functional/synchronous_pwm/icsprout55/TT/25": {
+            "batch": 600
+          },
+          "buck_load/synchronous_pwm/icsprout55/TT/25": {
+            "batch": 352
+          },
+          "buck_functional/synchronous_pwm/icsprout55/SS/125": {
+            "batch": 600
+          },
+          "buck_load/synchronous_pwm/icsprout55/SS/125": {
+            "batch": 352
+          },
+          "buck_functional/synchronous_pwm/icsprout55/FF/-40": {
+            "batch": 600
+          },
+          "buck_load/synchronous_pwm/icsprout55/FF/-40": {
+            "batch": 352
+          },
+          "buck_functional/interleaved_pwm/icsprout55/TT/25": {
+            "batch": 600
+          },
+          "buck_load/interleaved_pwm/icsprout55/TT/25": {
+            "batch": 352
+          },
+          "buck_functional/interleaved_pwm/icsprout55/SS/125": {
+            "batch": 600
+          },
+          "buck_load/interleaved_pwm/icsprout55/SS/125": {
+            "batch": 352
+          },
+          "buck_functional/interleaved_pwm/icsprout55/FF/-40": {
+            "batch": 600
+          },
+          "buck_load/interleaved_pwm/icsprout55/FF/-40": {
+            "batch": 352
+          },
+          "ota/symmetric_mirror/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ota_pulse/symmetric_mirror/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ota_dc/symmetric_mirror/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ota_open/symmetric_mirror/icsprout55/TT/25": {
+            "batch": 1900
+          },
+          "ota_static/symmetric_mirror/icsprout55/TT/25": {
+            "batch": 1200
+          },
+          "ota/symmetric_mirror/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ota_pulse/symmetric_mirror/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ota_dc/symmetric_mirror/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ota_open/symmetric_mirror/icsprout55/SS/125": {
+            "batch": 1900
+          },
+          "ota_static/symmetric_mirror/icsprout55/SS/125": {
+            "batch": 1200
+          },
+          "ota/symmetric_mirror/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ota_pulse/symmetric_mirror/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ota_dc/symmetric_mirror/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ota_open/symmetric_mirror/icsprout55/FF/-40": {
+            "batch": 1900
+          },
+          "ota_static/symmetric_mirror/icsprout55/FF/-40": {
+            "batch": 1200
+          },
+          "ota/telescopic/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ota_pulse/telescopic/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ota_dc/telescopic/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "ota_open/telescopic/icsprout55/TT/25": {
+            "batch": 1900
+          },
+          "ota_static/telescopic/icsprout55/TT/25": {
+            "batch": 1200
+          },
+          "ota/telescopic/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ota_pulse/telescopic/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ota_dc/telescopic/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "ota_open/telescopic/icsprout55/SS/125": {
+            "batch": 1900
+          },
+          "ota_static/telescopic/icsprout55/SS/125": {
+            "batch": 1200
+          },
+          "ota/telescopic/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ota_pulse/telescopic/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ota_dc/telescopic/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "ota_open/telescopic/icsprout55/FF/-40": {
+            "batch": 1900
+          },
+          "ota_static/telescopic/icsprout55/FF/-40": {
+            "batch": 1200
+          },
+          "bandgap_functional/dual_pnp/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap/dual_pnp/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_dc/dual_pnp/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_noise/dual_pnp/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_start/dual_pnp/icsprout55/TT/25": {
+            "batch": 2080
+          },
+          "bandgap_supply/dual_pnp/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_temp/dual_pnp/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_functional/dual_pnp/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap/dual_pnp/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_dc/dual_pnp/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_noise/dual_pnp/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_start/dual_pnp/icsprout55/SS/125": {
+            "batch": 2080
+          },
+          "bandgap_supply/dual_pnp/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_functional/dual_pnp/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap/dual_pnp/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_dc/dual_pnp/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_noise/dual_pnp/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_start/dual_pnp/icsprout55/FF/-40": {
+            "batch": 2080
+          },
+          "bandgap_supply/dual_pnp/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_functional/emitter_ballast/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap/emitter_ballast/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_dc/emitter_ballast/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_noise/emitter_ballast/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_start/emitter_ballast/icsprout55/TT/25": {
+            "batch": 2080
+          },
+          "bandgap_supply/emitter_ballast/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_temp/emitter_ballast/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_functional/emitter_ballast/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap/emitter_ballast/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_dc/emitter_ballast/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_noise/emitter_ballast/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_start/emitter_ballast/icsprout55/SS/125": {
+            "batch": 2080
+          },
+          "bandgap_supply/emitter_ballast/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_functional/emitter_ballast/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap/emitter_ballast/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_dc/emitter_ballast/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_noise/emitter_ballast/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_start/emitter_ballast/icsprout55/FF/-40": {
+            "batch": 2080
+          },
+          "bandgap_supply/emitter_ballast/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_functional/ptat_feedback/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap/ptat_feedback/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_dc/ptat_feedback/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_noise/ptat_feedback/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_start/ptat_feedback/icsprout55/TT/25": {
+            "batch": 2080
+          },
+          "bandgap_supply/ptat_feedback/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_temp/ptat_feedback/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_functional/ptat_feedback/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap/ptat_feedback/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_dc/ptat_feedback/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_noise/ptat_feedback/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_start/ptat_feedback/icsprout55/SS/125": {
+            "batch": 2080
+          },
+          "bandgap_supply/ptat_feedback/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_functional/ptat_feedback/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap/ptat_feedback/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_dc/ptat_feedback/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_noise/ptat_feedback/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_start/ptat_feedback/icsprout55/FF/-40": {
+            "batch": 2080
+          },
+          "bandgap_supply/ptat_feedback/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_functional/lowpass_reference/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap/lowpass_reference/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_dc/lowpass_reference/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_noise/lowpass_reference/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_start/lowpass_reference/icsprout55/TT/25": {
+            "batch": 2080
+          },
+          "bandgap_supply/lowpass_reference/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_temp/lowpass_reference/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_functional/lowpass_reference/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap/lowpass_reference/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_dc/lowpass_reference/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_noise/lowpass_reference/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_start/lowpass_reference/icsprout55/SS/125": {
+            "batch": 2080
+          },
+          "bandgap_supply/lowpass_reference/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_functional/lowpass_reference/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap/lowpass_reference/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_dc/lowpass_reference/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_noise/lowpass_reference/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_start/lowpass_reference/icsprout55/FF/-40": {
+            "batch": 2080
+          },
+          "bandgap_supply/lowpass_reference/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_functional/cascode_reference/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap/cascode_reference/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_dc/cascode_reference/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_noise/cascode_reference/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_start/cascode_reference/icsprout55/TT/25": {
+            "batch": 2080
+          },
+          "bandgap_supply/cascode_reference/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_temp/cascode_reference/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "bandgap_functional/cascode_reference/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap/cascode_reference/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_dc/cascode_reference/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_noise/cascode_reference/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_start/cascode_reference/icsprout55/SS/125": {
+            "batch": 2080
+          },
+          "bandgap_supply/cascode_reference/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "bandgap_functional/cascode_reference/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap/cascode_reference/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_dc/cascode_reference/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_noise/cascode_reference/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "bandgap_start/cascode_reference/icsprout55/FF/-40": {
+            "batch": 2080
+          },
+          "bandgap_supply/cascode_reference/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "comparator_functional/p_latch/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "comparator_edges/p_latch/icsprout55/TT/25": {
+            "batch": 1850
+          },
+          "comparator_functional/p_latch/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "comparator_edges/p_latch/icsprout55/SS/125": {
+            "batch": 1850
+          },
+          "comparator_functional/p_latch/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "comparator_edges/p_latch/icsprout55/FF/-40": {
+            "batch": 1850
+          },
+          "comparator_functional/n_latch/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "comparator_edges/n_latch/icsprout55/TT/25": {
+            "batch": 1850
+          },
+          "comparator_functional/n_latch/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "comparator_edges/n_latch/icsprout55/SS/125": {
+            "batch": 1850
+          },
+          "comparator_functional/n_latch/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "comparator_edges/n_latch/icsprout55/FF/-40": {
+            "batch": 1850
+          },
+          "comparator_functional/equalized_latch/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "comparator_edges/equalized_latch/icsprout55/TT/25": {
+            "batch": 1850
+          },
+          "comparator_functional/equalized_latch/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "comparator_edges/equalized_latch/icsprout55/SS/125": {
+            "batch": 1850
+          },
+          "comparator_functional/equalized_latch/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "comparator_edges/equalized_latch/icsprout55/FF/-40": {
+            "batch": 1850
+          },
+          "differential_functional/dual_stage/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential/dual_stage/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential_dc/dual_stage/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential_noise/dual_stage/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential_range/dual_stage/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential_tone/dual_stage/icsprout55/TT/25": {
+            "batch": 1240
+          },
+          "differential_functional/dual_stage/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential/dual_stage/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential_dc/dual_stage/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential_noise/dual_stage/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential_range/dual_stage/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential_tone/dual_stage/icsprout55/SS/125": {
+            "batch": 1240
+          },
+          "differential_functional/dual_stage/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential/dual_stage/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential_dc/dual_stage/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential_noise/dual_stage/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential_range/dual_stage/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential_tone/dual_stage/icsprout55/FF/-40": {
+            "batch": 1240
+          },
+          "differential_functional/degenerated_chain/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential/degenerated_chain/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential_dc/degenerated_chain/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential_noise/degenerated_chain/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential_range/degenerated_chain/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential_tone/degenerated_chain/icsprout55/TT/25": {
+            "batch": 1240
+          },
+          "differential_functional/degenerated_chain/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential/degenerated_chain/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential_dc/degenerated_chain/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential_noise/degenerated_chain/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential_range/degenerated_chain/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential_tone/degenerated_chain/icsprout55/SS/125": {
+            "batch": 1240
+          },
+          "differential_functional/degenerated_chain/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential/degenerated_chain/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential_dc/degenerated_chain/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential_noise/degenerated_chain/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential_range/degenerated_chain/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential_tone/degenerated_chain/icsprout55/FF/-40": {
+            "batch": 1240
+          },
+          "differential_functional/cascode_chain/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential/cascode_chain/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential_dc/cascode_chain/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential_noise/cascode_chain/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential_range/cascode_chain/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "differential_tone/cascode_chain/icsprout55/TT/25": {
+            "batch": 1240
+          },
+          "differential_functional/cascode_chain/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential/cascode_chain/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential_dc/cascode_chain/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential_noise/cascode_chain/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential_range/cascode_chain/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "differential_tone/cascode_chain/icsprout55/SS/125": {
+            "batch": 1240
+          },
+          "differential_functional/cascode_chain/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential/cascode_chain/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential_dc/cascode_chain/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential_noise/cascode_chain/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential_range/cascode_chain/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "differential_tone/cascode_chain/icsprout55/FF/-40": {
+            "batch": 1240
+          },
+          "dac_functional/r2r_3b/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "dac_dc/r2r_3b/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "dac_tone/r2r_3b/icsprout55/TT/25": {
+            "batch": 1060
+          },
+          "dac_functional/r2r_3b/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "dac_dc/r2r_3b/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "dac_tone/r2r_3b/icsprout55/SS/125": {
+            "batch": 1060
+          },
+          "dac_functional/r2r_3b/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "dac_dc/r2r_3b/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "dac_tone/r2r_3b/icsprout55/FF/-40": {
+            "batch": 1060
+          },
+          "dac_functional/weighted_3b/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "dac_dc/weighted_3b/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "dac_tone/weighted_3b/icsprout55/TT/25": {
+            "batch": 1060
+          },
+          "dac_functional/weighted_3b/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "dac_dc/weighted_3b/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "dac_tone/weighted_3b/icsprout55/SS/125": {
+            "batch": 1060
+          },
+          "dac_functional/weighted_3b/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "dac_dc/weighted_3b/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "dac_tone/weighted_3b/icsprout55/FF/-40": {
+            "batch": 1060
+          },
+          "dac_functional/segmented_3b/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "dac_dc/segmented_3b/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "dac_tone/segmented_3b/icsprout55/TT/25": {
+            "batch": 1060
+          },
+          "dac_functional/segmented_3b/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "dac_dc/segmented_3b/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "dac_tone/segmented_3b/icsprout55/SS/125": {
+            "batch": 1060
+          },
+          "dac_functional/segmented_3b/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "dac_dc/segmented_3b/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "dac_tone/segmented_3b/icsprout55/FF/-40": {
+            "batch": 1060
+          },
+          "converter_functional/flying_cap_2to1/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "converter_load/flying_cap_2to1/icsprout55/TT/25": {
+            "batch": 356
+          },
+          "converter_functional/flying_cap_2to1/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "converter_load/flying_cap_2to1/icsprout55/SS/125": {
+            "batch": 356
+          },
+          "converter_functional/flying_cap_2to1/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "converter_load/flying_cap_2to1/icsprout55/FF/-40": {
+            "batch": 356
+          },
+          "converter_functional/rail_switch_2to1/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "converter_load/rail_switch_2to1/icsprout55/TT/25": {
+            "batch": 356
+          },
+          "converter_functional/rail_switch_2to1/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "converter_load/rail_switch_2to1/icsprout55/SS/125": {
+            "batch": 356
+          },
+          "converter_functional/rail_switch_2to1/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "converter_load/rail_switch_2to1/icsprout55/FF/-40": {
+            "batch": 356
+          },
+          "converter_functional/interleaved_2to1/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "converter_load/interleaved_2to1/icsprout55/TT/25": {
+            "batch": 356
+          },
+          "converter_functional/interleaved_2to1/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "converter_load/interleaved_2to1/icsprout55/SS/125": {
+            "batch": 356
+          },
+          "converter_functional/interleaved_2to1/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "converter_load/interleaved_2to1/icsprout55/FF/-40": {
+            "batch": 356
+          },
+          "sampler_functional/tg_hold/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "sampler/tg_hold/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "sampler_dc/tg_hold/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "sampler_band/tg_hold/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "sampler_tone/tg_hold/icsprout55/TT/25": {
+            "batch": 432
+          },
+          "sampler_functional/tg_hold/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "sampler/tg_hold/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "sampler_dc/tg_hold/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "sampler_band/tg_hold/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "sampler_tone/tg_hold/icsprout55/SS/125": {
+            "batch": 432
+          },
+          "sampler_functional/tg_hold/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "sampler/tg_hold/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "sampler_dc/tg_hold/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "sampler_band/tg_hold/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "sampler_tone/tg_hold/icsprout55/FF/-40": {
+            "batch": 432
+          },
+          "sampler_functional/dummy_hold/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "sampler/dummy_hold/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "sampler_dc/dummy_hold/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "sampler_band/dummy_hold/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "sampler_tone/dummy_hold/icsprout55/TT/25": {
+            "batch": 432
+          },
+          "sampler_functional/dummy_hold/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "sampler/dummy_hold/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "sampler_dc/dummy_hold/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "sampler_band/dummy_hold/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "sampler_tone/dummy_hold/icsprout55/SS/125": {
+            "batch": 432
+          },
+          "sampler_functional/dummy_hold/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "sampler/dummy_hold/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "sampler_dc/dummy_hold/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "sampler_band/dummy_hold/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "sampler_tone/dummy_hold/icsprout55/FF/-40": {
+            "batch": 432
+          },
+          "sampler_functional/series_hold/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "sampler/series_hold/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "sampler_dc/series_hold/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "sampler_band/series_hold/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "sampler_tone/series_hold/icsprout55/TT/25": {
+            "batch": 432
+          },
+          "sampler_functional/series_hold/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "sampler/series_hold/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "sampler_dc/series_hold/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "sampler_band/series_hold/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "sampler_tone/series_hold/icsprout55/SS/125": {
+            "batch": 432
+          },
+          "sampler_functional/series_hold/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "sampler/series_hold/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "sampler_dc/series_hold/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "sampler_band/series_hold/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "sampler_tone/series_hold/icsprout55/FF/-40": {
+            "batch": 432
+          },
+          "mux_functional/tg_mux/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "mux/tg_mux/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "mux_dc/tg_mux/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "mux_band/tg_mux/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "mux_switch/tg_mux/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "mux_tone/tg_mux/icsprout55/TT/25": {
+            "batch": 745
+          },
+          "mux_functional/tg_mux/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "mux/tg_mux/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "mux_dc/tg_mux/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "mux_band/tg_mux/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "mux_switch/tg_mux/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "mux_tone/tg_mux/icsprout55/SS/125": {
+            "batch": 745
+          },
+          "mux_functional/tg_mux/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "mux/tg_mux/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "mux_dc/tg_mux/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "mux_band/tg_mux/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "mux_switch/tg_mux/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "mux_tone/tg_mux/icsprout55/FF/-40": {
+            "batch": 745
+          },
+          "mux_functional/t_switch_mux/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "mux/t_switch_mux/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "mux_dc/t_switch_mux/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "mux_band/t_switch_mux/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "mux_switch/t_switch_mux/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "mux_tone/t_switch_mux/icsprout55/TT/25": {
+            "batch": 745
+          },
+          "mux_functional/t_switch_mux/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "mux/t_switch_mux/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "mux_dc/t_switch_mux/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "mux_band/t_switch_mux/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "mux_switch/t_switch_mux/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "mux_tone/t_switch_mux/icsprout55/SS/125": {
+            "batch": 745
+          },
+          "mux_functional/t_switch_mux/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "mux/t_switch_mux/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "mux_dc/t_switch_mux/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "mux_band/t_switch_mux/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "mux_switch/t_switch_mux/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "mux_tone/t_switch_mux/icsprout55/FF/-40": {
+            "batch": 745
+          },
+          "biasref_functional/diode_bias/icsprout55/TT/25": {
+            "batch": 3500
+          },
+          "biasref_functional/diode_bias/icsprout55/SS/125": {
+            "batch": 3500
+          },
+          "biasref_functional/diode_bias/icsprout55/FF/-40": {
+            "batch": 3500
+          },
+          "lcstage_functional/damped_control/icsprout55/TT/25": {
+            "batch": 700
+          },
+          "lcstage_functional/damped_control/icsprout55/SS/125": {
+            "batch": 700
+          },
+          "lcstage_functional/damped_control/icsprout55/FF/-40": {
+            "batch": 700
+          },
+          "passbank_functional/blk_balanced_pass/icsprout55/TT/25": {
+            "batch": 750
+          },
+          "passbank_functional/blk_balanced_pass/icsprout55/SS/125": {
+            "batch": 750
+          },
+          "passbank_functional/blk_balanced_pass/icsprout55/FF/-40": {
+            "batch": 750
+          },
+          "samplebank_functional/dummy_hold_bank/icsprout55/TT/25": {
+            "batch": 880
+          },
+          "samplebank_functional/dummy_hold_bank/icsprout55/SS/125": {
+            "batch": 880
+          },
+          "samplebank_functional/dummy_hold_bank/icsprout55/FF/-40": {
+            "batch": 880
+          },
+          "samplebank_functional/filtered_hold_bank/icsprout55/TT/25": {
+            "batch": 880
+          },
+          "samplebank_functional/filtered_hold_bank/icsprout55/SS/125": {
+            "batch": 880
+          },
+          "samplebank_functional/filtered_hold_bank/icsprout55/FF/-40": {
+            "batch": 880
+          },
+          "samplebank_functional/isolated_hold_bank/icsprout55/TT/25": {
+            "batch": 880
+          },
+          "samplebank_functional/isolated_hold_bank/icsprout55/SS/125": {
+            "batch": 880
+          },
+          "samplebank_functional/isolated_hold_bank/icsprout55/FF/-40": {
+            "batch": 880
+          },
+          "samplebank_functional/series_hold_bank/icsprout55/TT/25": {
+            "batch": 880
+          },
+          "samplebank_functional/series_hold_bank/icsprout55/SS/125": {
+            "batch": 880
+          },
+          "samplebank_functional/series_hold_bank/icsprout55/FF/-40": {
+            "batch": 880
+          },
+          "samplebank_functional/shunted_hold_bank/icsprout55/TT/25": {
+            "batch": 880
+          },
+          "samplebank_functional/shunted_hold_bank/icsprout55/SS/125": {
+            "batch": 880
+          },
+          "samplebank_functional/shunted_hold_bank/icsprout55/FF/-40": {
+            "batch": 880
+          },
+          "samplebank_functional/split_hold_bank/icsprout55/TT/25": {
+            "batch": 880
+          },
+          "samplebank_functional/split_hold_bank/icsprout55/SS/125": {
+            "batch": 880
+          },
+          "samplebank_functional/split_hold_bank/icsprout55/FF/-40": {
+            "batch": 880
+          },
+          "pa_functional/ac_push_pull/icsprout55/TT/25": {
+            "batch": 50
+          },
+          "pa_functional/ac_push_pull/icsprout55/SS/125": {
+            "batch": 50
+          },
+          "pa_functional/ac_push_pull/icsprout55/FF/-40": {
+            "batch": 50
+          },
+          "rfstage_functional/rf_shunt/icsprout55/TT/25": {
+            "batch": 96
+          },
+          "rfstage_functional/rf_shunt/icsprout55/SS/125": {
+            "batch": 96
+          },
+          "rfstage_functional/rf_shunt/icsprout55/FF/-40": {
+            "batch": 96
+          },
+          "tuning_functional/blk_tank/icsprout55/TT/25": {
+            "batch": 64
+          },
+          "tuning_functional/blk_tank/icsprout55/SS/125": {
+            "batch": 64
+          },
+          "tuning_functional/blk_tank/icsprout55/FF/-40": {
+            "batch": 64
+          },
+          "receiver_functional/ai_rx_coupled/icsprout55/TT/25": {
+            "batch": 24
+          },
+          "receiver_functional/ai_rx_coupled/icsprout55/SS/125": {
+            "batch": 24
+          },
+          "receiver_functional/ai_rx_coupled/icsprout55/FF/-40": {
+            "batch": 24
+          },
+          "transmitter_functional/ai_tx_match/icsprout55/TT/25": {
+            "batch": 8
+          },
+          "transmitter_functional/ai_tx_match/icsprout55/SS/125": {
+            "batch": 8
+          },
+          "transmitter_functional/ai_tx_match/icsprout55/FF/-40": {
+            "batch": 8
+          },
+          "voltageamp_functional/ai_csva/icsprout55/TT/25": {
+            "batch": 64
+          },
+          "voltageamp_functional/ai_csva/icsprout55/SS/125": {
+            "batch": 64
+          },
+          "voltageamp_functional/ai_csva/icsprout55/FF/-40": {
+            "batch": 64
+          }
+        },
+        "waveforms": {
+          "run": "quality30-waves",
+          "cells": 52,
+          "readings": 85,
+          "sha256": "9ba11a4052ff641e5daf57273d7de6f4e98c848f50b803a33b565f56464a42d7"
+        },
+        "interrupted": [
+          {
+            "run": "quality30-grid",
+            "batch": "ai_tx_match-icsprout55-FF--40-112-functional-batch",
+            "rows_sha256": "51b417ada2708d7180f634073491a17068403c1e4efcf03821fc843f0d946d3c",
+            "replacement": "quality30-complete",
+            "deck_sha256": "a470b8f0a148d3c5a17a13d480ec20d7ac198abbcd4537a3c3f16279bf01f029",
+            "reason": "license_checkout",
+            "listing_sha256": "da9ef0dd32edc4f080c780a8ffac4a430efbce0fcb0cd4df319cbbca84fc71cc",
+            "elapsed_s": 126.4
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "ai_tx_match-icsprout55-FF--40-64-functional-batch",
+            "rows_sha256": "af40d688781ce13ade34db1847e13a00ed5bd62842a2a698266103a3b00e8954",
+            "replacement": "quality30-complete",
+            "deck_sha256": "4551391bcf2c22248988bcfd5540797462482d12a420fd406f5faab63501120a",
+            "reason": "license_checkout",
+            "listing_sha256": "a633fdcffa2dad7ddf88622899166f6ae45cac3a3fe5609b1c626055d202dae1",
+            "elapsed_s": 126.7
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "ai_tx_match-icsprout55-SS-125-64-functional-batch",
+            "rows_sha256": "3df5593a7d5350349c681b6b6e2c096033b4b52b77a9ae767c81373328c5a16b",
+            "replacement": "quality30-complete",
+            "deck_sha256": "c66329737b05ea2734b7d9101dab9d2f8836b91d341695d94c6e5e1ae8ac75be",
+            "reason": "license_checkout",
+            "listing_sha256": "eb581296c96d453eb61959e5c28e3b99472adb3c35b18e395d0c235ebe032e0b",
+            "elapsed_s": 126.767
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "ai_tx_match-icsprout55-TT-25-64-functional-batch",
+            "rows_sha256": "edaca7e6018f25197f5832ca909dac5e9c8fb1a2c8f718ea6e51a8c833e9c042",
+            "replacement": "quality30-complete",
+            "deck_sha256": "b19ec418db6317690fd6be961855fb36d8710259ca8980f4ad526fdf7282b61c",
+            "reason": "license_checkout",
+            "listing_sha256": "f58dcea8eb69dd28ac6242effbfe730451fdd35e2b76db8e9ce4e7f1843e8a1d",
+            "elapsed_s": 128.773
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "blk_balanced_pass-icsprout55-SS-125-3000-functional-reverse",
+            "rows_sha256": "54eb4c0b062e9095a1c5c44ab1c17ad8a618eaba3916c132c009156b2611a899",
+            "replacement": "quality30-complete",
+            "deck_sha256": "097b9931792f3a7a942597294a5c3c3b69391d24707f3d8d681f2a65266c28a9",
+            "reason": "license_checkout",
+            "listing_sha256": "105dc3477b6771293f04c4ff2fef6cf329e962d83c40fb98ee0388cc58e823c0",
+            "elapsed_s": 126.726
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "blk_balanced_pass-icsprout55-TT-25-3000-functional-reverse",
+            "rows_sha256": "3a3f50d95e8d9f3308dd92539ff6060a7a78ba5c3832176cbcf1aaf9b474b381",
+            "replacement": "quality30-complete",
+            "deck_sha256": "6fdf7c18d26fc78952509681e85cec90bd6758d13adf2ee6253e1736db183125",
+            "reason": "license_checkout",
+            "listing_sha256": "0f3bf82a35f5c4a19ce09acfd778323f2d5f179bd2877ee2f432517beba1e8de",
+            "elapsed_s": 126.607
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "blk_tank-icsprout55-FF--40-256-functional-reverse",
+            "rows_sha256": "898fe1b12fc10a219066b2e5ba1f4eac75a5954ba55063d9166967d7e92ed9bb",
+            "replacement": "quality30-complete",
+            "deck_sha256": "13224b8284f3afdfd58c49099b41d010df318f40f1f71402bb9ed11841f1012b",
+            "reason": "license_checkout",
+            "listing_sha256": "58767787bd543f99e4158e360e434524319db00692b1add6c20a334b9e8bf39f",
+            "elapsed_s": 126.503
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "blk_tank-icsprout55-TT-25-256-functional-reverse",
+            "rows_sha256": "571fff5223b27936b157b427cc07f60ec22892e1b4fc179ace10388c48548b0c",
+            "replacement": "quality30-complete",
+            "deck_sha256": "3206c9e44922d98f19fb0a22e2aa253946a4d8fc7bb87c283f5be21d1d72f28c",
+            "reason": "license_checkout",
+            "listing_sha256": "2d1e3e4a1cac66cda31037ef60dfce0d0d53af444d535900ddae3f544bb50ade",
+            "elapsed_s": 126.464
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "degenerated_chain-icsprout55-SS-125-3720-tone-batch",
+            "rows_sha256": "990bd21330ca580fcc067fe1836eac0ea5e4edbbec9ae8725ded052d55272941",
+            "replacement": "quality30-complete",
+            "deck_sha256": "7a11645ca9dbb95463eb2df44c93d28da8169303ca2e8abe8aa54d37af65217d",
+            "reason": "license_checkout",
+            "listing_sha256": "6f2904fb6253b3e1eec2b7cf7ec543f88d1dcf4df25b87f22b145fccaf7582e6",
+            "elapsed_s": 126.473
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "degenerated_chain-icsprout55-TT-25-3500-functional-reverse",
+            "rows_sha256": "a5e0fc543010583ef8b1f430bcfba0704ad487ff9c6c4426a9e433293e598aba",
+            "replacement": "quality30-complete",
+            "deck_sha256": "5528d137e325f59e07769285a8635a78efd5e00f5b090deb6261feec67e935fb",
+            "reason": "license_checkout",
+            "listing_sha256": "fa6250d85bffb893f68399303b20b0c07571a2f3d0fd2d4473b7e0e9539cc49b",
+            "elapsed_s": 126.508
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "dual_stage-icsprout55-FF--40-3500-functional-reverse",
+            "rows_sha256": "ee6b988f0fcdcb66aed69aff03dfda0bedc9befe2ac9dd692fadbcb1a0c5ac6e",
+            "replacement": "quality30-complete",
+            "deck_sha256": "bfbcb7ae59194f577bcd65907e3af07449852881f79d218b32314979e6a51002",
+            "reason": "license_checkout",
+            "listing_sha256": "a05a9c39161b2478a91eec32a68be2ef1ab337d564bb1d4e5ec4e0a36fbeeebd",
+            "elapsed_s": 126.498
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "dual_stage-icsprout55-TT-25-2480-tone-batch",
+            "rows_sha256": "8bc2c16d53a374b8598141af451e7f8fcd6c1eda939405035065108aa74da272",
+            "replacement": "quality30-complete",
+            "deck_sha256": "51c71913d9bec91a19c07053db8b6222321daf7387f4647efcdd67ebd18ba50e",
+            "reason": "license_checkout",
+            "listing_sha256": "a70639ab89e8238f44255b9ac0607f48a955a39d0416f24d1dfdb4d9686ae7be",
+            "elapsed_s": 126.609
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "dummy_hold-icsprout55-FF--40-3500-ac-reverse",
+            "rows_sha256": "a5eada49f9d597079812aec69e59c0e130f263ef7aa3d23982a673d9ad6a0772",
+            "replacement": "quality30-complete",
+            "deck_sha256": "fe2f2617ca1dbf1fbffa0e18973ec47487f799a96f053007c678ae97afae1e7d",
+            "reason": "license_checkout",
+            "listing_sha256": "050dbeb1e6307521885fac8f10a9898ca3f1e9b2d329e0f90a0b1cb9418a853f",
+            "elapsed_s": 126.569
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "dummy_hold-icsprout55-SS-125-3500-ac-reverse",
+            "rows_sha256": "0d47b46f58f3c331631515eaefb57811517a35103c985601545f5dcdabf1cdbb",
+            "replacement": "quality30-complete",
+            "deck_sha256": "8c7c5be2283c243b7ba0a8e8322b18d66fc2cff7a2698f890a47fcb7a5ab0060",
+            "reason": "license_checkout",
+            "listing_sha256": "8433c9d5ad3f8dc971c8f5dae730afc92b15efbe1cd95c5b17f1eed6f7ffc830",
+            "elapsed_s": 126.566
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "dummy_hold-icsprout55-SS-125-3500-dc-reverse",
+            "rows_sha256": "c4c13923ecde4841333544ba302d15700b40b5240ecfb66d64171d7168dcdd64",
+            "replacement": "quality30-complete",
+            "deck_sha256": "f53bb8054be0b5138952ff15eac2727efeca626bdab9d98b8595d0453d66cb11",
+            "reason": "license_checkout",
+            "listing_sha256": "0e20980df01275f5d67a4110043a498b9264a31c143d72efc54e00f673540126",
+            "elapsed_s": 126.502
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "dummy_hold-icsprout55-TT-25-3500-band-reverse",
+            "rows_sha256": "7465d36d34c4008e982a5809a470b16661647dab0df1e066e5975673611c1b02",
+            "replacement": "quality30-complete",
+            "deck_sha256": "8b5e67a9025e2011f622f4943f4ece0cf620863502b0d3fe3217143186775fcd",
+            "reason": "license_checkout",
+            "listing_sha256": "4532f22bb0149fd9a5e32702268d15e71372dbdfa61e33e25347f4ed5d5e08d5",
+            "elapsed_s": 126.658
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "equalized_latch-icsprout55-FF--40-3700-edges-batch",
+            "rows_sha256": "08fe03cf339533d5fc9c800169ea6f2d3d69ac157b009cf7e43d20bdb57cd153",
+            "replacement": "quality30-complete",
+            "deck_sha256": "da75a397f040d80f617ada03eb4dfcb48f9a049b197143e58d559ceb1d307360",
+            "reason": "license_checkout",
+            "listing_sha256": "49d54e2998d629bd16cc834b630a23bb1a131ca825e85fb7cca48ce1135b15f2",
+            "elapsed_s": 126.608
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "equalized_latch-icsprout55-SS-125-3700-edges-batch",
+            "rows_sha256": "910c3fb1b1ab20d13176025e79e23e904f8e515a6b182e934064c32ef6780eb6",
+            "replacement": "quality30-complete",
+            "deck_sha256": "99d68e47799df37f68ab98df9e93634857fb897651d84c42d6bec144dfdd253f",
+            "reason": "license_checkout",
+            "listing_sha256": "6aea7b68d2bb18fb7b2592780db9c22e6fcec51a9f35889ab70e766a3e9f6879",
+            "elapsed_s": 126.545
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "equalized_latch-icsprout55-TT-25-3700-edges-batch",
+            "rows_sha256": "e4dff21478f33b6e191b2a748cb7c1e1c2d721bc4417e542c7d710150c9fa696",
+            "replacement": "quality30-complete",
+            "deck_sha256": "8c859646547704d1a144d6e931062817f4adff716b732481d9a7e3d9798b6a27",
+            "reason": "license_checkout",
+            "listing_sha256": "12992eebc278a65934e943a41924dfbdc9a4f439128fde9272a2f0e1fb8d6f7a",
+            "elapsed_s": 126.588
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "interleaved_pwm-icsprout55-FF--40-2464-load-reverse",
+            "rows_sha256": "fcde3da39f6d3ebb13a74ecc591eaae1f1729d78df7875e846e0814ab93865a2",
+            "replacement": "quality30-complete",
+            "deck_sha256": "6a5051fc71a2579ae386ce8e2a440f6c05417577657260a895558e1430caafc6",
+            "reason": "license_checkout",
+            "listing_sha256": "153a71acc83bfc53a04298f812411cbde3a813831ccc672159e569b20d97e66f",
+            "elapsed_s": 128.77
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "interleaved_pwm-icsprout55-SS-125-3600-functional-reverse",
+            "rows_sha256": "af74ccae9feb736231cd9aa2937e7f9483b9977c33b977100daa63ee7df9da27",
+            "replacement": "quality30-complete",
+            "deck_sha256": "d43728f0da464bc028287cb7a6d817f62b0a4f041b5b2af569dde302b6609e32",
+            "reason": "license_checkout",
+            "listing_sha256": "fa48a006ad2b1f4432c907d36598b8559318874d7957cd73f1478669d989cdcd",
+            "elapsed_s": 126.479
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "interleaved_pwm-icsprout55-TT-25-3600-functional-reverse",
+            "rows_sha256": "2c7f95d125b87c024c9cc279059734f4ff33a91450700f1df35b0d1152c19dd6",
+            "replacement": "quality30-complete",
+            "deck_sha256": "6b28eddaa39fdbce1bdc4c9db70eedfa11e73b7ad7aa46d7bbebd7377b8db214",
+            "reason": "license_checkout",
+            "listing_sha256": "5d904eb24a99e843950f11078067a13e1097fdc890f552c04422fcd3e894ebb7",
+            "elapsed_s": 126.449
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "miller_2stage-icsprout55-FF--40-12000-dc-batch",
+            "rows_sha256": "a9e327015e8ab7241ad34a6bca9f9f1181e850a39aee6a043d74e6579cbb483c",
+            "replacement": "quality30-complete",
+            "deck_sha256": "f781ec847b664cae56aacf2924dd7ced0d42b40e027f59f5c4352d4935189f14",
+            "reason": "license_checkout",
+            "listing_sha256": "7abc5034c538bab77905b9d9377b78f8745f8ba5274cdb2cd2e7252fed09e890",
+            "elapsed_s": 126.486
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "miller_2stage-icsprout55-FF--40-12000-open-batch",
+            "rows_sha256": "01679a7cecdb3c328df6dc136a7a914e6fc907908fc2289654e26626237822ef",
+            "replacement": "quality30-complete",
+            "deck_sha256": "daf84bb4d53b60e34944a589bb64fc4c790400084c1d102a4a845661a11153b0",
+            "reason": "license_checkout",
+            "listing_sha256": "0eab44594a10d47ec0df4204d42acbd46a2e8f2ec530cee28b00a350681dad5a",
+            "elapsed_s": 126.442
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "miller_2stage-icsprout55-FF--40-14000-reverse",
+            "rows_sha256": "e0a905e0466f7bf11083a456c3441291c3e8146585ba62c140d3a326bd3a8d6b",
+            "replacement": "quality30-complete",
+            "deck_sha256": "167225540fa05c0913bc6e23924217c8443403c1d8533afed08d8104c3dd1094",
+            "reason": "license_checkout",
+            "listing_sha256": "34b38d2d88ca787bbf01655bfec1f04accd8179fa2ec129655379563788a065c",
+            "elapsed_s": 126.64
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "miller_2stage-icsprout55-SS-125-12000-open-reverse",
+            "rows_sha256": "468f259399957bdf23d570d2f4ea03281eeb50d0955e9c25cd035438404d55e2",
+            "replacement": "quality30-complete",
+            "deck_sha256": "9c70814c9d362c2e5892efbdc0ad790d67706895c2454baa079ba88020b10465",
+            "reason": "license_checkout",
+            "listing_sha256": "9a139a840444d5f57cbe3caf5abb8c0bbf1b1c7864eb08a931f5ed59c96862e9",
+            "elapsed_s": 126.475
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "miller_2stage-icsprout55-SS-125-8600-step-batch",
+            "rows_sha256": "0a82eb49e3d9bf73d4a4f710e0d94974eb49b212bfc26f5a44751d6bd059cb85",
+            "replacement": "quality30-complete",
+            "deck_sha256": "8ae20b560e78d4824041ad4f18a76bedb4cf08bc8165eb3bf53cd97ed6d6160b",
+            "reason": "license_checkout",
+            "listing_sha256": "befd8cba2ec0973da27b071883fed755be1887077a1aa36a8f7fe0e3ade0b8dc",
+            "elapsed_s": 126.581
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "miller_2stage-icsprout55-TT-25-12000-dc-batch",
+            "rows_sha256": "2a497ba14b89264c20605ee1f4cf09839f88ff22e73a9dae4242aeb4729d3bf7",
+            "replacement": "quality30-complete",
+            "deck_sha256": "aef5ea48e3625335b0e28cd74b8785b7bed6dade7a174ce82ca2910e196ce837",
+            "reason": "license_checkout",
+            "listing_sha256": "76988e71fb216846de358b22e20be98391aedf79260d5cf83419f0c6e9b4544f",
+            "elapsed_s": 164.67
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "n_latch-icsprout55-FF--40-3700-edges-batch",
+            "rows_sha256": "4038cc1b50e6729931aba5d6fa1f14b97d87d31a9e0af04016e269a8f2ff35ea",
+            "replacement": "quality30-complete",
+            "deck_sha256": "6a821196118a55b98c5651bf2ef390ebf41e26a17b8ddf0d1e0b466719494399",
+            "reason": "license_checkout",
+            "listing_sha256": "ea155c82aacd902e4dcdf6df2d15fe3638c7dd1ec6c5157cb0f6a2ebdc04561c",
+            "elapsed_s": 126.69
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "nulling_resistor-icsprout55-FF--40-12000-dc-batch",
+            "rows_sha256": "ef7ed757e7d83ca58c24c5c1d5514b97ba8c9173a37c524ce5caa54a456ef0a0",
+            "replacement": "quality30-complete",
+            "deck_sha256": "c8acf8ce78ba52a81531ca1b77cfb85f1f8475046cac478e3c4aec572d6b849f",
+            "reason": "license_checkout",
+            "listing_sha256": "c147d6121e86043f6ee303f2d5921d57ae52e66a6da4f56489c47eb864e00f48",
+            "elapsed_s": 126.529
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "nulling_resistor-icsprout55-FF--40-14000-dc-reverse",
+            "rows_sha256": "437b33485355634039232067ad1120b61e85ce753cdcaeebd953820733007e97",
+            "replacement": "quality30-complete",
+            "deck_sha256": "64b78ee75769acff8917c72e9d0a0400979b8792e8daca21f0aff8545fdfdc71",
+            "reason": "license_checkout",
+            "listing_sha256": "fc0a0f200dd961cea98d7df9b19dac5d55100a3f381b3b55ad219e2772e38df8",
+            "elapsed_s": 126.67
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "nulling_resistor-icsprout55-FF--40-8000-open-reverse",
+            "rows_sha256": "8f841d18f729f23d5dac13069a0ca673feb22ab4e7e7c47fea375ba63506cad7",
+            "replacement": "quality30-complete",
+            "deck_sha256": "871aaf020d45d64166c62ed9c036945137fb649015a1c3292be293e08dee4cbc",
+            "reason": "license_checkout",
+            "listing_sha256": "d76e90e38bcd6e3ebecd12565c847a11a1d4f4826204b06b534808b0974eb8d9",
+            "elapsed_s": 126.499
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "nulling_resistor-icsprout55-SS-125-12000-dc-batch",
+            "rows_sha256": "eb5cff6cf8e4cb2db3ab2cc17ed5684a0368cd639e42f16d20b11bc0b3dfb573",
+            "replacement": "quality30-complete",
+            "deck_sha256": "1863acadbd42a2879cacd38c0aba0cac654f370f23f9869fd702a0a03b89e908",
+            "reason": "license_checkout",
+            "listing_sha256": "714f43653ecff48f62fd2c93b87052796d872fc202d81b56636ef563435eb017",
+            "elapsed_s": 126.45
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "nulling_resistor-icsprout55-SS-125-12000-open-batch",
+            "rows_sha256": "fca9b827a1ca079981e34a75e9abeeccf1812e11ac410f6708b6c0b7f79df974",
+            "replacement": "quality30-complete",
+            "deck_sha256": "aea38e5f43a8f9b8c929bff73e2d4fff45be1a2079ed2b8e586b3c865144078e",
+            "reason": "license_checkout",
+            "listing_sha256": "cf75f78fcbab5937a3fcd262708009926e23b2d7cebd49912ea845f8a06bf8a9",
+            "elapsed_s": 126.438
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "nulling_resistor-icsprout55-SS-125-14000-dc-batch",
+            "rows_sha256": "6785b157d93b3ef0ea6e88573d2793edf3c1f543c0f6e5cc8fbfe13d4f5c79f1",
+            "replacement": "quality30-complete",
+            "deck_sha256": "33224ef97e45e82593faa600a23ae154e72086221956116e286aa977f829a444",
+            "reason": "license_checkout",
+            "listing_sha256": "dbe216f8b7e8074b6320ad13940c118415a4aa6b4f575b64a3e94a142a74cecc",
+            "elapsed_s": 128.799
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "nulling_resistor-icsprout55-SS-125-14000-open-batch",
+            "rows_sha256": "28dfd5f141ceda12e063b45b091a7818ac2a5a9c9792e823ee77ac6797c474a2",
+            "replacement": "quality30-complete",
+            "deck_sha256": "5f604b6d5e34d40a6e7613c5be4dc011d653b567b758e5e203e5eb7356fa86a6",
+            "reason": "license_checkout",
+            "listing_sha256": "e6c78118f492fd80c175c4b7e66a9c4faa6d8b4a77de6e5cdbad4317bff2af41",
+            "elapsed_s": 127.511
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "nulling_resistor-icsprout55-SS-125-14000-range-batch",
+            "rows_sha256": "b918f32f2c427df97da1ac42adbe6752184654080183f059d20a2f3a17e00068",
+            "replacement": "quality30-complete",
+            "deck_sha256": "500d8d0c23a8c67fb18483d0a92ed69d648fae32b01e3edb293fe1f55963fe22",
+            "reason": "license_checkout",
+            "listing_sha256": "2628925150b557d4bdb1807e778f93405584449a2bd46af2c68b52a019b28877",
+            "elapsed_s": 127.071
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "nulling_resistor-icsprout55-TT-25-12000-dc-batch",
+            "rows_sha256": "c3fab85011870e39f57326ce0df7e3f326e042ed3a9e4b07bab9cc439a8c0ce8",
+            "replacement": "quality30-complete",
+            "deck_sha256": "462fa48a86006b0c3a05f4c4c702eafc8fe42db3e5b074f23eda5a435f758929",
+            "reason": "license_checkout",
+            "listing_sha256": "257260de8f5114c6698ef7950c4b51bd773042f63719c17f60c9520b3f0fa15a",
+            "elapsed_s": 126.447
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "nulling_resistor-icsprout55-TT-25-12000-open-batch",
+            "rows_sha256": "24fb32c9a81c9374aa83dd37d034de110ac2e4c769cde4427968f75826b418b8",
+            "replacement": "quality30-complete",
+            "deck_sha256": "03358eae8a61903a39f5b780aef6020f19fe929ad2b872d9409c70ba0fbc3825",
+            "reason": "license_checkout",
+            "listing_sha256": "ca0fb8ac38adc4583efd8e8d61db194d7055d254b827c4334c4682def7d4eb17",
+            "elapsed_s": 126.489
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "nulling_resistor-icsprout55-TT-25-14000-open-reverse",
+            "rows_sha256": "06144d59ba5347127f936a2ea47d636d78323ec12fc8104b2ed8c40b1554a2dc",
+            "replacement": "quality30-complete",
+            "deck_sha256": "9f19b57b74af391002fff3c1dbe2c7d0f950cbb9dd68b9806954c5cff4bf60bb",
+            "reason": "license_checkout",
+            "listing_sha256": "9b4882bfcf73810e1a65aa8f8cbdc6504915dd982ca123c4c105c523672005fd",
+            "elapsed_s": 126.516
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "p_latch-icsprout55-FF--40-3500-functional-reverse",
+            "rows_sha256": "9407b9d540a20cb2f0f7aab136ba61cae2c495ffed9968d00de4d6c0bfc5b9e6",
+            "replacement": "quality30-complete",
+            "deck_sha256": "aae70fa64512212807d5c2c8580be462573da9d5c8eff7858622952d922e1ecf",
+            "reason": "license_checkout",
+            "listing_sha256": "5fb74bc240463e16bedaedfe50c66deaa42ee9100b508086159ddf652af56522",
+            "elapsed_s": 126.555
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "p_latch-icsprout55-SS-125-3500-functional-reverse",
+            "rows_sha256": "002bcfb9627b3951fb42e103b2357a99293e961b39721460a6ad3de299fec401",
+            "replacement": "quality30-complete",
+            "deck_sha256": "850c27993519e1d2df65865139eed150ca44c075aed452fecf727fb129ba0288",
+            "reason": "license_checkout",
+            "listing_sha256": "cfab727fa057f48df886f15385fa59242dd5b6dca9a13916b1e3cb9ce086ab63",
+            "elapsed_s": 126.593
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "p_latch-icsprout55-TT-25-3500-functional-reverse",
+            "rows_sha256": "b1238bd5446e3d7402302a4d6a30f4592b21ebdb26c7ce8804c1a98ebecb130a",
+            "replacement": "quality30-complete",
+            "deck_sha256": "b7746847e00cfcff1755abd040c19e11504b440189a49e94a3578b19a083b98b",
+            "reason": "license_checkout",
+            "listing_sha256": "c4c638073f7346eec0176b2c07ee340382e8bfb1d3d3fea163130858db4090cf",
+            "elapsed_s": 127.73
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "r2r_3b-icsprout55-FF--40-5300-tone-batch",
+            "rows_sha256": "43be8c51a04e923bb98d4b7961d0aa8c18b6a4766417cca0ff7a0e534d2580b1",
+            "replacement": "quality30-complete",
+            "deck_sha256": "4c2a1ebd859865930e85a6ee14c8d4014ff749425e136fb5996627a82c5b85c3",
+            "reason": "license_checkout",
+            "listing_sha256": "9330418baeb7c57f95fdad82763088c89713b4356ed651b41f6138a6c3fb18d9",
+            "elapsed_s": 126.479
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "r2r_3b-icsprout55-SS-125-5300-tone-batch",
+            "rows_sha256": "0af28620595cfa6f571142ef1906c7f320ad832813ca19202d7d1e5455a6f871",
+            "replacement": "quality30-complete",
+            "deck_sha256": "7c41e5b88713d4f8ddd88df84b64f163f7ca5a951bfaf8f65a42ba2b433c7e09",
+            "reason": "license_checkout",
+            "listing_sha256": "85ab91b5c34cb00840bcc51d652dd944d3fcc06d2207dabdc2028dcb67419682",
+            "elapsed_s": 126.653
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "r2r_3b-icsprout55-TT-25-5300-tone-batch",
+            "rows_sha256": "7f53d59a0a829ea875eb72b2ad1d862877d86d97f687eb2506a975460571b17a",
+            "replacement": "quality30-complete",
+            "deck_sha256": "baf76e6464ac349e793c7185ed97649ab463d7d4b2729e82515259a74c6c79cc",
+            "reason": "license_checkout",
+            "listing_sha256": "22787aba1c9f3910d7877c10877aef738f4e78c685cae169ac95449f92a24a86",
+            "elapsed_s": 126.589
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "series_hold-icsprout55-SS-125-3456-tone-reverse",
+            "rows_sha256": "61f52129b0fde7e74eae0fe677c3c2829cb12bc215398d6f85cd120432299a9c",
+            "replacement": "quality30-complete",
+            "deck_sha256": "9f6bc65dc8a28030316fa5db2254b92191c34f60d55c6077e90286a9ab4d062c",
+            "reason": "license_checkout",
+            "listing_sha256": "2cc51d685fc9d3001db513adb6b0bc5f956279dbfba8fa9bd62a7f1aa982c714",
+            "elapsed_s": 126.505
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "series_hold-icsprout55-SS-125-3500-ac-batch",
+            "rows_sha256": "127c0d53a72a7a4154b76d9dd2d5452b1bdbfb67478211a15885cad22f37f877",
+            "replacement": "quality30-complete",
+            "deck_sha256": "2197aabc958758da8eecc2cd6c388676ba1a132fd2eab838db67b113aaecf443",
+            "reason": "license_checkout",
+            "listing_sha256": "4129b50b2c9b351b9ab9ecd25383f5de7923f2980097a53a778b2f6279c8d9d9",
+            "elapsed_s": 126.556
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "series_hold-icsprout55-SS-125-3500-band-batch",
+            "rows_sha256": "0f6c69feb39b7b654cd4c074a4ba7c1a7c56ed857205f2576e17d000106f703e",
+            "replacement": "quality30-complete",
+            "deck_sha256": "79d46baaed324321e01a53e483aafa8324dddf094d4109e6f6d95f2e50042a27",
+            "reason": "license_checkout",
+            "listing_sha256": "a136cdcb765e42579e20c0e8869f5fdd233901824df8ba8acab406440e0cd474",
+            "elapsed_s": 126.509
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "series_hold-icsprout55-SS-125-3500-dc-batch",
+            "rows_sha256": "0fcb31758c232423432ef2ac89d0754309b469eb0d65a13c40e01a19f07ddbb8",
+            "replacement": "quality30-complete",
+            "deck_sha256": "cc6acf29ac33f0e1a573547f52ce7d6ebb75c316bf780c02da62baeae010a5b1",
+            "reason": "license_checkout",
+            "listing_sha256": "5b7dfffa1aef7653db8c4d3169ac5aeaee428749b00b62e5b11338276eb52fc9",
+            "elapsed_s": 127.42
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "series_hold-icsprout55-TT-25-3456-tone-reverse",
+            "rows_sha256": "84fdd4752c109507fa883d7d7e2432b622e860b8b9f1101743a452146a911343",
+            "replacement": "quality30-complete",
+            "deck_sha256": "54ed17de1efff8693d00221a3f38ecbfe21f119791a9e41ad2440a8e04aac043",
+            "reason": "license_checkout",
+            "listing_sha256": "e43aeb34a14f8a52986f8bf00d1a44aa0fba67e36350e60bdfdf5cb05642deea",
+            "elapsed_s": 126.595
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "series_hold-icsprout55-TT-25-3500-ac-reverse",
+            "rows_sha256": "53de5f3face42adb1206e4585f51d3237ceb990a32652afbe222f685e99768db",
+            "replacement": "quality30-complete",
+            "deck_sha256": "e8f8f0f83b28cdd126f261aef6f8023a7b59def06d018916e7fc0dd73bbd83ee",
+            "reason": "license_checkout",
+            "listing_sha256": "eea68cd63b9284cc59d5804382897e25b2ce1b50fd672565a7c607463fc859ab",
+            "elapsed_s": 126.448
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "series_hold-icsprout55-TT-25-3500-dc-reverse",
+            "rows_sha256": "d79d189ddeef1578cdc12d86acfb8325fdb6a89986c4dcace1035c0584210296",
+            "replacement": "quality30-complete",
+            "deck_sha256": "a1fffd68e29851c08ffa4fdc96870e36f020aa99ee2bbe6f81479da97582b8d1",
+            "reason": "license_checkout",
+            "listing_sha256": "646d999d9891d743940d636457f335e4c4fa16dc58e38642cca5d6e35097464a",
+            "elapsed_s": 126.476
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "snubber_pwm-icsprout55-FF--40-13800-functional-batch",
+            "rows_sha256": "be10c7332820577e84d8222a1d32bb45ed2f824eb88995c26e5d9515b5c716b9",
+            "replacement": "quality30-complete",
+            "deck_sha256": "f4549b94968cecfd25c06575541a93ebb968c664d5c3efeeea911ee554532110",
+            "reason": "license_checkout",
+            "listing_sha256": "960e87923cb79cf9991b8c520113d0b1f00735fcd948d5d0172be376e2003442",
+            "elapsed_s": 126.5
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "snubber_pwm-icsprout55-FF--40-9152-load-reverse",
+            "rows_sha256": "3bcc2f46f25872aba2260506b70ccdb4ad497007c71c3748262fc28dc0b7d406",
+            "replacement": "quality30-complete",
+            "deck_sha256": "354f3006dd4a4c20a8d520e91baf08dca4e1822fe4c707973d8231ab0ab4f464",
+            "reason": "license_checkout",
+            "listing_sha256": "8f3158c3db9de1287c1c3abf6720f42312c049317745ef5ce721d7047b79d634",
+            "elapsed_s": 126.626
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "snubber_pwm-icsprout55-SS-125-11264-load-batch",
+            "rows_sha256": "f50bf67c0460f45bc51fe1655731ee172e88968115c67f2852b84ea33038a164",
+            "replacement": "quality30-complete",
+            "deck_sha256": "8be439a13a069ecd7e60e3887e8bc9d487c224cf0e0ad5e2d467720a875ae989",
+            "reason": "license_checkout",
+            "listing_sha256": "bcb6103d7ed07fd23a8e363dd44212cb78e14bd45336902562ad064e3911e23f",
+            "elapsed_s": 127.324
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "snubber_pwm-icsprout55-SS-125-12000-functional-reverse",
+            "rows_sha256": "9706926ff1263ab0cab536d5b12617471b2630c1cb952f5cf3fd75d300c3076e",
+            "replacement": "quality30-complete",
+            "deck_sha256": "83bf9ca854069a02ee7d036ca3fc7c9132eaa4fa0a16a600f0815a6dd5b9912e",
+            "reason": "license_checkout",
+            "listing_sha256": "cd1d916987b44af1e85a1aa1e67d10a021e7cfb3d19e2ea28bcefbb57586056c",
+            "elapsed_s": 127.502
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "snubber_pwm-icsprout55-SS-125-12672-load-reverse",
+            "rows_sha256": "da6ff5469acc0482ae0c97d637afed788600c80b1e5125d79a11b2b48d6b7577",
+            "replacement": "quality30-complete",
+            "deck_sha256": "88cc92dc3a7e1d9d33c2fbb405cf6d9b0330d007743b3fee567fafe0fd8a40f6",
+            "reason": "license_checkout",
+            "listing_sha256": "7c95e2b55385692c0119d934469d68c337516508c980508668f2ea02a18182ee",
+            "elapsed_s": 126.495
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "snubber_pwm-icsprout55-SS-125-13024-load-reverse",
+            "rows_sha256": "d9a2be8e0dd24caaf9255d7d54df0a2d7e7160a6d1285ffd2b67edc164909f7e",
+            "replacement": "quality30-complete",
+            "deck_sha256": "89d87720fa53e631d8f427b3c4f4c79ae70ed1a8871ca803e38c55fe17450ae3",
+            "reason": "license_checkout",
+            "listing_sha256": "6461e8ede5c15b972b92ec408851927b3726d61c637ae2088f84498dbfcc2a00",
+            "elapsed_s": 126.58
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "snubber_pwm-icsprout55-SS-125-14432-load-batch",
+            "rows_sha256": "af50c3ed2e69f55be9bfbd978308110f51cc6f50594c8e0dfdaef6cb77870f69",
+            "replacement": "quality30-complete",
+            "deck_sha256": "51605d45b81b2e65215287c9353d23351b4eaae38233ca972be49edacc78b081",
+            "reason": "license_checkout",
+            "listing_sha256": "b1a8823dc8543fa3890a0cc7672e75ee13886a60016d4cba6c9b5fa376827993",
+            "elapsed_s": 126.529
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "snubber_pwm-icsprout55-SS-125-7040-load-reverse",
+            "rows_sha256": "c7d9e792525be0f254fba3c52ba19c44e2809a4216a9623e12210ed41fb5d183",
+            "replacement": "quality30-complete",
+            "deck_sha256": "c904afcf32f0336a56bc9449cf7e5db0f88b0adbc65bea9d7bd38c25a4b207c1",
+            "reason": "license_checkout",
+            "listing_sha256": "4257072ce03522b36bcd2f93b0992587da97d034dd51eff349050af2740bafa0",
+            "elapsed_s": 126.673
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "snubber_pwm-icsprout55-SS-125-7744-load-reverse",
+            "rows_sha256": "5b14d3dba1933226266b54bc779dd3324d41ab04e236066a6e51957120d124dd",
+            "replacement": "quality30-complete",
+            "deck_sha256": "87bb25a845639b9de1053f39e83dcde520839633b4b17267835591633d955893",
+            "reason": "license_checkout",
+            "listing_sha256": "87b59c5ee75fa7ac3408d116cabbd9feac331248c0472519261c8cb273e671cf",
+            "elapsed_s": 126.434
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "snubber_pwm-icsprout55-TT-25-11264-load-batch",
+            "rows_sha256": "48b3cb2eabdd50326cc5355af839532d0c8fa8f7d68f4ecb363ca0cd8a3554fb",
+            "replacement": "quality30-complete",
+            "deck_sha256": "629abee4c007ebc9237f49905fb2c5a26fd5e360b895ff43dd594e6820c73c6f",
+            "reason": "license_checkout",
+            "listing_sha256": "efc48d40d07db3501f88613eda10bc071139f1e406a76d9312bc465bf394085a",
+            "elapsed_s": 126.573
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "snubber_pwm-icsprout55-TT-25-14400-functional-batch",
+            "rows_sha256": "8acea47cb9218f1120fe462fef816818f24ba4f4a679bbd4fe2930f9da5d09a4",
+            "replacement": "quality30-complete",
+            "deck_sha256": "cd52aa8f2101fdb8005fff0b5d8092f8f70568e5e0c0c9dadfe618d6a23a4469",
+            "reason": "license_checkout",
+            "listing_sha256": "609b3e9592cd2bcfad5b1b7d19fbf504c463a467cefdaa0a97bc28fa47467ea1",
+            "elapsed_s": 128.695
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "snubber_pwm-icsprout55-TT-25-6600-functional-reverse",
+            "rows_sha256": "92b63c9cc80e0d670c11c2e15b6aa80c147190bf5770d6d87d6e714192be14ad",
+            "replacement": "quality30-complete",
+            "deck_sha256": "4ff585a037f8619df3955a86686b4418e9c168a209918b4684360c4965eb715b",
+            "reason": "license_checkout",
+            "listing_sha256": "d5f7d3ebd4a899f2477641d9ac827049ae44d57f49122dc80142935ef152fde5",
+            "elapsed_s": 126.484
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "snubber_pwm-icsprout55-TT-25-7040-load-reverse",
+            "rows_sha256": "5d6895856a1ad4e69d0c85c7670c0ccc727099b339b958eed7abbee311e0524e",
+            "replacement": "quality30-complete",
+            "deck_sha256": "862b3047e16c6e834df1437e4bcd4f8a18579c6057933a39b128c45091feefc2",
+            "reason": "license_checkout",
+            "listing_sha256": "d4ceca36c67f3dffd23c2f9e741a69634411dfb3cb678cc69a25d4ae4eb17114",
+            "elapsed_s": 126.684
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "split_source-icsprout55-FF--40-11700-functional-reverse",
+            "rows_sha256": "f4928ba4fae16af9fd765c6f5e1adbd8d8318e3323f140ccb60bb4a9f79eb14f",
+            "replacement": "quality30-complete",
+            "deck_sha256": "44532ab8c765478df56a0377774c3e35debd5ac4e44778608caebba19e5b957b",
+            "reason": "license_checkout",
+            "listing_sha256": "11d515de8d8ccb44f01dfa87f560b5c32e70c14fbfc8244ba2e658b0ac822d02",
+            "elapsed_s": 126.467
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "split_source-icsprout55-FF--40-7740-step-batch",
+            "rows_sha256": "5f2ab2ccc52abb3f6f015803dd8c1034fddb4492bd72f8b300c4b381cfb05f9e",
+            "replacement": "quality30-complete",
+            "deck_sha256": "55c1f9757ebb2ee9fbd3c0b67d465d30cd4f9e39260c0ac57b4b8595708a6aa8",
+            "reason": "license_checkout",
+            "listing_sha256": "844e8a18e628831e6809523140aecefafee2915050aff73c773a5b4f3b3d3408",
+            "elapsed_s": 126.506
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "split_source-icsprout55-SS-125-10000-open-reverse",
+            "rows_sha256": "b68ebbf2c44b651329724688942520473a9adacfbac32319cbe642df354c8c69",
+            "replacement": "quality30-complete",
+            "deck_sha256": "a08d858d4beb7c66ba255fcab8ece3d112cf8ccce23ad9f934ee0f1ee4a33bb5",
+            "reason": "license_checkout",
+            "listing_sha256": "882baeea6d5fd133a10ecd380e0363fcd2da0b612909d314c15519268e16e62b",
+            "elapsed_s": 126.64
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "split_source-icsprout55-SS-125-10500-range-reverse",
+            "rows_sha256": "4895f4a305c0c35b678f8071c7ddb6b145c79880d09bad17a623accc57c0ffe0",
+            "replacement": "quality30-complete",
+            "deck_sha256": "a5928f692683bb8160cc5b0c09e6fc3936afc3dc4a01ad9dd517e9cbf5206126",
+            "reason": "license_checkout",
+            "listing_sha256": "1cb4124efa34dbbb492b15dfaa84b060b36b539808429cc4670e79c738432ddc",
+            "elapsed_s": 126.516
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "split_source-icsprout55-SS-125-14000-open-reverse",
+            "rows_sha256": "cec2f6ca0a71e7f8a8dbc6cac5d3a406d71b1b8dbb488c7c55eff072e3a7a582",
+            "replacement": "quality30-complete",
+            "deck_sha256": "7447cac4fbe9a693879665f2b9291404ed6bf929131cda4047195024494fc891",
+            "reason": "license_checkout",
+            "listing_sha256": "8374557a3e1fa6e1fbf206ca2d142e37a218d8f64d58611fbd82efaf8d756260",
+            "elapsed_s": 126.632
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "split_source-icsprout55-SS-125-15480-step-reverse",
+            "rows_sha256": "941dd4c09af7a8babcadf1444b7932ad7273dd85d007605ca63f52a187382a5a",
+            "replacement": "quality30-complete",
+            "deck_sha256": "6ad61acf98b0ad44ff81bc4618328431ce902f9b7189cdb1962fd4c8a14214ed",
+            "reason": "license_checkout",
+            "listing_sha256": "b85ffcacc5280f5cfe43ac6d8c00e577f378857d91b6787dbcd55345d129a8ed",
+            "elapsed_s": 126.636
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "split_source-icsprout55-TT-25-15480-step-reverse",
+            "rows_sha256": "87b0d56e4e793bf68326dfe0caa5ac80b441ae08582cea95b66f86ce6e788239",
+            "replacement": "quality30-complete",
+            "deck_sha256": "25d6eba099fb493ec3ec4e0d2e892841ee0eed519f34b3da319bfa7faf8221a8",
+            "reason": "license_checkout",
+            "listing_sha256": "7693fa9eae51b0c7789b90d922e20a353447a2dd2c8bfea9d2788dd9e0de030a",
+            "elapsed_s": 126.629
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "split_source-icsprout55-TT-25-6000-dc-reverse",
+            "rows_sha256": "35e4a6b3c4de79bcf920a19f515e3cc38c6846c7067960d0407b2846e327c3bc",
+            "replacement": "quality30-complete",
+            "deck_sha256": "e64723bfdfeff10f7ad7ad868b2d272ec90963bf7544f62cdc1228213a555d09",
+            "reason": "license_checkout",
+            "listing_sha256": "f150188bb4b9fbccbebf2d9842b19d0729130466a942a3d1c66655459a30a591",
+            "elapsed_s": 126.722
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "split_source-icsprout55-TT-25-6880-step-reverse",
+            "rows_sha256": "54dba2c479decd848acaec92b4d81e4e05bb038f90d0ca2c8c55eae7061b9f67",
+            "replacement": "quality30-complete",
+            "deck_sha256": "9057e373a8456899da89df8421fd499d2978f3a3c9bf9d3742ac5673a10686a6",
+            "reason": "license_checkout",
+            "listing_sha256": "0d144acdd61c9f3ffe5f03d4ec747e70835631cdf60b1ece272e100df6d2a003",
+            "elapsed_s": 126.468
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "stacked_input-icsprout55-FF--40-3700-loop-reverse",
+            "rows_sha256": "01179d20e53c72f835b70ae5247386cc8983b6b6f41963a68b5451ae54eacc6c",
+            "replacement": "quality30-complete",
+            "deck_sha256": "f8a613c9054712a20df7cc6ca3caf6f727abc4b2b24fb8a69ff9262de48bbe7d",
+            "reason": "license_checkout",
+            "listing_sha256": "a67dc41de871bbddccb965d22f0e70fbc45898745028e835555b0f22b64e0bf8",
+            "elapsed_s": 126.511
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "stacked_input-icsprout55-FF--40-7400-loop-reverse",
+            "rows_sha256": "edd93d54d5328d5d0dcfd9d726952cbb2f9dd40db93fe9f668b10c9742012e62",
+            "replacement": "quality30-complete",
+            "deck_sha256": "c9898d2a35a8360e64e11c40d96c690b6f6e6b1bfaa282612a89cb4dcc7f0e40",
+            "reason": "license_checkout",
+            "listing_sha256": "04cf1a79f1f78d47caf135f741a6f18088483ef9e4edf9f974b701a52b74d861",
+            "elapsed_s": 126.435
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "stacked_input-icsprout55-SS-125-5550-loop-reverse",
+            "rows_sha256": "cc526112c1284df9957f2954bd0fcf433310c6c7911286e4132d97e58abb79bc",
+            "replacement": "quality30-complete",
+            "deck_sha256": "245e24816270064829a6dfc546382ccf76f7e38b04032194f74930378927de4f",
+            "reason": "license_checkout",
+            "listing_sha256": "5aab1ffd8ba0c2da7382546fb9233f609706e5431e8299f0cd22d1169dd8792a",
+            "elapsed_s": 128.464
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "stacked_input-icsprout55-SS-125-7000-reverse",
+            "rows_sha256": "182ac217d469b41e28528883ba9a1a99b184f8610145f0b51521e48d7dc877ad",
+            "replacement": "quality30-complete",
+            "deck_sha256": "fc4dc57bdbda799dcab90528b88c4da4ec84bb64e8388027ac0e97980a897f51",
+            "reason": "license_checkout",
+            "listing_sha256": "b34401ecf6c27519e51d9ebf279e76f3550d877483304c102942e699d50c54e1",
+            "elapsed_s": 126.427
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "stacked_input-icsprout55-TT-25-7000-noise-reverse",
+            "rows_sha256": "dcc8fbfe655f89a0a7d0ef1b938824e69723a696a7bfaffbcb76241f59a94eb1",
+            "replacement": "quality30-complete",
+            "deck_sha256": "cfbfd8c46ffdd4d216e31434f0e03de0e6a7876f063aef08d668b4e428e81f06",
+            "reason": "license_checkout",
+            "listing_sha256": "09d1711154c500dd6a276d793f84b1ce5d466e679f79575db8ecef47d67361e0",
+            "elapsed_s": 159.696
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "stacked_input-icsprout55-TT-25-7000-reverse",
+            "rows_sha256": "4d354d985f9bda0238d4d7b592c9edb75180148011126feb07a77b6251d4fd56",
+            "replacement": "quality30-complete",
+            "deck_sha256": "ba18c84d0c2bd68ca6e730894d1495aead3f413c0327ff6b5f9877fa5df8a12a",
+            "reason": "license_checkout",
+            "listing_sha256": "049a96617ce047c28874f9a63a76f5fd9072be0583a0f0b5922a96c5c0f1ce6e",
+            "elapsed_s": 164.452
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "stacked_input-icsprout55-TT-25-7200-supply-reverse",
+            "rows_sha256": "050dfe2352a448a90ba85e9ce1815bbf8381af2a945339b79692944f37374258",
+            "replacement": "quality30-complete",
+            "deck_sha256": "f6c934c08660769da685d0b0c311f1c2720318cb3c4824abfa18806e86cd3aec",
+            "reason": "license_checkout",
+            "listing_sha256": "127b819b877ef64d1917ceadb0dd16d7c808c8a67585d69bb2abf5dbb150c256",
+            "elapsed_s": 126.406
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "stacked_mirror-icsprout55-FF--40-3700-loop-reverse",
+            "rows_sha256": "2ceeb17db83cd2d957332e09528d554f5dad90cc8f751a4a7ae4f9dea3769ae3",
+            "replacement": "quality30-complete",
+            "deck_sha256": "21d8503a6b823b6546c9184e050d51c76afb1ec0d2ac0c54399264e2093bf7a7",
+            "reason": "license_checkout",
+            "listing_sha256": "fde9a1055127efd27650e455ebb423e99ea7c6db4b5c972dfd5a383815b36cd9",
+            "elapsed_s": 131.645
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "stacked_mirror-icsprout55-FF--40-7200-supply-batch",
+            "rows_sha256": "a01c7ef7483726df48993b619842cb2d5564bd7ea172300dadcfe57e3993606c",
+            "replacement": "quality30-complete",
+            "deck_sha256": "2cca8aba5ef98fb24d1e36f34230269e0961de89dd9148872b41695324bf8f45",
+            "reason": "license_checkout",
+            "listing_sha256": "a8243ccd8f672a458c71b326993f65c7ff2ac44575cc6b62a303900aa6af349a",
+            "elapsed_s": 159.791
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "stacked_mirror-icsprout55-SS-125-7200-supply-batch",
+            "rows_sha256": "36a28079b7f3776610c9a42669fc95f7e5d4248aa9b444bf5ea00d462000c61b",
+            "replacement": "quality30-complete",
+            "deck_sha256": "57ba453411e00e4725ca7846532acbfa45d5d8897027b419ba1d041df80d8bc7",
+            "reason": "license_checkout",
+            "listing_sha256": "8900f4e902d19e0866f56252a2714b4908de6146e63b807e7a1ae40048003f34",
+            "elapsed_s": 147.282
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "stacked_mirror-icsprout55-TT-25-8250-functional-reverse",
+            "rows_sha256": "0fab09ec7a2c89a80906e5f8299d9eb92f179090aafd67420a388c06ab90539e",
+            "replacement": "quality30-complete",
+            "deck_sha256": "be3b607ff8af1a6a83a5ed7601c74baa0bd00cbb33c9228a766d3ead99ab986f",
+            "reason": "license_checkout",
+            "listing_sha256": "b2bff2da6d829b0eaa002a2179f38517f2c294dbd18197a6a2f94ba15c6bf4f2",
+            "elapsed_s": 155.596
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "stacked_pair-icsprout55-FF--40-7200-supply-reverse",
+            "rows_sha256": "58df4a113b98b423e6a2a000ee40299b526be87acafa62a1131136775f1b90be",
+            "replacement": "quality30-complete",
+            "deck_sha256": "869ad6b740aed7dc904940a0eff982b4d8658b13b7653422297527376352918a",
+            "reason": "license_checkout",
+            "listing_sha256": "6d0b0dbc456b80691c9be72bea52a9ed0e18ac7f22e63a62fac5e0d10150a175",
+            "elapsed_s": 127.562
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "stacked_pair-icsprout55-SS-125-7200-supply-reverse",
+            "rows_sha256": "43d30b391341409d0f0cc9743ea7029e1e0355d214fe6693769575542178dc28",
+            "replacement": "quality30-complete",
+            "deck_sha256": "d9f50266761fcc8591350cba432ace60777cff71e623ac895533b78537fa5ac0",
+            "reason": "license_checkout",
+            "listing_sha256": "824fe8d0a1237bcf7fc4c5bfe48b4f15ec2b546c9ccc7a55e0c38b2531edba41",
+            "elapsed_s": 127.381
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "stacked_pair-icsprout55-TT-25-7200-supply-reverse",
+            "rows_sha256": "599bed40f5b7def7105bcef649d1cc9aa583f8bccf2c574db09614ba22439470",
+            "replacement": "quality30-complete",
+            "deck_sha256": "614e606451940c4c4c525349fdf0b7971938366073d547929716b8901ba27b1c",
+            "reason": "license_checkout",
+            "listing_sha256": "4de950962aa89272c03def11d8573a02309a0d6869fb1127402dc1404c304f96",
+            "elapsed_s": 128.447
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "symmetric_mirror-icsprout55-FF--40-10800-static-batch",
+            "rows_sha256": "bbea2beb1e44e20b4a6ca9c819fd5facfd2304b0bfa0dcb0995cb966c595bd8d",
+            "replacement": "quality30-complete",
+            "deck_sha256": "5fb371a12e3bae7caaf852facbb0fe91ed4e0904f23bf36d155086d447aa81ca",
+            "reason": "license_checkout",
+            "listing_sha256": "1393b297a213b0ff91b28bf5a40b9acc7240f8a26f5aae689486e15e664a994c",
+            "elapsed_s": 130.604
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "symmetric_mirror-icsprout55-FF--40-7000-dc-batch",
+            "rows_sha256": "79d2a41450c9d679be69eaf0634f151526b3d8b78e74d68fb918f41fdfed6eb0",
+            "replacement": "quality30-complete",
+            "deck_sha256": "7ea4930ef63ba97d311e58d5a4c2778fbf952bbba7792a941a0802fb575c3e1c",
+            "reason": "license_checkout",
+            "listing_sha256": "3c5ea6f065261028b62fae7e24c28c7f343a4b1d139b4588153d10896f535c6c",
+            "elapsed_s": 128.278
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "symmetric_mirror-icsprout55-FF--40-7000-tran-batch",
+            "rows_sha256": "ada1a02606a58f305a0e80c4cecf2f5f98b6e9aeca052aa400e34bc44deb9e23",
+            "replacement": "quality30-complete",
+            "deck_sha256": "995dd9e5760545f3eba12d83d231fe65359778ba8939cbe9dab978db629ba950",
+            "reason": "license_checkout",
+            "listing_sha256": "b5b8815ce44e104b126d2ee20e8de4e889200b32416d8017c4bea9eb85565044",
+            "elapsed_s": 130.963
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "symmetric_mirror-icsprout55-SS-125-10500-batch",
+            "rows_sha256": "cce40dacc7012c791ab805040bf77ef6814e677d8144d481f8f6d101a56dc4c6",
+            "replacement": "quality30-complete",
+            "deck_sha256": "0815503e4338baa66cbc32128ce7010ead51750fce530696f9dbd7466ba05c23",
+            "reason": "license_checkout",
+            "listing_sha256": "33592506fe57a322499f5f713a8c1ff68020bf0f13de99b82d2c34afae59cbf3",
+            "elapsed_s": 127.567
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "symmetric_mirror-icsprout55-SS-125-10500-dc-batch",
+            "rows_sha256": "32c20d02f4903b0ea0844dc2125b9bf06e37ca4112f148f522c60ef78f169b8d",
+            "replacement": "quality30-complete",
+            "deck_sha256": "28d33e677daedc06163cae414e4ee11151cf40dcd1e4b2893640fcc7a9c25bef",
+            "reason": "license_checkout",
+            "listing_sha256": "f69b9028163b0e3ed61a7966cb80e1cd52cb79cff9eb7156211e1f8e2cc07f6b",
+            "elapsed_s": 126.491
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "symmetric_mirror-icsprout55-SS-125-10500-tran-batch",
+            "rows_sha256": "d4e3dbcb4bb7dcdc327202afb54c155fb8ae4db6771a4ed2308e37ea61aee9a7",
+            "replacement": "quality30-complete",
+            "deck_sha256": "4c86df09d0bb66990dec39e29a6f8b43b92c82b6b24c4cbab59f2df434acc142",
+            "reason": "license_checkout",
+            "listing_sha256": "cf45fd76ad4aef64a0d2a20ed0f5449c29056f9cc9813ad8fc7a71ba3084c1df",
+            "elapsed_s": 126.535
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "synchronous_pwm-icsprout55-FF--40-2400-functional-batch",
+            "rows_sha256": "63ad38d4d5eb015e77ea31d3c90ec970a55d62ef3a7d003240ad22338838bf8b",
+            "replacement": "quality30-complete",
+            "deck_sha256": "68f1428d240aacf41585f5fff3fc69fd655b29699bc217814ace2582523fb109",
+            "reason": "license_checkout",
+            "listing_sha256": "d0ee5fc98719bc5bcd3f9096ebddf37032d52d01f66e6c344607f34c123cedea",
+            "elapsed_s": 127.681
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "synchronous_pwm-icsprout55-FF--40-3872-load-batch",
+            "rows_sha256": "d8f80806ede12115706f12f8b738937a88c31ed5ad09f49836d6480875bbe526",
+            "replacement": "quality30-complete",
+            "deck_sha256": "2dacbc4c7e07ad0884bebc9d2ec176e6ca5be898fbdc0a72d7f77cee7fe631ff",
+            "reason": "license_checkout",
+            "listing_sha256": "7d88eb42bcc33d83d9325f26a48e87c8c5709cd84abcdc0d01f874831149fb9b",
+            "elapsed_s": 126.463
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "synchronous_pwm-icsprout55-SS-125-2400-functional-batch",
+            "rows_sha256": "267118f3b8d6be742fe0ff6b04452a3a4f4a3842c577f9a2d68cf18ed388361a",
+            "replacement": "quality30-complete",
+            "deck_sha256": "4ef9e1ec546916d71245f9e6a01d80a7482085b2d7810c69e8bc48915c2623b6",
+            "reason": "license_checkout",
+            "listing_sha256": "4b7c8f6830bdb754c8ffd26862a5c92c0fc889e366157d069cc615547bf734c6",
+            "elapsed_s": 126.735
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "synchronous_pwm-icsprout55-SS-125-4200-functional-batch",
+            "rows_sha256": "082ca8ed54f6d3ba00c7c733963d550237564616abb212ad99ed3437f893acab",
+            "replacement": "quality30-complete",
+            "deck_sha256": "a62650d097900496dcce0131d090dde9504e490332b9ff1e13c180ef7b47cb60",
+            "reason": "license_checkout",
+            "listing_sha256": "14eb48cd1d277dd7f3396d7ecab6c075b27829af2d9201a99af743bfd2bf2461",
+            "elapsed_s": 126.404
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "synchronous_pwm-icsprout55-TT-25-2400-functional-batch",
+            "rows_sha256": "ab66f616aedf99b0896417d6d286b83b2a5494e58240fafdfbf0a757a8b71a56",
+            "replacement": "quality30-complete",
+            "deck_sha256": "dfbd375fca1db7ebba72820142bd5cf8d1f4dd6c02ff9c128fbdccb204e8334b",
+            "reason": "license_checkout",
+            "listing_sha256": "b7f0fb14e6f476c2d4586c75f3086009e3e2ed0bdde8bfa2910a21fb4a08ba05",
+            "elapsed_s": 126.512
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "synchronous_pwm-icsprout55-TT-25-2816-load-batch",
+            "rows_sha256": "0e99ec4d3cdbbf5f585e60b9907c3a622f2236da9085f6e2bdbdf73c5d1d358a",
+            "replacement": "quality30-complete",
+            "deck_sha256": "12225623c053217305c7669af6d0168c02df826df20e574fbe5ac2c05947b7cd",
+            "reason": "license_checkout",
+            "listing_sha256": "c1063537fa334eb5296b87c2da070824f6d8b2d556cf2687598515b70a860b87",
+            "elapsed_s": 126.605
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "telescopic-icsprout55-FF--40-2400-static-reverse",
+            "rows_sha256": "80acea3768eaed55179ff3184fcff05100c76817ab2e8dba5f77cd568bcee31d",
+            "replacement": "quality30-complete",
+            "deck_sha256": "9070a16fe5564bb2c89a64153fcac65e34f32c8f0645f3251216d2469e48964b",
+            "reason": "license_checkout",
+            "listing_sha256": "0d43844b94f9606cbd8753ef458a389928fd0dde8f0436d55c957fefd693c3f1",
+            "elapsed_s": 126.511
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "telescopic-icsprout55-FF--40-3500-batch",
+            "rows_sha256": "075a8d6c552eae88dd3067d962e6fb0af29c3e8932592e43f4d322af5b077546",
+            "replacement": "quality30-complete",
+            "deck_sha256": "750d72d2e188f4cb29275a79210787fd2ff316ec7f330791bd8522aeae2e8495",
+            "reason": "license_checkout",
+            "listing_sha256": "da73491d46acc8036f530351e4aa6883e0ce95b7baa142ad47b447a5e21b501f",
+            "elapsed_s": 128.406
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "telescopic-icsprout55-FF--40-3500-tran-batch",
+            "rows_sha256": "b8f619561dcb81386db6c3d6ea115090e981cb6b579a0552a761b27382e185f7",
+            "replacement": "quality30-complete",
+            "deck_sha256": "26bf30122582a16fca645d199f00f63919bbd277373b17452354a137d976348a",
+            "reason": "license_checkout",
+            "listing_sha256": "5fcfd83e852d291f22e698c13d706bc39e52e9d7b47bbc667ae3b3d487dc48b4",
+            "elapsed_s": 128.534
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "telescopic-icsprout55-SS-125-3500-batch",
+            "rows_sha256": "138607d0514dde71c73205def8ed30f7771c4754fc751f4594495246f8586973",
+            "replacement": "quality30-complete",
+            "deck_sha256": "e35080424ca6ec1f7d074294f44383d0729c266bb47b469e5404f07c4bade004",
+            "reason": "license_checkout",
+            "listing_sha256": "e2eca7d89c4d6a0d2ca71695ca556f72a23103a3b8dc96887c4d4628dbe8dd61",
+            "elapsed_s": 126.517
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "telescopic-icsprout55-SS-125-3500-dc-batch",
+            "rows_sha256": "3cea0cb0d1f77b53b00507259cf3132723e2ff9b8d214d87b0235ab78b3301bd",
+            "replacement": "quality30-complete",
+            "deck_sha256": "0ce235fe9426140997a5cef093eda50f10014c2254c951e9bd25701439dd858a",
+            "reason": "license_checkout",
+            "listing_sha256": "ab4c340ae6dfdc2686a6e9c7ae43c561b4ccb9fc391f54736e860880e23501aa",
+            "elapsed_s": 128.447
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "telescopic-icsprout55-SS-125-3500-tran-batch",
+            "rows_sha256": "344c63d2f5d9aac59aa883a298bab2fade7d45067185761cb893cb5f96bb41a1",
+            "replacement": "quality30-complete",
+            "deck_sha256": "774b35aa497ee84fd771b8c5a960acfb36a26a6386aac48c4baf0a12b8942589",
+            "reason": "license_checkout",
+            "listing_sha256": "618d8a7513e5314b3c20e151c870ad32142fdd2d7ad39cace67ed4b64dd5a1ba",
+            "elapsed_s": 128.473
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "telescopic-icsprout55-TT-25-3500-batch",
+            "rows_sha256": "103050fbd52714bae5a0b6b886b2c17d512ac10b0c46cb261cb21501f85c25d3",
+            "replacement": "quality30-complete",
+            "deck_sha256": "1ae12cfb92e2ffb0f3939fad3737855e295dff940eb937fca0aef0ac8671e90b",
+            "reason": "license_checkout",
+            "listing_sha256": "f335bfd31e4d78b7e7cf224e86137fd77b2b007aaaebc7851b94e99d4c05d47b",
+            "elapsed_s": 127.417
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "telescopic-icsprout55-TT-25-3500-dc-batch",
+            "rows_sha256": "f9b5d19d0c3b457505857ea0a0957ef7be3d37299e9fb33ff66592930116b83a",
+            "replacement": "quality30-complete",
+            "deck_sha256": "bfc82af199c4e16ae07c272df3d9a8eb3215382cafd8626a98292126d5c6ab45",
+            "reason": "license_checkout",
+            "listing_sha256": "66893421c822979875271bcd7071b6a83a5a00841fa5b1bd6b2da328d3ad6c47",
+            "elapsed_s": 127.448
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "telescopic-icsprout55-TT-25-3500-tran-batch",
+            "rows_sha256": "b3c9595f840619ddaa170c245dd921fb10406d0980164bfb76126241d1c3fc2a",
+            "replacement": "quality30-complete",
+            "deck_sha256": "9e2a8caaf88b1f86ac484c8909960a607f0f1a9f615c462a4c27b7314b1c3432",
+            "reason": "license_checkout",
+            "listing_sha256": "9f581d45e03a2c8202d7c66bd94a426ba664f6eb9e2e659aebc59b3432d93c61",
+            "elapsed_s": 128.461
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "tg_mux-icsprout55-FF--40-3500-band-batch",
+            "rows_sha256": "046f5c27da0e36c8facd98cc754fbc759a7f31bfa50930409ad5836d7c758355",
+            "replacement": "quality30-complete",
+            "deck_sha256": "e3775e8e0c3e2051beef196b87a3dbcb6ad3f3deea9739528ae0e91a316afc6e",
+            "reason": "license_checkout",
+            "listing_sha256": "0da6e61bc2d1db15aa9c7a5a02ff2135f8fb18ddcab679e5d4f471921c125a9b",
+            "elapsed_s": 126.594
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "tg_mux-icsprout55-FF--40-3500-dc-batch",
+            "rows_sha256": "77f5395b76a27df77252f9c41ebe4225537155f1256e6d3697dee892a870e3e1",
+            "replacement": "quality30-complete",
+            "deck_sha256": "eafa4cff3ff8d9b99016fbff4ff46a99f8c1b5ba34ca3b8d7670e800105c4580",
+            "reason": "license_checkout",
+            "listing_sha256": "8f3bb098e8c4c416587f89c7be29af05c8c1e871ae01ef977bb01f2c20d37d65",
+            "elapsed_s": 126.559
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "tg_mux-icsprout55-FF--40-3500-switch-batch",
+            "rows_sha256": "ebce68dc1293f745357b3d7418c1a53181270d35630569864be89e2979a50650",
+            "replacement": "quality30-complete",
+            "deck_sha256": "949383cc0acf678b274a5179a16b8cf239c6b968d6aeccc1d6c1f97a5f1a34bb",
+            "reason": "license_checkout",
+            "listing_sha256": "0d3383430e8a2d0ec3dcb1a91ac316669b1f7daaa84288f74fb2824f31091cc3",
+            "elapsed_s": 126.626
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "tg_mux-icsprout55-SS-125-3500-dc-reverse",
+            "rows_sha256": "42119c78b59561ee04b7b3c036fe5a4b2e9e1280f0d943c7390c5f68c1db5fa1",
+            "replacement": "quality30-complete",
+            "deck_sha256": "f18d5b031b38d29b582c61b82b239f39514533d777633c39e992f316c182fe15",
+            "reason": "license_checkout",
+            "listing_sha256": "3cf533d3297e444a9f5c4841698a8d4f3d02dd80b59d009067f4d5f33689ffda",
+            "elapsed_s": 126.63
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "tg_mux-icsprout55-SS-125-4470-tone-reverse",
+            "rows_sha256": "a7abc73ceedef2a15c310f1d0f3a6ee47a30f2bb406c98205d7bab60d4888e6b",
+            "replacement": "quality30-complete",
+            "deck_sha256": "f7f60a0f54665ebdd2d6566303ac2497f5a7643d820abea5c2f59121307efe39",
+            "reason": "license_checkout",
+            "listing_sha256": "0e1f0b9d0b3c8d283b4461f1166fc679f76940d72eaf583571d221d13fedb474",
+            "elapsed_s": 126.495
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "tg_mux-icsprout55-TT-25-3500-band-reverse",
+            "rows_sha256": "ed49d59933ad3b5ab66e469dffbda34d6e1b26d9638e4a3b5a32e1721d91a683",
+            "replacement": "quality30-complete",
+            "deck_sha256": "b5517eb84296b16607f9f97439783354c5e8a739b640978a851a30cc0171a10b",
+            "reason": "license_checkout",
+            "listing_sha256": "74512b9d5b05c7f28736b3de6b708c7b0068ca31171aecb32d8fe927670d2a43",
+            "elapsed_s": 126.637
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "tg_mux-icsprout55-TT-25-3500-functional-reverse",
+            "rows_sha256": "c5ca8015b940a4e60d9d84b1e0ac344e096e078a2c13b93c82fa141ddd649fb0",
+            "replacement": "quality30-complete",
+            "deck_sha256": "115252740357587c95e385db0d7ece0cd8720d1f1d46673ae967dd8c2b401d8d",
+            "reason": "license_checkout",
+            "listing_sha256": "6a13a4f93a86647f29d0d2ce5860f9e4ce2e822020deb4fa7a07f1c08478fbc7",
+            "elapsed_s": 126.429
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "tg_mux-icsprout55-TT-25-4470-tone-reverse",
+            "rows_sha256": "4dedcd03a3cab858b9afd00e3aea43d53a0307a8bf9f2b33f8aef34b438a5d1e",
+            "replacement": "quality30-complete",
+            "deck_sha256": "429ddc6817a8d5c6500a66a43c13dc16c10d0c97ca0e5a6b21f2cd3b10325afb",
+            "reason": "license_checkout",
+            "listing_sha256": "f9e0707d1b73560ff29115be13a06741202dc85d7c03a52df6b957fd71d6abfe",
+            "elapsed_s": 126.633
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "weighted_3b-icsprout55-SS-125-5300-tone-batch",
+            "rows_sha256": "d7017e2df57e76d2bfac56d3c5872e346122088eb75e06153e8f7ba8a29bf99f",
+            "replacement": "quality30-complete",
+            "deck_sha256": "d4356e34cb2f6b761a07e0fedd8aa41ba44aed81a1b1e2440a595dca6b690c6b",
+            "reason": "license_checkout",
+            "listing_sha256": "59172aef1746c6d155754ed7e95658f7ab79d0c030299981ae6d856c583b9444",
+            "elapsed_s": 126.658
+          },
+          {
+            "run": "quality30-grid",
+            "batch": "weighted_3b-icsprout55-TT-25-5300-tone-batch",
+            "rows_sha256": "759734a283b0391ddb76926a3e94caf965e09fcd3aefe324b09d8ec6f02c2f9d",
+            "replacement": "quality30-complete",
+            "deck_sha256": "dd3843350acded3ab231bca3633a4d5baa9e85805f6c9246c4faf181ffe87847",
+            "reason": "license_checkout",
+            "listing_sha256": "338a327cd77e81a4cf7658d0e27e485ddae89f3bc56115057a3fcc8fdcd853f6",
+            "elapsed_s": 126.644
+          }
+        ],
+        "characterization": {
+          "runs/experiments/quality30-widths/manifest.json": "c6e3339be573635405235af2d6cfc38edc9d753c5162741fc9fe68b521a99ba3",
+          "runs/experiments/quality30-parallel/manifest.json": "71a7bc3bedd5d320835de7db33d53aee6b13cb21b0e3b27dafda67a589c08248"
+        }
+      },
+      "configs/spaces/references.json": {
+        "run": "reference8-grid",
+        "pilot": "reference8-pilot",
+        "reuse": [],
+        "pilot_reuse": [],
+        "models": {
+          "sky130": {
+            ".config/nodeinfo.json": null,
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ff.pm3.spice": "abbf671996e76bf3e75ea2bb26036fa17b99f92599330e25bb814ac498b600fe",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__mismatch.corner.spice": "24a3b29d7d7f26f99098811c31eb5497950a3aed520ab83768a96f35467fe818",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ss.pm3.spice": "4a70607ef6e016b426e9b447fe75ca417cdb7e44fe98ca6d7f0319656e65ed0c",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__tt.pm3.spice": "459eca963a134574cf7c842ad6d3814e7e0752bfb5de8e581c2f483534b5ad06",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.corner.spice": "30ba71bde4024ff291a68352930bf2fc3e07f627efb090e1575b9dbd7b6e75da",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.pm3.spice": "2712f1132a4b21c608db59697c9ed284a8702b6a5a38c9e09a49fc592255d958",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__mismatch.corner.spice": "f4d560668712678ea60641de923fce7691e64acda951949f840986837c31741a",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.corner.spice": "8d8b59726b48aa7a435b8f9bf0d0ecce0cef9f6359d4bb206f0a31306712e310",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.pm3.spice": "14f5f987c67b0d1d0b0c3d0f5ea21fcee06485798661a44832cf36a9da0b80f2",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.corner.spice": "641d251a08bf9ddcfc67ba4bd4698ae1978d09447eb6ebf90055fdf3d21917ab",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.pm3.spice": "c943246ce012ea3db2777e3f4633ddccdfee7c8f1bf4dca79af9f7ff17b3d51f",
+            "libs.tech/ngspice/all.spice": "ada86dba53017af314dfa04dac253c8424e0941158cf476a7ca191c55aea3bbb",
+            "libs.tech/ngspice/corners/ff.spice": "3635cfbfc67a8375c1c9fff99cd32bac57ef04cc0a9e7372d2b55e17599a4a04",
+            "libs.tech/ngspice/corners/ss.spice": "1a1c30ec682899f9c890f21b02fa225002cc6ff7577c304c38b491687c24abb8",
+            "libs.tech/ngspice/corners/tt.spice": "961b2e4f381bb8a6306a16840afacd8772b400b42cd4dee6c284d58e03983d9d",
+            "libs.tech/ngspice/parameters/lod.spice": "6200b50c14eebb68d8009ca68e452d4c045e2d25d7438ee417c155883527fd7c",
+            "libs.tech/ngspice/sky130.lib.spice": "5efa041a988893c1a3580d0ecd57870ea3146b27741c7d42b56baaa336b9549e"
+          },
+          "gf180mcu": {
+            "models/ngspice/design.ngspice": "8d9721a5bf8f079d3fddbd03339af9a0c84d4feb06db8e06465fbd02c7500508",
+            "models/ngspice/sm141064.ngspice": "73fc67d38747d95ce03f3c2ba5f0a25c98f56a293363a9df4c971a3a28a3dcda"
+          },
+          "ihp_sg13g2": {
+            "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+            "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod.lib": "84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e",
+            "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/Common103_macrodefs.include": "14fb6781da0b440a7627aa605c3c59fbf9f755c8eca2b641765bb8d6248029e7",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_InitModel.include": "335c2b2e8d1ffc9a9c7d820cbe82308e4a91894455f6bbae0e62cdfa9049c690",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_macrodefs.include": "00d5153fe0a5f1da6523e67354e05c1ae08db2196bf711534fe44b65fb907b65",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_parlist.include": "d4350de852c966098f74adbd24f70b3e2ed8fec87c7f7d3569ee18168ece5901",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_varlist.include": "ee30317a2f4a03bfb6bdca471d72feacfa02d5f7cce664fe6ede99482fed37e7",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_macrodefs.include": "fcb3d0830353c28710645cd28c9caf7610ebc0a05ed1ef89e0ef3e0799581d2b",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_module.include": "1a37803aea033a823a472d13c9a4fcd98fd8c0e069d8b95474e01a49647cc069",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_parlist.include": "7adbc8e7010fdc6b9c906dace441f2a443c4079693733387dad0d3e3a737ec6f",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_scaling.include": "1a560ceffd722940f3aa67d64bcfc8f7925d4aa55a0c2caf0c933cf7a47dd54b",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/psp103.va": "9bab5086f8e203a820043538ede898d0812d07371b1aa6f081d806aaad95cd50"
+          },
+          "freepdk45": {
+            "ncsu_basekit/models/hspice/tran_models/models_ff/NMOS_VTG.inc": "da493d23d096fda91bea155a4403e80770a245df22c41bb50d4bda9ebcfd9139",
+            "ncsu_basekit/models/hspice/tran_models/models_ff/PMOS_VTG.inc": "3f0f6adf64860db926d44b37d2f2701a6bfbe7785740b0800c39371d4290da1c",
+            "ncsu_basekit/models/hspice/tran_models/models_nom/NMOS_VTG.inc": "3cb730470427d99b6d22ab4d029493fa949daa1040d2ed51179118263682a14c",
+            "ncsu_basekit/models/hspice/tran_models/models_nom/PMOS_VTG.inc": "a7d95a2631897134d2f52a9fa8469aef4e7c6dd2a2b5a499fc08645da3465d4a",
+            "ncsu_basekit/models/hspice/tran_models/models_ss/NMOS_VTG.inc": "8a1c18b90c489562b1f82b62c3695b98d4e89cb5196cb663c20535adee4a4fc5",
+            "ncsu_basekit/models/hspice/tran_models/models_ss/PMOS_VTG.inc": "ac491ad6f58c07458145b72eddd2f2781dd1754d5836ec29b96430a66a1f2f20"
+          },
+          "icsprout55": {
+            "model/hspice/ICsprout_55LLULP1225_V1p1_hsp.lib": "20fce7bf65e306f38e684e8cfa73d105167d2c6842c9ce160677463df853988e",
+            "model/hspice/model_wrapper1_hsp.lib": "f6ea4ac547d6a7a3c879daaf45e2779c11d8870687f652aa4ef770d2b609b98e",
+            "model/hspice/mos/nhvt.mdl": "a1bf855bf86014bbd54391e701dc8fb5d22581e4b46791dea931a9486c97b014",
+            "model/hspice/mos/nio25.mdl": "83e56efaa3ce68521eb7aaf9eca83d0b1b9191b8e221c26e1ec49ff2903d5705",
+            "model/hspice/mos/nio25od33.mdl": "142fdf4301381d3d50255564e9264b47bef4c504a7c0a43ec0a1b37fb7ceeda2",
+            "model/hspice/mos/nlvt.mdl": "f7f600fc685536a5568e15d51f3878d9a5f5e23246e8296753cf8878f88bd838",
+            "model/hspice/mos/nnat1p2_lp.mdl": "d9d97406b42b05394fdf4307578d1362ff7ccded726ff8fc76b0fcb789a566dc",
+            "model/hspice/mos/nsvt.mdl": "d1fa4d7b1a99c6cf776f9655de2d126c9ce2a79a5641d7c0b502ad3e7b1df9da",
+            "model/hspice/mos/nt25.mdl": "4e4af20c76fb7850c20ce733ef4c2e08c79c6fa1cc788fa288b18dcfbe383ecb",
+            "model/hspice/mos/nt25od33.mdl": "344a0ced4c7948ee1c484c213ced88ea2bf5980751b1cf9afc7d748ea8b22bc4",
+            "model/hspice/mos/phvt.mdl": "5c726b183dbde55b94c0377da04c2bdd696c3f1372ebfc4202d38da8cab4bac9",
+            "model/hspice/mos/pio25.mdl": "6a5a2181f4d34bd0613f7ab146ef9c1f6b7d91af6a87dd04e8c2c7fd796676b3",
+            "model/hspice/mos/piood33.mdl": "c12c3e13250f0d26435f093a62218b2d087800a7a0f1eeb7df090608ea877353",
+            "model/hspice/mos/plvt.mdl": "28580a020eaad2b87dfc40dc37e10b57ec3a0722732e2e247dc139af2ce2d924",
+            "model/hspice/mos/psvt.mdl": "37ae635f729b2a96da31aa176d1c8065cda7612c8f46fad2b10da0e3ee870f89"
+          },
+          "asap7": {
+            "models/hspice/7nm_FF.pm": "cdb1f67e81cbfb49cd9f570c276dcdbab860cd1f06deb1878d0e1137911c5b56",
+            "models/hspice/7nm_SS.pm": "ae06193a1a31e72d759a852dabda5b4c02b631068a34a02731e7285fa7e7b302",
+            "models/hspice/7nm_TT.pm": "684708eec0f7d5960be1df6a045de811c8dd2d6b0e1ed7d0f805a3f697f262fc"
+          },
+          "freepdk3": {
+            "hspice/models/fet.mod": "b6135e87905a218b5c4696323233d064a0dcb6545ff8e412ad0cdd7ae87960b0"
+          }
+        },
+        "candidates": "57faad195e0f8eff363e7c7467c340c1d66ec137ab146aaa40d360148b09a4b1",
+        "version": "W-2024.09-SP1 linux64",
+        "settings": {},
+        "waveforms": {
+          "run": "reference8-waves",
+          "cells": 56,
+          "readings": 56,
+          "sha256": "9c637f209fb7632201f3629e8f707f790274a906230b224f56e78611e482f7e6"
+        },
+        "interrupted": [],
+        "startup": "reference8-ramps"
       }
     },
     "prior_tables": {
@@ -28898,7 +31753,7 @@
         "test": 8
       },
       "dual_stage/icsprout55": {
-        "train": 3676,
+        "train": 12976,
         "validation": 4,
         "test": 8
       },
@@ -28913,27 +31768,27 @@
         "test": 8
       },
       "r2r_3b/icsprout55": {
-        "train": 3675,
+        "train": 14275,
         "validation": 4,
         "test": 8
       },
       "flying_cap_2to1/icsprout55": {
-        "train": 3676,
+        "train": 5456,
         "validation": 4,
         "test": 8
       },
       "tg_hold/icsprout55": {
-        "train": 4272,
+        "train": 15072,
         "validation": 4,
         "test": 8
       },
       "tg_mux/icsprout55": {
-        "train": 4332,
+        "train": 19232,
         "validation": 4,
         "test": 8
       },
       "p_latch/icsprout55": {
-        "train": 3676,
+        "train": 11076,
         "validation": 4,
         "test": 8
       },
@@ -29018,82 +31873,82 @@
         "test": 4
       },
       "gap_pullup/icsprout55": {
-        "train": 136,
+        "train": 336,
         "validation": 0,
         "test": 0
       },
       "blk_autozero/icsprout55": {
-        "train": 472,
+        "train": 1112,
         "validation": 0,
         "test": 0
       },
       "blk_tank/icsprout55": {
-        "train": 344,
+        "train": 856,
         "validation": 0,
         "test": 0
       },
       "ai_rx_coupled/icsprout55": {
-        "train": 188,
+        "train": 428,
         "validation": 0,
         "test": 0
       },
       "ai_tx_match/icsprout55": {
-        "train": 184,
+        "train": 424,
         "validation": 0,
         "test": 0
       },
       "clock_hold/icsprout55": {
-        "train": 448,
+        "train": 948,
         "validation": 0,
         "test": 0
       },
       "damped_control/icsprout55": {
-        "train": 3200,
+        "train": 7400,
         "validation": 0,
         "test": 0
       },
       "dummy_hold_bank/icsprout55": {
-        "train": 2816,
+        "train": 6336,
         "validation": 0,
         "test": 0
       },
       "filtered_hold_bank/icsprout55": {
-        "train": 2816,
+        "train": 6336,
         "validation": 0,
         "test": 0
       },
       "isolated_hold_bank/icsprout55": {
-        "train": 2816,
+        "train": 6336,
         "validation": 0,
         "test": 0
       },
       "series_hold_bank/icsprout55": {
-        "train": 2816,
+        "train": 6336,
         "validation": 0,
         "test": 0
       },
       "shunted_hold_bank/icsprout55": {
-        "train": 2816,
+        "train": 6336,
         "validation": 0,
         "test": 0
       },
       "split_hold_bank/icsprout55": {
-        "train": 2816,
+        "train": 6336,
         "validation": 0,
         "test": 0
       },
       "dummy_hold/icsprout55": {
-        "train": 4113,
+        "train": 14913,
         "validation": 0,
         "test": 0
       },
       "series_hold/icsprout55": {
-        "train": 3546,
+        "train": 14346,
         "validation": 0,
         "test": 0
       },
       "t_switch_mux/icsprout55": {
-        "train": 4500,
+        "train": 19400,
         "validation": 0,
         "test": 0
       },
@@ -29108,12 +31963,12 @@
         "test": 0
       },
       "cascode_chain/icsprout55": {
-        "train": 3543,
+        "train": 12843,
         "validation": 0,
         "test": 0
       },
       "degenerated_chain/icsprout55": {
-        "train": 3543,
+        "train": 12843,
         "validation": 0,
         "test": 0
       },
@@ -29138,32 +31993,32 @@
         "test": 0
       },
       "segmented_3b/icsprout55": {
-        "train": 3544,
+        "train": 14144,
         "validation": 0,
         "test": 0
       },
       "weighted_3b/icsprout55": {
-        "train": 3543,
+        "train": 14143,
         "validation": 0,
         "test": 0
       },
       "interleaved_2to1/icsprout55": {
-        "train": 3543,
+        "train": 5323,
         "validation": 0,
         "test": 0
       },
       "rail_switch_2to1/icsprout55": {
-        "train": 3543,
+        "train": 5323,
         "validation": 0,
         "test": 0
       },
       "equalized_latch/icsprout55": {
-        "train": 3543,
+        "train": 10943,
         "validation": 0,
         "test": 0
       },
       "n_latch/icsprout55": {
-        "train": 3543,
+        "train": 10943,
         "validation": 0,
         "test": 0
       },
@@ -29491,6 +32346,123 @@
           "711aaabbac64d72957b589a5a29ff4008eb863c0f059c50080d027143eec6725"
         ]
       }
+    },
+    "quality_parent": {
+      "manifest": "1394ae40ce16e76a0be99fb5ca11393aef1b06c232266683b7859c6002622eb1",
+      "tables": {
+        "comparator.csv.gz": [
+          17233236,
+          "2fd141586e39fc6e31fa8f9f2895299a990360d4cf12c704f1ed49b230d368c6"
+        ],
+        "comparator_audit.csv.gz": [
+          21487161,
+          "9f7f50bfface4264059d1fbd9b950f09330bdbfd00167e86da82e577f368e1fd"
+        ],
+        "differential.csv.gz": [
+          28100471,
+          "f5a0833d9798324178e6ae26d4d5ef96c0e2c664341ea62d73e3126daa3e5a19"
+        ],
+        "differential_audit.csv.gz": [
+          22051857,
+          "d4ec101a5b56d4871ade58fb0230e2ee20936aad9596978880f9750d17523169"
+        ],
+        "dac.csv.gz": [
+          27482692,
+          "a0680aea21655f6e5bec935d58446e424e7f38fdd5cbd07eff9d541a2f5578e2"
+        ],
+        "dac_audit.csv.gz": [
+          27984987,
+          "a3537190a68e84bc5def1ad9c818219611134d493ce05d9eb8dc9c388ca37009"
+        ],
+        "converter.csv.gz": [
+          19416586,
+          "4555c68897c77ae8142e5da135ea3921a58d5ec462c35340c64f9a7e06f712b7"
+        ],
+        "converter_audit.csv.gz": [
+          20945963,
+          "58d8019114cf5994dc822b1ac52f767282a5c6aaf4fdfd1469fbe1a68598ad7f"
+        ],
+        "sampler.csv.gz": [
+          30346642,
+          "e45bd14109e8f233760829211764372dc72b7a96ce0d52d1c4a0566e6419aefd"
+        ],
+        "sampler_audit.csv.gz": [
+          22255544,
+          "6d9a4ed90919525d8b039657ff857d67fd00fafef475297be87be79fde34bca2"
+        ],
+        "mux.csv.gz": [
+          24767532,
+          "06afd0f9ff0d0be739b56dee61492179885d4a607b38faf54c99bce5b33e5f12"
+        ],
+        "mux_audit.csv.gz": [
+          18505600,
+          "559197d917a45e7cd829ec738d47faadc5b07e301dd263c9cd8910390c15e959"
+        ],
+        "clockbank.csv.gz": [
+          299484,
+          "203bc44c4ef7d28b525f4ded1ce9d7b49f0da46a14a24ac489a24d81d77becd3"
+        ],
+        "clockbank_audit.csv.gz": [
+          384167,
+          "b1fb85e5402d4cc0fea0af2e5ea4e8bcffbc8c76828a0743b8e2fd598ddfdd04"
+        ],
+        "currentstage.csv.gz": [
+          102009,
+          "9a0fc13ec9603e26f2b6e0e9713eba961e99302e502a229377b805c382c21b12"
+        ],
+        "currentstage_audit.csv.gz": [
+          128528,
+          "4d3d13ac5e9a3064108b735c39b7475cf83ea8389aac1c7936b8eb205e1884df"
+        ],
+        "lcstage.csv.gz": [
+          1931551,
+          "bb6deaca28ea3c88ce19ce7af366e313fa8774a2ecb56d13287495b137f6771b"
+        ],
+        "lcstage_audit.csv.gz": [
+          2626704,
+          "c56849ddaf60492900d323dec0c8bd9df441218015a8b1260fd824f3ac5a1bd0"
+        ],
+        "samplebank.csv.gz": [
+          11239744,
+          "a3c2b5882b702458f469eb88bec51e5ef4f18dcb32f434465362981abe07f15a"
+        ],
+        "samplebank_audit.csv.gz": [
+          14510908,
+          "363eaa8c7983a42ef98c2b044c6768a9d1e3ea65189081d87c1cfa410d30edd2"
+        ],
+        "slicer.csv.gz": [
+          326566,
+          "3554f03d914b92d4e7785d702ec3fdb8944a7b9d3ef28e61f6b330fc18603c9e"
+        ],
+        "slicer_audit.csv.gz": [
+          432732,
+          "72dc03d0c2f5bc6ede708cbe32a8776d5892a5363cbf8454a6221076251d53d6"
+        ],
+        "tuning.csv.gz": [
+          276418,
+          "33f4e5f8d11e067d696d75db605605fb1b366a266ec88dd5faf8c1a09f3b9d03"
+        ],
+        "tuning_audit.csv.gz": [
+          356483,
+          "cf97805b1c5430d242bfc291987f876d50d6f84e920be5e39176bf6b9dff5d2d"
+        ],
+        "receiver.csv.gz": [
+          171285,
+          "0f3dd02a23d688b1a32ec39aa375501ed3465ee8f3bcf9dda6eb11946f7674cf"
+        ],
+        "receiver_audit.csv.gz": [
+          210650,
+          "d70e602e2d441103113164b3bf254ae229c186f09797043d42f30f048a103821"
+        ],
+        "transmitter.csv.gz": [
+          175797,
+          "56ee2c50e16f526144570b62f81d3935e1e697b19dbf82178b116348fc7ab7ce"
+        ],
+        "transmitter_audit.csv.gz": [
+          192876,
+          "6591fbc1c7f29db25c8829206d46ce5aeb13fe75d01b9cf3ac746032a2556ec1"
+        ]
+      }
     }
   },
   "design_checks": {
@@ -29502,7 +32474,10 @@
       "balance55-grid",
       "balance55-batches",
       "balance55-regulators",
-      "balance55-regulators-resume"
+      "balance55-regulators-resume",
+      "quality30-complete",
+      "quality30-grid",
+      "reference8-grid"
     ],
     "temperatures_c": [
       -40,
@@ -29510,9 +32485,9 @@
       125
     ],
     "rule": "all three operating points",
-    "minimum_fraction": 0.5,
-    "minimum_original_fraction": 0.25,
-    "minimum_full_fraction": 0.1,
+    "minimum_fraction": 0.7,
+    "minimum_original_fraction": 0.45,
+    "minimum_full_fraction": 0.3,
     "constraints": "configs/performance_limits.csv"
   }
 }

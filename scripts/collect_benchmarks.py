@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from anakim.design import ampic, interfaces
-from anakim.simulation import balance55, functional, icsprout55, reliability
+from anakim.simulation import balance55, functional, icsprout55, quality, references, reliability
 from anakim.simulation.benchmarks import (AMPLIFIERS, BLOCK_SPACE, CANDIDATE_SPACE, GIT_SPACE, MODULE_SPACE,
                                           PAIRED, RADIO, RESPONSES, SKY_SPACE, SPACE, STRICT_SWITCHES, run_sweeps)
 
@@ -25,6 +25,8 @@ def main():
     source = parser.add_mutually_exclusive_group()
     parser.set_defaults(space=SPACE)
     for option, space, help_text in (
+        ("--references", references.SPACE, "Collect the seven-process bandgap variants"),
+        ("--quality", quality.SPACE, "Add source designs to meet the 30%%, 45%% and 70%% category targets"),
         ("--balance55", balance55.SPACE, "Collect training designs for underrepresented ICsprout55 categories"),
         ("--strict-switches", STRICT_SWITCHES, "Collect training-only samplers and multiplexers on ICsprout55"),
         ("--reliability", reliability.SPACE, "Collect training designs for categories with low functionality"),

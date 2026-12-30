@@ -6,9 +6,10 @@
 
 ## Decisions and priorities
 
-1. Check [timestep sensitivity](dataset.md#verification) in op-amp transients and near-zero bandgap readings. Keep signed, unclipped results. Preserve legal sizing bounds and valid measurements from failed designs.
-2. Compare sampling and attention at fixed size. Select one recipe on validation. Test scaling on validation before adding capacity. Vary width and training data separately with matched budgets and episode order. Require better [forecasts](architecture.md#validation-and-scaling) before extrapolating.
-3. Test fresh designs, real processes and held-out systems. Check RF behavior beyond the measured windows before drawing system-level conclusions.
+1. Require [30% full performance, 45% original functionality and 70% basic operation](dataset.md#design-quality) in each category for the release, the training partitions and both studies. Keep the 591 numerical limits, legal sizing bounds and valid measurements from failed designs. Add training geometries without changing the evaluation panel.
+2. Prioritize [bandgap references](dataset.md#additional-bandgap-references). Compare nominal DC sweeps against independent supply ramps at the same temperatures. Check [timestep sensitivity](dataset.md#verification) in op-amp transients and near-zero bandgap readings. Keep signed, unclipped results.
+3. Use the [variant audit](dataset.md#transfer-accuracy-of-the-variants) to distinguish extra wiring from repeated sampling of a category. Keep the source archive intact. Compare sampling and attention at fixed size and choose the recipe on validation. Test scaling on validation before adding capacity. Vary width and training data separately with matched budgets and episode order. Require better [forecasts](architecture.md#validation-and-scaling) before extrapolating.
+4. Test fresh designs, real processes and held-out systems. Check RF behavior beyond the measured windows before drawing system-level conclusions.
 
 ## Transfer studies
 

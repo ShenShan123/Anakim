@@ -1,7 +1,10 @@
 """Publish new topologies in the existing category files after replaying their HSPICE sweeps."""
 
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import nullcontext
 import csv
+from functools import partial
 from itertools import groupby
 import json
 import re
@@ -31,6 +34,7 @@ from anakim.performance import radio
 from anakim.performance.arrays import METRICS as ARRAY_DC, PORT, SPAN, SYSTEMS, dc_points, probe_names, transfer
 from anakim.performance.benchmarks import METRICS, PROBES, PUMP, RESPONSE, response
 from anakim.performance.interfaces import metrics
+from anakim.simulation import references
 from anakim.simulation.benchmarks import (AMPLIFIERS, PAIRED, RESPONSES, SKY_SPACE, SPACE, SPACES, candidates,
                                           inputs, paired_targets, prepare, radio_subset, refinements, tests)
 from anakim.simulation.git_circuits import primary as primary_test, draw
@@ -123,12 +127,36 @@ def rejected_dc_batches(folder, prior_runs, task):
                        warnings=sum("warning" in line.lower() for line in listing.splitlines()))
 
 
-def replay_run(repo, work, run, pilot, space, *, check_nominal=None):
+def replay_batch(folder, pilot, runs, task):
+    """Read the raw sweep, log and retry evidence without launching a simulator."""
+    test, group, params, batch, deck, start, point = task
+    proof, fixes = [], []
+    raw = collect(folder, test, group, params, batch, deck, start, pilot, runs,
+                  evidence=proof, corrections=fixes, recover_swing=True)
+    for e in proof:
+        path = folder.parent / e["run_id"] / e["batch_id"]
+        if pilot and raised_gmin(path):
+            raise ValueError(f"invalid qualification operating point {path}")
+        attempt = read(path / "attempt.json")
+        e.update(condition_id=point["condition_id"], listing_sha256=digest(path / "result.lis"),
+                 elapsed_s=attempt["elapsed_s"], warnings=len(attempt.get("warnings", [])))
+    return raw, proof, fixes
+
+
+def replay_run(repo, work, run, pilot, space, *, check_nominal=None, jobs=1):
     folder, tasks, pins, graphs = prepare(repo, work, run, pilot, replay=True, space=space)
     record = read(folder / "run.json")
     if not record["complete"] or record["errors"] or any(record[k] != v for k, v in pins.items()):
         raise ValueError(f"incomplete or changed collection {run}")
+    with ProcessPoolExecutor(jobs) if jobs > 1 else nullcontext() as pool:
+        frames = collect_frames(folder, tasks, record, space, pilot, check_nominal, pool.map if pool else map)
+    return (*frames, graphs, record)
+
+
+def collect_frames(folder, tasks, record, space, pilot, check_nominal, ordered_map):
+    """Replay batches concurrently within a PVT, preserving the original row and attempt order."""
     evidence, corrections, parts, points = [], [], defaultdict(list), {}
+    replay = partial(replay_batch, folder, pilot, [*record["reuse"], folder.name])
     for group, sweep in groupby(tasks, key=lambda task: task[1]):
         sweep = list(sweep)
         rows = sweep[0][3].copy()
@@ -138,20 +166,13 @@ def replay_run(repo, work, run, pilot, space, *, check_nominal=None):
         if space in (MODULE_SPACE, CANDIDATE_SPACE) and not pilot and settings:
             for task in sweep:
                 evidence.extend(rejected_dc_batches(folder, record["reuse"], task))
-        for test, _, params, batch, deck, start, point in refinements(sweep, settings):
-            proof = []
-            raw = collect(folder, test, group, params, batch, deck, start, pilot,
-                          [*record["reuse"], run], evidence=proof, corrections=corrections, recover_swing=True)
+        blocks = list(refinements(sweep, settings))
+        for block, (raw, proof, fixes) in zip(blocks, ordered_map(replay, blocks), strict=True):
+            test, _, _, batch, _, _, point = block
             probes[test].append(raw)
-            for e in proof:
-                path = folder.parent / e["run_id"] / e["batch_id"]
-                if pilot and raised_gmin(path):
-                    raise ValueError(f"invalid qualification operating point {path}")
-                attempt = read(path / "attempt.json")
-                e.update(condition_id=point["condition_id"], listing_sha256=digest(path / "result.lis"),
-                         elapsed_s=attempt["elapsed_s"], warnings=len(attempt.get("warnings", [])))
             evidence.extend(proof)
-            review = test == "bandgap_temp" and group[0] == "current_sum"
+            corrections.extend(fixes)
+            review = test == "bandgap_temp" and (group[0] == "current_sum" or space == references.SPACE)
             if not pilot and (test == primary_test(point["circuit_class"]) or test.endswith("_port") or review):
                 primary, = [e for e in proof if e.get("status") != "rejected"
                             and e["batch_id"].endswith("-batch") and "-finer-" not in e["batch_id"]]
@@ -180,7 +201,7 @@ def replay_run(repo, work, run, pilot, space, *, check_nominal=None):
     history = batch_records(evidence)
     for name in ("condition_id", "elapsed_s", "warnings"):
         history[name] = [e[name] for e in evidence]
-    return (parts, points, history, correction_records(corrections, evidence), graphs, record)
+    return parts, points, history, correction_records(corrections, evidence)
 
 
 def append_rows(rows, path):

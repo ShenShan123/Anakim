@@ -1,0 +1,38 @@
+{
+  "manifests": {
+    "phase1": "6f5870226ca0d02211e57d32b88d1970ad3ef3df365375feccb276772c1df815",
+    "phase5": "1394ae40ce16e76a0be99fb5ca11393aef1b06c232266683b7859c6002622eb1"
+  },
+  "queries": "7b8996ac827a7fbe3647425bdb5df04231ee92dc48f9bf6be07d3eccef8a4e91",
+  "recipe": "matched_both",
+  "seeds": [
+    20261221,
+    20261222,
+    20261223
+  ],
+  "arms": [
+    "full",
+    "thin_all",
+    "biasref",
+    "gainstage",
+    "passbank",
+    "samplebank",
+    "omit_all",
+    "omit_biasref",
+    "omit_gainstage",
+    "omit_passbank",
+    "omit_samplebank"
+  ],
+  "initialization": "scratch",
+  "steps": 48000,
+  "sha256": {
+    "effects.csv": "db108ac8526c55db0a804d26bda6566bbc0ace81ef102004f060582496d7794f",
+    "fits.csv": "4a60871e99b2d8b0511520695722e18903ebad9d842ab6d1052048db28be4082",
+    "metrics.csv.gz": "41c323bfab6482f2a60b6f7cd56566c0b9e469b99b4fa0a3e4cf91cb08545406",
+    "paired.csv": "f71c442332cd1455263e356cf2c73dcbee0cbdffdeb060ad8fd5d363762df203",
+    "response.csv": "1d242ca370a1f8a0cbb633e635ac84231f1d92b0a120fb1b6ebd11c4603f2dac",
+    "schematics.csv.gz": "7fd959235b146dcc1bf4d7c6c2c3e07a5f6cc0ec689b85e3646cf31848e56110",
+    "sources.csv": "c0e9501e5210f6bec8c21794f6d2c1a9eaec6a96f2542a6cb5b2f0c0c57d6c4e",
+    "target-effects.csv": "fa80d2309eaf73e231ae83517884c4173853b3dd54b92c4df7511525adc58490"
+  }
+}

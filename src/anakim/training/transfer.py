@@ -74,11 +74,15 @@ class Grid:
         self.cells = cells
         self.device = device
         self.relative = relative
-        self.x = torch.as_tensor(pad_stack([c.model_inputs(relative) for c in cells]), device=device)
         self.offsets = None
         if pack_designs:
-            # Store only real design rows. Each still uses the same device padding.
+            # A few cells contain tens of thousands of designs. Share their offsets
+            # across inputs, device features and targets, with no padding along design.
             offsets = np.cumsum([0, *(len(c.ids) for c in cells)])
+            self.x = torch.as_tensor(np.concatenate([c.model_inputs(relative) for c in cells],
+                                                    axis=1, dtype=np.float32), device=device)
+            self.y = torch.as_tensor(np.concatenate([c.model_targets(relative) for c in cells],
+                                                    axis=1, dtype=np.float32), device=device)
             shape = np.max([c.devices.shape for c in cells], axis=0)
             shape[1] = offsets[-1]
             packed = np.zeros(shape, dtype=np.float32)
@@ -87,28 +91,36 @@ class Grid:
             self.devices = torch.as_tensor(packed, device=device)
             self.offsets = torch.as_tensor(offsets[:-1], device=device)
         else:
+            self.x = torch.as_tensor(pad_stack([c.model_inputs(relative) for c in cells]), device=device)
+            self.y = torch.as_tensor(pad_stack([c.model_targets(relative) for c in cells]), device=device)
+            for i, cell in enumerate(cells):
+                self.y[i, :, len(cell.ids):] = torch.nan
             self.devices = torch.as_tensor(pad_stack([c.devices for c in cells]), device=device)
         if not lut:
             self.devices[..., 3:] = 0
         self.graph = tuple(torch.as_tensor(pad_stack(items), device=device)
                            for items in zip(*(c.graph for c in cells)))
-        self.y = torch.as_tensor(pad_stack([c.model_targets(relative) for c in cells]), device=device)
-        for i, cell in enumerate(cells):
-            self.y[i, :, len(cell.ids):] = torch.nan
         ids = [torch.as_tensor(c.indices("train")) for c in cells]
         self.train = torch.nn.utils.rnn.pad_sequence(ids, batch_first=True).to(device)
         self.count = torch.tensor([len(i) for i in ids], device=device)
 
     def inputs(self, cell: Tensor, pvt: Tensor, indices: Tensor) -> tuple[tuple[Tensor, ...], Tensor, Tensor]:
-        x = self.x[cell[:, None], pvt[:, None], indices]
         if self.offsets is None:
+            x = self.x[cell[:, None], pvt[:, None], indices]
             devices = self.devices[cell[:, None], pvt[:, None], indices]
         else:
-            devices = self.devices[pvt[:, None], self.offsets[cell, None] + indices]
+            rows = self.offsets[cell, None] + indices
+            x = self.x[pvt[:, None], rows]
+            devices = self.devices[pvt[:, None], rows]
         return tuple(a[cell] for a in self.graph), x, devices
 
+    def targets(self, cell: Tensor, pvt: Tensor, indices: Tensor) -> Tensor:
+        if self.offsets is None:
+            return self.y[cell[:, None], pvt[:, None], indices]
+        return self.y[pvt[:, None], self.offsets[cell, None] + indices]
+
     def predict(self, model: CircuitRegressor, cell: Tensor, pvt: Tensor, indices: Tensor, k: int) -> Tensor:
-        support = self.y[cell[:, None], pvt[:, None], indices[:, :k]]
+        support = self.targets(cell, pvt, indices[:, :k])
         return model(*self.inputs(cell, pvt, indices), support)
 
     def sample(self, source: Tensor, batch: int, n: int) -> tuple[Tensor, Tensor, Tensor]:

@@ -8,14 +8,16 @@
 
 | Supports per cell | Technology passes | Median MAPE | Median R² | Topology passes | Median MAPE | Median R² |
 |---:|---:|---:|---:|---:|---:|---:|
-| 0 | 0 | 250.94% | 0.032 | 0 | 284.30% | −0.345 |
-| 5 | 1 | 74.53% | 0.503 | 3 | 103.00% | 0.176 |
-| 10 | 3 | 57.90% | 0.696 | 3 | 78.64% | 0.489 |
-| 20 | 5 | 36.10% | 0.821 | 5 | 47.85% | 0.699 |
-| 50 | 9 | 27.06% | 0.902 | 7 | 32.66% | 0.833 |
-| 100 | 13 | 22.74% | 0.946 | 11 | 32.02% | 0.871 |
+| 0 | 0 | 214.56% | −0.010 | 0 | 287.63% | −0.394 |
+| 5 | 2 | 93.06% | 0.556 | 3 | 105.09% | 0.146 |
+| 10 | 3 | 54.52% | 0.683 | 3 | 68.85% | 0.403 |
+| 20 | 7 | 34.82% | 0.838 | 4 | 42.59% | 0.713 |
+| 50 | 8 | 26.92% | 0.904 | 8 | 32.25% | 0.821 |
+| 100 | 13 | 20.40% | 0.947 | 11 | 31.77% | 0.865 |
 
-At 100 supports, four circuit–metric pairs passed on both kits in the technology study and two in the topology study. Among [matched baselines](performance/full_transfer/controls.csv), TabPFN passed 4 of 40 comparisons, Gaussian processes 3, trees 2 and the support mean 0. The two transfer fits use one seed and a reused test panel.
+At 100 supports, four circuit–metric pairs passed on both kits in the technology study and two in the topology study. Among [matched baselines](performance/full_transfer/controls.csv), TabPFN passed 4 of 40 comparisons, Gaussian processes 3, trees 2 and the support mean 0.
+
+The [larger training set](dataset.md#design-quality) left all 80 pass decisions at 100 supports unchanged. Relative to the [previous fits](performance/full_transfer/prior.json), technology median MAPE fell from 22.74% to 20.40% and median R² rose from 0.946 to 0.947. Topology median MAPE fell from 32.02% to 31.77% and median R² fell from 0.871 to 0.865. Only supply power passed for `shunt_trim` on either kit in either study. These comparisons use one seed and a reused test panel. The added designs and task order changed together.
 
 [Scores by budget](performance/full_transfer/curves.csv) · [By category](performance/full_transfer/categories.csv) · [Per comparison](performance/full_transfer/metrics.csv.gz) · [Checkpoint and score hashes](performance/full_transfer/evaluation.json)
 
@@ -47,7 +49,7 @@ Keep joint control and deployment separate. [Pooled fine-tuning](../src/anakim/e
 
 ## Validation and scaling
 
-At 100 supports the current fits passed 14 technology and 12 topology comparisons on validation. [Rank recipes](../src/anakim/evaluation/axes.py) across both complete panels by passes, then pairs passing on both kits, threshold violations and relative MAE against the support mean at the same operating point.
+At 100 supports the current fits passed 14 technology and 11 topology comparisons on validation. [Rank recipes](../src/anakim/evaluation/axes.py) across both complete panels by passes, then pairs passing on both kits, threshold violations and relative MAE against the support mean at the same operating point.
 
 [Earlier validation](performance/extension/validation.json) selected `matched_both`. In a [separate scaling study](performance/challenge/forecasts.csv), the previous size’s relative MAE predicted the next size’s error more accurately than a power law in all 12 comparisons.
 
@@ -55,19 +57,21 @@ At 100 supports the current fits passed 14 technology and 12 topology comparison
 
 The [trainer](../scripts/transfer_axes.py) uses seed 20261221, 48,000 updates and 24 tasks per update. In the four target categories, [sampling weights](../src/anakim/training/paired.py) favor cells with at least 132 designs. Those matching the target topology or process get weight 12, others get 2. All remaining cells get 1.
 
-In these four categories, tasks with supports have a 90% chance of restricting labels to the five requested outputs. The trainer samples up to two visible metrics per supported task. [Schedules](performance/pretraining/sampling.csv) cover every eligible training design at all three points.
+In these four categories, tasks with supports have a 90% chance of restricting labels to the five requested outputs. The trainer samples up to two visible metrics per supported task. Large cells can require more tasks to cover their new training designs. At the final support budget, the [scheduler](../src/anakim/training/paired.py) assigns just enough tasks from cells with spare capacity to cover designs unseen at each operating point. The update budget stays fixed. [Schedules](performance/pretraining/sampling.csv) cover every eligible training design at all three points.
+
+The training grid packs inputs, device features and targets with the same design offsets. This avoids padding every cell to the largest cell. [Tests](../tests/test_paired.py) verify exact input and target agreement with the padded representation. The [variant study](dataset.md#transfer-accuracy-of-the-variants) uses the previous release and trainer.
 
 Run after [dataset verification](dataset.md#verification) with the training dependencies and a CUDA device. Use a fresh output directory for a new run.
 
 ```sh
 for axis in technology topology; do
     python3 scripts/transfer_axes.py --axis "$axis" --runs matched_both --seeds 20261221 \
-        --out runs/full-transfer --device cuda:0
+        --out runs/quality30/fits --device cuda:0
 done
-python3 scripts/report_foundations.py --fits runs/full-transfer --out runs/full-transfer/report --device cuda:0
+python3 scripts/report_foundations.py --fits runs/quality30/fits --out runs/quality30/fits/report --device cuda:0
 ```
 
-The [report](../scripts/report_foundations.py) verifies both training runs before test scoring. [Training](performance/full_transfer/fits.csv) took 246.6 and 249.7 seconds on an RTX 4090. Frozen evaluation took 2.1 and 1.8 seconds. These times exclude data preparation and [simulation](performance/pretraining/cost.csv).
+The [report](../scripts/report_foundations.py) verifies both training runs before test scoring. [Training](performance/full_transfer/fits.csv) took 248.3 and 246.5 seconds on separate RTX 4090 GPUs. Frozen evaluation took 2.1 and 1.7 seconds. These times exclude data preparation and [simulation](performance/pretraining/cost.csv).
 
 ## Use the frozen checkpoint
 
@@ -80,7 +84,7 @@ from anakim.evaluation.axes import load_frozen, predict_cell
 from anakim.evaluation.support import herd
 
 axis = "technology"  # or "topology"
-model, norm = load_frozen(f"runs/full-transfer/report/{axis}-20261221.pt", axis=axis)
+model, norm = load_frozen(f"runs/quality30/fits/report/{axis}-20261221.pt", axis=axis)
 _, tasks, _ = focused_transfer(Path("data/releases"), "graph", targets_only=True, axis=axis)
 cell = next(herd(tasks, 100)).cell
 pred = predict_cell(model, norm, cell, cell.indices("train"), cell.indices("test")[:2],

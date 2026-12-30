@@ -116,7 +116,7 @@ def pool_boundary(cells):
 
 
 def training_grids(cells, device):
-    """Avoid padding 8-design systems to the largest 4,090-design source cell."""
+    """Separate the short tasks and pack the actual designs in each pool."""
     boundary = pool_boundary(cells)
     return (Grid(cells[:boundary], device, relative=True, pack_designs=True),
             Grid(cells[boundary:], device, relative=True, pack_designs=True) if boundary < len(cells) else None)
@@ -153,6 +153,22 @@ def task_weights(cells, category_weight):
     return np.array([weight(c) for c in cells])
 
 
+def cover_unseen(task, remaining, length, rng):
+    """Give large cells enough final-budget tasks to visit unseen designs at each PVT."""
+    needed = (remaining.ravel() + length - 1) // length
+    counts = np.bincount(task, minlength=len(needed))
+    spare = counts - needed
+    if not (spare < 0).any() or needed.sum() > len(task):
+        # Preserve existing schedules, including deliberately partial smoke runs.
+        return
+    missing = np.repeat(np.arange(len(needed)), np.maximum(0, -spare))
+    # Reserve the required number of tasks for every donor. Replace only the deficit.
+    order = np.argsort(task, kind="stable")
+    rank = np.arange(len(task)) - np.repeat(counts.cumsum() - counts, counts)
+    available = order[rank >= needed[task[order]]]
+    task[rng.choice(available, len(missing), replace=False)] = missing
+
+
 def episodes(cells, job, *, cover_short=False, category_weight=1, budgets=BUDGETS):
     """Balance cells and PVTs at each K, using shuffled decks without replacement.
 
@@ -184,6 +200,9 @@ def episodes(cells, job, *, cover_short=False, category_weight=1, budgets=BUDGET
             deck = np.repeat(deck, np.repeat(weights[start:stop], 3))
         task = rng.permuted(np.broadcast_to(deck,
                             (math.ceil(count / len(deck)), len(deck))), axis=1).ravel()[:count]
+        if cover_short and k == max(BUDGETS):
+            remaining = sizes[start:stop, None] - seen[start:stop].sum(axis=2)
+            cover_unseen(task, remaining, length, rng)
         rows = np.zeros((count, shape[2]), dtype=np.int32)
         rows[:, 0], rows[:, 1] = np.divmod(task, 3)
         rows[:, 0] += start
@@ -340,7 +359,7 @@ def train(model, grid, norm, plan, job, path, contract, *, short_grid=None, inte
         ids = current[:, 2:2 + k + (SHORT_QUERIES if short else QUERIES)]
         graph, x, d = source.inputs(cell, pvt, ids)
         x, d = norm.inputs(x, d)
-        y = source.y[cell[:, None], pvt[:, None], ids]
+        y = source.targets(cell, pvt, ids)
         if k and job.context != "all":
             y = sample_context(y, k, subsets[source][cell] if subsets else None,
                                probability=.9 if job.context == "critical90" else .5)

@@ -351,8 +351,8 @@ class PairedTests(unittest.TestCase):
     def test_challenge_split_covers_all_remaining_sources_and_only_four_targets(self):
         _, graphs, held, train, test = inventory(ROOT / "data/releases")
         self.assertEqual(held, TRANSFER_HOLDOUTS)
-        self.assertEqual((train.topology.nunique(), train.category.nunique(), len(train)), (7097, 42, 7797))
-        self.assertEqual((train.train.sum(), test.validation.sum(), test.test.sum()), (1159292, 1848, 3696))
+        self.assertEqual((train.topology.nunique(), train.category.nunique(), len(train)), (7105, 42, 7837))
+        self.assertEqual((train.train.sum(), test.validation.sum(), test.test.sum()), (1612168, 1848, 3696))
         self.assertEqual(set(train.topology), set(graphs) - set(held.values()))
         self.assertFalse(set(train.pdk) & set(TEST_PDKS))
         self.assertEqual(set(zip(test.topology, test.pdk)), {(t, p) for t in held.values() for p in TEST_PDKS})
@@ -381,7 +381,7 @@ class PairedTests(unittest.TestCase):
                            for ds in datasets], ignore_index=True)
         common = set(zip(base.topology, base.pdk))
         reserved = set(zip(test.topology, test.pdk))
-        expected = {"technology": (7817, 1214292), "topology": (8235, 1586044), "deployment": (8255, 1641044)}
+        expected = {"technology": (7857, 1667168), "topology": (8291, 2047112), "deployment": (8311, 2102112)}
         for axis, counts in expected.items():
             sources, queries = split_roster(cells, graphs, held, axis=axis)
             pd.testing.assert_frame_equal(queries, test)
@@ -394,7 +394,7 @@ class PairedTests(unittest.TestCase):
                 self.assertEqual(keys - common, {(t, kit) for t in held.values() for kit in base.pdk.unique()})
             elif axis == "topology":
                 added = sources[sources.pdk.isin(TEST_PDKS)]
-                self.assertEqual((added.topology.nunique(), set(added.category)), (219, set(cells.category)))
+                self.assertEqual((added.topology.nunique(), set(added.category)), (227, set(cells.category)))
                 self.assertEqual(keys, {(t, p) for t, p in zip(cells.topology, cells.pdk) if t not in held.values()})
                 self.assertFalse({graphs[t]["cluster"] for t in held.values()} &
                                  {graphs[t]["cluster"] for t in sources.topology})
@@ -425,6 +425,21 @@ class PairedTests(unittest.TestCase):
         rows = torch.tensor([[0, 16], [143, 15]] * 3)
         torch.testing.assert_close(padded.inputs(ix, pvt, rows), packed.inputs(ix, pvt, rows),
                                    rtol=0, atol=0)
+        self.assertLess(packed.x.numel(), padded.x.numel())
+        self.assertLess(packed.y.numel(), padded.y.numel())
+        torch.testing.assert_close(padded.targets(ix, pvt, rows), packed.targets(ix, pvt, rows),
+                                   rtol=0, atol=0, equal_nan=True)
+
+    def test_large_cells_get_enough_final_tasks_without_extending_the_schedule(self):
+        cells = [replace(self.cell(), ids=np.arange(n)) for n in (132, 132, 132, 1100)]
+        job = Experiment("distance", steps=24, batch=12)
+        plan, stats = episodes(cells, job, cover_short=True)
+        self.assertEqual(stats["sampled_pvts"], (132 * 3 + 1100) * 3)
+        self.assertEqual(plan.shape[:2], (24, 12))
+        for step, batch in enumerate(plan):
+            n = BUDGETS[step % len(BUDGETS)] + 32
+            for row in batch:
+                self.assertEqual(len(row[2:2+n].unique()), n)
 
     def test_weighted_long_context_does_not_drop_short_cells(self):
         c = self.cell()
@@ -531,7 +546,7 @@ class PairedTests(unittest.TestCase):
                 for row in batch:
                     self.assertEqual(sorted(row[2:10].tolist()), list(range(8)))
         full, short = training_grids(cells, "cpu")
-        self.assertEqual(short.x.shape[2], 8)
+        self.assertEqual(short.x.shape[:2], (3, 8))
         norm = Normalization(job.mode, {}, "cpu")
 
         def run(path, stop):

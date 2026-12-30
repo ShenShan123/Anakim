@@ -88,7 +88,7 @@ cascode_chain,freepdk45,validation,8,2,5,3,0,0,0,0,18,0,7,1,1,0,1,85,differentia
 cascode_chain,gf180mcu,test,16,7,10,3,0,0,0,0,34,0,14,3,3,0,5,136,differential
 cascode_chain,gf180mcu,train,4072,1158,1818,660,0,0,0,0,7475,0,3109,835,825,0,1986,42790,differential
 cascode_chain,gf180mcu,validation,8,4,6,2,0,0,0,0,21,0,8,2,2,0,0,55,differential
-cascode_chain,icsprout55,train,3543,2569,3349,780,0,3543,3349,2569,10433,0,3487,281,281,281,56,14454,differential
+cascode_chain,icsprout55,train,12843,11869,12649,780,0,12843,12649,11869,38333,0,12787,7318,7318,7318,56,17482,differential
 cascode_chain,ihp_sg13g2,test,16,6,11,5,0,0,0,0,35,0,15,2,2,0,3,126,differential
 cascode_chain,ihp_sg13g2,train,4072,1313,2047,734,0,0,0,0,7839,0,3750,1168,1168,0,763,35785,differential
 cascode_chain,ihp_sg13g2,validation,8,4,4,0,0,0,0,0,18,0,8,3,3,0,0,61,differential
@@ -107,7 +107,7 @@ degenerated_chain,freepdk45,validation,8,3,4,1,0,0,0,0,16,0,8,2,2,0,0,77,differe
 degenerated_chain,gf180mcu,test,16,7,11,4,0,0,0,0,35,0,15,6,6,0,2,132,differential
 degenerated_chain,gf180mcu,train,4072,1388,2091,703,0,0,0,0,7474,0,3745,1130,1130,0,675,41166,differential
 degenerated_chain,gf180mcu,validation,8,4,4,0,0,0,0,0,17,0,8,4,4,0,0,69,differential
-degenerated_chain,icsprout55,train,3543,2689,3407,718,0,3543,3407,2689,10487,0,3515,387,387,387,28,13638,differential
+degenerated_chain,icsprout55,train,12843,11989,12707,718,0,12843,12707,11989,38387,0,12815,8365,8365,8365,28,15030,differential
 degenerated_chain,ihp_sg13g2,test,16,7,10,3,0,0,0,0,33,0,15,6,6,0,1,129,differential
 degenerated_chain,ihp_sg13g2,train,4072,1403,2122,719,0,0,0,0,7462,0,3833,1314,1314,0,524,37352,differential
 degenerated_chain,ihp_sg13g2,validation,8,3,6,3,0,0,0,0,20,0,8,3,3,0,0,57,differential
@@ -127,7 +127,7 @@ dual_stage,gf180mcu,test,4,3,3,0,0,0,0,0,9,0,4,3,3,0,0,19,differential
 dual_stage,gf180mcu,train,4090,1793,2495,702,0,0,0,0,8921,0,3743,1399,1388,0,743,31959,differential
 dual_stage,gf180mcu,validation,2,1,1,0,0,0,0,0,3,0,2,1,1,0,0,18,differential
 dual_stage,icsprout55,test,8,4,7,3,0,0,0,0,21,0,8,1,1,0,0,56,differential
-dual_stage,icsprout55,train,3676,3078,3577,499,0,3544,3508,3025,10853,0,3636,464,464,456,40,12450,differential
+dual_stage,icsprout55,train,12976,12378,12877,499,0,12844,12808,12325,38753,0,12936,8863,8863,8855,40,13568,differential
 dual_stage,icsprout55,validation,4,2,3,1,0,0,0,0,10,0,4,1,1,0,0,37,differential
 dual_stage,ihp_sg13g2,test,4,1,2,1,0,0,0,0,8,0,3,1,1,0,2,34,differential
 dual_stage,ihp_sg13g2,train,4090,1769,2486,717,0,0,0,0,8774,0,3818,1697,1697,0,603,29079,differential
@@ -338,7 +338,7 @@ r2r_3b,gf180mcu,test,4,2,2,0,0,0,0,0,8,0,4,2,2,0,0,33,dac
 r2r_3b,gf180mcu,train,4090,1688,1688,0,0,0,0,0,6323,0,4090,1367,1367,0,0,49421,dac
 r2r_3b,gf180mcu,validation,2,0,0,0,0,0,0,0,3,0,2,0,0,0,0,13,dac
 r2r_3b,icsprout55,test,8,4,4,0,0,0,0,0,14,0,8,4,4,0,0,71,dac
-r2r_3b,icsprout55,train,3675,3619,3619,0,0,3543,3543,3543,10888,0,3675,3583,3583,3523,0,1084,dac
+r2r_3b,icsprout55,train,14275,14219,14219,0,0,14143,14143,14143,42688,0,14275,14116,14116,14056,0,1151,dac
 r2r_3b,icsprout55,validation,4,3,3,0,0,0,0,0,9,0,4,3,3,0,0,22,dac
 r2r_3b,ihp_sg13g2,test,4,2,2,0,0,0,0,0,8,0,4,1,1,0,0,26,dac
 r2r_3b,ihp_sg13g2,train,4090,1829,1829,0,0,0,0,0,6303,0,4090,1655,1655,0,0,44441,dac
@@ -358,7 +358,7 @@ segmented_3b,freepdk45,validation,8,6,6,0,0,0,0,0,21,0,8,5,5,0,0,22,dac
 segmented_3b,gf180mcu,test,16,12,12,0,0,0,0,0,42,0,16,10,10,0,0,52,dac
 segmented_3b,gf180mcu,train,4072,2942,2942,0,0,0,0,0,9755,0,4072,2432,2432,0,0,21942,dac
 segmented_3b,gf180mcu,validation,8,7,7,0,0,0,0,0,22,0,8,6,6,0,0,21,dac
-segmented_3b,icsprout55,train,3544,3544,3544,0,0,3544,3544,3544,10632,0,3544,3544,3544,3544,0,0,dac
+segmented_3b,icsprout55,train,14144,14144,14144,0,0,14144,14144,14144,42432,0,14144,14144,14144,14144,0,0,dac
 segmented_3b,ihp_sg13g2,test,16,13,13,0,0,0,0,0,40,0,16,13,13,0,0,41,dac
 segmented_3b,ihp_sg13g2,train,4072,3042,3042,0,0,0,0,0,9662,0,4072,2794,2794,0,0,18761,dac
 segmented_3b,ihp_sg13g2,validation,8,7,7,0,0,0,0,0,21,0,8,7,7,0,0,22,dac
@@ -377,7 +377,7 @@ weighted_3b,freepdk45,validation,8,3,3,0,0,0,0,0,17,0,8,3,3,0,0,55,dac
 weighted_3b,gf180mcu,test,16,8,8,0,0,0,0,0,29,0,16,8,8,0,0,146,dac
 weighted_3b,gf180mcu,train,4072,1707,1707,0,0,0,0,0,6379,0,4072,1522,1522,0,0,50319,dac
 weighted_3b,gf180mcu,validation,8,4,4,0,0,0,0,0,15,0,8,4,4,0,0,72,dac
-weighted_3b,icsprout55,train,3543,3543,3543,0,0,3543,3543,3543,10629,0,3543,3460,3460,3460,0,158,dac
+weighted_3b,icsprout55,train,14143,14143,14143,0,0,14143,14143,14143,42429,0,14143,13827,13827,13827,0,615,dac
 weighted_3b,ihp_sg13g2,test,16,8,8,0,0,0,0,0,27,0,16,8,8,0,0,144,dac
 weighted_3b,ihp_sg13g2,train,4072,1853,1853,0,0,0,0,0,6364,0,4072,1624,1624,0,0,46302,dac
 weighted_3b,ihp_sg13g2,validation,8,5,5,0,0,0,0,0,19,0,8,4,4,0,0,47,dac
@@ -397,7 +397,7 @@ flying_cap_2to1,gf180mcu,test,4,3,3,0,0,0,0,0,9,0,4,3,3,0,0,15,converter
 flying_cap_2to1,gf180mcu,train,4090,2037,2839,802,0,0,0,0,9622,0,4090,1751,1751,0,0,15718,converter
 flying_cap_2to1,gf180mcu,validation,2,1,2,1,0,0,0,0,6,0,2,0,0,0,0,4,converter
 flying_cap_2to1,icsprout55,test,8,4,6,2,0,0,0,0,18,0,8,4,4,0,0,30,converter
-flying_cap_2to1,icsprout55,train,3676,3569,3605,36,0,3544,3544,3544,10906,0,3676,3569,3569,3544,0,564,converter
+flying_cap_2to1,icsprout55,train,5456,5349,5385,36,0,5324,5324,5324,16246,0,5456,5349,5349,5324,0,564,converter
 flying_cap_2to1,icsprout55,validation,4,2,2,0,0,0,0,0,10,0,4,2,2,0,0,7,converter
 flying_cap_2to1,ihp_sg13g2,test,4,3,3,0,0,0,0,0,11,0,4,3,3,0,0,7,converter
 flying_cap_2to1,ihp_sg13g2,train,4090,2327,3230,903,0,0,0,0,10094,0,4090,2124,2124,0,0,13558,converter
@@ -435,7 +435,7 @@ interleaved_2to1,freepdk45,validation,8,2,3,1,0,0,0,0,18,0,8,2,2,0,0,27,converte
 interleaved_2to1,gf180mcu,test,16,8,14,6,0,0,0,0,44,0,16,7,7,0,0,47,converter
 interleaved_2to1,gf180mcu,train,4072,2004,2795,791,0,0,0,0,9512,0,4072,1731,1731,0,0,16143,converter
 interleaved_2to1,gf180mcu,validation,8,5,6,1,0,0,0,0,22,0,8,3,3,0,0,25,converter
-interleaved_2to1,icsprout55,train,3543,3543,3543,0,0,3543,3543,3543,10629,0,3543,3543,3543,3543,0,0,converter
+interleaved_2to1,icsprout55,train,5323,5323,5323,0,0,5323,5323,5323,15969,0,5323,5323,5323,5323,0,0,converter
 interleaved_2to1,ihp_sg13g2,test,16,10,14,4,0,0,0,0,44,0,16,9,9,0,0,44,converter
 interleaved_2to1,ihp_sg13g2,train,4072,2331,3215,884,0,0,0,0,10043,0,4072,2147,2147,0,0,13424,converter
 interleaved_2to1,ihp_sg13g2,validation,8,5,7,2,0,0,0,0,21,0,8,4,4,0,0,19,converter
@@ -454,7 +454,7 @@ rail_switch_2to1,freepdk45,validation,8,1,4,3,0,0,0,0,20,0,8,1,1,0,0,29,converte
 rail_switch_2to1,gf180mcu,test,16,10,12,2,0,0,0,0,41,0,16,7,7,0,0,53,converter
 rail_switch_2to1,gf180mcu,train,4072,2017,2805,788,0,0,0,0,9528,0,4072,1756,1756,0,0,15758,converter
 rail_switch_2to1,gf180mcu,validation,8,4,5,1,0,0,0,0,19,0,8,3,3,0,0,31,converter
-rail_switch_2to1,icsprout55,train,3543,3543,3543,0,0,3543,3543,3543,10629,0,3543,3543,3543,3543,0,0,converter
+rail_switch_2to1,icsprout55,train,5323,5323,5323,0,0,5323,5323,5323,15969,0,5323,5323,5323,5323,0,0,converter
 rail_switch_2to1,ihp_sg13g2,test,16,11,13,2,0,0,0,0,43,0,16,9,9,0,0,43,converter
 rail_switch_2to1,ihp_sg13g2,train,4072,2318,3203,885,0,0,0,0,10048,0,4072,2088,2088,0,0,13546,converter
 rail_switch_2to1,ihp_sg13g2,validation,8,6,7,1,0,0,0,0,22,0,8,5,5,0,0,21,converter
@@ -473,7 +473,7 @@ dummy_hold,freepdk45,validation,256,46,116,70,0,0,0,0,448,0,256,33,33,0,0,2970,s
 dummy_hold,gf180mcu,test,512,104,288,184,0,0,0,0,953,0,512,68,68,0,0,5892,sampler
 dummy_hold,gf180mcu,train,3328,686,1854,1168,0,0,0,0,6150,0,3328,425,425,0,0,38318,sampler
 dummy_hold,gf180mcu,validation,256,50,143,93,0,0,0,0,480,0,256,35,35,0,0,2948,sampler
-dummy_hold,icsprout55,train,4113,3784,4113,329,0,4113,4113,3784,12339,0,4113,3607,3607,3607,0,1855,sampler
+dummy_hold,icsprout55,train,14913,14584,14913,329,0,14913,14913,14584,44739,0,14913,14407,14407,14407,0,1855,sampler
 dummy_hold,ihp_sg13g2,test,512,115,305,190,0,0,0,0,987,0,512,48,48,0,0,5977,sampler
 dummy_hold,ihp_sg13g2,train,3328,750,1969,1219,0,0,0,0,6385,0,3328,325,325,0,0,38873,sampler
 dummy_hold,ihp_sg13g2,validation,256,60,151,91,0,0,0,0,492,0,256,26,26,0,0,2983,sampler
@@ -510,7 +510,7 @@ series_hold,freepdk45,validation,256,30,87,57,0,0,0,0,380,0,254,19,19,0,2,3506,s
 series_hold,gf180mcu,test,512,49,229,180,0,0,0,0,788,0,512,22,22,0,0,7240,sampler
 series_hold,gf180mcu,train,3328,335,1467,1132,0,0,0,0,5134,0,3328,150,150,0,0,47103,sampler
 series_hold,gf180mcu,validation,256,28,112,84,0,0,0,0,390,0,256,13,13,0,0,3638,sampler
-series_hold,icsprout55,train,3546,2779,3546,767,0,3546,3546,2779,10638,0,3546,2593,2593,2593,0,4385,sampler
+series_hold,icsprout55,train,14346,13579,14346,767,0,14346,14346,13579,43038,0,14346,13393,13393,13393,0,4385,sampler
 series_hold,ihp_sg13g2,test,512,32,242,210,0,0,0,0,817,0,512,16,16,0,0,7034,sampler
 series_hold,ihp_sg13g2,train,3328,226,1570,1344,0,0,0,0,5266,0,3328,118,118,0,0,45730,sampler
 series_hold,ihp_sg13g2,validation,256,17,119,102,0,0,0,0,403,0,256,10,10,0,0,3514,sampler
@@ -530,7 +530,7 @@ tg_hold,gf180mcu,test,512,90,281,191,0,0,0,0,938,0,512,54,54,0,0,5889,sampler
 tg_hold,gf180mcu,train,3328,604,1850,1246,0,0,0,0,6133,0,3328,352,352,0,0,38223,sampler
 tg_hold,gf180mcu,validation,256,49,140,91,0,0,0,0,467,0,256,25,25,0,0,2957,sampler
 tg_hold,icsprout55,test,8,0,3,3,0,0,0,0,9,0,8,0,0,0,0,108,sampler
-tg_hold,icsprout55,train,4272,3187,4213,1026,0,4140,4140,3150,12666,0,4272,2931,2931,2900,0,6668,sampler
+tg_hold,icsprout55,train,15072,13987,15013,1026,0,14940,14940,13950,45066,0,15072,13731,13731,13700,0,6668,sampler
 tg_hold,icsprout55,validation,4,0,3,3,0,0,0,0,9,0,4,0,0,0,0,65,sampler
 tg_hold,ihp_sg13g2,test,512,88,299,211,0,0,0,0,968,0,512,49,49,0,0,5924,sampler
 tg_hold,ihp_sg13g2,train,3328,549,1927,1378,0,0,0,0,6266,0,3328,310,310,0,0,38554,sampler
@@ -586,7 +586,7 @@ t_switch_mux,freepdk45,validation,256,49,104,55,0,0,0,0,469,0,256,31,31,0,0,2678
 t_switch_mux,gf180mcu,test,512,97,257,160,0,0,0,0,937,0,512,49,49,0,0,5532,mux
 t_switch_mux,gf180mcu,train,3328,658,1653,995,0,0,0,0,6037,0,3328,324,324,0,0,35855,mux
 t_switch_mux,gf180mcu,validation,256,50,133,83,0,0,0,0,471,0,256,26,26,0,0,2773,mux
-t_switch_mux,icsprout55,train,4500,4071,4500,429,0,4500,4500,4071,13500,0,4500,3249,3249,3249,0,4265,mux
+t_switch_mux,icsprout55,train,19400,18969,19400,431,0,19400,19400,18969,58200,0,19400,16821,16821,16821,0,6324,mux
 t_switch_mux,ihp_sg13g2,test,512,115,282,167,0,0,0,0,967,0,512,72,72,0,0,5259,mux
 t_switch_mux,ihp_sg13g2,train,3328,727,1830,1103,0,0,0,0,6291,0,3328,441,441,0,0,34229,mux
 t_switch_mux,ihp_sg13g2,validation,256,56,138,82,0,0,0,0,479,0,256,38,38,0,0,2630,mux
@@ -606,7 +606,7 @@ tg_mux,gf180mcu,test,512,163,345,182,0,0,0,0,1146,0,512,147,147,0,0,4102,mux
 tg_mux,gf180mcu,train,3328,1072,2230,1158,0,0,0,0,7469,0,3328,973,973,0,0,26514,mux
 tg_mux,gf180mcu,validation,256,78,170,92,0,0,0,0,576,0,256,72,72,0,0,2036,mux
 tg_mux,icsprout55,test,8,0,3,3,0,0,0,0,12,0,8,0,0,0,0,123,mux
-tg_mux,icsprout55,train,4332,4188,4266,78,0,4200,4200,4156,12838,0,4332,3974,3974,3949,0,2020,mux
+tg_mux,icsprout55,train,19232,19088,19166,78,0,19100,19100,19056,57538,0,19232,18874,18874,18849,0,2020,mux
 tg_mux,icsprout55,validation,4,0,0,0,0,0,0,0,5,0,4,0,0,0,0,67,mux
 tg_mux,ihp_sg13g2,test,512,174,361,187,0,0,0,0,1183,0,512,154,154,0,0,4072,mux
 tg_mux,ihp_sg13g2,train,3328,1175,2368,1193,0,0,0,0,7674,0,3328,1016,1016,0,0,26312,mux
@@ -626,7 +626,7 @@ equalized_latch,freepdk45,validation,256,132,132,0,0,0,0,0,532,0,113,98,98,0,541
 equalized_latch,gf180mcu,test,512,322,322,0,0,0,0,0,1097,0,308,270,270,0,876,662,comparator
 equalized_latch,gf180mcu,train,3328,2109,2109,0,0,0,0,0,7142,0,1998,1732,1732,0,5691,4225,comparator
 equalized_latch,gf180mcu,validation,256,162,162,0,0,0,0,0,548,0,154,133,133,0,442,325,comparator
-equalized_latch,icsprout55,train,3543,3305,3305,0,0,3543,3305,3305,10363,0,2439,2439,2439,2439,3252,485,comparator
+equalized_latch,icsprout55,train,10943,10705,10705,0,0,10943,10705,10705,32563,0,9535,9535,9535,9535,3584,485,comparator
 equalized_latch,ihp_sg13g2,test,512,290,290,0,0,0,0,0,956,0,282,236,236,0,1070,904,comparator
 equalized_latch,ihp_sg13g2,train,3328,1864,1864,0,0,0,0,0,6199,0,1846,1520,1520,0,6972,5875,comparator
 equalized_latch,ihp_sg13g2,validation,256,142,142,0,0,0,0,0,479,0,145,114,114,0,531,463,comparator
@@ -663,7 +663,7 @@ n_latch,freepdk45,validation,256,160,160,0,0,0,0,0,596,0,120,105,105,0,455,302,c
 n_latch,gf180mcu,test,512,417,417,0,0,0,0,0,1333,0,315,220,220,0,634,654,comparator
 n_latch,gf180mcu,train,3328,2709,2709,0,0,0,0,0,8666,0,2069,1438,1438,0,4130,4256,comparator
 n_latch,gf180mcu,validation,256,206,206,0,0,0,0,0,667,0,158,101,101,0,315,335,comparator
-n_latch,icsprout55,train,3543,3371,3371,0,0,3543,3371,3371,10457,0,2395,2395,2395,2395,2763,311,comparator
+n_latch,icsprout55,train,10943,10771,10771,0,0,10943,10771,10771,32657,0,9413,9413,9413,9413,3145,311,comparator
 n_latch,ihp_sg13g2,test,512,402,402,0,0,0,0,0,1298,0,336,264,264,0,682,597,comparator
 n_latch,ihp_sg13g2,train,3328,2623,2623,0,0,0,0,0,8473,0,2176,1692,1692,0,4427,3880,comparator
 n_latch,ihp_sg13g2,validation,256,200,200,0,0,0,0,0,652,0,169,133,133,0,340,296,comparator
@@ -683,7 +683,7 @@ p_latch,gf180mcu,test,512,325,325,0,0,0,0,0,1098,0,310,269,269,0,872,652,compara
 p_latch,gf180mcu,train,3328,2111,2111,0,0,0,0,0,7152,0,1997,1739,1739,0,5694,4196,comparator
 p_latch,gf180mcu,validation,256,162,162,0,0,0,0,0,548,0,155,137,137,0,441,320,comparator
 p_latch,icsprout55,test,8,6,6,0,0,0,0,0,19,0,5,5,5,0,13,5,comparator
-p_latch,icsprout55,train,3676,3370,3370,0,0,3544,3297,3297,10603,0,2486,2480,2480,2432,3608,730,comparator
+p_latch,icsprout55,train,11076,10770,10770,0,0,10944,10697,10697,32803,0,9599,9593,9593,9545,3918,730,comparator
 p_latch,icsprout55,validation,4,3,3,0,0,0,0,0,9,0,1,1,1,0,8,7,comparator
 p_latch,ihp_sg13g2,test,512,286,286,0,0,0,0,0,955,0,287,240,240,0,1069,904,comparator
 p_latch,ihp_sg13g2,train,3328,1879,1879,0,0,0,0,0,6224,0,1851,1537,1537,0,6955,5804,comparator
@@ -1226,7 +1226,7 @@ sys_rdac_matrix_72,ihp_sg13g2,validation,2,2,2,0,0,0,0,0,6,0,2,2,2,0,0,0,rdac
 sys_rdac_matrix_72,sky130,test,2,2,2,0,0,0,0,0,6,0,2,1,1,0,0,3,rdac
 sys_rdac_matrix_72,sky130,train,8,8,8,0,0,0,0,0,24,0,8,7,7,0,0,3,rdac
 sys_rdac_matrix_72,sky130,validation,2,2,2,0,0,0,0,0,6,0,2,2,2,0,0,0,rdac
-clock_hold,icsprout55,train,448,448,448,0,0,448,448,448,1344,0,448,440,440,440,0,58,clockbank
+clock_hold,icsprout55,train,948,948,948,0,0,948,948,948,2844,0,948,925,925,925,0,172,clockbank
 git_hd_clockbank,sky130,test,2,2,2,0,0,0,0,0,6,0,2,0,0,0,0,47,clockbank
 git_hd_clockbank,sky130,train,8,8,8,0,0,0,0,0,24,0,8,0,0,0,0,80,clockbank
 git_hd_clockbank,sky130,validation,2,2,2,0,0,0,0,0,6,0,2,0,0,0,0,20,clockbank
@@ -1368,7 +1368,7 @@ gap_at_0920,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,48,currentstage
 gap_at_0954,sky130,test,2,2,2,0,0,0,0,0,6,0,2,2,2,0,0,0,currentstage
 gap_at_0954,sky130,train,8,5,5,0,0,0,0,0,16,0,8,5,5,0,0,32,currentstage
 gap_at_0954,sky130,validation,2,2,2,0,0,0,0,0,6,0,2,2,2,0,0,0,currentstage
-gap_pullup,icsprout55,train,136,136,136,0,0,112,112,112,408,0,136,136,136,112,0,0,currentstage
+gap_pullup,icsprout55,train,336,336,336,0,0,312,312,312,1008,0,336,336,336,312,0,0,currentstage
 git_fan_currentstage,sky130,test,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,12,currentstage
 git_fan_currentstage,sky130,train,8,0,0,0,0,0,0,0,3,0,8,0,0,0,0,48,currentstage
 git_fan_currentstage,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,12,currentstage
@@ -1447,7 +1447,7 @@ blk_at_1441,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,44,lcstage
 blk_at_1442,sky130,test,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,31,lcstage
 blk_at_1442,sky130,train,8,0,0,0,0,0,0,0,0,0,8,0,0,0,0,155,lcstage
 blk_at_1442,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,44,lcstage
-damped_control,icsprout55,train,3200,3200,3200,0,0,3200,3200,3200,9600,0,3200,3084,3084,3084,0,161,lcstage
+damped_control,icsprout55,train,7400,7400,7400,0,0,7400,7400,7400,22200,0,7400,7094,7094,7094,0,421,lcstage
 git_fan_lcstage,sky130,test,2,1,1,0,0,0,0,0,3,0,2,0,0,0,0,18,lcstage
 git_fan_lcstage,sky130,train,8,5,5,0,0,0,0,0,17,0,8,0,0,0,0,62,lcstage
 git_fan_lcstage,sky130,validation,2,1,1,0,0,0,0,0,3,0,2,0,0,0,0,16,lcstage
@@ -5057,8 +5057,8 @@ blk_at_3434,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,70,samplebank
 blk_at_3434_clock,sky130,test,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,68,samplebank
 blk_at_3434_clock,sky130,train,8,0,0,0,0,0,0,0,0,0,8,0,0,0,0,277,samplebank
 blk_at_3434_clock,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,70,samplebank
-dummy_hold_bank,icsprout55,train,2816,2816,2816,0,0,2816,2816,2816,8448,0,2816,2816,2816,2816,0,0,samplebank
-filtered_hold_bank,icsprout55,train,2816,2816,2816,0,0,2816,2816,2816,8448,0,2816,2816,2816,2816,0,0,samplebank
+dummy_hold_bank,icsprout55,train,6336,6336,6336,0,0,6336,6336,6336,19008,0,6336,6336,6336,6336,0,0,samplebank
+filtered_hold_bank,icsprout55,train,6336,6336,6336,0,0,6336,6336,6336,19008,0,6336,6336,6336,6336,0,0,samplebank
 gap_at_0750,sky130,test,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,66,samplebank
 gap_at_0750,sky130,train,8,0,0,0,0,0,0,0,0,0,8,0,0,0,0,264,samplebank
 gap_at_0750,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,66,samplebank
@@ -5086,9 +5086,9 @@ gap_at_1037,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,66,samplebank
 git_hd_samplebank,sky130,test,2,2,2,0,0,0,0,0,6,0,2,0,0,0,0,45,samplebank
 git_hd_samplebank,sky130,train,8,8,8,0,0,0,0,0,24,0,8,0,0,0,0,140,samplebank
 git_hd_samplebank,sky130,validation,2,2,2,0,0,0,0,0,6,0,2,0,0,0,0,22,samplebank
-isolated_hold_bank,icsprout55,train,2816,2816,2816,0,0,2816,2816,2816,8448,0,2816,2222,2222,2222,0,976,samplebank
-series_hold_bank,icsprout55,train,2816,2816,2816,0,0,2816,2816,2816,8448,0,2816,2312,2312,2312,0,1884,samplebank
-shunted_hold_bank,icsprout55,train,2816,2816,2816,0,0,2816,2816,2816,8448,0,2816,2227,2227,2227,0,951,samplebank
+isolated_hold_bank,icsprout55,train,6336,6336,6336,0,0,6336,6336,6336,19008,0,6336,4969,4969,4969,0,2257,samplebank
+series_hold_bank,icsprout55,train,6336,6336,6336,0,0,6336,6336,6336,19008,0,6336,5174,5174,5174,0,4245,samplebank
+shunted_hold_bank,icsprout55,train,6336,6336,6336,0,0,6336,6336,6336,19008,0,6336,5016,5016,5016,0,2084,samplebank
 sky_at_0753,sky130,test,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,66,samplebank
 sky_at_0753,sky130,train,8,0,0,0,0,0,0,0,0,0,8,0,0,0,0,264,samplebank
 sky_at_0753,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,66,samplebank
@@ -6223,7 +6223,7 @@ sky_at_3473,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,72,samplebank
 sky_at_3474,sky130,test,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,66,samplebank
 sky_at_3474,sky130,train,8,0,0,0,0,0,0,0,0,0,8,0,0,0,0,272,samplebank
 sky_at_3474,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,67,samplebank
-split_hold_bank,icsprout55,train,2816,2816,2816,0,0,2816,2816,2816,8448,0,2816,2816,2816,2816,0,0,samplebank
+split_hold_bank,icsprout55,train,6336,6336,6336,0,0,6336,6336,6336,19008,0,6336,6336,6336,6336,0,0,samplebank
 blk_at_0632,sky130,test,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,18,slicer
 blk_at_0632,sky130,train,8,0,0,0,0,0,0,0,1,0,8,0,0,0,0,71,slicer
 blk_at_0632,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,19,slicer
@@ -6308,7 +6308,7 @@ blk_at_1078,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,40,slicer
 blk_at_1079,sky130,test,2,0,0,0,0,0,0,0,1,0,2,0,0,0,0,16,slicer
 blk_at_1079,sky130,train,8,0,0,0,0,0,0,0,2,0,8,0,0,0,0,68,slicer
 blk_at_1079,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,18,slicer
-blk_autozero,icsprout55,train,472,472,472,0,0,448,448,448,1416,0,472,439,439,420,0,78,slicer
+blk_autozero,icsprout55,train,1112,1112,1112,0,0,1088,1088,1088,3336,0,1112,1040,1040,1021,0,173,slicer
 gap_at_0740,sky130,test,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,18,slicer
 gap_at_0740,sky130,train,8,0,0,0,0,0,0,0,0,0,8,0,0,0,0,72,slicer
 gap_at_0740,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,18,slicer
@@ -6390,7 +6390,7 @@ blk_at_1182,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,40,tuning
 blk_at_1190,sky130,test,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,39,tuning
 blk_at_1190,sky130,train,8,0,0,0,0,0,0,0,0,0,8,0,0,0,0,161,tuning
 blk_at_1190,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,42,tuning
-blk_tank,icsprout55,train,344,338,338,0,0,320,320,320,1026,0,344,332,332,320,0,28,tuning
+blk_tank,icsprout55,train,856,850,850,0,0,832,832,832,2562,0,856,844,844,832,0,28,tuning
 gap_at_0643,sky130,test,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,18,tuning
 gap_at_0643,sky130,train,8,0,0,0,0,0,0,0,0,0,8,0,0,0,0,72,tuning
 gap_at_0643,sky130,validation,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,18,tuning
@@ -6885,7 +6885,7 @@ ai_receiver,icsprout55,validation,4,0,0,0,0,0,0,0,0,0,4,0,0,0,0,96,receiver
 ai_receiver,sky130,test,4,0,0,0,0,0,0,0,0,0,4,0,0,0,0,96,receiver
 ai_receiver,sky130,train,24,0,0,0,0,0,0,0,0,0,24,0,0,0,0,576,receiver
 ai_receiver,sky130,validation,4,0,0,0,0,0,0,0,0,0,4,0,0,0,0,96,receiver
-ai_rx_coupled,icsprout55,train,188,185,185,0,0,176,176,176,561,0,188,164,164,158,0,85,receiver
+ai_rx_coupled,icsprout55,train,428,425,425,0,0,416,416,416,1281,0,428,370,370,364,0,143,receiver
 ai_transmitter,asap7,test,4,0,0,0,0,0,0,0,0,0,4,0,0,0,0,72,transmitter
 ai_transmitter,asap7,train,24,0,0,0,0,0,0,0,0,0,24,0,0,0,0,432,transmitter
 ai_transmitter,asap7,validation,4,0,0,0,0,0,0,0,1,0,4,0,0,0,0,68,transmitter
@@ -6901,7 +6901,7 @@ ai_transmitter,icsprout55,validation,4,0,0,0,0,0,0,0,0,0,4,0,0,0,0,72,transmitte
 ai_transmitter,sky130,test,4,0,0,0,0,0,0,0,0,0,4,0,0,0,0,72,transmitter
 ai_transmitter,sky130,train,24,0,0,0,0,0,0,0,0,0,24,0,0,0,0,432,transmitter
 ai_transmitter,sky130,validation,4,0,0,0,0,0,0,0,0,0,4,0,0,0,0,72,transmitter
-ai_tx_match,icsprout55,train,184,183,183,0,0,176,176,176,551,0,184,173,173,169,0,54,transmitter
+ai_tx_match,icsprout55,train,424,423,423,0,0,416,416,416,1271,0,424,409,409,405,0,70,transmitter
 ai_vco,asap7,test,4,4,4,0,0,0,0,0,12,0,4,2,2,0,0,5,vco
 ai_vco,asap7,train,24,24,24,0,0,0,0,0,72,0,24,13,13,0,0,21,vco
 ai_vco,asap7,validation,4,4,4,0,0,0,0,0,12,0,4,2,2,0,0,2,vco

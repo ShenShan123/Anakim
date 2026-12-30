@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from importlib.util import find_spec
+import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -37,6 +38,13 @@ class ProcessBalanceTests(unittest.TestCase):
                                          deck_sha256=digest(path / "deck.sp"))])
             event, = interrupted_sweeps(work, campaign, history)
             self.assertEqual((event["run"], event["replacement"]), ("partial", "retry"))
+            partial = work / "runs/hspice/partial/sample-batch"
+            (partial / "result.lis").write_text("Unable to checkout (hspice)")
+            (partial / "attempt.json").write_text(json.dumps(dict(
+                status="failed", deck_sha256=digest(partial / "deck.sp"), elapsed_s=127.1)))
+            retry, = interrupted_sweeps(work, campaign, history)
+            self.assertEqual(retry["reason"], "license_checkout")
+            self.assertEqual(retry["listing_sha256"], digest(partial / "result.lis"))
             with self.assertRaises(ValueError):
                 interrupted_sweeps(work, campaign, history.assign(status="failed"))
             with self.assertRaises(ValueError):
@@ -81,6 +89,12 @@ class ProcessBalanceTests(unittest.TestCase):
 
     def test_technology_median_and_holdout_counts(self):
         cells = pd.concat([pd.read_csv(ROOT / "data/releases" / phase / "cells.csv") for phase in PHASES])
+        growth = pd.read_csv(ROOT / "docs/performance/pretraining/quality.csv")
+        self.assertEqual((len(growth), growth.designs.sum()), (108, 461068))
+        # The median matched immediately before the later quality and reference campaigns.
+        cells = cells.merge(growth[["topology", "pdk", "designs"]], how="left", validate="one_to_one")
+        cells["train"] -= cells.designs.fillna(0).astype(int)
+        self.assertFalse(cells.train.lt(0).any())
         sizes = cells.groupby("pdk")[["train", "test", "validation"]].sum()
         totals = sizes.sum(axis=1)
         self.assertEqual(totals[KIT], totals.drop([KIT, "sky130"]).median())

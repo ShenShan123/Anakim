@@ -1,0 +1,70 @@
+{
+  "seed": 20270106,
+  "pdks": [
+    "sky130",
+    "gf180mcu",
+    "ihp_sg13g2",
+    "freepdk45",
+    "icsprout55",
+    "asap7",
+    "freepdk3"
+  ],
+  "rbk": [
+    80,
+    120,
+    180,
+    270,
+    390,
+    620
+  ],
+  "kptat": [
+    4,
+    6,
+    8,
+    10,
+    12,
+    14
+  ],
+  "circuits": {
+    "degenerate_mirror": {
+      "category": "bandgap",
+      "new": true,
+      "train": 512
+    },
+    "complementary_bias": {
+      "category": "bandgap",
+      "new": true,
+      "train": 512
+    },
+    "replica_bias": {
+      "category": "bandgap",
+      "new": true,
+      "train": 512
+    },
+    "tracking_cascode": {
+      "category": "bandgap",
+      "new": true,
+      "train": 512
+    },
+    "local_supply": {
+      "category": "bandgap",
+      "new": true,
+      "train": 512
+    },
+    "emitter_bridge": {
+      "category": "bandgap",
+      "new": true,
+      "train": 512
+    },
+    "emitter_control": {
+      "category": "bandgap",
+      "new": true,
+      "train": 512
+    },
+    "parallel_feed": {
+      "category": "bandgap",
+      "new": true,
+      "train": 512
+    }
+  }
+}

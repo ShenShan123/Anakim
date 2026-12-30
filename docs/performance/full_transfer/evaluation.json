@@ -1,12 +1,12 @@
 {
   "manifests": {
-    "phase1": "6f5870226ca0d02211e57d32b88d1970ad3ef3df365375feccb276772c1df815",
-    "phase5": "1394ae40ce16e76a0be99fb5ca11393aef1b06c232266683b7859c6002622eb1"
+    "phase1": "58f1eeae2ddf9a46f53fdc9c93614b093ff4978012bc37fc067b99510ad35335",
+    "phase5": "059353ff4d0173ec398a9dfb809f5143cded8531ec5146f691f034305ebbe1ab"
   },
   "queries": "7b8996ac827a7fbe3647425bdb5df04231ee92dc48f9bf6be07d3eccef8a4e91",
   "weights": {
-    "technology-20261221.pt": "c5d1346d7d639f3d52159bfba0709980c9ab6555939e3f5cc4d860d5e82a8920",
-    "topology-20261221.pt": "83f10f84c139315d83ee07cf0690a09835b13be3b27741a0ab315248a4f611a3"
+    "technology-20261221.pt": "0e86a57f33c19b54296e7b285fa4016be26c358ac81309105861d725b4a6a694",
+    "topology-20261221.pt": "1c54e0e3362485a53b5bfc66f157f8ba0ad1c9ceb10b867c98aa21f7be98f121"
   },
   "initialization": "scratch",
   "recipe": "matched_both",
@@ -44,6 +44,6 @@
   "device": "cuda:0",
   "torch": "2.6.0+cu124",
   "baselines": "0c08e6b785fc436264d14f01cfaa7944bdb41d3a323463cce4af384161f0bda6",
-  "scores": "7cdd79c38f7f80ece0d3fd34f591d21a87401d9afe5ff945e350ca4eb449773c",
+  "scores": "bc9c20109bb0dbbf0d520df1beeba6e1b40d9b55ad733d8c73ab7e1a9d01109c",
   "checks": 96
 }

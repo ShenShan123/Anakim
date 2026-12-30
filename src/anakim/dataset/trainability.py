@@ -38,6 +38,8 @@ PROBES.update({kind: " ".join(probe_names(kind)) for kind in SPAN})
 
 def check_curves(curves, models, conditions):
     """Reject mismatched PVT joins or incomplete gate sweeps before sorting samples by voltage."""
+    from anakim.simulation.quality import COARSE, WIDTHS
+
     points = {}
     for p in conditions.values():
         cid = p["device_condition_id"]
@@ -56,7 +58,7 @@ def check_curves(curves, models, conditions):
                 or not group.pdk.eq(kit).all() or not group.size_unit.eq(model["size_unit"]).all()
                 or not group.length_nm.eq(model["length_nm"]).all() or not group.vbs_v.eq(0).all()
                 or not group.abs_vds_v.eq(vd / 2).all() or not np.isfinite(group.id_a).all()
-                or not (len(widths) == 8 or kit == "icsprout55" and widths == tuple(range(200, 1001, 10)))
+                or not (len(widths) == 8 or kit == "icsprout55" and widths in (COARSE, WIDTHS))
                 or min(widths) <= 0 or sizes.setdefault(kit, widths) != widths
                 or set(group.model) != set(model["models"].values())):
             raise ValueError(f"invalid device grid for {kit} at {temp} C")

@@ -1,67 +1,69 @@
 {
   "manifests": {
-    "phase1": "6f5870226ca0d02211e57d32b88d1970ad3ef3df365375feccb276772c1df815",
-    "phase5": "1394ae40ce16e76a0be99fb5ca11393aef1b06c232266683b7859c6002622eb1"
+    "phase1": "58f1eeae2ddf9a46f53fdc9c93614b093ff4978012bc37fc067b99510ad35335",
+    "phase5": "059353ff4d0173ec398a9dfb809f5143cded8531ec5146f691f034305ebbe1ab"
   },
   "studies": [
     {
       "axis": "joint",
       "categories": 42,
-      "topologies": 7097,
-      "cells": 7797,
-      "train": 1159292,
-      "observations": 3477876,
-      "added_train": 254188,
-      "added_values": 10194517
+      "topologies": 7105,
+      "cells": 7837,
+      "train": 1612168,
+      "observations": 4836504,
+      "added_train": 707064,
+      "added_values": 30649206
     },
     {
       "axis": "technology",
       "categories": 42,
-      "topologies": 7101,
-      "cells": 7817,
-      "train": 1214292,
-      "observations": 3642876,
-      "added_train": 254740,
-      "added_values": 10223082
+      "topologies": 7109,
+      "cells": 7857,
+      "train": 1667168,
+      "observations": 5001504,
+      "added_train": 707616,
+      "added_values": 30677771
     },
     {
       "axis": "topology",
       "categories": 42,
-      "topologies": 7097,
-      "cells": 8235,
-      "train": 1586044,
-      "observations": 4758132,
-      "added_train": 255556,
-      "added_values": 10260657
+      "topologies": 7105,
+      "cells": 8291,
+      "train": 2047112,
+      "observations": 6141336,
+      "added_train": 716624,
+      "added_values": 30977479
     },
     {
       "axis": "deployment",
       "categories": 42,
-      "topologies": 7101,
-      "cells": 8255,
-      "train": 1641044,
-      "observations": 4923132,
-      "added_train": 256108,
-      "added_values": 10289222
+      "topologies": 7109,
+      "cells": 8311,
+      "train": 2102112,
+      "observations": 6306336,
+      "added_train": 717176,
+      "added_values": 31006044
     }
   ],
   "limits": "27adb5f35b48aa793079b5b9d38a7e77c496366daa1d7db913aa59ea3a3ed2b1",
   "design_audits": {
-    "categories.csv": "fceb98a85c7215a19db9d0f27966a2a59b844d4e93207923e6cc8f2432352a56",
-    "processes.csv": "de6cc1a9b480c0b66b62dd38afcaaa0b5712a104b9bc7243d000b35be502c892",
-    "full-performance.csv": "02f053de7e0f0eec7dd9fa5f2166db0acc559907ed79839a6d61e85c7fdf234f",
+    "categories.csv": "505a97e78e7fdfb5c3766ded0fd6136721cf8b87b19753776fb62af25ed8a63b",
+    "processes.csv": "d7209b172e5879cac98ec6a697267ec2ef8d61ca438defab91b0b3a43fc7663d",
+    "full-performance.csv": "73b0813609b4904a987960d8662b8a9630219c8758e582108424c80611224b1a",
     "balance55.csv": "5cd944049619611d8ea2c1f99d7e8820f390148952a219918f3e9cddb85865c5",
-    "technologies.csv": "cbffa3e434f28c5808138c3e22da993e4e00ef81aebd0af6b39b9fdf5c2cb975",
-    "balance-categories.csv": "55924a05a7d7ff407f09de6555b3939a0fd638b4641f196a48ce1bbbf583d2b7"
+    "quality.csv": "34c2633ad07bafb1cd152d08cb7f962653bcca0c464682b7774891871b04f5a8",
+    "technologies.csv": "708590d3520bafb89026077b18acf310ba810c4391b96982f6fabb43aaadb354",
+    "balance-categories.csv": "55924a05a7d7ff407f09de6555b3939a0fd638b4641f196a48ce1bbbf583d2b7",
+    "references.csv": "6e14ea0acd9be2479c46a48220981fead8e2a351b466a1dcad4c6c288988d7eb"
   },
   "queries": "7b8996ac827a7fbe3647425bdb5df04231ee92dc48f9bf6be07d3eccef8a4e91",
   "holdouts": "dea9f8a1551769a3c38552e591a8fc9c954b1e738b83100c18a6ec79ffe238e8",
   "rosters": {
-    "technology": "f97b3e4a5ac4977d2876476a72cec8dff7c752f372b8c8a71bc40e071345d1b0",
-    "topology": "3de132448448bef3b6f567c306cc8826226291bc10549d81bd08fba9ceb714a6"
+    "technology": "0955e790c81cfd7f99a1d01102bf5143cc7f2ac0324ec44027bb2d333d2b16d9",
+    "topology": "5ce0f1be990dd28ec0a82cb0f4fadcfb83257f7fe28e6e8e3a71cc86ae1926c2"
   },
-  "cells": "32fbb0970c98762680ba62cad5c2c64d5eef5dd0fdf737368441d75281bc243e",
-  "cost": "54fc028f53c36ee87cbb803660ae5383311bf72ba4071e06501662f3bcf63398",
-  "sampling": "923a4b2f3af7e3c3a1b73f12fcbd9a141e790a50cd7d7012064d3cd558b10a60",
-  "sources": "4540b93f14e3af7e937a37b07545b357827e8209cfcd49c30b170d1da64f447f"
+  "cells": "187993036d5cf117ff5f0ce62b6cc3e1644e9df628d247bacf5216d2cd0c8de1",
+  "cost": "99a5bd0eb582117440e2e7276bd1d903a9fc640bf28d5fbc28fbd808c11a803d",
+  "sampling": "6dd68886d7669d626a20d784f786df5407341be00d49ee7c7833b50640ea0161",
+  "sources": "67ac8334c0099638f714c42280d1550d9c31af28d06089f27b9d05a8829d361d"
 }

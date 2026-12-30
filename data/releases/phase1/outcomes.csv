@@ -29,7 +29,7 @@ ota,asap7,gain_margin_db,no_phase_crossing,30261
 ota,freepdk3,gain_margin_db,no_phase_crossing,26896
 ota,freepdk45,gain_margin_db,no_phase_crossing,21635
 ota,gf180mcu,gain_margin_db,no_phase_crossing,31590
-ota,icsprout55,gain_margin_db,no_phase_crossing,39101
+ota,icsprout55,gain_margin_db,no_phase_crossing,39126
 ota,ihp_sg13g2,gain_margin_db,no_phase_crossing,408
 ota,sky130,gain_margin_db,no_phase_crossing,23076
 ota,asap7,offset_v,below_dc_resolution,77
@@ -55,7 +55,7 @@ ota,freepdk45,p1db_v,nonpositive_initial_gain,86
 ota,gf180mcu,p1db_v,below_dc_resolution,31
 ota,gf180mcu,p1db_v,no_1db_compression,6994
 ota,gf180mcu,p1db_v,nonpositive_initial_gain,18
-ota,icsprout55,p1db_v,no_1db_compression,1992
+ota,icsprout55,p1db_v,no_1db_compression,2003
 ota,icsprout55,p1db_v,nonpositive_initial_gain,34
 ota,ihp_sg13g2,p1db_v,below_dc_resolution,12
 ota,ihp_sg13g2,p1db_v,no_1db_compression,8319
@@ -161,13 +161,18 @@ bandgap,icsprout55,psrr_1mhz_db,response_at_floor,21
 bandgap,ihp_sg13g2,psrr_1mhz_db,rail_response_at_floor,1556
 bandgap,sky130,psrr_1mhz_db,rail_response_at_floor,1358
 bandgap,asap7,tempco_ppm_c,reference_too_small,444
-bandgap,asap7,tempco_ppm_c,solver_disagreement,24
+bandgap,asap7,tempco_ppm_c,solver_disagreement,29
 bandgap,freepdk3,tempco_ppm_c,reference_too_small,413
-bandgap,freepdk3,tempco_ppm_c,solver_disagreement,18
+bandgap,freepdk3,tempco_ppm_c,solver_disagreement,24
 bandgap,freepdk45,tempco_ppm_c,reference_too_small,317
+bandgap,freepdk45,tempco_ppm_c,solver_disagreement,26
 bandgap,gf180mcu,tempco_ppm_c,reference_too_small,8
+bandgap,gf180mcu,tempco_ppm_c,solver_disagreement,11
+bandgap,icsprout55,tempco_ppm_c,solver_disagreement,11
 bandgap,ihp_sg13g2,tempco_ppm_c,reference_too_small,173
+bandgap,ihp_sg13g2,tempco_ppm_c,solver_disagreement,17
 bandgap,sky130,tempco_ppm_c,reference_too_small,21
+bandgap,sky130,tempco_ppm_c,solver_disagreement,3
 bandgap,asap7,min_supply_v,reference_too_small,3732
 bandgap,freepdk3,min_supply_v,reference_too_small,2351
 bandgap,freepdk45,min_supply_v,reference_too_small,2156
@@ -178,6 +183,7 @@ bandgap,sky130,min_supply_v,reference_too_small,1392
 bandgap,asap7,startup_time_s,reference_too_small,3732
 bandgap,freepdk3,startup_time_s,reference_too_small,2351
 bandgap,freepdk45,startup_time_s,reference_too_small,2156
+bandgap,gf180mcu,startup_time_s,crossing_before_start,3
 bandgap,gf180mcu,startup_time_s,late_band_crossing,2
 bandgap,gf180mcu,startup_time_s,reference_too_small,205
 bandgap,icsprout55,startup_time_s,reference_too_small,23

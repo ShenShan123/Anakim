@@ -12,6 +12,7 @@ import pandas as pd
 from anakim.dataset.array_ports import readings_hash
 from anakim.dataset.benchmarks import COLUMNS, append_rows, replay_run
 from anakim.dataset.files import check_files, read
+from anakim.dataset.operation import MINIMUM
 from anakim.dataset.ota import condition, key
 from anakim.dataset.outcomes import annotate
 from anakim.dataset.performance import TARGETS
@@ -19,14 +20,14 @@ from anakim.dataset.phases import Dataset, IDENTITY, PHASES
 from anakim.dataset.scale import append
 from anakim.dataset.specifications import LIMITS
 from anakim.dataset.trainability import check_curves, check_domains, check_probes
-from anakim.dataset.updates import derive, finish, order_hash, physical
+from anakim.dataset.updates import derive, finish, order_hash, physical, write_table
 from anakim.design.git_circuits import graph_for_git
 from anakim.pdk.catalog import digest, verify_simulation_pins
 from anakim.performance import radio
 from anakim.performance.arrays import SPAN, transfer
 from anakim.performance.benchmarks import METRICS, response
 from anakim.performance.interfaces import metrics
-from anakim.simulation import analog_extension, balance55, functional, icsprout55, reliability
+from anakim.simulation import analog_extension, balance55, functional, icsprout55, quality, references, reliability
 from anakim.simulation.benchmarks import STRICT_SWITCHES, inputs, tests
 from anakim.simulation.git_circuits import primary
 from anakim.simulation.performance import NOMINAL, analysis_for, disputed, floor, windowed_slew
@@ -52,6 +53,10 @@ SWITCH_PARENTS = {
 BALANCE_PARENTS = {
     "phase1": "3e3dbd336c9b8f371fcd8c7d4c012baf470a5aba2df7abfc08f0de9799b88a19",
     "phase5": "06938c45fa38f58a9a9196e2113fa140b6435e91e2f4f593dd560f43d6396b5a",
+}
+QUALITY_PARENTS = {
+    "phase1": "6f5870226ca0d02211e57d32b88d1970ad3ef3df365375feccb276772c1df815",
+    "phase5": "1394ae40ce16e76a0be99fb5ca11393aef1b06c232266683b7859c6002622eb1",
 }
 CAMPAIGNS = {m.SPACE: m for m in (icsprout55, analog_extension)}
 SPLITS = ("train", "validation", "test")
@@ -106,11 +111,11 @@ def compare_singles(folder, trials):
     return reference, compare
 
 
-def replay_campaign(repo, work, space, grid, pilot):
-    _, _, trials, _, _, checked = replay_run(repo, work, pilot, True, space)
+def replay_campaign(repo, work, space, grid, pilot, *, jobs=1):
+    _, _, trials, _, _, checked = replay_run(repo, work, pilot, True, space, jobs=jobs)
     remaining, compare = compare_singles(work / "runs/hspice", trials)
     parts, points, attempts, fixes, graphs, record = replay_run(
-        repo, work, grid, False, space, check_nominal=compare)
+        repo, work, grid, False, space, check_nominal=compare, jobs=jobs)
     if remaining or any(record[k] != checked[k] for k in ("inputs", "models", "candidates")):
         raise ValueError(f"pilot and grid disagree in {space}")
     versions = set(attempts.version) | set(trials.version)
@@ -122,13 +127,14 @@ def replay_campaign(repo, work, space, grid, pilot):
     return campaign, record["inputs"], graphs, points, parts, attempts, trials, fixes
 
 
-def temperature_checks(rows, table, *, published):
+def temperature_checks(rows, table, *, published, topologies=("current_sum",)):
     """Recompute the temperature coefficient and isolate only contradictory nominal measurements."""
-    nominal = rows[rows.topology.eq("current_sum") & rows.temperature_c.eq(25)]
+    nominal = rows[rows.topology.isin(topologies) & rows.temperature_c.eq(25)]
+    batches = nominal.topology.reset_index(drop=True) + "-" + table.pdk + "-TT-ramps-batch"
     ids = [*COLUMNS, "pdk"]
     if (nominal.empty or nominal.duplicated(COLUMNS).any() or not table[ids].equals(nominal[ids].reset_index(drop=True))
-            or not table.ramp_batch.eq("current_sum-" + table.pdk + "-TT-ramps-batch").all()
-            or not table.row_id.eq(table.groupby(["ramp_run", "pdk"]).cumcount() + 1).all()
+            or not table.ramp_batch.eq(batches).all()
+            or not table.row_id.eq(table.groupby(["ramp_run", "ramp_batch"]).cumcount() + 1).all()
             or table.ramp_run.isna().any() or table.duplicated(["ramp_run", "ramp_batch", "row_id"]).any()
             or not table.version.eq("W-2024.09-SP1 linux64").all()
             or any(not table[h].str.fullmatch("[0-9a-f]{64}", na=False).all() for h in (*HASHES, "all_orders_sha256"))):
@@ -160,15 +166,17 @@ def append_category(ds, folder, kind, parts, review=None):
     """Append gzip members, preserving all prior row values, links and order."""
     rows = derive(kind, pd.concat(parts, ignore_index=True))
     rows = rows.assign(status="completed", specification="not_run", stage="extension")
-    if kind == "bandgap" and rows.topology.eq("current_sum").any():
-        summary = temperature_checks(rows, review, published=False)
+    if kind == "bandgap" and review is not None:
+        reviewed = rows.loc[rows.dc_run_id.notna(), "topology"].unique()
+        summary = temperature_checks(rows, review, published=False, topologies=reviewed)
         path = folder / TEMPERATURE_CHECKS
         if path.exists():
             previous = ds.manifest["extension"]["temperature_review"]
-            if previous["sha256"] != digest(path) or previous["run"] == summary["run"]:
+            runs = previous["run"] if isinstance(previous["run"], list) else [previous["run"]]
+            if previous["sha256"] != digest(path) or summary["run"] in runs:
                 raise ValueError("changed or repeated startup review")
             append(path, review)
-            summary["run"] = [previous["run"], summary["run"]]
+            summary["run"] = [*runs, summary["run"]]
             for field in ("designs", "disputed", "masked"):
                 summary[field] += previous[field]
             for kit, count in previous["by_pdk"].items():
@@ -197,14 +205,21 @@ def append_category(ds, folder, kind, parts, review=None):
     if set(audit) - set(columns):
         raise ValueError(f"unregistered {kind} audit fields: {sorted(set(audit) - set(columns))}")
     append_rows(audit.reindex(columns=columns), folder / ds.file(kind, audit=True).name)
-    append_rows(targets, folder / ds.file(kind).name)
     prior = ds.table(kind, [*COLUMNS, *variables])
+    if "quality_parent" in ds.manifest["extension"] and kind in ("ota", "opamp", "ldo"):
+        # Preserve the prior bytes and keep each compressed file below the repository limit.
+        part = folder / f"{kind}_part2.csv.gz"
+        write_table(targets, part)
+        ds.manifest.setdefault("table_parts", {})[kind] = [part.name]
+        ds.manifest["sha256"][part.name] = digest(part)
+    else:
+        append_rows(targets, folder / ds.file(kind).name)
     ds.manifest["rows_sha256"][kind] = order_hash(pd.concat([prior, targets[prior.columns]]), variables)
     return targets
 
 
 def update_cells(cells, kind, rows, history, fixes, models, added, *, train_only=False):
-    """Update counts on existing PMOS cells and insert the new topology and kit."""
+    """Include the new training geometries and account for each attempted sweep once."""
     recovered = set(fixes.design_id)
     for (top, pdk), part in rows.groupby(["topology", "pdk"]):
         pair = top, pdk
@@ -366,8 +381,18 @@ def interrupted_sweeps(work, campaign, history):
     for run in campaign["reuse"]:
         for deck in sorted((folder / run).glob("*/deck.sp")):
             path = deck.parent
+            details = {}
             if (path / "attempt.json").exists():
-                continue
+                # A license timeout produces a listing and a failed attempt, but no measurement.
+                listing = path / "result.lis"
+                if (any((path / f"result.{suffix}").exists() for suffix in ("mt0", "ms0", "ma0"))
+                        or not listing.exists() or b"Unable to checkout (hspice)" not in listing.read_bytes()):
+                    continue
+                attempt = read(path / "attempt.json")
+                if attempt["status"] != "failed" or attempt["deck_sha256"] != digest(deck):
+                    raise ValueError(f"invalid checkout failure in {path.name}")
+                details = dict(reason="license_checkout", listing_sha256=digest(listing),
+                               elapsed_s=attempt["elapsed_s"])
             retry = history[history.batch_id.eq(path.name) & history.status.eq("completed")]
             if len(retry) != 1 or retry.deck_sha256.item() != digest(deck) or retry.run_id.item() == run:
                 raise ValueError(f"no exact replacement for interrupted {run}/{path.name}")
@@ -378,7 +403,7 @@ def interrupted_sweeps(work, campaign, history):
                     if old["run_id"] != run or dict(old, run_id=retry.run_id.item()) != new:
                         raise ValueError(f"changed row mapping after interruption in {path.name}")
             results.append(dict(run=run, batch=path.name, rows_sha256=digest(mapping),
-                                replacement=retry.run_id.item(), deck_sha256=digest(deck)))
+                                replacement=retry.run_id.item(), deck_sha256=digest(deck), **details))
     return results
 
 
@@ -425,6 +450,117 @@ def publish_55_training(repo, work, grid, pilot, staged, jobs, *, space):
         ds.manifest["benches"][path] = digest(repo / path)
         stage_rows(ds, folder, jobs, sources, graphs, points, parts, history, trials, fixes,
                    ds.load("models"), None, train_only=True)
+
+
+def update_quality_checks(checks, campaigns):
+    """Bind the category gates to both training additions, leaving the observation rules unchanged."""
+    for space in (quality.SPACE, references.SPACE):
+        batch = campaigns[space]
+        checks["runs"].extend([batch["run"], *batch["reuse"]])
+    checks.update(minimum_fraction=MINIMUM["working"] / 100,
+                  minimum_original_fraction=MINIMUM["original_working"] / 100,
+                  minimum_full_fraction=MINIMUM["full_pass"] / 100)
+
+
+def check_waveforms(work, run, pilot, parts):
+    """Require the trace of the first nominal geometry from every source cell."""
+    path = work / "runs/hspice" / run / "waveforms.csv"
+    traces = pd.read_csv(path, float_precision="round_trip")
+    keys = ["topology", "pdk", *COLUMNS]
+    expected = {tuple(block.iloc[0][keys]) for blocks in parts.values() for block in blocks
+                if block.temperature_c.iloc[0] == 25}
+    if (set(traces[keys].itertuples(index=False, name=None)) != expected
+            or traces.duplicated([*keys, "metric"]).any() or traces.samples.le(0).any()
+            or not traces.pilot_run.isin([pilot["pilot"], *pilot["pilot_reuse"]]).all()
+            or not np.isclose(traces.measured, traces.reconstructed, rtol=1e-3, atol=1e-6).all()):
+        raise ValueError("incomplete or inconsistent primary waveforms")
+    for row in traces.drop_duplicates(keys).itertuples():
+        folder = path.parent / f"{row.topology}-{row.pdk}"
+        raw = "result.ms0" if row.category == "ota" else "result.mt0"
+        if row.listing_sha256 != digest(folder / "result.lis") or row.raw_sha256 != digest(folder / raw):
+            raise ValueError("waveform evidence has changed")
+    return dict(run=run, cells=len(expected), readings=len(traces), sha256=digest(path))
+
+
+def publish_quality(repo, work, measured, variants, staged, jobs):
+    """Stage the denser source grid and the new seven-process references together."""
+    releases = work / "data/releases"
+    if {p: digest(releases / p / "manifest.json") for p in PHASES} != QUALITY_PARENTS:
+        raise ValueError("expected the pinned post-balance releases")
+    from anakim.simulation.startup import ramps
+
+    grid, pilot, waves, widths, parallel = measured
+    ref_grid, ref_pilot, ref_waves, startup = variants
+    proofs = {}
+    for run, factor in ((widths, 30), (parallel, 60)):
+        path = work / "runs/experiments" / run / "manifest.json"
+        proof = read(path)
+        check_files(work, proof)
+        if (proof["run_id"] != run or proof["samples"] != factor * len(quality.NEW_WIDTHS)
+                or not proofs.items() <= proof["sha256"].items()):
+            raise ValueError("missing width or multiplicity checks")
+        proofs[str(path.relative_to(work))] = digest(path)
+    device = work / "data/pdk" / widths
+    curves = pd.read_csv(device / "device_curves.csv", float_precision="round_trip")
+    if not curves.pdk.eq(KIT).all() or set(curves["size"]) != set(quality.NEW_WIDTHS):
+        raise ValueError("unexpected intermediate device grid")
+
+    campaigns, sources, graphs, points, parts = {}, {}, {}, {}, defaultdict(list)
+    events, trials, fixes = [], [], []
+    for space, collection, qualification, wave in ((quality.SPACE, grid, pilot, waves),
+                                                    (references.SPACE, ref_grid, ref_pilot, ref_waves)):
+        info, inputs_, circuits, pvts, blocks, history, checks, corrections = replay_campaign(
+            repo, work, space, collection, qualification, jobs=jobs)
+        config = read(repo / space)
+        if (set(circuits) != config["circuits"].keys() or graphs.keys() & circuits.keys()
+                or set(info["models"]) != set(config["pdks"])):
+            raise ValueError("unexpected source coverage")
+        info["waveforms"] = check_waveforms(work, wave, info, blocks)
+        info["interrupted"] = interrupted_sweeps(work, info, history)
+        campaigns[space] = info
+        for name, pin in inputs_.items():
+            if sources.setdefault(name, pin) != pin:
+                raise ValueError(f"conflicting source for {name}")
+        graphs.update(circuits)
+        points.update(pvts)
+        for kind, rows in blocks.items():
+            parts[kind].extend(rows)
+        events.append(history)
+        trials.append(checks)
+        fixes.append(corrections)
+    campaigns[quality.SPACE]["characterization"] = proofs
+    campaigns[references.SPACE]["startup"] = startup
+    new_refs = read(repo / references.SPACE)["circuits"]
+    levels = ramps(repo, work, startup, jobs, True, space=references.SPACE)
+    nominal = pd.concat([r for r in parts["bandgap"] if "dc_row_id" in r], ignore_index=True)
+    keys = [*COLUMNS, "pdk"]
+    review = nominal[[*keys, *DC_STATS, *DC_LINKS]].merge(levels, on=keys, validate="one_to_one")
+    if len(review) != len(nominal) or len(levels) != len(review) or set(nominal.topology) != set(new_refs):
+        raise ValueError("incomplete reference startup review")
+    review["disputed"] = analog_extension.disputed_temperature(review)
+    history, pilots, corrections = [pd.concat(group, ignore_index=True) for group in (events, trials, fixes)]
+    for phase in PHASES:
+        ds, folder = Dataset(phase, releases), staged / phase
+        existing, models = ds.load("graphs"), ds.load("models")
+        if read(device / "models.json") != {KIT: models[KIT]} or ds.manifest["benches"][LIMITS] != digest(repo / LIMITS):
+            raise ValueError("process revision or numerical constraints changed")
+        for top, graph in graphs.items():
+            if graph["class"] not in ds.categories:
+                continue
+            if top in new_refs:
+                if top in existing or graph["class"] != "bandgap":
+                    raise ValueError("bandgap variant must be new")
+            elif existing.get(top) != graph:
+                raise ValueError("changed source schematic")
+        shutil.copytree(ds.folder, folder)
+        register_addition(ds, parts, quality.SPACE, campaigns[quality.SPACE], "quality_parent", QUALITY_PARENTS)
+        ds.manifest["extension"]["campaigns"][references.SPACE] = campaigns[references.SPACE]
+        update_quality_checks(ds.manifest["design_checks"], campaigns)
+        path = "src/anakim/dataset/operation.py"
+        ds.manifest["benches"][path] = digest(repo / path)
+        append(folder / "device_curves.csv", curves)
+        stage_rows(ds, folder, jobs, sources, graphs, points, parts, history, pilots, corrections,
+                   models, review, train_only=True)
 
 
 def stage_rows(ds, folder, jobs, sources, graphs, points, parts, history, trials, fixes, models, review,
@@ -476,7 +612,7 @@ def stage_rows(ds, folder, jobs, sources, graphs, points, parts, history, trials
 def campaign_tables(manifest, label):
     """Bound each table by the next campaign that actually appended to that category."""
     info = manifest["extension"]
-    order = ["functional_parent", "reliability_parent", "switch_parent", "balance_parent"]
+    order = ["functional_parent", "reliability_parent", "switch_parent", "balance_parent", "quality_parent"]
     stop = {}
     for later in order[order.index(label) + 1:]:
         for name, pin in info.get(later, {}).get("tables", {}).items():
@@ -484,7 +620,7 @@ def campaign_tables(manifest, label):
     return info[label]["tables"], stop
 
 
-def appended_rows(path, prior, *, until=None):
+def appended_rows(path, prior, *, until=None, extra=()):
     """Check the original compressed bytes and read only the appended gzip member."""
     size, expected = prior[path.name]
     columns = pd.read_csv(path, nrows=0).columns
@@ -494,7 +630,13 @@ def appended_rows(path, prior, *, until=None):
         if until and path.name in until:
             from io import BytesIO
             stream = BytesIO(stream.read(until[path.name][0] - size))
-        return pd.read_csv(stream, compression="gzip", names=columns, float_precision="round_trip", low_memory=False)
+        part = pd.read_csv(stream, compression="gzip", names=columns, float_precision="round_trip", low_memory=False)
+    if not extra or until and path.name in until:
+        return part
+    frames = [pd.read_csv(p, float_precision="round_trip", low_memory=False) for p in extra]
+    if any(not f.columns.equals(columns) for f in frames):
+        raise ValueError(f"changed appended columns for {path}")
+    return pd.concat(([part] if len(part) else []) + frames, ignore_index=True)
 
 
 def verify_sweeps(events, expected, *, pilot):
@@ -558,9 +700,11 @@ def verify_extension(repo, datasets):
     configs = {space: read(repo / space) for space in CAMPAIGNS}
     models = datasets[0].load("models")
     campaigns = datasets[0].manifest["extension"]["campaigns"]
-    for space in (functional.SPACE, reliability.SPACE, STRICT_SWITCHES, balance55.SPACE):
+    for space in (functional.SPACE, reliability.SPACE, STRICT_SWITCHES, balance55.SPACE, quality.SPACE, references.SPACE):
         if space in campaigns:
             configs[space] = read(repo / space)
+    if (quality.SPACE in campaigns) != (references.SPACE in campaigns):
+        raise ValueError("missing quality or bandgap campaign")
     if set(campaigns) != set(configs) or len(models) != 7:
         raise ValueError("missing extension campaign or process")
     draws = defaultdict(dict)
@@ -572,10 +716,11 @@ def verify_extension(repo, datasets):
     if len(owners) != sum(1 + len(info["reuse"]) for info in campaigns.values()):
         raise ValueError("ambiguous extension run")
     interrupted = {}
-    for event in campaigns.get(balance55.SPACE, {}).get("interrupted", []):
+    events = [(space, e) for space, info in campaigns.items() for e in info.get("interrupted", [])]
+    for space, event in events:
         pair = event["replacement"], event["batch"]
         if (pair in interrupted or event["run"] == pair[0]
-                or any(owners.get(run) != balance55.SPACE for run in (event["run"], pair[0]))
+                or any(owners.get(run) != space for run in (event["run"], pair[0]))
                 or len(event["rows_sha256"]) != 64):
             raise ValueError("invalid interrupted batch record")
         interrupted[pair] = event["deck_sha256"]
@@ -585,10 +730,13 @@ def verify_extension(repo, datasets):
         for space, label, pins in ((functional.SPACE, "functional_parent", FUNCTIONAL_PARENTS),
                                    (reliability.SPACE, "reliability_parent", RELIABILITY_PARENTS),
                                    (STRICT_SWITCHES, "switch_parent", SWITCH_PARENTS),
-                                   (balance55.SPACE, "balance_parent", BALANCE_PARENTS)):
+                                   (balance55.SPACE, "balance_parent", BALANCE_PARENTS),
+                                   (quality.SPACE, "quality_parent", QUALITY_PARENTS)):
             if space not in campaigns:
                 continue
             specs = configs[space]["circuits"]
+            if space == quality.SPACE:
+                specs = specs | configs[references.SPACE]["circuits"]
             expected_new.extend(t for t, spec in specs.items() if spec["category"] in ds.categories
                                 and (spec.get("new") or spec.get("source", t) != t))
             parent = info[label]
@@ -597,7 +745,10 @@ def verify_extension(repo, datasets):
             if parent["manifest"] != pins[ds.phase] or set(parent["tables"]) != {p.name for p in files}:
                 raise ValueError(f"wrong parent for {space}")
             for path in files:
-                appended_rows(path, parent["tables"])
+                size, pin = parent["tables"][path.name]
+                with path.open("rb") as stream:
+                    if sha256(stream.read(size)).hexdigest() != pin:
+                        raise ValueError(f"changed {space} parent bytes in {path.name}")
         if (info["parent"] != PARENTS[ds.phase] or info["campaigns"] != campaigns
                 or info["new_topologies"] != expected_new):
             raise ValueError("inconsistent extension campaign registration")
@@ -618,8 +769,12 @@ def verify_extension(repo, datasets):
                 checks.update(minimum_full_fraction=.1, constraints=LIMITS)
                 if ds.manifest["benches"].get(LIMITS) != digest(repo / LIMITS):
                     raise ValueError("unrecognized performance limits")
+            widths = reliability.WIDTHS
+            if quality.SPACE in campaigns:
+                update_quality_checks(checks, campaigns)
+                widths = quality.WIDTHS
             if (ds.manifest.get("design_checks") != checks
-                    or set(curves.loc[curves.pdk.eq(KIT), "size"]) != set(reliability.WIDTHS)):
+                    or set(curves.loc[curves.pdk.eq(KIT), "size"]) != set(widths)):
                 raise ValueError("unexpected operating checks or width grid")
         events = pd.read_csv(ds.folder / "attempts.csv", low_memory=False, dtype=dict.fromkeys(HASHES, str))
         events = events[events.run_id.isin(owners)]
@@ -630,7 +785,8 @@ def verify_extension(repo, datasets):
         pilot = pd.read_csv(ds.folder / "extension_pilot.csv", dtype=dict.fromkeys(HASHES, str))
         expected, ports, counts = defaultdict(dict), {}, {}
         for kind in ds.categories:
-            table, audit = (appended_rows(ds.file(kind, audit=flag), info["prior_tables"]) for flag in (False, True))
+            table = appended_rows(ds.file(kind), info["prior_tables"], extra=ds.files(kind)[1:])
+            audit = appended_rows(ds.file(kind, audit=True), info["prior_tables"])
             if (not table[COLUMNS].equals(audit[COLUMNS]) or not audit.stage.eq("extension").all()
                     or not audit.status.eq("completed").all() or not audit.specification.eq("not_run").all()):
                 raise ValueError(f"changed extension audit rows for {kind}")
@@ -640,17 +796,19 @@ def verify_extension(repo, datasets):
             if kind == "bandgap":
                 path = ds.folder / TEMPERATURE_CHECKS
                 review = pd.read_csv(path, float_precision="round_trip")
-                summary = temperature_checks(rows, review, published=True)
+                reviewed = {"current_sum"}
+                if references.SPACE in campaigns:
+                    reviewed.update(configs[references.SPACE]["circuits"])
+                summary = temperature_checks(rows, review, published=True, topologies=reviewed)
                 if info["temperature_review"] != dict(summary, sha256=digest(path)):
                     raise ValueError("changed temperature review or dispute counts")
-                source = rows[rows.topology.eq("current_sum") & rows.temperature_c.eq(25)].reset_index(drop=True)
+                source = rows[rows.topology.isin(reviewed) & rows.temperature_c.eq(25)].reset_index(drop=True)
                 registered = source.run_id.map(owners)
                 if not registered.equals(review.dc_run_id.map(owners)):
                     raise ValueError("temperature sweep belongs to another campaign")
-                if functional.SPACE in campaigns:
-                    current = registered.eq(functional.SPACE)
-                    if not current.equals(review.ramp_run.eq(campaigns[functional.SPACE]["startup"])):
-                        raise ValueError("unmatched current_sum startup run")
+                for space in (functional.SPACE, references.SPACE):
+                    if space in campaigns and not registered.eq(space).equals(review.ramp_run.eq(campaigns[space]["startup"])):
+                        raise ValueError(f"unmatched startup run in {space}")
                 for _, block in source.join(review[DC_LINKS]).groupby([registered, "condition_id"]):
                     verify_links(block, jobs, "bandgap_temp", "dc_")
             base = primary(kind)
@@ -666,7 +824,14 @@ def verify_extension(repo, datasets):
                         or graph["topology_id"] != key(dut)
                         or top == "current_sum" and graph != graph_for_git(kind, top, dut, top)):
                     raise ValueError(f"changed source graph for {top}")
-                if space == balance55.SPACE:
+                if space in (quality.SPACE, references.SPACE):
+                    if not cell.split.eq("train").all():
+                        raise ValueError(f"quality draw changed evaluation rows for {top}")
+                    if space == references.SPACE and graph != references.reference_graph(repo, top, dut):
+                        raise ValueError(f"changed bandgap wiring for {top}")
+                    sampler = references if space == references.SPACE else quality
+                    frozen = sampler.draw(repo, config, top, graph, kit, models[kit], params)
+                elif space == balance55.SPACE:
                     spec = config["circuits"][top]
                     if (not cell.split.eq("train").all() or spec.get("new")
                             and graph != balance55.regulator(top, spec, dut, graphs[spec["parent"]])):

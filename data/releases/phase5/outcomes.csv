@@ -94,7 +94,7 @@ comparator,asap7,delay_small_s,no_threshold_crossing,14214
 comparator,freepdk3,delay_small_s,no_threshold_crossing,10570
 comparator,freepdk45,delay_small_s,no_threshold_crossing,15533
 comparator,gf180mcu,delay_small_s,no_threshold_crossing,11961
-comparator,icsprout55,delay_small_s,no_threshold_crossing,7887
+comparator,icsprout55,delay_small_s,no_threshold_crossing,8911
 comparator,ihp_sg13g2,delay_small_s,no_threshold_crossing,13840
 comparator,sky130,delay_small_s,no_threshold_crossing,28674
 comparator,asap7,reset_time_s,no_threshold_crossing,9

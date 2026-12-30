@@ -1853846,5 +1853846,889 @@
     "behavioral": [
       "Ideal reference and bias"
     ]
+  },
+  "degenerate_mirror": {
+    "topology_id": "a1952a150d44a33686c78ba0337e8984c615c6e374bb6bc688a7cfd78e7ec98d",
+    "cluster": "degenerate_mirror",
+    "class": "bandgap",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Rset": {
+        "terminals": {
+          "+": "vdd",
+          "-": "src"
+        },
+        "definition": "Rset vdd src 2k"
+      },
+      "Rs1": {
+        "terminals": {
+          "+": "vdd",
+          "-": "src1"
+        },
+        "definition": "Rs1 vdd src1 2k"
+      },
+      "Rs8": {
+        "terminals": {
+          "+": "vdd",
+          "-": "src8"
+        },
+        "definition": "Rs8 vdd src8 2k"
+      },
+      "1": {
+        "terminals": {
+          "d": "gate",
+          "g": "gate",
+          "s": "src",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "e1",
+          "g": "gate",
+          "s": "src1",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "e8",
+          "g": "gate",
+          "s": "src8",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "Rbias": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Rbias gate vss 'rbk*1k'"
+      },
+      "Qsmall": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e1"
+        },
+        "definition": "Qsmall vss vss e1 external_pnp 1"
+      },
+      "Qlarge": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e8"
+        },
+        "definition": "Qlarge vss vss e8 external_pnp 8"
+      },
+      "Esum": {
+        "terminals": {
+          "+": "sum",
+          "-": "vss"
+        },
+        "definition": "Esum sum vss vol='min(v(vdd),max(0,0.40*(v(e1)+kptat*(v(e1)-v(e8)))))'"
+      },
+      "Rout": {
+        "terminals": {
+          "+": "sum",
+          "-": "out"
+        },
+        "definition": "Rout sum out 10k"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cout out vss 2p"
+      }
+    },
+    "behavioral": [
+      "External generic matched PNP pair, 1:8 area",
+      "Ideal supply-limited weighted summer"
+    ]
+  },
+  "complementary_bias": {
+    "topology_id": "8b8109a2a5945bf30750ea0350c7e2b80d450085c46b0bb280da2124d1bf6505",
+    "cluster": "complementary_bias",
+    "class": "bandgap",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "gate",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "e1",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "e8",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "Rset": {
+        "terminals": {
+          "+": "vdd",
+          "-": "bn"
+        },
+        "definition": "Rset vdd bn 'rbk*1k'"
+      },
+      "4": {
+        "terminals": {
+          "d": "bn",
+          "g": "bn",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "5": {
+        "terminals": {
+          "d": "gate",
+          "g": "bn",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "Qsmall": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e1"
+        },
+        "definition": "Qsmall vss vss e1 external_pnp 1"
+      },
+      "Qlarge": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e8"
+        },
+        "definition": "Qlarge vss vss e8 external_pnp 8"
+      },
+      "Esum": {
+        "terminals": {
+          "+": "sum",
+          "-": "vss"
+        },
+        "definition": "Esum sum vss vol='min(v(vdd),max(0,0.40*(v(e1)+kptat*(v(e1)-v(e8)))))'"
+      },
+      "Rout": {
+        "terminals": {
+          "+": "sum",
+          "-": "out"
+        },
+        "definition": "Rout sum out 10k"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cout out vss 2p"
+      }
+    },
+    "behavioral": [
+      "External generic matched PNP pair, 1:8 area",
+      "Ideal supply-limited weighted summer"
+    ]
+  },
+  "replica_bias": {
+    "topology_id": "93d5cc864aa4e533ecbe58c61aa55994724ae33c7fb28915e2b535662f5fafa1",
+    "cluster": "replica_bias",
+    "class": "bandgap",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "gate",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "e1",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "e8",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "Rbias": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Rbias gate vss 'rbk*1k'"
+      },
+      "Rrep": {
+        "terminals": {
+          "+": "gate",
+          "-": "replica"
+        },
+        "definition": "Rrep gate replica 'rbk*1k'"
+      },
+      "Qrep": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "replica"
+        },
+        "definition": "Qrep vss vss replica external_pnp 4"
+      },
+      "Qsmall": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e1"
+        },
+        "definition": "Qsmall vss vss e1 external_pnp 1"
+      },
+      "Qlarge": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e8"
+        },
+        "definition": "Qlarge vss vss e8 external_pnp 8"
+      },
+      "Esum": {
+        "terminals": {
+          "+": "sum",
+          "-": "vss"
+        },
+        "definition": "Esum sum vss vol='min(v(vdd),max(0,0.40*(v(e1)+kptat*(v(e1)-v(e8)))))'"
+      },
+      "Rout": {
+        "terminals": {
+          "+": "sum",
+          "-": "out"
+        },
+        "definition": "Rout sum out 10k"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cout out vss 2p"
+      }
+    },
+    "behavioral": [
+      "External generic matched PNP pair, 1:8 area",
+      "Ideal supply-limited weighted summer"
+    ]
+  },
+  "tracking_cascode": {
+    "topology_id": "6a4efe6fda8a6fb8b9bb854a2ad54981427932ff120a5b1c80b51864b91cc1cf",
+    "cluster": "tracking_cascode",
+    "class": "bandgap",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Rupper": {
+        "terminals": {
+          "+": "gate",
+          "-": "tap"
+        },
+        "definition": "Rupper gate tap 'rbk*550'"
+      },
+      "Rlower": {
+        "terminals": {
+          "+": "tap",
+          "-": "vss"
+        },
+        "definition": "Rlower tap vss 'rbk*450'"
+      },
+      "1": {
+        "terminals": {
+          "d": "gate",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "a",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "b",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "4": {
+        "terminals": {
+          "d": "e1",
+          "g": "tap",
+          "s": "a",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "5": {
+        "terminals": {
+          "d": "e8",
+          "g": "tap",
+          "s": "b",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "Qsmall": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e1"
+        },
+        "definition": "Qsmall vss vss e1 external_pnp 1"
+      },
+      "Qlarge": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e8"
+        },
+        "definition": "Qlarge vss vss e8 external_pnp 8"
+      },
+      "Esum": {
+        "terminals": {
+          "+": "sum",
+          "-": "vss"
+        },
+        "definition": "Esum sum vss vol='min(v(vdd),max(0,0.40*(v(e1)+kptat*(v(e1)-v(e8)))))'"
+      },
+      "Rout": {
+        "terminals": {
+          "+": "sum",
+          "-": "out"
+        },
+        "definition": "Rout sum out 10k"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cout out vss 2p"
+      }
+    },
+    "behavioral": [
+      "External generic matched PNP pair, 1:8 area",
+      "Ideal supply-limited weighted summer"
+    ]
+  },
+  "local_supply": {
+    "topology_id": "a0bc989dc432905ad5ec42e791af722d7c7355f7f380cba6990a4c828762f31c",
+    "cluster": "local_supply",
+    "class": "bandgap",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Rfeed": {
+        "terminals": {
+          "+": "vdd",
+          "-": "local"
+        },
+        "definition": "Rfeed vdd local 2k"
+      },
+      "Cfeed": {
+        "terminals": {
+          "+": "local",
+          "-": "vss"
+        },
+        "definition": "Cfeed local vss 8p"
+      },
+      "1": {
+        "terminals": {
+          "d": "gate",
+          "g": "gate",
+          "s": "local",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "e1",
+          "g": "gate",
+          "s": "local",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "e8",
+          "g": "gate",
+          "s": "local",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "Rbias": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Rbias gate vss 'rbk*1k'"
+      },
+      "Qsmall": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e1"
+        },
+        "definition": "Qsmall vss vss e1 external_pnp 1"
+      },
+      "Qlarge": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e8"
+        },
+        "definition": "Qlarge vss vss e8 external_pnp 8"
+      },
+      "Esum": {
+        "terminals": {
+          "+": "sum",
+          "-": "vss"
+        },
+        "definition": "Esum sum vss vol='min(v(vdd),max(0,0.40*(v(e1)+kptat*(v(e1)-v(e8)))))'"
+      },
+      "Rout": {
+        "terminals": {
+          "+": "sum",
+          "-": "out"
+        },
+        "definition": "Rout sum out 10k"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cout out vss 2p"
+      }
+    },
+    "behavioral": [
+      "External generic matched PNP pair, 1:8 area",
+      "Ideal supply-limited weighted summer"
+    ]
+  },
+  "emitter_bridge": {
+    "topology_id": "0b221c76df56bd981409d29cfbb74f22450f3a5b71c27a6551d1239590280426",
+    "cluster": "emitter_bridge",
+    "class": "bandgap",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "gate",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "e1",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "e8",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "Rbias": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Rbias gate vss 'rbk*1k'"
+      },
+      "Rbridge": {
+        "terminals": {
+          "+": "e1",
+          "-": "e8"
+        },
+        "definition": "Rbridge e1 e8 1meg"
+      },
+      "Qsmall": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e1"
+        },
+        "definition": "Qsmall vss vss e1 external_pnp 1"
+      },
+      "Qlarge": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e8"
+        },
+        "definition": "Qlarge vss vss e8 external_pnp 8"
+      },
+      "Esum": {
+        "terminals": {
+          "+": "sum",
+          "-": "vss"
+        },
+        "definition": "Esum sum vss vol='min(v(vdd),max(0,0.40*(v(e1)+kptat*(v(e1)-v(e8)))))'"
+      },
+      "Rout": {
+        "terminals": {
+          "+": "sum",
+          "-": "out"
+        },
+        "definition": "Rout sum out 10k"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cout out vss 2p"
+      }
+    },
+    "behavioral": [
+      "External generic matched PNP pair, 1:8 area",
+      "Ideal supply-limited weighted summer"
+    ]
+  },
+  "emitter_control": {
+    "topology_id": "b4f9a69154368bdba703bfe7c050b35048ddac95b26e55889949e4d8a11e9a69",
+    "cluster": "emitter_control",
+    "class": "bandgap",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "gate",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "e1",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "e8",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "Rbias": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Rbias gate vss 'rbk*1k'"
+      },
+      "4": {
+        "terminals": {
+          "d": "gate",
+          "g": "e8",
+          "s": "src",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "Rdeg": {
+        "terminals": {
+          "+": "src",
+          "-": "vss"
+        },
+        "definition": "Rdeg src vss 'rbk*2k'"
+      },
+      "Qsmall": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e1"
+        },
+        "definition": "Qsmall vss vss e1 external_pnp 1"
+      },
+      "Qlarge": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e8"
+        },
+        "definition": "Qlarge vss vss e8 external_pnp 8"
+      },
+      "Esum": {
+        "terminals": {
+          "+": "sum",
+          "-": "vss"
+        },
+        "definition": "Esum sum vss vol='min(v(vdd),max(0,0.40*(v(e1)+kptat*(v(e1)-v(e8)))))'"
+      },
+      "Rout": {
+        "terminals": {
+          "+": "sum",
+          "-": "out"
+        },
+        "definition": "Rout sum out 10k"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cout out vss 2p"
+      }
+    },
+    "behavioral": [
+      "External generic matched PNP pair, 1:8 area",
+      "Ideal supply-limited weighted summer"
+    ]
+  },
+  "parallel_feed": {
+    "topology_id": "90f54be32672e1b2c200dc7005d777d1019c61c784d2b3c06b7c4fe10543e5a3",
+    "cluster": "parallel_feed",
+    "class": "bandgap",
+    "ports": [
+      "out",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "gate",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "biasw",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "e1",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "e8",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "branch",
+        "multiplicity": 1
+      },
+      "Rbias": {
+        "terminals": {
+          "+": "gate",
+          "-": "vss"
+        },
+        "definition": "Rbias gate vss 'rbk*1k'"
+      },
+      "Rfeed1": {
+        "terminals": {
+          "+": "vdd",
+          "-": "e1"
+        },
+        "definition": "Rfeed1 vdd e1 'rbk*4k'"
+      },
+      "Rfeed8": {
+        "terminals": {
+          "+": "vdd",
+          "-": "e8"
+        },
+        "definition": "Rfeed8 vdd e8 'rbk*4k'"
+      },
+      "Qsmall": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e1"
+        },
+        "definition": "Qsmall vss vss e1 external_pnp 1"
+      },
+      "Qlarge": {
+        "terminals": {
+          "collector": "vss",
+          "base": "vss",
+          "emitter": "e8"
+        },
+        "definition": "Qlarge vss vss e8 external_pnp 8"
+      },
+      "Esum": {
+        "terminals": {
+          "+": "sum",
+          "-": "vss"
+        },
+        "definition": "Esum sum vss vol='min(v(vdd),max(0,0.40*(v(e1)+kptat*(v(e1)-v(e8)))))'"
+      },
+      "Rout": {
+        "terminals": {
+          "+": "sum",
+          "-": "out"
+        },
+        "definition": "Rout sum out 10k"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "out",
+          "-": "vss"
+        },
+        "definition": "Cout out vss 2p"
+      }
+    },
+    "behavioral": [
+      "External generic matched PNP pair, 1:8 area",
+      "Ideal supply-limited weighted summer"
+    ]
   }
 }

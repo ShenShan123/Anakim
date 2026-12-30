@@ -17,6 +17,14 @@ PROBES = {
     "mux": "max_error_v branch_v before_v high_v low_v",
 }
 KEYS = ["topology", "pdk", "split"]
+# Integer percentages keep the gates exact even for small categories.
+MINIMUM = {"working": 70, "original_working": 45, "full_pass": 30}
+
+
+def additions_needed(designs, passes, percent):
+    """Smallest x >= 0 satisfying 100 * (passes + x) >= percent * (designs + x)."""
+    margin = 100 - percent
+    return np.maximum(0, (percent * designs - 100 * passes + margin - 1) // margin)
 
 
 def operating(kind, r):
@@ -131,27 +139,27 @@ def study_counts(datasets):
         report["working_fraction"] = report.working / report.designs
         report["strict_fraction"] = report.original_working / report.designs
         report["full_fraction"] = report.full_pass / report.designs
-        report["shortfall"] = (report.designs - 2 * report.working).clip(lower=0)
-        # Adding x strict passes also grows the denominator: 4 * (passes + x) >= designs + x.
-        report["strict_shortfall"] = ((report.designs - 4 * report.original_working + 2) // 3).clip(lower=0)
-        report["full_shortfall"] = ((report.designs - 10 * report.full_pass + 8) // 9).clip(lower=0)
+        for field, name in (("working", "shortfall"), ("original_working", "strict_shortfall"),
+                            ("full_pass", "full_shortfall")):
+            report[name] = additions_needed(report.designs, report[field], MINIMUM[field])
         reports.append(report)
     return reports
 
 
 def require_quality(categories):
-    """Require 50% basic operation, 25% original passes and 10% full passes per category and population."""
+    """Require all three minimum rates in every category and population before training."""
     from anakim.dataset.performance import FINAL_TARGETS
 
     wanted = {(axis, k) for axis in ("release", "train", "technology", "topology") for k in FINAL_TARGETS}
-    fields = ["designs", "working", "original_working", "full_pass", "unknown_points"]
+    fields = ["designs", *MINIMUM, "unknown_points"]
     if (len(categories) != len(wanted) or not {"axis", "category", *fields} <= set(categories)
             or set(zip(categories.axis, categories.category)) != wanted
-            or categories[fields].isna().any().any()):
+            or categories[fields].isna().any().any() or categories[fields].mod(1).ne(0).any().any()):
         raise ValueError("incomplete category audit")
-    bad = categories[(categories.working * 2 < categories.designs)
-                     | (categories.original_working * 4 < categories.designs)
-                     | (categories.full_pass * 10 < categories.designs)
+    below = pd.Series(False, index=categories.index)
+    for field, percent in MINIMUM.items():
+        below |= categories[field] * 100 < categories.designs * percent
+    bad = categories[below
                      | categories.full_pass.gt(categories.original_working)
                      | categories.designs.le(0) | categories.working.gt(categories.designs)
                      | categories.original_working.gt(categories.designs) | categories.unknown_points.ne(0)]

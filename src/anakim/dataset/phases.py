@@ -47,6 +47,28 @@ def release_root(root=None):
     return Path(os.environ.get("ANAKIM_WORKDIR") or Path.cwd()).expanduser() / "data/releases"
 
 
+def target_files(folder, manifest, category):
+    """Return the ordered, checksummed CSV parts of one logical target table."""
+    if category not in manifest["topologies"]:
+        raise ValueError(f"unknown category {category!r}")
+    parts = manifest.get("table_parts", {}).get(category, [])
+    expected = [f"{category}_part{i + 2}.csv.gz" for i in range(len(parts))]
+    if parts != expected or set(parts) - manifest.get("sha256", {}).keys():
+        raise ValueError(f"invalid target parts for {category}")
+    return (folder / f"{category}.csv.gz", *(folder / name for name in parts))
+
+
+def read_targets(folder, manifest, category, **kwargs):
+    """Preserve order and exact values across the repository file-size boundary."""
+    import pandas as pd
+
+    frames = [pd.read_csv(path, float_precision="round_trip", **kwargs)
+              for path in target_files(folder, manifest, category)]
+    if any(not frame.columns.equals(frames[0].columns) for frame in frames[1:]):
+        raise ValueError(f"misaligned target columns in {category}")
+    return frames[0] if len(frames) == 1 else pd.concat(frames, ignore_index=True)
+
+
 @dataclass(frozen=True)
 class Samples:
     """Aligned physical values for one category. Keys and split stay outside the predictors."""
@@ -139,10 +161,13 @@ class Dataset:
         return (result if columns is None else result[list(columns)]).reset_index(drop=True)
 
     def file(self, category: str, audit: bool = False) -> Path:
-        """The table of one category, or the row-aligned audit table with probes and provenance."""
+        """First target file or the row-aligned audit file. Use files() for all target parts."""
         if category not in self.categories:
             raise ValueError(f"unknown {self.phase} category {category!r}")
         return self.folder / f"{category}{'_audit' if audit else ''}.csv.gz"
+
+    def files(self, category: str) -> tuple[Path, ...]:
+        return target_files(self.folder, self.manifest, category)
 
     def variables(self, category: str) -> tuple[str, ...]:
         units = self.manifest["variables"][category]
@@ -206,18 +231,18 @@ class Dataset:
 
     def rows(self, category: str) -> Iterator[dict[str, str]]:
         """Stream one category without pandas."""
-        with gzip.open(self.file(category), "rt", newline="") as stream:
-            yield from csv.DictReader(stream)
+        for path in self.files(category):
+            with gzip.open(path, "rt", newline="") as stream:
+                yield from csv.DictReader(stream)
 
     def table(self, category: str, columns: Sequence[str] | None = None):
         """Return the category as a pandas DataFrame. Named audit columns are joined on request."""
         import pandas as pd
 
-        path = self.file(category)
         if columns is None:
-            return pd.read_csv(path, float_precision="round_trip")
+            return read_targets(self.folder, self.manifest, category)
         wanted = {*columns, "design_id", "condition_id"}
-        rows = pd.read_csv(path, usecols=wanted.__contains__, float_precision="round_trip")
+        rows = read_targets(self.folder, self.manifest, category, usecols=wanted.__contains__)
         extra = [c for c in columns if c not in rows]
         if extra:
             keys = ["design_id", "condition_id"]

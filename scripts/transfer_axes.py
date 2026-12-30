@@ -101,7 +101,7 @@ def sensitivity_weights(grids, run, seed):
     for grid in grids:
         if grid is None:
             continue
-        weights = np.ones((len(grid.cells), grid.x.size(2)), dtype=np.float32)
+        weights = np.ones((len(grid.cells), max(len(c.ids) for c in grid.cells)), dtype=np.float32)
         for i, cell in enumerate(grid.cells):
             if not np.all(cell.splits == "train"):
                 raise ValueError("sensitivity check requires train-only inputs")

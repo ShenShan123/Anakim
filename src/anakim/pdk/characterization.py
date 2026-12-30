@@ -198,10 +198,10 @@ def verify_parallel(directory, tasks, pdk, curves):
     return comparisons
 
 
-def evidence(work, runs, points):
+def evidence(work, runs, points, *, width_count=8):
     """Reconcile the original RC and qualification results and record all raw hashes."""
     records = []
-    for run, jobs in zip(runs, (23, 33, 3), strict=True):
+    for run, jobs in zip(runs, (23, 3 * (width_count + 3), 3), strict=True):
         attempts = sorted((work / "runs/hspice" / run).glob("*/attempt.json"))
         if len(attempts) != jobs:
             raise ValueError(f"incomplete HSPICE checks in {run}")

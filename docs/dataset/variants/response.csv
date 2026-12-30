@@ -1,0 +1,14 @@
+category,check,designs,failed
+biasref,output_inside_rails,4512,2422
+biasref,low_ripple,4512,36
+biasref,line_regulation,4512,1006
+gainstage,output_inside_rails,49188,4442
+gainstage,low_ripple,49188,302
+gainstage,step_gain,49188,7462
+passbank,output_inside_rails,5400,2762
+passbank,low_ripple,5400,11
+passbank,load_regulation,5400,1704
+samplebank,output_inside_rails,16032,8171
+samplebank,low_ripple,16032,2023
+samplebank,first_hold,16032,12543
+samplebank,second_hold,16032,15693

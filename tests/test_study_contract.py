@@ -98,6 +98,9 @@ class StudyContractTests(unittest.TestCase):
         scores = self.metrics.join(count.rename("expected"), on=keys)
         self.assertTrue(scores.queries.eq(scores.expected).all())
         guide = (ROOT / "docs/dataset.md").read_text()
+        totals = panel.split.value_counts()
+        summary = " | ".join(f"**{totals[s]:,}**" for s in ("train", *SPLITS))
+        self.assertIn(f"| **Both** | **4 categories** | **4 topologies** | {summary} |", guide)
         for kind, top in TRANSFER_HOLDOUTS.items():
             for kit in TEST_PDKS:
                 sizes = " | ".join(f"{count[top, kit, s]:,}" for s in ("train", *SPLITS))

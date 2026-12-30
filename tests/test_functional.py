@@ -111,7 +111,9 @@ class FunctionalTests(unittest.TestCase):
     def test_temperature_review_keeps_all_historical_disputes(self):
         checks = pd.read_csv(ROOT / "data/releases/phase1/temperature_checks.csv", float_precision="round_trip")
         old = checks.ramp_run.eq("analog-ramps")
-        self.assertEqual((old.sum(), (~old).sum()), (864, 168))
+        refs = ~checks.ramp_batch.str.startswith("current_sum-")
+        self.assertEqual((old.sum(), (~old & ~refs).sum(), refs.sum()), (864, 168, 28672))
+        self.assertEqual(checks.loc[refs, "ramp_batch"].nunique(), 56)
         self.assertEqual(set(checks.loc[~old, "pdk"]), set(read(ROOT / functional.SPACE)["pdks"]))
         self.assertEqual(checks[old & checks.disputed].groupby("pdk").size().to_dict(), {"asap7": 24, "freepdk3": 18})
         np.testing.assert_array_equal(disputed_temperature(checks), checks.disputed)

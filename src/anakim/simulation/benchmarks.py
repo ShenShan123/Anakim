@@ -1,6 +1,7 @@
 """Freeze and replay HSPICE measurements for adapted benchmark circuits."""
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from functools import partial
 from itertools import product
 from pathlib import Path
 import random
@@ -21,7 +22,7 @@ from anakim.design.modules import SPACE as MODULE_SPACE, CANDIDATE_SPACE, system
 from anakim.performance import radio
 from anakim.performance.arrays import SPAN
 from anakim.performance.benchmarks import RESPONSE
-from anakim.simulation import analog_extension, balance55, functional, icsprout55, reliability
+from anakim.simulation import analog_extension, balance55, functional, icsprout55, quality, references, reliability
 from anakim.simulation.git_circuits import BASES, primary, draw, bind_response
 from anakim.design.transient import render_dut
 from anakim.pdk.catalog import digest, inventory, model_lines
@@ -247,7 +248,8 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
     if space == icsprout55.SPACE:
         return icsprout55.prepare(repo, work, run, pilot, replay)
     analog = space == analog_extension.SPACE
-    balance = space == balance55.SPACE
+    reference = space == references.SPACE
+    balance = space in (balance55.SPACE, quality.SPACE) or reference
     infill = space in (reliability.SPACE, STRICT_SWITCHES) or balance
     recovery = space == functional.SPACE or infill
     if space not in SPACES and not (analog or recovery):
@@ -267,8 +269,12 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
     devices = {p["device_condition_id"]: p for p in read(prior / "conditions.json").values()}
     catalog = read(prior / "models.json")
     paths = {repo / space, repo / "configs/spaces/transient.json", *(repo / "configs/spaces/ota_5t").glob("*.json")}
-    if balance:
+    if reference:
+        paths.update(repo / p for p in ("src/anakim/simulation/references.py", "configs/pilot.json"))
+    elif balance:
         paths.update(repo / p for p in balance55.INPUTS)
+        if space == quality.SPACE:
+            paths.add(repo / "src/anakim/simulation/quality.py")
         released = {t: g for phase in ("phase1", "phase5")
                     for t, g in read(work / "data/releases" / phase / "graphs.json").items()}
     elif infill:
@@ -340,7 +346,9 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
             parse = functional.graph_for
             if "ports" in spec:
                 spec = dict(spec, ports={p: "supply_pos" if p == "vdd" else "" for p in spec["ports"]})
-        if balance and spec.get("new"):
+        if reference:
+            graph = references.reference_graph(repo, top, dut)
+        elif balance and spec.get("new"):
             graph = balance55.regulator(top, spec, dut, released[spec["parent"]])
         else:
             graph = released[top] if balance else parse(kind, top, dut, spec["cluster"])
@@ -365,7 +373,7 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
                 params = files[primary(kind)].read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
                 sampler = reliability if infill else functional
                 if balance:
-                    sampler = balance55
+                    sampler = {quality.SPACE: quality, references.SPACE: references}.get(space, balance55)
                 rows = (sampler.draw(repo, sampling, top, graph, kit, model, params) if recovery else
                         analog_extension.additional_draw(repo, sampling, graph, kit, model, params))
             elif source == interfaces.SPACE and kind in ("voltageamp", "mixer"):
@@ -417,7 +425,7 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
                         deck = deck.replace("runlvl=5 delmax=1n", "runlvl=6 delmax=20p").replace(".tran 1n", ".tran 20p")
                     if recovery and test in ("ldo_dc", "ldo_supply"):
                         deck = solver_deck(test, deck, "bounded")
-                    if recovery and test == "bandgap_temp" and kit == "ihp_sg13g2":
+                    if recovery and not reference and test == "bandgap_temp" and kit == "ihp_sg13g2":
                         deck = solver_deck(test, deck, "startup")
                     if analog and test == "bandgap_temp" and kit == "ihp_sg13g2":
                         # Default Newton steps raised GMINDC on a nominal pilot singleton.
@@ -536,40 +544,50 @@ def refinements(tasks, settings):
         raise ValueError(f"unmatched retries {settings.keys()-matched}")
 
 
+def execute_sweep(folder, pilot, reuse, task):
+    try:
+        # A persistently oscillating follower can require millions of time steps per design.
+        timeout = {"opamp_step": 21600, "opamp_range": 3600}.get(task[0]) if not pilot else None
+        collect(folder, *task[:-1], pilot, reuse, timeout=timeout, recover_swing=True)
+    except Exception as exc:
+        failure = f"{task[0]} {task[1]} {exc}"
+        print("FAILED", failure, flush=True)
+        return failure
+
+
 def run_sweeps(repo, work, run, jobs, pilot, reuse, *, space=SPACE, settings=None):
     folder, tasks, pins, _ = prepare(repo, work, run, pilot, space=space)
     if settings and pilot:
         raise ValueError("use the unmodified pilot for qualification")
-    if space == balance55.SPACE and not pilot:
+    if space in (balance55.SPACE, quality.SPACE) and not pilot:
         # Keep coarse and reverse sweeps on the same boundaries. Long transients need smaller batches.
-        caps = read(repo / "configs/spaces/balance55_batches.json")
+        caps = (read(repo / space)["batches"] if space == quality.SPACE
+                else read(repo / "configs/spaces/balance55_batches.json"))
         defaults = {"/".join(map(str, (test, *group[:4]))): {"batch": caps.get(test, caps["default"])}
                     for test, group, _, rows, *_ in tasks if len(rows) > caps.get(test, caps["default"])}
         settings = defaults | (settings or {})
     tasks = list(refinements(tasks, settings or {}))
     record = dict(**pins, reuse=reuse, complete=False, settings=settings or {})
     write_json(folder / "run.json", record)
-    def execute(task):
-        try:
-            # A persistently oscillating follower can require millions of time steps per design.
-            timeout = {"opamp_step": 21600, "opamp_range": 3600}.get(task[0]) if not pilot else None
-            collect(folder, *task[:-1], pilot, reuse, timeout=timeout, recover_swing=True)
-        except Exception as exc:
-            failure = f"{task[0]} {task[1]} {exc}"
-            print("FAILED", failure, flush=True)
-            return failure
     tasks.sort(key=lambda t: (t[1][1] != "ihp_sg13g2" or t[0] != "opamp_open", t[0] not in ("opamp_step", "chargepump_functional")))
     if space in (RADIO, icsprout55.SPACE, functional.SPACE, reliability.SPACE):
         # Launch the long cold-corner, fast-process transmitter measurements first.
         tasks.sort(key=lambda t: (t[0] != "transmitter_functional", t[1][1] != "freepdk45", t[1][2] != "FF"))
     if space in (MODULE_SPACE, CANDIDATE_SPACE):
         tasks.sort(key=lambda t: (t[1][1] not in ("ihp_sg13g2", "freepdk3"), -len(t[4])))
-    if space == balance55.SPACE:
+    if space in (balance55.SPACE, quality.SPACE):
         # Check regulators and amplifiers early, then spread expensive transients across workers.
         tasks.sort(key=lambda t: (t[5] != 0, t[0].split("_")[0] not in ("ldo", "opamp"),
                                   t[0] not in ("buck_load", "adc_tone", "converter_load"), t[5]))
-    with ThreadPoolExecutor(jobs) as pool:
-        failures = [e for e in pool.map(execute, tasks) if e]
+    if space == quality.SPACE:
+        # Spread the long RF and converter transients over the run.
+        sizes = {top: spec["train"] for top, spec in read(repo / space)["circuits"].items()}
+        tasks.sort(key=lambda t: (t[5] / sizes[t[1][0]], t[0] != "transmitter_functional"))
+    # A fresh collection waits on HSPICE. Reusing large campaigns primarily parses saved measurements.
+    executor = ProcessPoolExecutor if reuse and space in (quality.SPACE, references.SPACE) else ThreadPoolExecutor
+    with executor(jobs) as pool:
+        run_task = partial(execute_sweep, folder, pilot, reuse)
+        failures = [e for e in pool.map(run_task, tasks) if e]
     write_json(folder / "run.json", dict(record, complete=not failures, errors=failures))
     if failures:
         raise RuntimeError(f"{len(failures)} unresolved sweeps")

@@ -165,6 +165,10 @@ def save_report(report, path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--quality", nargs=5, metavar=("GRID", "PILOT", "WAVES", "WIDTHS", "PARALLEL"),
+                      help="Append new measurements on intermediate widths together with --references")
+    parser.add_argument("--references", nargs=4, metavar=("GRID", "PILOT", "WAVES", "RAMPS"),
+                        help="With --quality, include seven-process bandgap variants")
     mode.add_argument("--balance55", nargs=2, metavar=("GRID", "PILOT"),
                       help="Append verified ICsprout55 training designs and check all three quality thresholds")
     mode.add_argument("--strict-switches", nargs=2, metavar=("GRID", "PILOT"),
@@ -200,6 +204,8 @@ def main():
                         help="With --runs, refresh just these benches on all processes")
     parser.add_argument("--jobs", type=int, default=5, help="Parallel categories")
     args = parser.parse_args()
+    if bool(args.quality) != bool(args.references):
+        parser.error("--quality and --references must be staged together")
     if bool(args.analog) != bool(args.extension):
         parser.error("--extension and --analog must be staged together")
     if args.followers and (not args.benchmarks or Path(args.followers).name != args.followers or args.followers == ".."):
@@ -209,9 +215,10 @@ def main():
     special = next((s for s in (args.confirm, args.extend_dc, args.optimize, args.repair, args.recover)
                     if s is not None), None)
     ids = [special] if special is not None else args.benchmarks or args.scale or args.array_ports or args.runs or []
-    growing = args.extension or args.functional or args.reliability or args.strict_switches or args.balance55
+    growing = args.quality or args.extension or args.functional or args.reliability or args.strict_switches or args.balance55
     if growing:
-        ids = args.balance55 or args.strict_switches or args.reliability or args.functional or [*args.extension, *args.analog]
+        ids = ([*args.quality, *args.references] if args.quality else
+               args.balance55 or args.strict_switches or args.reliability or args.functional or [*args.extension, *args.analog])
         if len(set(ids)) != len(ids):
             parser.error("use separate pilot and grid run IDs for each campaign")
     if args.timing_review:
@@ -236,7 +243,10 @@ def main():
             parser.error(f"{backup} already holds a previous dataset")
         with TemporaryDirectory(dir=releases) as tmp:
             staged = Path(tmp)
-            if args.balance55 or args.strict_switches:
+            if args.quality:
+                from anakim.dataset.extension import publish_quality
+                publish_quality(REPO, work, args.quality, args.references, staged, args.jobs)
+            elif args.balance55 or args.strict_switches:
                 from anakim.dataset.extension import publish_55_training
                 from anakim.simulation import balance55
                 from anakim.simulation.benchmarks import STRICT_SWITCHES

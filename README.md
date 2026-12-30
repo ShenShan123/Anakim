@@ -11,7 +11,7 @@ At 100 support designs per cell, the [frozen models](docs/architecture.md#frozen
 
 ## Use the dataset
 
-[The two audited releases](docs/dataset.md#audited-releases) cover 7,101 topologies and 1,849,116 designs at three operating points each. All 42 categories meet the [design quality thresholds](docs/dataset.md#design-quality).
+[The two audited releases](docs/dataset.md#audited-releases) cover 7,109 topologies and 2,310,184 designs at three operating points each. All 42 categories meet the [30%, 45% and 70% design quality thresholds](docs/dataset.md#design-quality). See the [sixteen bandgap schematics](docs/dataset.md#additional-bandgap-references) and the [variant audit](docs/dataset.md#transfer-accuracy-of-the-variants).
 
 **Usage limits.** Eight Phase 1 `ampic_` adaptations use [CC BY-NC 4.0](docs/licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt). Check [attribution and filtering](docs/dataset.md#rights-and-attribution) before use. The [ICsprout55 preview kit](pdks/README.md#icsprout55-source-process) prohibits commercial mass-production tapeouts.
 

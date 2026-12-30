@@ -14,7 +14,7 @@ from anakim.dataset.files import original_attempts
 from anakim.dataset.operation import design_counts
 from anakim.dataset.outcomes import annotate, check_confirmations, check_dc_range, diagnostics, validate_reasons
 from anakim.dataset.performance import ONCE, TARGETS
-from anakim.dataset.phases import IDENTITY, PHASES, Dataset
+from anakim.dataset.phases import IDENTITY, PHASES, Dataset, read_targets
 from anakim.dataset.release import read
 from anakim.design.retune import retune
 from anakim.pdk.catalog import digest, inventory, model_lines
@@ -117,7 +117,9 @@ def check_audit(folder, kind, rows, manifest):
             disputed = ~previous & audit.tempco_ppm_c_reason.eq("solver_disagreement")
             declared = manifest["extension"]["temperature_review"]["by_pdk"]
             found = rows.loc[disputed].groupby("pdk").size().to_dict()
-            if (not rows.loc[disputed, "topology"].eq("current_sum").all()
+            review = pd.read_csv(folder / "temperature_checks.csv", usecols=[*keys, "disputed"])
+            if (not rows.loc[disputed, keys].reset_index(drop=True).equals(
+                    review.loc[review.disputed, keys].reset_index(drop=True))
                     or not rows.loc[disputed, "temperature_c"].eq(25).all()
                     or found != {p: n for p, n in declared.items() if n}):
                 raise ValueError("unverified bandgap temperature mask")
@@ -159,7 +161,7 @@ def check_audit(folder, kind, rows, manifest):
 
 def summarize(folder, manifest, kind):
     """Check identities and count one written table."""
-    rows = pd.read_csv(folder / f"{kind}.csv.gz", float_precision="round_trip")
+    rows = read_targets(folder, manifest, kind)
     variables = list(manifest["variables"][kind])
     targets = [t for t in TARGETS[kind] if t in rows]
     if list(rows) != [*IDENTITY, *variables, *targets, "functionality"]:

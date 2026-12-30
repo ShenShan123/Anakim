@@ -18,7 +18,7 @@ from anakim.dataset.focus import inventory
 from anakim.dataset.joint import unit
 from anakim.dataset.performance import FINAL_TARGETS, ONCE
 from anakim.pdk.catalog import digest
-from anakim.simulation import balance55
+from anakim.simulation import balance55, quality, references
 
 # Declared independently of the observed pass rate. A tighter empirical floor still applies.
 FLOORS = {"phase_margin_deg": 45, "gain_margin_db": 6, "psrr_1khz_db": 0, "psrr_1mhz_db": 0,
@@ -46,8 +46,10 @@ def reference(ds, kind, sources):
     rows = ds.table(kind, [*names, *fields, "run_id"])
     train = rows.split.eq("train")
     if parent:
-        campaign = extension["campaigns"][balance55.SPACE]
-        train &= ~rows.run_id.isin([campaign["run"], *campaign["reuse"]])
+        for space in (balance55.SPACE, quality.SPACE, references.SPACE):
+            if space in extension["campaigns"]:
+                campaign = extension["campaigns"][space]
+                train &= ~rows.run_id.isin([campaign["run"], *campaign["reuse"]])
     rows = rows[train].merge(sources[["topology", "pdk"]], validate="many_to_one")
     if (len(rows) != 3 * rows.design_id.nunique() or rows.duplicated(["design_id", "temperature_c"]).any()
             or not rows.temperature_c.isin([-40, 25, 125]).all()):

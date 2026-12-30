@@ -16,12 +16,13 @@ from anakim.dataset.extension import appended_rows, campaign_tables
 from anakim.dataset.files import read
 from anakim.dataset.focus import AXES, inventory, split_roster
 from anakim.dataset.joint import MANIFESTS, fingerprint
-from anakim.dataset.operation import PROBES, design_status, require_quality, study_counts
+from anakim.dataset.operation import MINIMUM, PROBES, additions_needed, design_status, require_quality, study_counts
 from anakim.dataset.performance import FINAL_TARGETS, ONCE
-from anakim.dataset.specifications import LIMITS
+from anakim.dataset.specifications import LIMITS, check_metric, limits
 from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.support import select
 from anakim.pdk.catalog import digest
+from anakim.simulation import references
 from anakim.simulation.icsprout55 import KIT
 from anakim.simulation.qualification import write_json
 from anakim.training.paired import FULL_LENGTH, episodes
@@ -34,7 +35,7 @@ def count_cells(ds, prior=None, until=None, *, include_checks=False):
     for kind in ds.categories:
         if ds.file(kind).name not in prior:
             continue
-        table = appended_rows(ds.file(kind), prior, until=until)
+        table = appended_rows(ds.file(kind), prior, until=until, extra=ds.files(kind)[1:])
         fields = list(FINAL_TARGETS[kind])
         if include_checks:
             audit = appended_rows(ds.file(kind, audit=True), prior, until=until)
@@ -59,43 +60,81 @@ def count_cells(ds, prior=None, until=None, *, include_checks=False):
                        from_nonfunctional=measured.loc[failed].sum().sum(), **extra)
 
 
-def check_balance(roster, changes, folder):
-    """Compare distinct designs, preserving the original train, validation and test populations."""
-    if (not changes.pdk.eq(KIT).all() or changes.duplicated(["category", "topology", "pdk"]).any()
-            or not changes.split.eq("train").all()):
-        raise ValueError("expected unique ICsprout55 training cells")
+def check_balance(roster, changes, folder, growth):
+    """Verify the earlier balancing draw on its original cells and report current process totals."""
+    keys = ["category", "topology", "pdk"]
+    parent = roster.merge(growth[[*keys, "designs"]].rename(columns={"designs": "new_designs"}),
+                          on=keys, how="left", validate="one_to_one")
+    parent["train"] -= parent.new_designs.fillna(0).astype(int)
+    if parent.train.lt(0).any():
+        raise ValueError("invalid parent train counts")
+    parent = parent[parent.train.gt(0)]
     columns = ["train", "validation", "test"]
     by_kit = roster.groupby("pdk")[columns].sum()
     by_kit["designs"] = by_kit[columns].sum(axis=1)
     by_kit["observations"] = 3 * by_kit.designs
-    by_kit["added"] = changes.groupby("pdk").designs.sum().reindex(by_kit.index, fill_value=0)
+    by_kit["added"] = growth.groupby("pdk").designs.sum().reindex(by_kit.index, fill_value=0)
     by_kit["before"] = by_kit.designs - by_kit.added
     by_kit["before_train"] = by_kit.train - by_kit.added
-    sizes = roster.groupby(["category", "pdk"])[columns].sum().sum(axis=1).unstack(fill_value=0)
+    by_kit.to_csv(folder / "technologies.csv")
+    if (not changes.pdk.eq(KIT).all() or changes.duplicated(keys).any() or not changes.split.eq("train").all()):
+        raise ValueError("expected unique ICsprout55 training cells")
+    totals = parent.groupby("pdk")[columns].sum().sum(axis=1)
+    sizes = parent.groupby(["category", "pdk"])[columns].sum().sum(axis=1).unstack(fill_value=0)
     comparison = pd.DataFrame(dict(reference_median=sizes.drop(columns=["sky130", KIT]).median(axis=1).astype(int),
                                    designs=sizes[KIT]))
     comparison["added"] = changes.groupby("category").designs.sum().reindex(sizes.index, fill_value=0)
     comparison["before"] = comparison.designs - comparison.added
     if (not comparison.added.gt(0).equals(comparison.before.lt(comparison.reference_median))
             or (comparison.added.gt(0) & comparison.designs.gt(comparison.reference_median)).any()
-            or by_kit.at[KIT, "designs"] != by_kit.drop(index=["sky130", KIT]).designs.median()):
+            or totals[KIT] != totals.drop(index=["sky130", KIT]).median()):
         raise ValueError("technology balance does not match the planned gaps")
-    by_kit.to_csv(folder / "technologies.csv")
     comparison.to_csv(folder / "balance-categories.csv")
 
 
-def full_comparison(categories, changes, common):
-    """The new training cells belong to both studies. Compare with the same limits before the draw."""
-    keys = ["topology", "pdk"]
-    if len(changes.merge(common[keys], validate="one_to_one")) != len(changes):
-        raise ValueError("not all new designs are shared training sources")
-    added = changes.groupby("category")[["designs", "full_pass"]].sum()
-    report = categories[["axis", "category", "designs", "full_pass", "full_fraction"]].copy()
-    for field in ("designs", "full_pass"):
-        report["new_" + field] = report.category.map(added[field]).fillna(0).astype(int)
+def full_comparison(categories, changes, roster, graphs, held):
+    """Reconstruct the parent under the same gates, including kit-specific source exclusions."""
+    fields = ["designs", *MINIMUM]
+    keys = ["axis", "category"]
+    growth = []
+    for axis in ("release", "train", "technology", "topology"):
+        eligible = changes
+        if axis in INDEPENDENT:
+            active, _ = split_roster(roster, graphs, held, axis=axis)
+            eligible = changes.merge(active[["topology", "pdk"]], validate="one_to_one")
+        growth.append(eligible.groupby("category", as_index=False)[fields].sum().assign(axis=axis))
+    added = pd.concat(growth).set_index(keys).add_prefix("new_")
+    report = categories.set_index(keys)[fields].join(added).fillna(0).astype(int)
+    for field in fields:
         report["prior_" + field] = report[field] - report["new_" + field]
-    report["prior_fraction"] = report.prior_full_pass / report.prior_designs
-    return report
+    for field, name in (("full_pass", "full_fraction"), ("original_working", "strict_fraction"),
+                        ("working", "working_fraction")):
+        report[name] = report[field] / report.designs
+        report["prior_" + name] = report["prior_" + field] / report.prior_designs
+        report["needed_" + field] = additions_needed(report.prior_designs, report["prior_" + field], MINIMUM[field])
+    return report.reset_index()
+
+
+def reference_limits(rows):
+    """Count distinct designs missing or violating each limit in every new reference cell."""
+    status = design_status("bandgap", rows)
+    cells = ["topology", "pdk"]
+    failures = []
+    for rule in limits()["bandgap"]:
+        part = rows[rows.temperature_c.eq(25)] if rule.pvt == "nominal" else rows
+        values = part[rule.metric].to_numpy()
+        missing = part[rule.metric].isna()
+        valid = check_metric(rule, values, part.vdd_v.to_numpy())
+        flags = pd.DataFrame(dict(missing=missing, outside=~missing & ~valid))
+        by_design = flags.groupby(part.design_id).any()
+        combined = status.join(by_design, on="design_id", validate="one_to_one")
+        if combined[["missing", "outside"]].isna().any().any():
+            raise ValueError("incomplete reference limit audit")
+        failures.append(combined.groupby(cells, as_index=False).agg(
+            designs=("design_id", "size"), functional=("original_working", "sum"),
+            complete=("complete", "sum"), full_pass=("full_pass", "sum"),
+            missing=("missing", "sum"), outside=("outside", "sum")).assign(metric=rule.metric))
+    return pd.concat(failures, ignore_index=True)
 
 
 def full_chart(categories, folder):
@@ -111,7 +150,7 @@ def full_chart(categories, folder):
         fig, panels = plt.subplots(1, 2, figsize=(13, 8))
         fig.subplots_adjust(left=.025, right=.985, bottom=.04, top=.83, wspace=.08)
         fig.text(.025, .94, "Designs meeting every performance limit", fontsize=18, color=ink, weight="bold")
-        fig.text(.025, .899, "All three operating points   /   10% minimum in each column   /   "
+        fig.text(.025, .899, f"All three operating points   /   {MINIMUM['full_pass']}% minimum in each column   /   "
                  "Darker shading marks higher pass rates", fontsize=11, color="#476071")
         for ax, part in zip(panels, (rates.iloc[:half], rates.iloc[half:])):
             ax.set(xlim=(-1.55, 4), ylim=(half, -1))
@@ -210,43 +249,36 @@ def verify_targets(ds, targets):
     return result
 
 
-def operating_chart(categories, folder):
-    """Distinguish a change in sampled geometries from a change in performance limits."""
+def operating_chart(comparison, folder):
+    """Compare the same category denominators before and after the training additions."""
     import matplotlib.pyplot as plt
 
-    rows = categories.query("axis == 'release' and before_working * 2 < before_designs").copy()
-    rows["before"] = rows.before_working / rows.before_designs
-    rows = rows.sort_values("before").reset_index(drop=True)
-    ink, gray, green, orange = "#142f45", "#6c7886", "#04796e", "#b64d12"
-    with plt.rc_context({"svg.hashsalt": "operating", "svg.fonttype": "none", "font.size": 11}):
-        fig, ax = plt.subplots(figsize=(11, 8))
-        fig.subplots_adjust(left=.18, right=.97, bottom=.06, top=.86)
-        fig.text(.03, .945, "Designs passing at all three operating points", color=ink, fontsize=18, weight="bold")
-        fig.text(.03, .905, "Both releases   /   Categories originally below 50%   /   Minimums of 25% strict and 50% basic",
-                 color=gray, fontsize=12)
-        ax.set(xlim=(0, 110), ylim=(len(rows) - .4, -1.3))
-        ax.set_yticks(rows.index, rows.category)
-        ax.set_xticks(range(0, 61, 10), [f"{x}%" for x in range(0, 61, 10)])
-        ax.tick_params(length=0, pad=9, colors=ink)
-        ax.spines[:].set_visible(False)
-        for i in range(0, len(rows), 2):
-            ax.axhspan(i-.5, i+.5, color="#f2f6f8")
-        for x in (*range(0, 61, 10), 25):
-            ax.vlines(x, -.5, len(rows)-.5, colors={25: green, 50: orange}.get(x, "#d7e2e6"),
-                      linewidth=1, linestyles="--" if x in (25, 50) else "-")
-        headers = [(78, "Before", "before", gray), (93, "Strict", "strict_fraction", green),
-                   (109, "Basic", "working_fraction", orange)]
-        for x, title, _, color in headers:
-            ax.text(x, -.95, title, ha="right", va="center", color=color, weight="bold")
-        for i, row in rows.iterrows():
-            left = 100 * row.before
-            for x, _, field, color in headers:
-                value = 100 * row[field]
-                if value != left or field == "before":
-                    ax.plot([left, value], [i, i], color=color, linewidth=2.5)
-                    ax.plot(value, i, "o", color=color, markersize=6, markeredgecolor="white")
-                ax.text(x, i, f"{value:.2f}%", va="center", ha="right", color=color if value != left else gray)
-                left = value
+    rows = comparison.query("axis == 'release' and new_designs > 0").sort_values("prior_full_fraction")
+    ink, gray, green = "#142f45", "#65798a", "#007f76"
+    with plt.rc_context({"svg.hashsalt": "operating", "svg.fonttype": "none", "font.size": 10}):
+        fig, panels = plt.subplots(1, 3, figsize=(13, 9), sharey=True)
+        fig.subplots_adjust(left=.13, right=.98, bottom=.06, top=.84, wspace=.12)
+        fig.text(.03, .94, "Designs passing at all three operating points", color=ink, fontsize=18, weight="bold")
+        fig.text(.03, .898, "Categories with new designs   /   Gray shows the previous release and teal shows the expanded release",
+                 color=gray, fontsize=11)
+        for ax, field, title, gate in zip(panels, ("full_fraction", "strict_fraction", "working_fraction"),
+                                          ("Full performance", "Original function", "Basic operation"),
+                                          ("full_pass", "original_working", "working")):
+            ax.set(xlim=(0, 114), ylim=(len(rows) - .5, -.5))
+            ax.set_title(f"{title}  ·  {MINIMUM[gate]}% minimum", color=ink, fontsize=11, weight="bold")
+            ax.set_yticks(range(len(rows)), rows.category)
+            ax.set_xticks(range(0, 101, 25), [f"{x}%" for x in range(0, 101, 25)])
+            ax.tick_params(length=0, pad=8, colors=ink)
+            ax.spines[:].set_visible(False)
+            for i in range(0, len(rows), 2):
+                ax.axhspan(i-.5, i+.5, color="#f2f6f8")
+            ax.axvline(MINIMUM[gate], color=ink, lw=1, ls="--")
+            for i, row in enumerate(rows.to_dict("records")):
+                before, after = 100 * row["prior_" + field], 100 * row[field]
+                ax.plot([before, after], [i, i], lw=1.5, color=gray)
+                ax.plot(before, i, "o", color=gray, markersize=4)
+                ax.plot(after, i, "o", color=green, markersize=6)
+                ax.text(114, i, f"{after:.1f}%", ha="right", va="center", color=ink)
         path = folder / "operation.svg"
         fig.savefig(path, metadata={"Date": None})
         path.write_text("".join(line.rstrip() + "\n" for line in path.read_text().splitlines()))
@@ -288,7 +320,21 @@ def main():
     if "design_checks" in datasets[0].manifest:
         categories, processes = study_counts(datasets)
         require_quality(categories)
-        operating_chart(categories, args.out)
+        growth = pd.DataFrame(r for ds in datasets for r in count_cells(
+            ds, *campaign_tables(ds.manifest, "quality_parent"), include_checks=True))
+        if not growth.split.eq("train").all() or not growth.observations.eq(3 * growth.designs).all():
+            raise ValueError("invalid quality additions")
+        growth.to_csv(args.out / "quality.csv", index=False)
+        reference_names = read(REPO / references.SPACE)["circuits"]
+        ds = datasets[0]
+        parent, stop = campaign_tables(ds.manifest, "quality_parent")
+        refs = appended_rows(ds.file("bandgap"), parent, until=stop)
+        audit = appended_rows(ds.file("bandgap", audit=True), parent, until=stop)
+        refs = refs.join(audit.status)
+        reference_limits(refs[refs.topology.isin(reference_names)]).to_csv(args.out / "references.csv", index=False)
+        comparison = full_comparison(categories, growth, roster, graphs, held)
+        comparison.to_csv(args.out / "full-performance.csv", index=False)
+        operating_chart(comparison, args.out)
         full_chart(categories, args.out)
         categories.to_csv(args.out / "categories.csv", index=False)
         processes.to_csv(args.out / "processes.csv", index=False)
@@ -303,9 +349,7 @@ def main():
                 raise ValueError(f"incomplete three-point audit for {report}")
             changes.to_csv(args.out / f"{report}.csv", index=False)
             if label == "balance_parent":
-                check_balance(roster, changes, args.out)
-                common, _ = split_roster(roster, graphs, held, axis="joint")
-                full_comparison(categories, changes, common).to_csv(args.out / "full-performance.csv", index=False)
+                check_balance(roster, changes, args.out, growth)
     if "functional_parent" in datasets[0].manifest["extension"]:
         changes = pd.DataFrame(r for ds in datasets for r in count_cells(
             ds, *campaign_tables(ds.manifest, "functional_parent")))
@@ -349,8 +393,8 @@ def main():
     write_json(args.out / "audit.json", dict(manifests=MANIFESTS, studies=operating,
                limits=digest(REPO / LIMITS),
                design_audits={name: digest(args.out / name) for name in
-                              ("categories.csv", "processes.csv", "full-performance.csv", "balance55.csv",
-                               "technologies.csv", "balance-categories.csv")},
+                              ("categories.csv", "processes.csv", "full-performance.csv", "balance55.csv", "quality.csv",
+                               "technologies.csv", "balance-categories.csv", "references.csv")},
                queries=digest(REPO / "docs/performance/challenge/queries.json"),
                holdouts=digest(args.out / "holdouts.csv.gz"),
                rosters={axis: digest(args.out / f"{axis}.csv.gz") for axis in INDEPENDENT},

@@ -7,7 +7,7 @@ import pandas as pd
 
 from anakim.dataset.files import read
 from anakim.dataset.ota import key
-from anakim.simulation import analog_extension, functional
+from anakim.simulation import analog_extension, functional, references
 from anakim.simulation.analog_extension import RAMP_COLUMNS, TEMPERATURES, _temperature_ramps, disputed_temperature
 from anakim.simulation.benchmarks import prepare, solver_deck
 from anakim.simulation.performance import collect
@@ -20,14 +20,30 @@ def statistics(levels):
                          ramp_mean=np.trapezoid(ramp, dx=1, axis=1) / (len(TEMPERATURES) - 1))
 
 
-def ramps(repo, work, run, jobs, verify):
+def ramps(repo, work, run, jobs, verify, *, space=functional.SPACE, resume=False):
     """Recheck all newly drawn references, including designs whose transient test fails."""
-    folder, tasks, pins, _ = prepare(repo, work, run, True, replay=verify, space=functional.SPACE)
-    starts = [t for t in tasks if t[0] == "bandgap_start"]
-    if {t[1][1] for t in starts} != pins["models"].keys() or len(starts) != len(pins["models"]):
+    # Reference pilots contain three examples. Use the entire nominal grid for the temperature review.
+    folder, tasks, pins, graphs = prepare(repo, work, run, space != references.SPACE, replay=verify or resume, space=space)
+    starts = [t for t in tasks if t[0] == "bandgap_start" and t[1][3] == 25]
+    expected = {(top, kit) for top, g in graphs.items() if g["class"] == "bandgap" for kit in pins["models"]}
+    if {t[1][:2] for t in starts} != expected or len(starts) != len(expected):
         raise ValueError("missing startup process")
+    if space == references.SPACE:
+        # The complementary mirror changed pivot order at -40 C on ASAP7.
+        # Use a fixed order for every row and both directions of that check.
+        for i, task in enumerate(starts):
+            if task[1][:2] == ("complementary_bias", "asap7"):
+                deck = task[4].replace(".option runlvl=5", ".option runlvl=5 nopiv")
+                starts[i] = (*task[:4], deck, *task[5:])
+        starts.sort(key=lambda t: t[1][:2] != ("complementary_bias", "asap7"))
+
+    def measure(task):
+        top, kit, corner = task[1][:3]
+        done = resume and (folder / f"{top}-{kit}-{corner}-ramps-reverse/attempt.json").is_file()
+        return _temperature_ramps(folder, task, verify or done)
+
     with ThreadPoolExecutor(jobs) as pool:
-        levels = pd.concat(pool.map(lambda t: _temperature_ramps(folder, t, verify), starts), ignore_index=True)
+        levels = pd.concat(pool.map(measure, starts), ignore_index=True)
     record = dict(pins, temperatures=list(TEMPERATURES), evidence=key(levels.to_dict("records")))
     if not verify:
         write_json(folder / "run.json", record)

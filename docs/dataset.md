@@ -1,32 +1,32 @@
 # Anakim datasets
 
-**Phase 1 and Phase 5 contain 1,849,116 designs across 7,101 topologies and seven processes.** Each design has three HSPICE observations. All 42 categories meet the [three quality thresholds](#design-quality). Check [source restrictions](#rights-and-attribution) before use.
+**Phase 1 and Phase 5 contain 2,310,184 designs across 7,109 topologies and seven processes.** Each design has three HSPICE observations. All 42 categories meet the [three quality thresholds](#design-quality). Check [source restrictions](#rights-and-attribution) before use.
 
-[Processes](#process-technologies) · [Categories and topologies](#circuit-categories-and-topologies) · [Load data](#load-a-dataset-in-python) · [Measurements](#measured-coverage) · [Transfer tests](#cross-technology-and-cross-topology-tests) · [Netlist references](#netlist-references) · [Verification](#verification) · [Model](architecture.md)
+[Processes](#process-technologies) · [Categories and topologies](#circuit-categories-and-topologies) · [Bandgaps](#additional-bandgap-references) · [Variant audit](#why-four-categories-have-so-many-variants) · [Load data](#load-a-dataset-in-python) · [Measurements](#measured-coverage) · [Transfer tests](#cross-technology-and-cross-topology-tests) · [Netlist references](#netlist-references) · [Verification](#verification) · [Model](architecture.md)
 
 ## Audited releases
 
 | Release | Categories | Topologies | Designs | Observations | Stored category–metric pairs |
 |---|---:|---:|---:|---:|---:|
-| [Phase 1 · schematics](../data/releases/phase1/) | 17 | 5,268 | 945,330 | 2,835,990 | 284 |
-| [Phase 5 · systems](../data/releases/phase5/) | 25 | 1,833 | 903,786 | 2,711,358 | 314 |
-| **Total** | **42** | **7,101** | **1,849,116** | **5,547,348** | **598** |
+| [Phase 1 · schematics](../data/releases/phase1/) | 17 | 5,276 | 1,229,306 | 3,687,918 | 284 |
+| [Phase 5 · systems](../data/releases/phase5/) | 25 | 1,833 | 1,080,878 | 3,242,634 | 314 |
+| **Total** | **42** | **7,109** | **2,310,184** | **6,930,552** | **598** |
 
 A **category** groups circuits by function. A **topology** identifies a schematic, and a **cell** pairs that topology with a process design kit (PDK). A **design** is one sizing in one cell. The counts below include all frozen partitions and count each design once across its three operating points.
 
 ## Process technologies
 
-The releases cover **8,263 measured cells**. Of the 7,101 topologies, 6,876 appear on one process and 74 appear on all seven. A topology can appear in several rows of this table. Each design belongs to one row.
+The releases cover **8,319 measured cells**. Of the 7,109 topologies, 6,876 appear on one process and 82 appear on all seven. A topology can appear in several rows of this table. Each design belongs to one row.
 
 | Process | `pdk` | Kit | Node | Nominal VDD | Drawn L | Categories | Topologies | Designs |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| [GF180MCU](https://gf180mcu-pdk.readthedocs.io/en/latest/) | `gf180mcu` | Physical | 180 nm | 3.3 V | 500 nm | 24 | 205 | 252,164 |
-| [SKY130](https://skywater-pdk.readthedocs.io/en/main/) | `sky130` | Physical | 130 nm | 1.8 V | 500 nm | 42 | 7,080 | 334,844 |
-| [IHP SG13G2](https://github.com/IHP-GmbH/IHP-Open-PDK) | `ihp_sg13g2` | Physical | 130 nm | 1.2 V | 500 nm | 24 | 205 | 252,164 |
-| [ICsprout55](https://github.com/openecos-projects/icsprout55-pdk) | `icsprout55` | Physical | 55 nm | 1.2 V | 100 nm | 42 | 113 | 252,452 |
-| [FreePDK45](https://eda.ncsu.edu/freepdk/freepdk45/) | `freepdk45` | Predictive | 45 nm | 1.0 V | 100 nm | 31 | 214 | 252,452 |
-| [ASAP7](https://asap.asu.edu/) | `asap7` | Predictive | 7 nm | 0.7 V | 20 nm | 42 | 223 | 252,520 |
-| [FreePDK3](https://github.com/ncsu-eda/FreePDK3/releases) | `freepdk3` | Predictive | 3 nm | 0.8 V | 15 nm | 42 | 223 | 252,520 |
+| [GF180MCU](https://gf180mcu-pdk.readthedocs.io/en/latest/) | `gf180mcu` | Physical | 180 nm | 3.3 V | 500 nm | 24 | 213 | 256,260 |
+| [SKY130](https://skywater-pdk.readthedocs.io/en/main/) | `sky130` | Physical | 130 nm | 1.8 V | 500 nm | 42 | 7,088 | 338,940 |
+| [IHP SG13G2](https://github.com/IHP-GmbH/IHP-Open-PDK) | `ihp_sg13g2` | Physical | 130 nm | 1.2 V | 500 nm | 24 | 213 | 256,260 |
+| [ICsprout55](https://github.com/openecos-projects/icsprout55-pdk) | `icsprout55` | Physical | 55 nm | 1.2 V | 100 nm | 42 | 121 | 688,944 |
+| [FreePDK45](https://eda.ncsu.edu/freepdk/freepdk45/) | `freepdk45` | Predictive | 45 nm | 1.0 V | 100 nm | 31 | 222 | 256,548 |
+| [ASAP7](https://asap.asu.edu/) | `asap7` | Predictive | 7 nm | 0.7 V | 20 nm | 42 | 231 | 256,616 |
+| [FreePDK3](https://github.com/ncsu-eda/FreePDK3/releases) | `freepdk3` | Predictive | 3 nm | 0.8 V | 15 nm | 42 | 231 | 256,616 |
 
 The node identifies the process generation. Drawn L is the MOS channel length specified in the [Phase 1](../data/releases/phase1/models.json) and [Phase 5](../data/releases/phase5/models.json) model mappings. Both releases use nominal VDD at FF/−40 °C, TT/25 °C and SS/125 °C. FreePDK3 uses TT at all three temperatures. See the [PDK revisions](../pdks/README.md) and [design counts by process and split](performance/pretraining/technologies.csv).
 
@@ -49,7 +49,7 @@ The [scale calculation](../src/anakim/design/scale.py) counts MOS and bipolar in
 
 | `scale` | Transistors per topology | Topologies | Designs |
 |---|---:|---:|---:|
-| `small` | 1–19 | 4,860 | 1,782,855 |
+| `small` | 1–19 | 4,868 | 2,243,923 |
 | `unassigned_20` | 20 | 151 | 2,352 |
 | `medium` | 21–100 | 2,015 | 44,867 |
 | `large` | 101–999 | 59 | 17,602 |
@@ -63,53 +63,88 @@ In the two tables below, **category** links open the circuit files and **topolog
 
 | Category | Circuit | Topologies | Transistors | Designs per topology | Total designs |
 |---|---|---:|---:|---:|---:|
-| [`ota`](../circuits/ota/) | Operational transconductance amplifier | [8](dataset/scales/topologies.csv?plain=1#L2-L9) | 5–24 | 816–29,016 | 170,855 |
-| [`opamp`](../circuits/opamp/) | Operational amplifier | [132](dataset/scales/topologies.csv?plain=1#L10-L141) | 6–37 | 12–32,054 | 178,158 |
-| [`bandgap`](../circuits/bandgap/) | Bandgap reference | [8](dataset/scales/topologies.csv?plain=1#L142-L149) | 5–30 | 72–28,996 | 170,225 |
-| [`ldo`](../circuits/ldo/) | Low-dropout regulator | [17](dataset/scales/topologies.csv?plain=1#L150-L166) | 6–24 | 12–25,629 | 174,081 |
-| [`buck`](../circuits/buck/) | Buck converter | [7](dataset/scales/topologies.csv?plain=1#L167-L173) | 2–26 | 72–28,996 | 169,049 |
-| [`linearizer`](../circuits/linearizer/) | Linearizer array | [14](dataset/scales/topologies.csv?plain=1#L174-L187) | 28–1,088 | 72–1,697 | 6,769 |
-| [`shunt`](../circuits/shunt/) | Shunt array | [14](dataset/scales/topologies.csv?plain=1#L188-L201) | 28–1,080 | 72–1,697 | 6,769 |
-| [`biasref`](../circuits/biasref/) | Bias reference | [378](dataset/scales/topologies.csv?plain=1#L202-L579) | 2–36 | 12–2,176 | 6,756 |
-| [`gainstage`](../circuits/gainstage/) | Gain stage | [4,100](dataset/scales/topologies.csv?plain=1#L580-L4679) | 2–45 | 12–68 | 49,256 |
-| [`passbank`](../circuits/passbank/) | Pass transistor bank | [452](dataset/scales/topologies.csv?plain=1#L4680-L5131) | 13–43 | 12–3,480 | 8,948 |
-| [`gainbank`](../circuits/gainbank/) | Gain stage bank | [8](dataset/scales/topologies.csv?plain=1#L5132-L5139) | 140–1,236 | 72–128 | 664 |
-| [`powergate`](../circuits/powergate/) | Power gate | [8](dataset/scales/topologies.csv?plain=1#L5140-L5147) | 128–1,176 | 72–128 | 664 |
-| [`currentport`](../circuits/currentport/) | Current port | [29](dataset/scales/topologies.csv?plain=1#L5148-L5176) | 2–11 | 12–136 | 528 |
-| [`rfstage`](../circuits/rfstage/) | RF stage | [57](dataset/scales/topologies.csv?plain=1#L5177-L5233) | 2–16 | 12–736 | 1,464 |
-| [`voltageamp`](../circuits/voltageamp/) | Voltage amplifier | [33](dataset/scales/topologies.csv?plain=1#L5234-L5266) | 1–13 | 12–160 | 648 |
-| [`lna`](../circuits/lna/) | Low-noise amplifier | [1](dataset/scales/topologies.csv?plain=1#L5267) | 3 | 160 | 160 |
-| [`pa`](../circuits/pa/) | Power amplifier | [2](dataset/scales/topologies.csv?plain=1#L5268-L5269) | 4–8 | 160–176 | 336 |
+| [`ota`](../circuits/ota/) | Operational transconductance amplifier | [8](dataset/scales/topologies.csv?plain=1#L2-L9) | 5–24 | 816–57,072 | 209,255 |
+| [`opamp`](../circuits/opamp/) | Operational amplifier | [132](dataset/scales/topologies.csv?plain=1#L10-L141) | 6–37 | 12–61,254 | 265,758 |
+| [`bandgap`](../circuits/bandgap/) | Bandgap reference | [16](dataset/scales/topologies.csv?plain=1#L142-L157) | 5–30 | 72–33,176 | 219,797 |
+| [`ldo`](../circuits/ldo/) | Low-dropout regulator | [17](dataset/scales/topologies.csv?plain=1#L158-L174) | 6–24 | 12–25,629 | 227,181 |
+| [`buck`](../circuits/buck/) | Buck converter | [7](dataset/scales/topologies.csv?plain=1#L175-L181) | 2–26 | 72–54,852 | 212,249 |
+| [`linearizer`](../circuits/linearizer/) | Linearizer array | [14](dataset/scales/topologies.csv?plain=1#L182-L195) | 28–1,088 | 72–1,697 | 6,769 |
+| [`shunt`](../circuits/shunt/) | Shunt array | [14](dataset/scales/topologies.csv?plain=1#L196-L209) | 28–1,080 | 72–1,697 | 6,769 |
+| [`biasref`](../circuits/biasref/) | Bias reference | [378](dataset/scales/topologies.csv?plain=1#L210-L587) | 2–36 | 12–6,576 | 11,156 |
+| [`gainstage`](../circuits/gainstage/) | Gain stage | [4,100](dataset/scales/topologies.csv?plain=1#L588-L4687) | 2–45 | 12–68 | 49,256 |
+| [`passbank`](../circuits/passbank/) | Pass transistor bank | [452](dataset/scales/topologies.csv?plain=1#L4688-L5139) | 13–43 | 12–9,480 | 14,948 |
+| [`gainbank`](../circuits/gainbank/) | Gain stage bank | [8](dataset/scales/topologies.csv?plain=1#L5140-L5147) | 140–1,236 | 72–128 | 664 |
+| [`powergate`](../circuits/powergate/) | Power gate | [8](dataset/scales/topologies.csv?plain=1#L5148-L5155) | 128–1,176 | 72–128 | 664 |
+| [`currentport`](../circuits/currentport/) | Current port | [29](dataset/scales/topologies.csv?plain=1#L5156-L5184) | 2–11 | 12–456 | 848 |
+| [`rfstage`](../circuits/rfstage/) | RF stage | [57](dataset/scales/topologies.csv?plain=1#L5185-L5241) | 2–16 | 12–1,648 | 2,376 |
+| [`voltageamp`](../circuits/voltageamp/) | Voltage amplifier | [33](dataset/scales/topologies.csv?plain=1#L5242-L5274) | 1–13 | 12–432 | 920 |
+| [`lna`](../circuits/lna/) | Low-noise amplifier | [1](dataset/scales/topologies.csv?plain=1#L5275) | 3 | 160 | 160 |
+| [`pa`](../circuits/pa/) | Power amplifier | [2](dataset/scales/topologies.csv?plain=1#L5276-L5277) | 4–8 | 160–376 | 536 |
 
 ### Phase 5 systems
 
 | Category | Circuit | Topologies | Transistors | Designs per topology | Total designs |
 |---|---|---:|---:|---:|---:|
-| [`sensor`](../circuits/sensor/) | Sensor readout | [4](dataset/scales/topologies.csv?plain=1#L5270-L5273) | 2–24 | 72–28,264 | 84,574 |
-| [`differential`](../circuits/differential/) | Differential amplifier chain | [4](dataset/scales/topologies.csv?plain=1#L5274-L5277) | 4–24 | 72–28,264 | 84,574 |
-| [`filter`](../circuits/filter/) | Analog filter | [4](dataset/scales/topologies.csv?plain=1#L5278-L5281) | 4–24 | 72–28,264 | 84,574 |
-| [`adc`](../circuits/adc/) | Analog-to-digital converter | [4](dataset/scales/topologies.csv?plain=1#L5282-L5285) | 8–56 | 72–28,264 | 84,574 |
-| [`dac`](../circuits/dac/) | Digital-to-analog converter | [4](dataset/scales/topologies.csv?plain=1#L5286-L5289) | 6–30 | 72–28,263 | 84,574 |
-| [`converter`](../circuits/converter/) | Switched-capacitor converter | [4](dataset/scales/topologies.csv?plain=1#L5290-L5293) | 6–28 | 72–28,264 | 84,574 |
-| [`sampler`](../circuits/sampler/) | Sample and hold | [4](dataset/scales/topologies.csv?plain=1#L5294-L5297) | 4–22 | 72–28,860 | 85,743 |
-| [`mux`](../circuits/mux/) | Analog multiplexer | [4](dataset/scales/topologies.csv?plain=1#L5298-L5301) | 4–28 | 72–29,076 | 82,644 |
-| [`comparator`](../circuits/comparator/) | Comparator | [4](dataset/scales/topologies.csv?plain=1#L5302-L5305) | 7–23 | 72–28,264 | 84,574 |
-| [`delay`](../circuits/delay/) | Delay chain | [4](dataset/scales/topologies.csv?plain=1#L5306-L5309) | 4–24 | 72–28,264 | 84,574 |
-| [`flash`](../circuits/flash/) | Flash ADC array | [12](dataset/scales/topologies.csv?plain=1#L5310-L5321) | 42–1,532 | 72–1,655 | 6,439 |
-| [`rdac`](../circuits/rdac/) | Resistive DAC | [13](dataset/scales/topologies.csv?plain=1#L5322-L5334) | 24–1,120 | 72–1,686 | 6,686 |
-| [`clockbank`](../circuits/clockbank/) | Clock bank | [32](dataset/scales/topologies.csv?plain=1#L5335-L5366) | 4–43 | 12–448 | 876 |
-| [`currentstage`](../circuits/currentstage/) | Current stage | [13](dataset/scales/topologies.csv?plain=1#L5367-L5379) | 2–25 | 12–136 | 336 |
-| [`lcstage`](../circuits/lcstage/) | LC stage | [272](dataset/scales/topologies.csv?plain=1#L5380-L5651) | 2–39 | 12–3,200 | 6,508 |
-| [`samplebank`](../circuits/samplebank/) | Sampling bank | [1,343](dataset/scales/topologies.csv?plain=1#L5652-L6994) | 2–54 | 12–2,816 | 32,996 |
-| [`slicer`](../circuits/slicer/) | Signal slicer | [40](dataset/scales/topologies.csv?plain=1#L6995-L7034) | 5–47 | 12–472 | 996 |
-| [`tuning`](../circuits/tuning/) | Tuning circuit | [37](dataset/scales/topologies.csv?plain=1#L7035-L7071) | 2–32 | 12–344 | 832 |
-| [`chargepump`](../circuits/chargepump/) | Charge pump | [2](dataset/scales/topologies.csv?plain=1#L7072-L7073) | 41–57 | 72–336 | 408 |
-| [`currentdac`](../circuits/currentdac/) | Current DAC | [8](dataset/scales/topologies.csv?plain=1#L7074-L7081) | 145–1,233 | 72–128 | 664 |
-| [`sensorhub`](../circuits/sensorhub/) | Sensor hub | [10](dataset/scales/topologies.csv?plain=1#L7082-L7091) | 116–1,124 | 72–170 | 994 |
-| [`mixer`](../circuits/mixer/) | RF mixer | [6](dataset/scales/topologies.csv?plain=1#L7092-L7097) | 4–10 | 12–160 | 220 |
-| [`receiver`](../circuits/receiver/) | RF receiver | [2](dataset/scales/topologies.csv?plain=1#L7098-L7099) | 16 | 160–188 | 348 |
-| [`transmitter`](../circuits/transmitter/) | RF transmitter | [2](dataset/scales/topologies.csv?plain=1#L7100-L7101) | 18 | 160–184 | 344 |
-| [`vco`](../circuits/vco/) | Voltage-controlled oscillator | [1](dataset/scales/topologies.csv?plain=1#L7102) | 6 | 160 | 160 |
+| [`sensor`](../circuits/sensor/) | Sensor readout | [4](dataset/scales/topologies.csv?plain=1#L5278-L5281) | 2–24 | 72–28,264 | 84,574 |
+| [`differential`](../circuits/differential/) | Differential amplifier chain | [4](dataset/scales/topologies.csv?plain=1#L5282-L5285) | 4–24 | 72–37,564 | 112,474 |
+| [`filter`](../circuits/filter/) | Analog filter | [4](dataset/scales/topologies.csv?plain=1#L5286-L5289) | 4–24 | 72–28,264 | 84,574 |
+| [`adc`](../circuits/adc/) | Analog-to-digital converter | [4](dataset/scales/topologies.csv?plain=1#L5290-L5293) | 8–56 | 72–28,264 | 84,574 |
+| [`dac`](../circuits/dac/) | Digital-to-analog converter | [4](dataset/scales/topologies.csv?plain=1#L5294-L5297) | 6–30 | 72–38,863 | 116,374 |
+| [`converter`](../circuits/converter/) | Switched-capacitor converter | [4](dataset/scales/topologies.csv?plain=1#L5298-L5301) | 6–28 | 72–30,044 | 89,914 |
+| [`sampler`](../circuits/sampler/) | Sample and hold | [4](dataset/scales/topologies.csv?plain=1#L5302-L5305) | 4–22 | 72–39,660 | 118,143 |
+| [`mux`](../circuits/mux/) | Analog multiplexer | [4](dataset/scales/topologies.csv?plain=1#L5306-L5309) | 4–28 | 72–43,976 | 112,444 |
+| [`comparator`](../circuits/comparator/) | Comparator | [4](dataset/scales/topologies.csv?plain=1#L5310-L5313) | 7–23 | 72–35,664 | 106,774 |
+| [`delay`](../circuits/delay/) | Delay chain | [4](dataset/scales/topologies.csv?plain=1#L5314-L5317) | 4–24 | 72–28,264 | 84,574 |
+| [`flash`](../circuits/flash/) | Flash ADC array | [12](dataset/scales/topologies.csv?plain=1#L5318-L5329) | 42–1,532 | 72–1,655 | 6,439 |
+| [`rdac`](../circuits/rdac/) | Resistive DAC | [13](dataset/scales/topologies.csv?plain=1#L5330-L5342) | 24–1,120 | 72–1,686 | 6,686 |
+| [`clockbank`](../circuits/clockbank/) | Clock bank | [32](dataset/scales/topologies.csv?plain=1#L5343-L5374) | 4–43 | 12–948 | 1,376 |
+| [`currentstage`](../circuits/currentstage/) | Current stage | [13](dataset/scales/topologies.csv?plain=1#L5375-L5387) | 2–25 | 12–336 | 536 |
+| [`lcstage`](../circuits/lcstage/) | LC stage | [272](dataset/scales/topologies.csv?plain=1#L5388-L5659) | 2–39 | 12–7,400 | 10,708 |
+| [`samplebank`](../circuits/samplebank/) | Sampling bank | [1,343](dataset/scales/topologies.csv?plain=1#L5660-L7002) | 2–54 | 12–6,336 | 54,116 |
+| [`slicer`](../circuits/slicer/) | Signal slicer | [40](dataset/scales/topologies.csv?plain=1#L7003-L7042) | 5–47 | 12–1,112 | 1,636 |
+| [`tuning`](../circuits/tuning/) | Tuning circuit | [37](dataset/scales/topologies.csv?plain=1#L7043-L7079) | 2–32 | 12–856 | 1,344 |
+| [`chargepump`](../circuits/chargepump/) | Charge pump | [2](dataset/scales/topologies.csv?plain=1#L7080-L7081) | 41–57 | 72–336 | 408 |
+| [`currentdac`](../circuits/currentdac/) | Current DAC | [8](dataset/scales/topologies.csv?plain=1#L7082-L7089) | 145–1,233 | 72–128 | 664 |
+| [`sensorhub`](../circuits/sensorhub/) | Sensor hub | [10](dataset/scales/topologies.csv?plain=1#L7090-L7099) | 116–1,124 | 72–170 | 994 |
+| [`mixer`](../circuits/mixer/) | RF mixer | [6](dataset/scales/topologies.csv?plain=1#L7100-L7105) | 4–10 | 12–160 | 220 |
+| [`receiver`](../circuits/receiver/) | RF receiver | [2](dataset/scales/topologies.csv?plain=1#L7106-L7107) | 16 | 160–428 | 588 |
+| [`transmitter`](../circuits/transmitter/) | RF transmitter | [2](dataset/scales/topologies.csv?plain=1#L7108-L7109) | 18 | 160–424 | 584 |
+| [`vco`](../circuits/vco/) | Voltage-controlled oscillator | [1](dataset/scales/topologies.csv?plain=1#L7110) | 6 | 160 | 160 |
+
+### Additional bandgap references
+
+The [new draw](../configs/spaces/references.json) adds **eight schematics on all seven processes**. Each cell has 512 distinct training geometries, giving 28,672 designs. The [sampler](../src/anakim/simulation/references.py) uses the eight original device sizes for each kit, the existing bias resistor and PTAT weight grids, and branch-to-bias size ratios between 0.5 and 2. The new circuits share the external 1:8 PNP pair, ideal supply-limited summer, output pole and load of [`dual_pnp`](../circuits/bandgap/dual_pnp/dut.sp).
+
+| Schematic | Change in the circuit |
+|---|---|
+| [`degenerate_mirror`](../circuits/bandgap/degenerate_mirror/dut.sp) | Separate source resistors provide local feedback in all three PMOS branches. |
+| [`complementary_bias`](../circuits/bandgap/complementary_bias/dut.sp) | A resistor-fed NMOS mirror sinks the PMOS bias current. |
+| [`replica_bias`](../circuits/bandgap/replica_bias/dut.sp) | A third PNP adds an emitter-voltage-dependent bias path. |
+| [`tracking_cascode`](../circuits/bandgap/tracking_cascode/dut.sp) | A tap on the programming resistor sets the cascode gate voltages. |
+| [`local_supply`](../circuits/bandgap/local_supply/dut.sp) | An RC network isolates the mirror supply while the wells stay on the main rail. |
+| [`emitter_bridge`](../circuits/bandgap/emitter_bridge/dut.sp) | A bridge resistor diverts current between the PNP emitters. |
+| [`emitter_control`](../circuits/bandgap/emitter_control/dut.sp) | The large emitter controls an NMOS bias sink with source degeneration. |
+| [`parallel_feed`](../circuits/bandgap/parallel_feed/dut.sp) | Two matched resistors feed both emitters alongside the mirror. |
+
+Technology transfer adds 20,480 source designs on the five eligible kits. Topology transfer adds all 28,672 and keeps `shunt_trim` excluded everywhere. The test cells and support order stay fixed. These are pre-layout simulations with idealized elements.
+
+**All 28,672 new reference designs passed the functional checks at all three points. Of those, 19,121 (66.69%) passed all twelve numerical limits.** The [per-cell results](performance/pretraining/references.csv) count a design once per metric if any required point misses the limit. They separate missing values from measurements outside the limits.
+
+| Process | New designs | Complete | Full passes |
+|---|---:|---:|---:|
+| GF180MCU | 4,096 | 4,082 | 3,682 |
+| SKY130 | 4,096 | 4,093 | 4,055 |
+| IHP SG13G2 | 4,096 | 4,079 | 3,933 |
+| ICsprout55 | 4,096 | 4,085 | 3,774 |
+| FreePDK45 | 4,096 | 4,070 | 3,677 |
+| ASAP7 | 4,096 | 4,091 | 0 |
+| FreePDK3 | 4,096 | 4,090 | 0 |
+
+All 8,192 new designs on the two lowest-voltage kits exceeded the maximum allowed `min_supply_v` of 0.822 VDD. On ASAP7 every design also missed the line regulation and both supply rejection limits. The [startup review](#quality-and-reference-checks) masked 79 disputed temperature coefficients. Three GF180MCU designs also lack a defined startup time. These failures remain in the data with their other measurements.
+
+Including the previous circuits and the additional ICsprout55 sizings, the [whole bandgap category](performance/pretraining/processes.csv) has 111,709 full passes in 219,797 designs (50.82%). That includes 0 of 28,852 on ASAP7 and 323 of 28,852 on FreePDK3.
+
+On the expanded data, both [frozen transfer fits](architecture.md#frozen-results) still passed 2 of 10 bandgap comparisons at 100 supports per cell. Only the supply-power prediction passed on each kit. No target-cluster designs entered topology pretraining and neither target process entered technology pretraining.
 
 ## Load a dataset in Python
 
@@ -126,7 +161,9 @@ print(samples.targets.loc[measured, "hold_error_v"].head())
 print(samples.keys.design_id.nunique(), "designs")
 ```
 
-Each `<category>.csv.gz` row has a unique (`design_id`, `condition_id`) key. The [loader](../src/anakim/dataset/phases.py) also offers `load_samples` across releases, `ds.rows(category)` for streaming and `ds.table(category)` for stored measurements and optional audit columns.
+The OTA, op-amp and LDO target tables each use two gzip files to keep each file below 95 MB. `ds.files(category)` lists the parts in order. Both the stream and the pandas loader read them together. The corresponding audit file covers both parts.
+
+Each observation has a unique (`design_id`, `condition_id`) key. The [loader](../src/anakim/dataset/phases.py) also offers `load_samples` across releases, `ds.rows(category)` for streaming and `ds.table(category)` for stored measurements and optional audit columns.
 
 ### Design variables
 
@@ -135,7 +172,7 @@ Each `<category>.csv.gz` row has a unique (`design_id`, `condition_id`) key. The
 
 ## Measured coverage
 
-**72,502,614 of 74,631,270 eligible final values are measured.** The [audit](dataset/training-audit.csv) counts 72,509,838 of 74,638,494 including seven transmitter tank probes. Excluding their 7,224 readings leaves [591 final category–metric pairs](performance/pretraining/outputs.csv). The standalone VCO retains its frequency outputs.
+**93,219,436 of 95,349,234 eligible final values are measured.** The [audit](dataset/training-audit.csv) counts 93,231,700 of 95,361,498 including seven transmitter tank probes. Excluding their 12,264 readings leaves [591 final category–metric pairs](performance/pretraining/outputs.csv). The standalone VCO retains its frequency outputs.
 
 - `targets` uses physical units. `target_mask` keeps measured zeros and valid readings from failed designs. NaN marks ineligible, undefined or disputed values. Count `gm_span_s`, `ref_span_v` and `tempco_ppm_c` once per design at 25 °C.
 - Match the [output names](../src/anakim/dataset/performance.py) to the [testbenches](../circuits/) and [measurement code](../src/anakim/performance/). [Hierarchical systems](../src/anakim/design/modules.py) use ideal controls. Supply power excludes external generators. [RF measurements](../src/anakim/performance/radio.py) describe the specified loads and time windows only.
@@ -144,18 +181,18 @@ Each `<category>.csv.gz` row has a unique (`design_id`, `condition_id`) key. The
 
 | Designs | Train | Validation | Test |
 |---|---:|---:|---:|
-| Phase 1 | 831,082 | 42,010 | 72,238 |
-| Phase 5 | 837,186 | 23,594 | 43,006 |
-| **Total** | **1,668,268** | **65,604** | **115,244** |
+| Phase 1 | 1,115,058 | 42,010 | 72,238 |
+| Phase 5 | 1,014,278 | 23,594 | 43,006 |
+| **Total** | **2,129,336** | **65,604** | **115,244** |
 
 **Filtering on `split="train"` alone includes reserved supports.** Use [`split_roster`](../src/anakim/dataset/focus.py) with the study's `axis` to select cells, then [`training_cells`](../src/anakim/training/paired.py) to select frozen training rows. The [audit](performance/pretraining/audit.json) pins both manifests. Earlier releases serve only for replay.
 
 | Population | Excluded from pretraining | Source cells | Train designs |
 |---|---|---:|---:|
-| [Cross-technology](performance/pretraining/technology.csv.gz) | All cells on ASAP7 and FreePDK3 | 7,817 | 1,214,292 |
-| [Cross-topology](performance/pretraining/topology.csv.gz) | All four target clusters on every process | 8,235 | 1,586,044 |
-| [Joint control](performance/pretraining/sources.csv.gz) | Both target kits and all four clusters | 7,797 | 1,159,292 |
-| Deployment | Only the eight target cells | 8,255 | 1,641,044 |
+| [Cross-technology](performance/pretraining/technology.csv.gz) | All cells on ASAP7 and FreePDK3 | 7,857 | 1,667,168 |
+| [Cross-topology](performance/pretraining/topology.csv.gz) | All four target clusters on every process | 8,291 | 2,047,112 |
+| [Joint control](performance/pretraining/sources.csv.gz) | Both target kits and all four clusters | 7,837 | 1,612,168 |
+| Deployment | Only the eight target cells | 8,311 | 2,102,112 |
 
 Keep the joint control and deployment separate from the two tests. The loader's `joint_source=True` selects only the joint control.
 
@@ -186,24 +223,93 @@ The [five metrics per category](../src/anakim/dataset/focus.py) are visible on s
 |---|---|---:|---:|
 | ota | `gm_s`, `gain_db`, `gbw_hz`, `phase_margin_deg`, `supply_power_w` | 13,444 | 18,524 across 7 topologies |
 | opamp | `step_gain`, `gain_db`, `gbw_hz`, `phase_margin_deg`, `supply_power_w` | 13,444 | 19,092 across 41 topologies |
-| bandgap | `ref_v`, `tempco_ppm_c`, `line_regulation`, `psrr_1khz_db`, `supply_power_w` | 14,644 | 18,124 across 7 topologies |
+| bandgap | `ref_v`, `tempco_ppm_c`, `line_regulation`, `psrr_1khz_db`, `supply_power_w` | 14,644 | 22,220 across 15 topologies |
 | ldo | `load_regulation_v`, `line_regulation`, `dropout_v`, `psrr_1khz_db`, `supply_power_w` | 13,468 | 18,596 across 10 topologies |
 
 For example, a test of `folded_cascode` on ASAP7 uses the same 512 test designs in both studies. Cross-technology pretraining includes [132 designs](../data/releases/phase1/cells.csv) of that topology on ICsprout55. Cross-topology pretraining can use seven other OTA topologies on ASAP7. See [frozen results](architecture.md#frozen-results) and [scores by comparison](performance/full_transfer/metrics.csv.gz).
 
 ## Design quality
 
+**1,103,926 of 2,310,184 designs (47.79%) pass every applicable numerical limit and the original functional checks.** The [lowest category rate](performance/pretraining/full-performance.svg) rose from 13.59% for op-amps to 35.59% for OTAs. The expansion added 461,068 designs, including 426,500 full passes. No original designs were removed.
+
 `ds.design_status(category)` counts a design once across all three points. Every [category](performance/pretraining/categories.csv) clears these minimums across the releases, the combined training partitions and each transfer study. Individual [category–process pairs](performance/pretraining/processes.csv) can fall below them. These checks never filter regression examples.
 
 | Field | Minimum | Pass condition |
 |---|---:|---|
-| `full_pass` | 10% | Original functionality and all applicable [numerical limits](../configs/performance_limits.csv), with complete measurements |
-| `original_working` | 25% | All original functional checks pass |
-| `working` | 50% | Basic response under the [operating checks](../src/anakim/dataset/operation.py), relaxed for seven categories |
+| `full_pass` | 30% | Original functionality and all applicable [numerical limits](../configs/performance_limits.csv), with complete measurements |
+| `original_working` | 45% | All original functional checks pass |
+| `working` | 70% | Basic response under the [operating checks](../src/anakim/dataset/operation.py), relaxed for seven categories |
 
-[677,426 designs pass in full](performance/pretraining/full-performance.csv). The [lowest category rate](performance/pretraining/full-performance.svg) is 13.59% for op-amps. The [limits](../scripts/propose_performance_limits.py) use each design’s worst reading, percentile bounds and engineering floors. The reference includes only complete, functional joint training designs before the latest expansion. Targeted sampling precludes yield estimates.
+| Population | Designs | Lowest full pass rate | Lowest original function rate | Lowest basic operation rate |
+|---|---:|---:|---:|---:|
+| Entire release | 2,310,184 | 35.59% | 46.80% | 70.14% |
+| All training partitions | 2,129,336 | 36.83% | 50.64% | 70.32% |
+| Technology training | 1,667,168 | 43.76% | 55.31% | 70.13% |
+| Topology training | 2,047,112 | 40.31% | 50.64% | 70.32% |
 
-The [additions](performance/pretraining/additions.csv) preserved earlier splits and support ranks. The [668 repair designs](performance/pretraining/functional.csv) include [regulators and bandgaps](performance/pretraining/operating-ranges.svg). ICsprout55 reached 252,452 designs after adding [39,696 at intermediate widths](performance/pretraining/reliability.csv), [7,011 switch designs](performance/pretraining/switches.csv) and [201,797 across 23 categories](performance/pretraining/balance55.csv). Its width grid spans 200–1,000 nm at 100 nm length. The [sizing audit](performance/pretraining/ranges.csv) found no violations of the [configured bounds](../configs/spaces/).
+We raised each minimum by 20 percentage points. On the previous release, 25 categories fell short on basic operation, five on original functionality and seven on full performance. If every addition passed, the [minimum number of fresh designs](performance/pretraining/full-performance.csv) would have been 417,920 across the four populations. For a required percentage `p`, adding `x` passes to `n` designs with `s` passes must satisfy `100 × (s + x) ≥ p × (n + x)`. The [gate](../src/anakim/dataset/operation.py) tests integer counts before rounding.
+
+The [new measurements](performance/pretraining/quality.csv) comprise 432,396 training designs in 52 existing ICsprout55 cells and 28,672 designs on the eight [additional bandgaps](#additional-bandgap-references). We chose promising regions from previous source training results, froze the [geometry draw](../configs/spaces/quality.json) before simulation and kept failures. Changing bias alone cannot create a new geometry. The [operation chart](performance/pretraining/operation.svg) shows all three rates before and after the draw. Targeted sampling raised ICsprout55's share of the data to 29.82% and prevents interpreting these rates as yield estimates.
+
+- The original [limits](../scripts/propose_performance_limits.py) use the worst reading for each design, percentile bounds and engineering floors. The fixed reference includes only complete, functional joint training designs from before the ICsprout55 balancing campaign. Later additions never set their own thresholds.
+- The [earlier additions](performance/pretraining/additions.csv) included [668 repair designs](performance/pretraining/functional.csv), [39,696 at intermediate widths](performance/pretraining/reliability.csv), [7,011 switch designs](performance/pretraining/switches.csv) and [201,797 across 23 categories](performance/pretraining/balance55.csv). ICsprout55 matched the earlier process median of 252,452 designs at that point.
+- ICsprout55 uses the same 200–1,000 nm width bounds and 100 nm length. Its [technology LEF](https://github.com/openecos-projects/icsprout55-pdk/blob/c8af27462417697b366abfd0d438295e0a8517e6/prtech/techLEF/N551P6M.lef#L26-L30) specifies a 1 nm manufacturing grid. The 720 newly characterized widths exclude every previous 10 nm step. The [device audit](dataset/checks/quality-widths.csv) verified 21,600 measured drain currents and 43,200 multiplicity checks. The [sizing audit](performance/pretraining/ranges.csv) checks the [configured bounds](../configs/spaces/) and passive grids.
+
+## Why four categories have so many variants
+
+**The four categories contain 6,273 schematics, but 6,261 have only twelve SKY130 designs each.** Each of those contributes eight training, two validation and two test designs. Four other topologies appear on multiple processes. Eight more are training-only ICsprout55 circuits. These counts are unchanged by the new sampling.
+
+The [importer](../src/anakim/design/benchmarks.py) assigns a category by the circuit's ports and the testbench it can drive. For example, 239 AnalogToBi entries originally labeled as bandgap references were adapted to the [rail-step bench](../circuits/biasref/shared/tb_tran.sp). Their measurements cannot establish bandgap temperature coefficients. The [wiring check](../src/anakim/dataset/quality.py) distinguishes all 6,273 schematics. Related cores can still share a source, a stimulus and a cluster.
+
+| Category | Schematics | Origin of the large count | SKY130-only schematics with 12 designs | Designs in that subset | Basic passes | Full passes |
+|---|---:|---|---:|---:|---:|---:|
+| `biasref` | 378 | 343 AnalogToBi and 31 AnalogGym adaptations | 376 | 4,512 | 1,258 | 847 |
+| `gainstage` | 4,100 | 3,235 OCB and 864 AnalogToBi adaptations, including 129 output-buffer variants | 4,099 | 49,188 | 39,949 | 36,539 |
+| `passbank` | 452 | 450 AnalogToBi adaptations, including 394 LDOs measured under a load step | 450 | 5,400 | 1,069 | 502 |
+| `samplebank` | 1,343 | 1,336 AnalogToBi adaptations, including 460 variants with clock drivers | 1,336 | 16,032 | 16 | 0 |
+
+The [OCB register](source-responses.csv) groups 60,000 source circuits into 3,235 wiring patterns. Earlier imports covered 504. The [response importer](../src/anakim/design/source_audit.py) added the remaining 2,731. The [block importer](../src/anakim/design/blocks.py) adds drivers around selected cores. See [source counts](dataset/variants/sources.csv), [each schematic](dataset/variants/schematics.csv.gz) and the [operating check failures](dataset/variants/response.csv) on the [pre-expansion release](https://github.com/ShenShan123/Anakim/tree/996aa0ef7bc2a8211034ed4f77f3be4a4b44f407). The last table counts a design once per failed check. Failures can overlap.
+
+Among the 16,032 sparse `samplebank` designs, 12,543 missed the first hold and 15,693 missed the second at one or more operating points. The [bench](../circuits/samplebank/shared/tb_tran.sp) asks the circuit to hold 0.25 and 0.75 VDD to within 0.10 VDD. Only five of these schematics ever passed both holds and the other operating checks at all three points. Six ICsprout55 training circuits supplied 15,209 full passes before the expansion. The measurement masks preserve usable readings even when the design fails.
+
+### Transfer accuracy of the variants
+
+**The thousands of extra variants showed no consistent accuracy benefit across the two studies.** With 100 supports per cell, the full set averaged 0.33 more technology passes and 1.00 fewer topology passes than the reduced set. In all 66 fits, only supply power passed for the held-out bandgap on either kit. Keep the measurements available and test any proposed change to sampling on validation.
+
+The [experiment](../scripts/audit_variant_impact.py) used the pre-expansion data so the new designs could not affect the comparison. None of the four categories appears among the eight evaluation cells. Each fit started from scratch with the same shared predictor, 48,000 updates, the original transfer exclusions and identical support and query IDs. The original seed reproduced [all 960 scores](https://github.com/ShenShan123/Anakim/blob/996aa0ef7bc2a8211034ed4f77f3be4a4b44f407/docs/performance/full_transfer/metrics.csv.gz) across both splits and six budgets.
+
+- **Reduce variants.** We kept one twelve-design SKY130 schematic per category and transistor count. A hash of the seed and name selected the representative independently of performance. Each replacement preserved the process, operating point, five supports and three queries. All other tasks and their order stayed fixed. The combined reduction kept 115 of the 6,261 sparse schematics, removing 49,168 distinct training designs. Only 1.60% of the 1,152,000 tasks changed. Repeating the retained schematics held category exposure fixed. This measures the joint effect of extra wiring and distinct examples.
+- **Omit categories.** We removed each entire category individually and all four together, including the larger training cells. Redrawing the usual schedule changed which tasks received the available updates.
+
+The table reports **mean passes out of 40** at 100 supports across seeds 20261221, 20261222 and 20261223. A pass requires both MAPE ≤10% and R² ≥0.9 for a single circuit, process and metric. Each model made its own frozen predictions.
+
+| Change to the full training population | Technology, reduce variants | Topology, reduce variants | Technology, omit category | Topology, omit category |
+|---|---:|---:|---:|---:|
+| No change | 12.67 | 10.33 | 12.67 | 10.33 |
+| `biasref` | 12.67 | 11.00 | 12.67 | 10.00 |
+| `gainstage` | 13.00 | 9.67 | 12.33 | 10.67 |
+| `passbank` | 13.00 | 10.00 | 13.67 | 10.67 |
+| `samplebank` | 13.33 | 10.67 | 12.33 | 10.67 |
+| All four | 12.33 | 11.33 | 12.67 | 9.33 |
+
+Omitting all four categories cost one topology pass on average. Technology pass counts stayed identical in each seed. Omitting `passbank` alone gained one technology pass in all three seeds, while mean median MAPE rose from 22.47% to 22.80%. Three seeds and one reused panel give limited evidence for pruning.
+
+[Per-seed scores](dataset/variants/paired.csv) · [All budgets](dataset/variants/effects.csv) · [By target](dataset/variants/target-effects.csv) · [Every comparison](dataset/variants/metrics.csv.gz) · [Fit hashes and costs](dataset/variants/fits.csv) · [Input hashes](dataset/variants/audit.json). Differences in the reports are full minus reduced or omitted. The MAE ratio is the geometric mean of full divided by comparison MAE on pairs with both errors positive.
+
+To reproduce the study, use the parent trainer and its original release checks. The current [reporter](../scripts/report_variant_impact.py) verifies the saved checkpoints, source IDs, and evaluation populations.
+
+```sh
+parent=$(mktemp -d)
+git archive 996aa0e src scripts configs/performance_limits.csv docs/performance/challenge/queries.json \
+    data/releases/phase1 data/releases/phase5 | tar -xf - -C "$parent"
+cp scripts/audit_variant_impact.py "$parent/scripts/"
+for axis in technology topology; do
+    ANAKIM_WORKDIR="$parent" python3 "$parent/scripts/audit_variant_impact.py" --axis "$axis" \
+        --device cuda:0 --out runs/variant-study
+done
+python3 scripts/report_variant_impact.py --parent "$parent/data/releases" \
+    --fits runs/variant-study --out runs/variant-report
+```
 
 ## Rights and attribution
 
@@ -255,4 +361,40 @@ Use [`scripts/datasets.py`](../scripts/datasets.py) to add columns to each categ
 
 Use the [pilot grid](../configs/pilot.json), [qualification](../scripts/qualify.py) and [analytic checks](../scripts/check_measures.py). Compare single runs and both sweep orders with logs, raw measurements and [independent waveforms](dataset/checks/). Check FineSim against HSPICE before accepting accelerated labels.
 
-[Rechecking 400 support designs](dataset/checks/solver/precision.csv) found timestep sensitivity in op-amp steps and near-zero ASAP7 bandgap references. Keep signed values and leave rechecks outside training. [42 disputed temperature coefficients](dataset/checks/repair-disputed.csv) remain masked. For buck converters prefer `steady_v` and `steady_ripple_v` over the original timestep-sensitive readings.
+[Rechecking 400 support designs](dataset/checks/solver/precision.csv) found timestep sensitivity in op-amp steps and near-zero ASAP7 bandgap references. Keep signed values and leave rechecks outside training. [The 42 previously disputed temperature coefficients](dataset/checks/repair-disputed.csv) remain masked. For buck converters prefer `steady_v` and `steady_ripple_v` over the original timestep-sensitive readings.
+
+### Quality and reference checks
+
+All 18 [analytic fixture checks](../scripts/check_measures.py) passed. Each new cell had a nominal pilot with three standalone runs and both sweep directions on each bench. At all three points the production sweeps ran in both directions. We replayed the raw measurements and logs and independently reconstructed [85 waveform readings in the original 52 cells](dataset/checks/quality-waveforms.csv) and [one per additional bandgap cell](dataset/checks/reference-waveforms.csv).
+
+The [startup check](../scripts/check_startup.py) remeasured all 28,672 new bandgap designs at twelve temperatures from −40 to 125 °C on the nominal process model. It compares minimum, maximum and temperature-averaged voltage with the DC sweep. A discrepancy larger than both 1 µV and 0.1% masks the temperature coefficient alone. The [review table](../data/releases/phase1/temperature_checks.csv) preserves DC values, startup readings, links and dispute flags. The simulations never substitute ramp values for DC labels.
+
+On ASAP7, the `complementary_bias` temperature sweep changed matrix ordering after the fifth design at −40 °C. A second trial with `pivot=1` reported a rebuild before the first row. We repeated that startup check with `nopiv` and verified the single run, forward and reverse sweeps without a rebuild. [All 6,144 voltages matched](dataset/checks/reference-ramp-order.csv) both earlier batches at printed precision. This option affects the independent check alone.
+
+The quality grid required 4,135 pairs of forward and reverse sweeps. Of those, 120 pairs needed a retry after license checkout timed out. The [release manifest](../data/releases/phase1/manifest.json) records the failed launch and its replacement under `extension.campaigns["configs/spaces/quality.json"].interrupted`. The [publisher](../src/anakim/dataset/extension.py) verified identical decks and ordered design IDs. Only completed measurements enter the release. The [bandgap grid](../configs/spaces/references.json) required another 1,064 pairs.
+
+The [Phase 1 attempt log](../data/releases/phase1/attempts.csv) records ten additional checks of `stacked_input` rows 883–885 on ICsprout55 at FF/−40 °C. A matrix rebuild required [isolated reruns](../src/anakim/simulation/performance.py) for AC and noise. These checks add no designs.
+
+The two campaigns used 207.57 summed simulator hours for the 10,408 accepted production runs and 6.84 hours for 2,850 pilot runs. Separate checks took 7.08 hours for device qualification and characterization, 2.11 hours for accepted temperature startups and 0.32 hours for waveforms. Times include license checkout, overlap across workers and exclude rejected trials. The 120 production checkout timeouts consumed another 4.29 hours.
+
+To collect again, start with the [parent release files](https://github.com/ShenShan123/Anakim/tree/996aa0ef7bc2a8211034ed4f77f3be4a4b44f407/data/releases), current code and local PDKs in a separate workspace. The following commands assume fresh run IDs. The collection commands support `--reuse` for prior completed batches. The original quality collection used `--run-id quality30-complete --reuse quality30-grid` after the checkout timeouts.
+
+```sh
+python3 scripts/qualify.py --run-id quality30-kit --pdk icsprout55 --corners FF TT SS --spice-only
+python3 scripts/characterize_icsprout55.py --fine --qualification quality30-kit --run-id quality30-widths
+python3 scripts/characterize_icsprout55.py --fine --qualification quality30-kit --run-id quality30-parallel \
+    --parallel quality30-widths --summary runs/quality-widths.csv
+for flag in quality references; do
+    case "$flag" in
+        quality) run=quality30 ;;
+        references) run=reference8 ;;
+    esac
+    python3 scripts/collect_benchmarks.py "--$flag" --run-id "$run-pilot" --pilot
+    python3 scripts/check_extension_waves.py "--$flag" --pilot "$run-pilot" --run-id "$run-waves"
+    python3 scripts/collect_benchmarks.py "--$flag" --run-id "$run-grid"
+done
+python3 scripts/check_startup.py --references --run-id reference8-ramps
+python3 scripts/datasets.py --jobs 8 --audit-training runs/training-audit.csv \
+    --quality quality30-grid quality30-pilot quality30-waves quality30-widths quality30-parallel \
+    --references reference8-grid reference8-pilot reference8-waves reference8-ramps
+```

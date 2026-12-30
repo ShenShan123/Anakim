@@ -1,4 +1,4 @@
-"""Check a nominal primary measurement against printed samples for every ICsprout55 cell."""
+"""Check a nominal primary measurement against printed samples for each new training cell."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -16,7 +16,7 @@ sys.path.insert(0, str(REPO / "src"))
 from anakim.dataset.files import read
 from anakim.pdk.catalog import digest
 from anakim.simulation.git_circuits import primary
-from anakim.simulation import balance55, benchmarks, functional, icsprout55, reliability
+from anakim.simulation import balance55, benchmarks, functional, icsprout55, quality, references, reliability
 from anakim.simulation.performance import RAW, analysis_for, optional, raised_gmin, replay, staged_deck
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import render_sweep, simulate
@@ -132,10 +132,13 @@ def main():
     parser.add_argument("--pilot", required=True)
     parser.add_argument("--jobs", type=int, default=4)
     study = parser.add_mutually_exclusive_group()
-    for option, space in (("--functional", functional.SPACE), ("--reliability", reliability.SPACE),
+    for option, space in (("--references", references.SPACE), ("--quality", quality.SPACE),
+                          ("--functional", functional.SPACE), ("--reliability", reliability.SPACE),
                           ("--strict-switches", benchmarks.STRICT_SWITCHES), ("--balance55", balance55.SPACE)):
         study.add_argument(option, dest="space", action="store_const", const=space)
-    parser.add_argument("--verify", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--verify", action="store_true")
+    mode.add_argument("--resume", action="store_true", help="Verify completed cells and run missing waveforms")
     args = parser.parse_args()
     if not all(re.fullmatch(r"[\w-]+", name) for name in (args.run_id, args.pilot)) or args.jobs < 1:
         parser.error("use plain run IDs and positive jobs")
@@ -143,7 +146,7 @@ def main():
     pilot = work / "runs/hspice" / args.pilot
     detailed = args.space is not None
     if detailed:
-        folder, tasks, pins, _ = benchmarks.prepare(REPO, work, args.run_id, True, replay=args.verify,
+        folder, tasks, pins, _ = benchmarks.prepare(REPO, work, args.run_id, True, replay=args.verify or args.resume,
                                                     space=args.space)
     else:
         _, tasks, pins, _ = icsprout55.prepare(REPO, work, args.pilot, True, replay=True)

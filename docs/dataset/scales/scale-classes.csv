@@ -1,7 +1,7 @@
 phase,category,topologies,minimum,median,maximum,simple,medium,large,very_large,extra_large,unassigned_20,balanced,balanced_test,original_test
 phase1,ota,8,5,9.0,24,6,2,0,0,0,0,1,0,folded_cascode
 phase1,opamp,132,6,17.0,37,90,40,0,0,0,2,1,0,nested_miller
-phase1,bandgap,8,5,5.0,30,7,1,0,0,0,0,1,0,cascode_reference
+phase1,bandgap,16,5,5.0,30,15,1,0,0,0,0,1,0,cascode_reference
 phase1,ldo,17,6,10,24,14,2,0,0,0,1,1,1,nmos_pass
 phase1,buck,7,2,2,26,6,1,0,0,0,0,0,0,cmos_driver
 phase1,linearizer,14,28,231.0,1088,0,3,6,3,2,0,6,3,
