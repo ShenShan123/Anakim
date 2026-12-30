@@ -12,11 +12,11 @@
 
 ## Transfer studies
 
-Use the [frozen rosters and holdouts](dataset.md#splits-and-holdouts) for both studies. Technology transfer excludes both target kits. Topology transfer excludes the four target clusters. Train only on the frozen training rows. Keep the joint control and deployment separate.
+Use the [frozen rosters](dataset.md#splits-and-holdouts) and the [same eight test cells](dataset.md#cross-technology-and-cross-topology-tests) for both studies. Technology transfer excludes ASAP7 and FreePDK3. Topology transfer excludes the four target clusters on every process. Train only on the frozen training rows. Keep the joint control and deployment separate.
 
 Initialize each fit from scratch with the [same shared Transformer and scalar readout](architecture.md#one-prediction-per-metric). Report frozen predictions first, without ensembles or output corrections. Compare baselines and support-only adaptation separately. Keep language models auxiliary to pruning and functionality classification.
 
 ## Verification
 
-- Follow the [release checks](dataset.md#verification) and [design quality thresholds](dataset.md#design-quality) before training. Record dataset changes and simulation evidence in `dataset.md`.
+- Follow the [release checks](dataset.md#verification) and [design quality thresholds](dataset.md#design-quality) before training. Verify [topology sizes and design counts](dataset.md#circuit-categories-and-topologies) against the released graphs and cells. Record dataset changes and simulation evidence in `dataset.md`.
 - Use the [study tests](../tests/test_study_contract.py) to check support ordering, evaluation populations and scores. Document the recipe and results in `architecture.md`. Report undefined references and separate characterization, simulation, adaptation and inference costs.

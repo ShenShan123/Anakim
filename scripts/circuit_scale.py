@@ -1,7 +1,6 @@
 """Report the transistor counts of the complete collections or the balanced roster as CSV."""
 
 import argparse
-from collections import defaultdict
 import csv
 from pathlib import Path
 from statistics import median
@@ -16,22 +15,38 @@ from anakim.dataset.quality import connectivity
 from anakim.design.scale import check_modules, size_band, tier, transistor_count
 
 
+def topologies(ds):
+    """Sum the frozen partitions once per cell, retaining each kit's contribution."""
+    graphs = ds.load("graphs")
+    pdks = ds.load("models")
+    splits = ("train", "validation", "test")
+    counts = {top: dict.fromkeys((*splits, *pdks), 0) for top in graphs}
+    with (ds.folder / "cells.csv").open() as stream:
+        for cell in csv.DictReader(stream):
+            row = counts[cell["topology"]]
+            for split in splits:
+                n = int(cell[split])
+                row[split] += n
+                row[cell["pdk"]] += n
+    for category, names in ds.manifest["topologies"].items():
+        for top in sorted(names):
+            graph = graphs[top]
+            count = transistor_count(graph)
+            totals = counts[top]
+            yield dict(phase=ds.phase, category=category, topology=top, cluster=graph["cluster"],
+                       transistors=count, scale=size_band(count), designs=sum(totals[s] for s in splits), **totals)
+
+
 def populations(ds):
     """Count measured designs from topology/PDK cells. PVT siblings count once."""
-    graphs = ds.load("graphs")
     pdks = len(original_models(ds.manifest, ds.load("models")))
-    with (ds.folder / "cells.csv").open() as stream:
-        totals = defaultdict(int)
-        for cell in csv.DictReader(stream):
-            totals[cell["topology"]] += sum(int(cell[k]) for k in ("train", "validation", "test"))
     output = {}
-    for top, n in totals.items():
-        count = transistor_count(graphs[top])
-        scale = size_band(count)
+    for entry in topologies(ds):
+        top, scale = entry["topology"], entry["scale"]
         row = output.setdefault(scale, dict(phase=ds.phase, scale=scale, topologies=0, designs=0,
                                            selected_topologies=0, selected_designs=0))
         row["topologies"] += 1
-        row["designs"] += n
+        row["designs"] += entry["designs"]
         if top in ds.candidate_roster:
             row["selected_topologies"] += 1
             row["selected_designs"] += pdks * sum(ds.candidate_roster[top]["per_split"].values())
@@ -77,10 +92,17 @@ def main():
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--roster", action="store_true", help="list the historical benchmark")
     selection.add_argument("--candidates", action="store_true", help="list the four-size measured candidate population")
+    selection.add_argument("--topologies", action="store_true", help="list each topology with its size and design counts")
     selection.add_argument("--populations", action="store_true", help="count all and selected designs by size")
     args = parser.parse_args()
-    records = [row for ds in map(Dataset, PHASES) for row in
-               (populations(ds) if args.populations else inventory(ds, args.roster, args.candidates))]
+    records = []
+    for ds in map(Dataset, PHASES):
+        if args.topologies:
+            records.extend(topologies(ds))
+        elif args.populations:
+            records.extend(populations(ds))
+        else:
+            records.extend(inventory(ds, args.roster, args.candidates))
     writer = csv.DictWriter(sys.stdout, fieldnames=list(records[0]), lineterminator="\n")
     writer.writeheader()
     writer.writerows(records)
