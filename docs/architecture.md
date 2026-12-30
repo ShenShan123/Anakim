@@ -19,7 +19,7 @@ from anakim.evaluation.axes import load_frozen, predict_cell
 from anakim.evaluation.support import herd
 
 axis = "technology"  # use "topology" for the other independent model
-model, norm = load_frozen(f"runs/foundations/report/{axis}-20261221.pt", axis=axis)
+model, norm = load_frozen(f"runs/strict-transfer/report/{axis}-20261221.pt", axis=axis)
 _, tasks, _ = focused_transfer(Path("data/releases"), "graph", targets_only=True, axis=axis)
 cell = next(herd(tasks, 100)).cell
 pred = predict_cell(model, norm, cell, cell.indices("train"), cell.indices("test")[:2],
@@ -27,7 +27,7 @@ pred = predict_cell(model, norm, cell, cell.indices("train"), cell.indices("test
 print(cell.topology, cell.pdk, pred["supply_power_w"])
 ```
 
-For [deployment](transfer.md#reproduction), use `load_frozen("runs/axes/report/frozen.pt")`. For the [earlier seven-process exports](icsprout55.md#retrain-and-score-validation), use `load_frozen("runs/ics55/model_report/technology-20261221.pt", axis="technology")`. Use `topology` in both places for the other study. Loading a checkpoint under the wrong split raises an error. The [earlier study](transfer-study.md#reproduction) used the same filenames under `runs/transfer_study/report/`.
+For [deployment](transfer.md#reproduction), use `load_frozen("runs/axes/report/frozen.pt")`. For the [previous independent models](foundations.md), use the same filenames under `runs/foundations/report/`. The [initial seven-process study](icsprout55.md#retrain-and-score-validation) used `runs/ics55/model_report/` and the [six-process study](transfer-study.md#reproduction) used `runs/transfer_study/report/`. Loading a checkpoint under the wrong split raises an error.
 
 ## Transfer experiments
 

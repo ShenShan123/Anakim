@@ -2306,3 +2306,6 @@ samplebank,isolated_hold_bank,core,icsprout55,2816,0,0,8448,0,96,0,608.266
 samplebank,series_hold_bank,core,icsprout55,2816,0,0,8448,0,96,0,658.89
 samplebank,shunted_hold_bank,core,icsprout55,2816,0,0,8448,0,96,0,748.737
 samplebank,split_hold_bank,core,icsprout55,2816,0,0,8448,0,96,0,601.056
+sampler,dummy_hold,core,icsprout55,3285,0,0,9765,90,206,0,4304.737
+sampler,series_hold,core,icsprout55,2190,0,0,6460,110,156,0,3060.608
+mux,t_switch_mux,core,icsprout55,1536,0,0,4587,21,136,0,834.831

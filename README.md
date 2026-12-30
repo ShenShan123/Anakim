@@ -5,9 +5,9 @@
 
 Anakim predicts analog circuit performance from a circuit graph, sizing, process and operating conditions. Following [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), it uses measured [support examples](docs/plan.md#in-context-regression) to predict new designs with frozen weights.
 
-**[Both pretraining pools](docs/pretraining.md) now meet the 50% operating threshold in all 42 categories.** We added 39,696 distinct HSPICE designs on ICsprout55 and relaxed performance limits in seven categories. The original per-point results and all evaluation designs remain available.
+**[All 42 categories](docs/pretraining.md) now reach 25% strict passes and 50% basic operation at all three points.** We added 7,011 ICsprout55 training designs. The strict pass rate rose from 20.72% to 25.69% for samplers and from 24.63% to 26.07% for multiplexers across the releases. All original checks and holdouts are unchanged.
 
-The [two models pretrained from scratch](docs/foundations.md) passed **13/40 cross-technology and 11/40 cross-topology** test comparisons at 100 support designs per cell. The goal is MAPE ≤10% and R² ≥0.9 together in all 40 comparisons.
+The [two models pretrained from scratch](docs/strict-transfer.md) passed **14/40 cross-technology and 11/40 cross-topology** test comparisons at 100 support designs per cell. This adds one technology pass over the [previous study](docs/foundations.md). The goal is MAPE ≤10% and R² ≥0.9 together in all 40 comparisons.
 
 [Earlier seven-process validation](docs/icsprout55.md#frozen-validation) · [Six-process test](docs/transfer-study.md) · [Deployment](docs/transfer.md) · [Use the checkpoint](docs/architecture.md#use-the-frozen-checkpoint) · [Plan](docs/plan.md) · [Changelog](docs/CHANGELOG.md)
 
@@ -18,8 +18,8 @@ The studies share the [four held-out variants](docs/plan.md#holdout-designs-for-
 | Dataset files | Categories | Topologies | Distinct designs | Observations | Stored metrics | Measured values |
 |---|---:|---:|---:|---:|---:|---:|
 | [Phase 1 schematics](data/releases/phase1/) | 17 | 5,265 | 836,148 | 2,508,444 | 284 | 38,481,975 |
-| [Phase 5 systems](data/releases/phase5/) | 25 | 1,833 | 804,160 | 2,412,480 | 314 | 25,629,963 |
-| **Total** | **42** | **7,098** | **1,640,308** | **4,920,924** | **598** | **64,111,938** |
+| [Phase 5 systems](data/releases/phase5/) | 25 | 1,833 | 811,171 | 2,433,513 | 314 | 25,915,209 |
+| **Total** | **42** | **7,098** | **1,647,319** | **4,941,957** | **598** | **64,397,184** |
 
 **Usage limits.** Eight Phase 1 `ampic_` adaptations use [CC BY-NC 4.0](docs/licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt). Check [attribution and filtering](docs/source-audit.md#rights-and-attribution) before use. The [ICsprout55 preview kit](pdks/README.md#icsprout55-source-process) prohibits commercial mass-production tapeouts.
 

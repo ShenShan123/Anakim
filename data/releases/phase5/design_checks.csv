@@ -461,6 +461,7 @@ dummy_hold,freepdk45,validation,256,46,116,70,0,0,0,0,448,0,sampler
 dummy_hold,gf180mcu,test,512,104,288,184,0,0,0,0,953,0,sampler
 dummy_hold,gf180mcu,train,3328,686,1854,1168,0,0,0,0,6150,0,sampler
 dummy_hold,gf180mcu,validation,256,50,143,93,0,0,0,0,480,0,sampler
+dummy_hold,icsprout55,train,3285,3195,3285,90,0,3285,3285,3195,9855,0,sampler
 dummy_hold,ihp_sg13g2,test,512,115,305,190,0,0,0,0,987,0,sampler
 dummy_hold,ihp_sg13g2,train,3328,750,1969,1219,0,0,0,0,6385,0,sampler
 dummy_hold,ihp_sg13g2,validation,256,60,151,91,0,0,0,0,492,0,sampler
@@ -497,6 +498,7 @@ series_hold,freepdk45,validation,256,30,87,57,0,0,0,0,380,0,sampler
 series_hold,gf180mcu,test,512,49,229,180,0,0,0,0,788,0,sampler
 series_hold,gf180mcu,train,3328,335,1467,1132,0,0,0,0,5134,0,sampler
 series_hold,gf180mcu,validation,256,28,112,84,0,0,0,0,390,0,sampler
+series_hold,icsprout55,train,2190,2080,2190,110,0,2190,2190,2080,6570,0,sampler
 series_hold,ihp_sg13g2,test,512,32,242,210,0,0,0,0,817,0,sampler
 series_hold,ihp_sg13g2,train,3328,226,1570,1344,0,0,0,0,5266,0,sampler
 series_hold,ihp_sg13g2,validation,256,17,119,102,0,0,0,0,403,0,sampler
@@ -572,6 +574,7 @@ t_switch_mux,freepdk45,validation,256,49,104,55,0,0,0,0,469,0,mux
 t_switch_mux,gf180mcu,test,512,97,257,160,0,0,0,0,937,0,mux
 t_switch_mux,gf180mcu,train,3328,658,1653,995,0,0,0,0,6037,0,mux
 t_switch_mux,gf180mcu,validation,256,50,133,83,0,0,0,0,471,0,mux
+t_switch_mux,icsprout55,train,1536,1515,1536,21,0,1536,1536,1515,4608,0,mux
 t_switch_mux,ihp_sg13g2,test,512,115,282,167,0,0,0,0,967,0,mux
 t_switch_mux,ihp_sg13g2,train,3328,727,1830,1103,0,0,0,0,6291,0,mux
 t_switch_mux,ihp_sg13g2,validation,256,56,138,82,0,0,0,0,479,0,mux

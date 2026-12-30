@@ -1,0 +1,11 @@
+{
+  "sampler_tone/dummy_hold/icsprout55/TT/25": {"batch": 256},
+  "sampler_tone/dummy_hold/icsprout55/SS/125": {"batch": 256},
+  "sampler_tone/dummy_hold/icsprout55/FF/-40": {"batch": 256},
+  "sampler_tone/series_hold/icsprout55/TT/25": {"batch": 256},
+  "sampler_tone/series_hold/icsprout55/SS/125": {"batch": 256},
+  "sampler_tone/series_hold/icsprout55/FF/-40": {"batch": 256},
+  "mux_tone/t_switch_mux/icsprout55/TT/25": {"batch": 256},
+  "mux_tone/t_switch_mux/icsprout55/SS/125": {"batch": 256},
+  "mux_tone/t_switch_mux/icsprout55/FF/-40": {"batch": 256}
+}

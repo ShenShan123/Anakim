@@ -14,8 +14,8 @@ from anakim.evaluation.performance import balanced_cell
 from anakim.pdk.catalog import digest
 
 MANIFESTS = {
-    "phase1": "72519199da4e86ff97346c2e86ff41d7b5929e3fcc4d5336551d026ffbc02bf8",
-    "phase5": "2a9b4f71ce858f934694489a358aa7fa0743172ef3f71b065a2be12176c2f66b",
+    "phase1": "3e3dbd336c9b8f371fcd8c7d4c012baf470a5aba2df7abfc08f0de9799b88a19",
+    "phase5": "06938c45fa38f58a9a9196e2113fa140b6435e91e2f4f593dd560f43d6396b5a",
 }
 SPLITS = ("validation", "test")
 PILOT_PROCESSES = {"sky130": "real", "gf180mcu": "real", "ihp_sg13g2": "real",

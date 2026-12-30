@@ -13,5 +13,5 @@ phase1,grid,gf180mcu,completed,320,6122.747,24.0
 phase1,grid,icsprout55,completed,1032,19696.756,2312.0
 phase1,grid,ihp_sg13g2,completed,388,28183.743,1577.0
 phase1,grid,sky130,completed,316,5290.04,78.0
-phase5,pilot,icsprout55,completed,455,4744.614,889.0
-phase5,grid,icsprout55,completed,1418,40016.568,2984.0
+phase5,pilot,icsprout55,completed,535,5333.913,1049.0
+phase5,grid,icsprout55,completed,1664,48216.744,3482.0

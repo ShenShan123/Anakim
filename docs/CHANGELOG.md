@@ -1,6 +1,14 @@
 # Anakim changelog
 
-[Current plan](plan.md) · [Results](foundations.md) · [Dataset audit](dataset.md#measured-coverage)
+[Current plan](plan.md) · [Results](strict-transfer.md) · [Dataset audit](dataset.md#measured-coverage)
+
+## 2026-12-30
+
+### Strict design checks and training examples
+
+- All 42 categories now meet the [25% strict and 50% basic minimums](pretraining.md) at all three operating points in the releases, all train partitions and both studies. No limits changed. The release sampler pass rate rose from 20.72% to 25.69% under the original checks. Multiplexers rose from 24.63% to 26.07%.
+- Added [7,011 training designs](pretraining.md#sampler-and-multiplexer-measurements) and 285,246 measured final values on three existing ICsprout55 switch variants. All 221 misses occurred at SS and 125 °C. Kept their 3,052 readings, every original row, the eight target cells and all 32,768 reserved designs.
+- [Retrained both models from scratch](strict-transfer.md) with the same seed and 48,000 updates. At 100 supports the frozen technology result rose from 13/40 to 14/40 and topology stayed at 11/40. Median MAPE fell for both, while relative MAE rose slightly. All 96 hidden-label checks passed.
 
 ## 2026-12-29
 

@@ -134,16 +134,20 @@ def main():
     study = parser.add_mutually_exclusive_group()
     study.add_argument("--functional", action="store_true", help="Check the seven-kit training additions")
     study.add_argument("--reliability", action="store_true", help="Check the additional 55 nm geometries")
+    study.add_argument("--strict-switches", action="store_true", help="Check the sampler and multiplexer additions")
     parser.add_argument("--verify", action="store_true")
     args = parser.parse_args()
     if not all(re.fullmatch(r"[\w-]+", name) for name in (args.run_id, args.pilot)) or args.jobs < 1:
         parser.error("use plain run IDs and positive jobs")
     work = Path(os.getenv("ANAKIM_WORKDIR") or REPO)
     pilot = work / "runs/hspice" / args.pilot
-    detailed = args.functional or args.reliability
+    detailed = args.functional or args.reliability or args.strict_switches
     if detailed:
+        space = reliability.SPACE if args.reliability else functional.SPACE
+        if args.strict_switches:
+            space = benchmarks.STRICT_SWITCHES
         folder, tasks, pins, _ = benchmarks.prepare(REPO, work, args.run_id, True, replay=args.verify,
-                                                    space=reliability.SPACE if args.reliability else functional.SPACE)
+                                                    space=space)
     else:
         _, tasks, pins, _ = icsprout55.prepare(REPO, work, args.pilot, True, replay=True)
         folder = pilot.parent / args.run_id

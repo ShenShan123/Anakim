@@ -118,20 +118,28 @@ def study_counts(datasets):
         report["before_designs"] = report.designs - report.added
         report["before_working"] = report.original_working - report.added_original
         report["working_fraction"] = report.working / report.designs
+        report["strict_fraction"] = report.original_working / report.designs
         report["shortfall"] = (report.designs - 2 * report.working).clip(lower=0)
+        # Adding x strict passes also grows the denominator: 4 * (passes + x) >= designs + x.
+        report["strict_shortfall"] = ((report.designs - 4 * report.original_working + 2) // 3).clip(lower=0)
         reports.append(report)
     return reports
 
 
 def require_quality(categories):
-    """At least half the distinct designs must work in every category, without rounding."""
+    """Require 50% basic operation and 25% original passes in every category and population."""
     from anakim.dataset.performance import FINAL_TARGETS
 
     wanted = {(axis, k) for axis in ("release", "train", "technology", "topology") for k in FINAL_TARGETS}
-    if (len(categories) != len(wanted) or set(zip(categories.axis, categories.category)) != wanted
-            or categories[["working", "designs", "unknown_points"]].isna().any().any()):
+    fields = ["designs", "working", "original_working", "unknown_points"]
+    if (len(categories) != len(wanted) or not {"axis", "category", *fields} <= set(categories)
+            or set(zip(categories.axis, categories.category)) != wanted
+            or categories[fields].isna().any().any()):
         raise ValueError("incomplete category audit")
-    bad = categories[(categories.working * 2 < categories.designs) | categories.designs.le(0)
-                     | categories.working.gt(categories.designs) | categories.unknown_points.ne(0)]
+    bad = categories[(categories.working * 2 < categories.designs)
+                     | (categories.original_working * 4 < categories.designs)
+                     | categories.designs.le(0) | categories.working.gt(categories.designs)
+                     | categories.original_working.gt(categories.designs) | categories.unknown_points.ne(0)]
     if not bad.empty:
-        raise ValueError(f"unresolved design quality: {bad[['axis', 'category', 'designs', 'working']].to_dict('records')}")
+        failures = bad[["axis", "category", *fields]].to_dict("records")
+        raise ValueError(f"unresolved design quality: {failures}")

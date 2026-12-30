@@ -22,7 +22,7 @@ class DatasetTests(unittest.TestCase):
     def test_complete_phase_streams_preserve_design_groups_and_splits(self) -> None:
         expected = {
             "phase1": (17, {"train": 721900, "validation": 42010, "test": 72238}, "ota"),
-            "phase5": (25, {"train": 737560, "validation": 23594, "test": 43006}, "sampler"),
+            "phase5": (25, {"train": 744571, "validation": 23594, "test": 43006}, "sampler"),
         }
         for phase, (categories, splits, example) in expected.items():
             with self.subTest(phase=phase):
@@ -39,10 +39,11 @@ class DatasetTests(unittest.TestCase):
                     temperature = int(row["temperature_c"])
                     self.assertNotIn(temperature, temperatures)
                     temperatures.add(temperature)
-                expected = sum(data.imported.get(top, {}).get("designs", 4096) * 6
-                               for top in data.manifest["topologies"][example])
-                expected += {"ota": 288 + 2 * 124 * 6, "sampler": 144 + 3840}[example]
-                self.assertEqual(len(designs), expected)
+                topologies = data.manifest["topologies"][example]
+                original = sum(data.imported.get(top, {}).get("designs", 4096) * 6 for top in topologies)
+                added = sum(sum(counts.values()) for cell, counts in data.manifest["extension"]["added"].items()
+                            if cell.split("/")[0] in topologies)
+                self.assertEqual(len(designs), original + added)
                 self.assertTrue(all(t == {-40, 25, 125} for _, t in designs.values()))
                 with self.assertRaises(ValueError):
                     data.file("coverage")

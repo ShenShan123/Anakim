@@ -131,14 +131,14 @@ def operating_chart(categories, folder):
 
     rows = categories.query("axis == 'release' and before_working * 2 < before_designs").copy()
     rows["before"] = rows.before_working / rows.before_designs
-    rows["after"] = rows.original_working / rows.designs
     rows = rows.sort_values("before").reset_index(drop=True)
     ink, gray, green, orange = "#142f45", "#6c7886", "#04796e", "#b64d12"
     with plt.rc_context({"svg.hashsalt": "operating", "svg.fonttype": "none", "font.size": 11}):
         fig, ax = plt.subplots(figsize=(11, 8))
         fig.subplots_adjust(left=.18, right=.97, bottom=.06, top=.86)
-        fig.text(.03, .945, "Designs working at all three operating points", color=ink, fontsize=18, weight="bold")
-        fig.text(.03, .905, "Both releases  /  Categories originally below 50%", color=gray, fontsize=12)
+        fig.text(.03, .945, "Designs passing at all three operating points", color=ink, fontsize=18, weight="bold")
+        fig.text(.03, .905, "Both releases   /   Categories originally below 50%   /   Minimums of 25% strict and 50% basic",
+                 color=gray, fontsize=12)
         ax.set(xlim=(0, 110), ylim=(len(rows) - .4, -1.3))
         ax.set_yticks(rows.index, rows.category)
         ax.set_xticks(range(0, 61, 10), [f"{x}%" for x in range(0, 61, 10)])
@@ -146,11 +146,11 @@ def operating_chart(categories, folder):
         ax.spines[:].set_visible(False)
         for i in range(0, len(rows), 2):
             ax.axhspan(i-.5, i+.5, color="#f2f6f8")
-        for x in range(0, 61, 10):
-            ax.vlines(x, -.5, len(rows)-.5, colors=ink if x == 50 else "#d7e2e6",
-                      linewidth=1, linestyles="--" if x == 50 else "-")
-        headers = [(78, "Original", "before", gray), (93, "New designs", "after", green),
-                   (109, "New limits", "working_fraction", orange)]
+        for x in (*range(0, 61, 10), 25):
+            ax.vlines(x, -.5, len(rows)-.5, colors={25: green, 50: orange}.get(x, "#d7e2e6"),
+                      linewidth=1, linestyles="--" if x in (25, 50) else "-")
+        headers = [(78, "Before", "before", gray), (93, "Strict", "strict_fraction", green),
+                   (109, "Basic", "working_fraction", orange)]
         for x, title, _, color in headers:
             ax.text(x, -.95, title, ha="right", va="center", color=color, weight="bold")
         for i, row in rows.iterrows():
@@ -207,8 +207,20 @@ def main():
         categories.to_csv(args.out / "categories.csv", index=False)
         processes.to_csv(args.out / "processes.csv", index=False)
         changes = pd.DataFrame(r for ds in datasets for r in count_cells(
-            ds, ds.manifest["extension"]["reliability_parent"]["tables"]))
+            ds, ds.manifest["extension"]["reliability_parent"]["tables"],
+            ds.manifest["extension"].get("switch_parent", {}).get("tables")))
         changes.to_csv(args.out / "reliability.csv", index=False)
+        if "switch_parent" in datasets[1].manifest["extension"]:
+            ds = datasets[1]
+            additions = pd.DataFrame(count_cells(ds, ds.manifest["extension"]["switch_parent"]["tables"]))
+            keys = ["category", "topology", "pdk", "split", "designs"]
+            checks = pd.read_csv(ds.folder / "design_checks.csv")
+            switches = additions.merge(checks[keys + ["working", "original_working"]], on=keys, how="left",
+                                       validate="one_to_one")
+            if (switches.isna().any().any() or not switches.split.eq("train").all()
+                    or not switches.observations.eq(3 * switches.designs).all()):
+                raise ValueError("incomplete three-point switch audit")
+            switches.to_csv(args.out / "switches.csv", index=False)
     if "functional_parent" in datasets[0].manifest["extension"]:
         changes = pd.DataFrame(r for ds in datasets for r in count_cells(
             ds, ds.manifest["extension"]["functional_parent"]["tables"],

@@ -2025,8 +2025,8 @@
     "adc": "5faeb92893cec85f08bcbced9de8cdfea8d1a0dfba6b5fd9bdc732c36c95bb20",
     "dac": "ffd96eeb0f4c550689490670f634adbe7c9709d1212d75da0418e982b21a4188",
     "converter": "d784e619b7da39179066310a1f4cfb61af7dc6a38b591a3550d756992d9c115f",
-    "sampler": "2f7926017a62bf3a235b42082a97c322bf4dd9ed1d196a6e6ed8d5a0d6396fb0",
-    "mux": "d0a16987fa7ef40e4025ce0053938e0910d970f0c2e8dfd43827ac9ef600b380",
+    "sampler": "07212125fcfba1e487e3237d54d44f26aa1b05112319c97c1771841a418851a2",
+    "mux": "2b5f0f14788907b02e8c6df003b12dcec22dfb714bebfc87dc0419612e6669f3",
     "comparator": "4f2f6b9f4d6d57a1e341e208546f7f1905a28bd3039cbe116a9538e475cb4463",
     "delay": "04f62403f97db44d5fc175690838159f15179e0b2fbad4d44af6160c7c967a10",
     "flash": "7d4281df1f057edc2ce093c0dfdcf1e084cd58b40cbfeb01f844da9d54233244",
@@ -9282,7 +9282,8 @@
     "circuits/samplebank/split_hold_bank/dut.sp": "270913d1eb85ca45d8411f8196c9bebfa97d561e56c2167c964c3fa34bfcde98",
     "configs/spaces/reliability.json": "00b0c2bc7361ea0a94c8ec0f332995942296b23ba7f5ca353a58998b66b46881",
     "src/anakim/simulation/reliability.py": "0bdb0c2557a2a6f37c036d2d0f50791c4359f2b166d9a95a1af5193a950efc52",
-    "src/anakim/dataset/operation.py": "913361dd4d2bc1a29f87aa7d6b81eddb09bb40da4345fe4bd62eb77c903ce5a8"
+    "src/anakim/dataset/operation.py": "a136c41587192c3cfa9e6dc12ab10b8c85a1b2bb05324892b2167fa606e7ae14",
+    "configs/spaces/strict_switches.json": "5e351f4a3e48c9654c9bbc8324e1c943217961e66851dc321b1fb226d72b8ebe"
   },
   "origin": {
     "phase5-v4": "78fda6f9a69793b1508a73a0ba5e63c0bc214612b35870907660c3e0a2444db1",
@@ -9655,12 +9656,12 @@
     ]
   },
   "splits": {
-    "train": 737560,
+    "train": 744571,
     "validation": 23594,
     "test": 43006
   },
-  "designs": 804160,
-  "observations": 2412480,
+  "designs": 811171,
+  "observations": 2433513,
   "holdouts": {
     "sensor": "half_bridge",
     "differential": "cascode_chain",
@@ -9681,22 +9682,22 @@
     "adc.csv.gz": "2c4562747df9e10c105fb244b2161fc1e4a238778151f782ac45965b3c7a7331",
     "adc_audit.csv.gz": "76a3f0efaee4f4eb3db50b41f453dd9fcf3510e01237574def6ffae81c107d34",
     "array_port_checks.csv": "7e39fb4e14f3ae14023152556852b030f9ca3c6e043e6ef168a37532932edec5",
-    "attempts.csv": "be5eedaa3e5b82c3b42f13a08e7cea55622dc52857a658786fdbea97eef2074d",
+    "attempts.csv": "8e815d55b7888f49db0f745e20b8febdb9d6b91309754793ad5407bcd6d99a8c",
     "benchmark_pilot.csv": "839c77dde5ad8f62b0617b8fb91c4b3619b1a4d899a355fd0d43388c04526952",
     "candidate_designs.csv": "15a0d41bbc8314c7cc09a746e7ec937a0747f059dbb09fca0d1f4101368ade72",
-    "cells.csv": "9755b44564260327d20d2c62cabd3761259f07bc7197034b25c9fac51a1b2414",
+    "cells.csv": "a0511e398f84cdf727851a6dac04b8f6dcd3f172a40b64e14b2b242a74396317",
     "chargepump.csv.gz": "0424a66fd5c32448f44408680c4b028819b1a23cd195822fe505666a29dadd34",
     "chargepump_audit.csv.gz": "d176b8ecb8f24ea5f898fffe82f9cb9d4285f473112ed7fde2d231e0382274c7",
     "clockbank.csv.gz": "203bc44c4ef7d28b525f4ded1ce9d7b49f0da46a14a24ac489a24d81d77becd3",
     "clockbank_audit.csv.gz": "b1fb85e5402d4cc0fea0af2e5ea4e8bcffbc8c76828a0743b8e2fd598ddfdd04",
     "comparator.csv.gz": "e4b881c912fdba7c349ef821c33fab6a5a4e20aa53efebc212fae02d3f7916a1",
     "comparator_audit.csv.gz": "21b351f17b2ccaabdd96829a9d12033368c38f585945af3592b623fbe133159d",
-    "conditions.json": "6464df199e4e05b4064b607e0cbefbc0dc071a9e5f9b7c605897c45f553d3770",
+    "conditions.json": "d1f6ea74ab34f39480d99be6f9c8932486326df4fe6d0b149dc6e909cce8a43d",
     "confirmations.csv": "5f21626ba501df8c77a79b6fa591fc60247bc941b145f2db91d099e95bc09b86",
     "converter.csv.gz": "e940a757fc86e23f1874835e3a35e9224df859fdacf3b588b20c18f02d787867",
     "converter_audit.csv.gz": "29b3c9c3c94435d10ab184751e870fea253a9ca1a20d89977b32eaf1ef102762",
     "corrections.csv": "93ec2f5bf47fd46e49fb37833675fabac6b731d470fd830f6d075e12324ea728",
-    "coverage.csv": "a450c2a92f9df6d81cd387e995be604cdf5290d00878df120ea65f5a4d38ee16",
+    "coverage.csv": "3a12fc69b7dc1d629bde590b35ea7331c15f77e9d79cfe06b30324c09f71d05b",
     "currentdac.csv.gz": "ce9045e46e2c20e93e9b717df860105ae28fca298806f7dabfef7b7f9d640893",
     "currentdac_audit.csv.gz": "711aaabbac64d72957b589a5a29ff4008eb863c0f059c50080d027143eec6725",
     "currentstage.csv.gz": "9a0fc13ec9603e26f2b6e0e9713eba961e99302e502a229377b805c382c21b12",
@@ -9706,11 +9707,11 @@
     "dc_checks.csv": "00f8093e7ffd8a4f1b00d14aa7a77865548a313f84bfcee758968fa1c7f03a2d",
     "delay.csv.gz": "b4bf897b313624acfb43f86643e18b43f459042ec8e759e0245d107cabc34a04",
     "delay_audit.csv.gz": "e7fa57fcf48abf37c5e9c4ce115a4fa926367dd921f4982a36b854fb7671f805",
-    "design_checks.csv": "7f5ba991adefb2b8b7d890646dffc1fc8b83a68c1b109b60e0a7a35670ae4d30",
+    "design_checks.csv": "fe9348a74f0c53c1199617f5df2b36e3a03bdb639d0da0c02306e90bf4953a21",
     "device_curves.csv": "d6e611ba17963d191076ce79546bddb2864329f4421b8b3a5f5e5b1ac442fcc7",
     "differential.csv.gz": "c338b4d6c402eb15b3bb917d09fbc7e8bed9a382f67d1da6a9167e445c94c264",
     "differential_audit.csv.gz": "7f66f7bc4c8d647c5dbdd904bf577a9e802a4138a6f90d438414c23e6ebc9458",
-    "extension_pilot.csv": "286734eb788185c2c0d80409eb5447ea1bb38c946db384dbdee44e0b4989f481",
+    "extension_pilot.csv": "9e7860a2ba4a1dfe3055ac8cc7ac402422c946eea7014b83ebf7d938df4d63d9",
     "filter.csv.gz": "fce6b677544ca14a196cdbe6078138d329b70c7d2670ffcf9865507af0fae731",
     "filter_audit.csv.gz": "1ef574dadcb270aafa56b13640cd64cabbb1c36d553dbbebe232a51101ec1c43",
     "flash.csv.gz": "f89da706fb84ce48efaf8b35d9dc83d6678cf2d75b9a986437032313f997cc6e",
@@ -9721,8 +9722,8 @@
     "mixer.csv.gz": "815ba874be52f1de38f8867856df0d03b396bf6ef8b14cdd84f7bc015b904268",
     "mixer_audit.csv.gz": "7d4e4c3888000b0dbe0dcc576115d66522b0b8f88983bb36a35e4d2c928f6aa4",
     "models.json": "b8ec37c82ca80b1af41988abb965ab32724943b497020becd760436075dea1c8",
-    "mux.csv.gz": "48cd8101a53323da5ac8eb78b005241526c9a99cb4833dc5aed9707e5b659982",
-    "mux_audit.csv.gz": "0a0417a84e74e2e4e577d474af7ee1c866d11a05e9addbe7dc79ddc9531f8ee8",
+    "mux.csv.gz": "789af528990919b3ba228742a8078b489d83667fea4e825c6607d57403f1116f",
+    "mux_audit.csv.gz": "6f62501055f6a0d6d47a5def67503861c150f45a50c9154393e929eb7814c46a",
     "optimization_checks.csv": "8efcbb65e1c9f3c93f20d3aca0ec97f25426174ac09dba48e909137ce1c09c7b",
     "outcomes.csv": "ceeeb4f4901275834c8b2a49592cb5ff758a9abea24bab576b258cd41de2c772",
     "point_checks.csv": "4c2cf47fe51974b713f2e4855c2ca412db2d356d7fd299483c8b0f5870265bd9",
@@ -9733,8 +9734,8 @@
     "receiver_audit.csv.gz": "d70e602e2d441103113164b3bf254ae229c186f09797043d42f30f048a103821",
     "samplebank.csv.gz": "a3c2b5882b702458f469eb88bec51e5ef4f18dcb32f434465362981abe07f15a",
     "samplebank_audit.csv.gz": "363eaa8c7983a42ef98c2b044c6768a9d1e3ea65189081d87c1cfa410d30edd2",
-    "sampler.csv.gz": "7d63d9f4e70e35e0439398defeb5e693fa217161754f155a98d009a0e700484b",
-    "sampler_audit.csv.gz": "e2eecd1d4917381704c921154b462842af36aa6ee178fc9bf12cca40443ffb9d",
+    "sampler.csv.gz": "f6030bbf4f137380a8897691dd600b64b6e31edc0fa1e80323587c23fe95b078",
+    "sampler_audit.csv.gz": "67afaaee4e355988f9020bb9cd0ddcd7dc9ae468eba686b239f621fa677888d6",
     "scale_pilot.csv": "e386618cf6a47322e5003aa01faa58c5620ef3df33bcfe3a11c4466f54e450d0",
     "sensor.csv.gz": "3e6bf3c9d374480b17a3cce074c082a64aa6410c85b4df701583d7e000a16445",
     "sensor_audit.csv.gz": "7b517fdb8e18f04ae5a64ca66e56baa642cee6104e27eef178812c7069894e0e",
@@ -27082,6 +27083,62 @@
           "runs/experiments/pretrain-widths/manifest.json": "9f6bd1f825e03251908af573ec0b99c952d3dd21d53f7de5fcdc91fd24188245",
           "runs/experiments/pretrain-parallel/manifest.json": "39860548acad17ebf3c9b3cc83ddc932d8babe9856ebac5371e406c2c90eeccd"
         }
+      },
+      "configs/spaces/strict_switches.json": {
+        "run": "switches-grid",
+        "pilot": "switches-pilot",
+        "reuse": [],
+        "pilot_reuse": [],
+        "models": {
+          "icsprout55": {
+            "model/hspice/ICsprout_55LLULP1225_V1p1_hsp.lib": "20fce7bf65e306f38e684e8cfa73d105167d2c6842c9ce160677463df853988e",
+            "model/hspice/model_wrapper1_hsp.lib": "f6ea4ac547d6a7a3c879daaf45e2779c11d8870687f652aa4ef770d2b609b98e",
+            "model/hspice/mos/nhvt.mdl": "a1bf855bf86014bbd54391e701dc8fb5d22581e4b46791dea931a9486c97b014",
+            "model/hspice/mos/nio25.mdl": "83e56efaa3ce68521eb7aaf9eca83d0b1b9191b8e221c26e1ec49ff2903d5705",
+            "model/hspice/mos/nio25od33.mdl": "142fdf4301381d3d50255564e9264b47bef4c504a7c0a43ec0a1b37fb7ceeda2",
+            "model/hspice/mos/nlvt.mdl": "f7f600fc685536a5568e15d51f3878d9a5f5e23246e8296753cf8878f88bd838",
+            "model/hspice/mos/nnat1p2_lp.mdl": "d9d97406b42b05394fdf4307578d1362ff7ccded726ff8fc76b0fcb789a566dc",
+            "model/hspice/mos/nsvt.mdl": "d1fa4d7b1a99c6cf776f9655de2d126c9ce2a79a5641d7c0b502ad3e7b1df9da",
+            "model/hspice/mos/nt25.mdl": "4e4af20c76fb7850c20ce733ef4c2e08c79c6fa1cc788fa288b18dcfbe383ecb",
+            "model/hspice/mos/nt25od33.mdl": "344a0ced4c7948ee1c484c213ced88ea2bf5980751b1cf9afc7d748ea8b22bc4",
+            "model/hspice/mos/phvt.mdl": "5c726b183dbde55b94c0377da04c2bdd696c3f1372ebfc4202d38da8cab4bac9",
+            "model/hspice/mos/pio25.mdl": "6a5a2181f4d34bd0613f7ab146ef9c1f6b7d91af6a87dd04e8c2c7fd796676b3",
+            "model/hspice/mos/piood33.mdl": "c12c3e13250f0d26435f093a62218b2d087800a7a0f1eeb7df090608ea877353",
+            "model/hspice/mos/plvt.mdl": "28580a020eaad2b87dfc40dc37e10b57ec3a0722732e2e247dc139af2ce2d924",
+            "model/hspice/mos/psvt.mdl": "37ae635f729b2a96da31aa176d1c8065cda7612c8f46fad2b10da0e3ee870f89"
+          }
+        },
+        "candidates": "12192d894fad41829c2d69369c8c138baa2bd9facd17ffcaa340a0cdd889d36a",
+        "version": "W-2024.09-SP1 linux64",
+        "settings": {
+          "sampler_tone/dummy_hold/icsprout55/TT/25": {
+            "batch": 256
+          },
+          "sampler_tone/dummy_hold/icsprout55/SS/125": {
+            "batch": 256
+          },
+          "sampler_tone/dummy_hold/icsprout55/FF/-40": {
+            "batch": 256
+          },
+          "sampler_tone/series_hold/icsprout55/TT/25": {
+            "batch": 256
+          },
+          "sampler_tone/series_hold/icsprout55/SS/125": {
+            "batch": 256
+          },
+          "sampler_tone/series_hold/icsprout55/FF/-40": {
+            "batch": 256
+          },
+          "mux_tone/t_switch_mux/icsprout55/TT/25": {
+            "batch": 256
+          },
+          "mux_tone/t_switch_mux/icsprout55/SS/125": {
+            "batch": 256
+          },
+          "mux_tone/t_switch_mux/icsprout55/FF/-40": {
+            "batch": 256
+          }
+        }
       }
     },
     "prior_tables": {
@@ -27492,6 +27549,21 @@
         "train": 2816,
         "validation": 0,
         "test": 0
+      },
+      "dummy_hold/icsprout55": {
+        "train": 3285,
+        "validation": 0,
+        "test": 0
+      },
+      "series_hold/icsprout55": {
+        "train": 2190,
+        "validation": 0,
+        "test": 0
+      },
+      "t_switch_mux/icsprout55": {
+        "train": 1536,
+        "validation": 0,
+        "test": 0
       }
     },
     "ports": {
@@ -27637,13 +27709,35 @@
           "89010976f6a5f790db19580e8a42788a18f7a37936404e05ce7a123042ec00cd"
         ]
       }
+    },
+    "switch_parent": {
+      "manifest": "2a9b4f71ce858f934694489a358aa7fa0743172ef3f71b065a2be12176c2f66b",
+      "tables": {
+        "sampler.csv.gz": [
+          26487078,
+          "7d63d9f4e70e35e0439398defeb5e693fa217161754f155a98d009a0e700484b"
+        ],
+        "sampler_audit.csv.gz": [
+          19220552,
+          "e2eecd1d4917381704c921154b462842af36aa6ee178fc9bf12cca40443ffb9d"
+        ],
+        "mux.csv.gz": [
+          22694328,
+          "48cd8101a53323da5ac8eb78b005241526c9a99cb4833dc5aed9707e5b659982"
+        ],
+        "mux_audit.csv.gz": [
+          16808281,
+          "0a0417a84e74e2e4e577d474af7ee1c866d11a05e9addbe7dc79ddc9531f8ee8"
+        ]
+      }
     }
   },
   "design_checks": {
     "runs": [
       "reliability-final",
       "reliability-grid",
-      "reliability-dynamic"
+      "reliability-dynamic",
+      "switches-grid"
     ],
     "temperatures_c": [
       -40,
@@ -27651,6 +27745,7 @@
       125
     ],
     "rule": "all three operating points",
-    "minimum_fraction": 0.5
+    "minimum_fraction": 0.5,
+    "minimum_original_fraction": 0.25
   }
 }

@@ -1,27 +1,27 @@
-# Anakim project plan v0.42
+# Anakim project plan v0.43
 
 **How well do two independently pretrained models transfer to a new technology and a new topology?** The goal is MAPE ≤10% and R² ≥0.9 on each of 40 comparisons at a single budget of at most 100 designs per topology and process.
 
-[Current test results](foundations.md) · [Pretraining audit](pretraining.md) · [Circuit repairs](functional.md) · [Seventh process](icsprout55.md) · [Prior transfer results](transfer-study.md) · [Deployment](transfer.md) · [Architecture](architecture.md) · [Datasets](dataset.md) · [Changelog](CHANGELOG.md) · [Early proposals](original_plan.md)
+[Current test results](strict-transfer.md) · [Pretraining audit](pretraining.md) · [Circuit repairs](functional.md) · [Seventh process](icsprout55.md) · [Prior transfer results](transfer-study.md) · [Deployment](transfer.md) · [Architecture](architecture.md) · [Datasets](dataset.md) · [Changelog](CHANGELOG.md) · [Early proposals](original_plan.md)
 
 ## Decisions and priorities
 
 - **Keep the test fixed.** Compare single-axis transfer on the same eight cells, measured outputs, support prefixes and queries. Evaluate deployment separately.
 - **Use one architecture.** Initialize each study from scratch. Within each fit, share all weights across the 42 categories. Select one recipe on validation. Evaluate the frozen checkpoint first, then report joint fine-tuning on pooled support separately.
 - **Improve transfer before increasing capacity.** Compare [task weights and attention](transfer-study.md#validation) at fixed size. Check the [numerical sensitivity](precision.md#numerical-sensitivity) of op-amp transients and near-zero bandgap outputs. Preserve signed and unclipped scores.
-- **Check data quality first.** At least half of the distinct designs in each category must pass the [operating checks](pretraining.md#operating-checks) at all three points. Check the releases, train partitions and both study populations separately. Include all eligible training designs, including valid measurements from failed circuits. Count the revised regulators in the same cluster as their parent. Preserve the original evaluation groups. Keep unusual but valid inputs in training after the [sizing checks](design-ranges.md).
+- **Check data quality first.** In each category, at least 50% of distinct designs must pass the [basic operating checks](pretraining.md#operating-checks) and at least 25% must pass every original, unrelaxed check. Both require three passes per design. Check the releases, all train partitions, cross-technology and cross-topology separately. Keep all eligible training designs and valid measurements from failed circuits. Preserve the original evaluation groups and parent clusters. Keep unusual but valid inputs after the [sizing checks](design-ranges.md).
 - **Check generalization.** Test fresh designs, real processes and held-out [Phase 5 systems](modules.md). Report finite-window RF responses separately from verified system performance.
 
 ## Transfer studies
 
-The [source selector](../src/anakim/dataset/focus.py) reserves the eight topology–process cells below. Each study runs from random initialization on its own frozen train partitions. Neither loads the joint control. Both report the same 40 comparisons on ASAP7 and FreePDK3. At 100 support designs per cell, [the frozen models](foundations.md) passed 13 cross-technology and 11 cross-topology comparisons.
+The [source selector](../src/anakim/dataset/focus.py) reserves the eight topology–process cells below. Each study runs from random initialization on its own frozen train partitions. Neither loads the joint control. Both report the same 40 comparisons on ASAP7 and FreePDK3. At 100 support designs per cell, [the frozen models](strict-transfer.md) passed 14 cross-technology and 11 cross-topology comparisons. The [previous models](foundations.md) passed 13 and 11 respectively.
 
 | Study | Eligible training cells | Designs | PVT observations | Measured final values |
 |---|---|---:|---:|---:|
-| Cross-technology | All available topologies on SKY130, FreePDK45, GF180MCU, IHP SG13G2 and ICsprout55 | 1,005,484 | 3,016,452 | 39,187,283 |
-| Cross-topology | All available categories on seven processes, excluding the four held-out clusters | 1,377,236 | 4,131,708 | 52,993,391 |
-| Joint control | Exclude both target kits and the four clusters | 950,484 | 2,851,452 | 36,521,086 |
-| Deployment | Every available cell outside the eight targets | 1,432,236 | 4,296,708 | 55,659,588 |
+| Cross-technology | All available topologies on SKY130, FreePDK45, GF180MCU, IHP SG13G2 and ICsprout55 | 1,012,495 | 3,037,485 | 39,472,529 |
+| Cross-topology | All available categories on seven processes, excluding the four held-out clusters | 1,384,247 | 4,152,741 | 53,278,637 |
+| Joint control | Exclude both target kits and the four clusters | 957,495 | 2,872,485 | 36,806,332 |
+| Deployment | Every available cell outside the eight targets | 1,439,247 | 4,317,741 | 55,944,834 |
 
 The [cross-technology counts](performance/pretraining/technology-coverage.csv) include the same four variants on all five source kits. The [cross-topology counts](performance/pretraining/topology-coverage.csv) include 219 other topologies from all 42 categories on each of the two target kits. Deployment covers both axes and stays separate. The [source audit](performance/pretraining/audit.json) records the new pools. The [earlier validation](icsprout55.md#frozen-validation) and [six-process test](transfer-study.md) used continuations from joint pretraining.
 
@@ -50,10 +50,10 @@ The separate control excludes both target kits and the four clusters on every pr
 
 | Source coverage | Count |
 |---|---:|
-| SKY130 / FreePDK45 / GF180MCU / IHP SG13G2 / ICsprout55 topologies | 7,076 / 210 / 201 / 201 / 63 |
-| Topology–process cells | 7,751 |
-| Distinct designs / PVT observations | 950,484 / 2,851,452 |
-| Measured final values | 36,521,086 |
+| SKY130 / FreePDK45 / GF180MCU / IHP SG13G2 / ICsprout55 topologies | 7,076 / 210 / 201 / 201 / 66 |
+| Topology–process cells | 7,754 |
+| Distinct designs / PVT observations | 957,495 / 2,872,485 |
+| Measured final values | 36,806,332 |
 
 Pin the [roster](performance/pretraining/sources.csv.gz), [coverage](performance/pretraining/coverage.csv), [sizing audit](performance/pretraining/ranges.csv) and [split fingerprints](performance/challenge/queries.json). Respect [source restrictions](source-audit.md#rights-and-attribution) and the [ICsprout55 preview limits](../pdks/README.md#icsprout55-source-process). The [rotating study](systems.md) used 220 target topologies and three folds. Its checkpoints and holdouts are for historical replay.
 

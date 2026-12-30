@@ -139,7 +139,10 @@ def load_frozen(path, device="cpu", *, axis="deployment"):
         previous = read(reports / "axes/evaluation.json")
         filename = f"{axis}-{weights['job']['seed']}.pt"
         extension = read(reports / "extension/validation.json")
-        if weights["manifests"] == extension["manifests"]:
+        foundations = read(reports / "foundations/evaluation.json")
+        if weights["manifests"] == foundations["manifests"]:
+            expected = foundations["weights"].get(filename)
+        elif weights["manifests"] == extension["manifests"]:
             expected = extension["weights"].get(filename)
         elif weights["manifests"] == previous["manifests"]:
             expected = previous["frozen"] if axis == "deployment" else read(

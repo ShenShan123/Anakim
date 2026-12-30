@@ -142,9 +142,12 @@ phase5,dac,r2r_3b,icsprout55,validation,4,12,3,156,0,39
 phase5,converter,flying_cap_2to1,icsprout55,test,8,24,9,168,0,63
 phase5,converter,flying_cap_2to1,icsprout55,train,132,396,202,2772,0,1414
 phase5,converter,flying_cap_2to1,icsprout55,validation,4,12,3,84,0,21
+phase5,sampler,dummy_hold,icsprout55,train,3285,9855,90,137970,0,1260
+phase5,sampler,series_hold,icsprout55,train,2190,6570,110,91980,0,1540
 phase5,sampler,tg_hold,icsprout55,test,8,24,23,336,0,322
 phase5,sampler,tg_hold,icsprout55,train,3972,11916,1919,166824,0,26866
 phase5,sampler,tg_hold,icsprout55,validation,4,12,12,168,0,168
+phase5,mux,t_switch_mux,icsprout55,train,1536,4608,21,55296,0,252
 phase5,mux,tg_mux,icsprout55,test,8,24,24,288,0,288
 phase5,mux,tg_mux,icsprout55,train,3972,11916,299,142992,0,3588
 phase5,mux,tg_mux,icsprout55,validation,4,12,12,144,0,144

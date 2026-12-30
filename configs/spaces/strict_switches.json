@@ -1,0 +1,18 @@
+{
+  "seed": 20270103,
+  "pdks": ["icsprout55"],
+  "circuits": {
+    "dummy_hold": {
+      "category": "sampler", "train": 3285,
+      "levels": {"rsk": [0.1, 0.2, 0.4, 0.8, 1.6], "cpf": [0.1, 0.2, 0.4], "leakmeg": [5, 10, 20]}
+    },
+    "series_hold": {
+      "category": "sampler", "train": 2190,
+      "levels": {"rsk": [0.1, 0.2, 0.4, 0.8, 1.6], "cpf": [0.1, 0.2], "leakmeg": [5, 10, 20]}
+    },
+    "t_switch_mux": {
+      "category": "mux", "train": 1536,
+      "levels": {"rsk": [0.1, 0.2, 0.4, 0.8], "rlk": [160, 320, 640, 1280], "cpf": [0.025, 0.05, 0.1]}
+    }
+  }
+}

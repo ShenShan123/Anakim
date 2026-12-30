@@ -1,6 +1,6 @@
-# Transfer from two independent models
+# Transfer before the sampler and multiplexer additions
 
-**With 100 simulated designs per cell, cross-technology passed 13 of 40 test comparisons and cross-topology passed 11.** Both models missed the 40/40 goal. Each pass requires MAPE ≤10% and R² ≥0.9 on the same metric and process.
+**With 100 simulated designs per cell, cross-technology passed 13 of 40 test comparisons and cross-topology passed 11.** These results precede the [7,011 new training designs](pretraining.md#sampler-and-multiplexer-measurements). See the [matched comparison](strict-transfer.md) for the updated results. Each pass requires MAPE ≤10% and R² ≥0.9 on the same metric and process.
 
 [Data quality](pretraining.md) · [Holdout designs](plan.md#holdout-designs-for-both-tests) · [Per-metric results](performance/foundations/metrics.csv.gz) · [All budgets](performance/foundations/curves.csv) · [Checkpoints and hashes](performance/foundations/evaluation.json)
 
@@ -40,4 +40,4 @@ Four category–metric pairs passed on both kits for technology transfer and two
 
 ## Reproduction
 
-Use the [verification and training commands](pretraining.md#verification). The locally exported files are `runs/foundations/report/technology-20261221.pt` and `runs/foundations/report/topology-20261221.pt`. The [prediction example](architecture.md#use-the-frozen-checkpoint) shows the required split argument. The repository holds measurements, code, results and hashes. Run directories stay local.
+Use the [original code, data and commands](https://github.com/ShenShan123/Anakim/blob/3447eeb/docs/pretraining.md#verification). The locally exported files are `runs/foundations/report/technology-20261221.pt` and `runs/foundations/report/topology-20261221.pt`. The [prediction example](architecture.md#use-the-frozen-checkpoint) shows the required split argument. The repository holds measurements, code, results and hashes. Run directories stay local.

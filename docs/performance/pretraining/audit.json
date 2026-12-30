@@ -1,58 +1,58 @@
 {
   "manifests": {
-    "phase1": "72519199da4e86ff97346c2e86ff41d7b5929e3fcc4d5336551d026ffbc02bf8",
-    "phase5": "2a9b4f71ce858f934694489a358aa7fa0743172ef3f71b065a2be12176c2f66b"
+    "phase1": "3e3dbd336c9b8f371fcd8c7d4c012baf470a5aba2df7abfc08f0de9799b88a19",
+    "phase5": "06938c45fa38f58a9a9196e2113fa140b6435e91e2f4f593dd560f43d6396b5a"
   },
   "studies": [
     {
       "axis": "joint",
       "categories": 42,
       "topologies": 7094,
-      "cells": 7751,
-      "train": 950484,
-      "observations": 2851452,
-      "added_train": 45380,
-      "added_values": 1796617
+      "cells": 7754,
+      "train": 957495,
+      "observations": 2872485,
+      "added_train": 52391,
+      "added_values": 2081863
     },
     {
       "axis": "technology",
       "categories": 42,
       "topologies": 7098,
-      "cells": 7771,
-      "train": 1005484,
-      "observations": 3016452,
-      "added_train": 45932,
-      "added_values": 1825182
+      "cells": 7774,
+      "train": 1012495,
+      "observations": 3037485,
+      "added_train": 52943,
+      "added_values": 2110428
     },
     {
       "axis": "topology",
       "categories": 42,
       "topologies": 7094,
-      "cells": 8189,
-      "train": 1377236,
-      "observations": 4131708,
-      "added_train": 46748,
-      "added_values": 1862757
+      "cells": 8192,
+      "train": 1384247,
+      "observations": 4152741,
+      "added_train": 53759,
+      "added_values": 2148003
     },
     {
       "axis": "deployment",
       "categories": 42,
       "topologies": 7098,
-      "cells": 8209,
-      "train": 1432236,
-      "observations": 4296708,
-      "added_train": 47300,
-      "added_values": 1891322
+      "cells": 8212,
+      "train": 1439247,
+      "observations": 4317741,
+      "added_train": 54311,
+      "added_values": 2176568
     }
   ],
   "queries": "7b8996ac827a7fbe3647425bdb5df04231ee92dc48f9bf6be07d3eccef8a4e91",
   "holdouts": "dea9f8a1551769a3c38552e591a8fc9c954b1e738b83100c18a6ec79ffe238e8",
   "rosters": {
-    "technology": "4f6a9fc0ad46de97925027f5d5d812a5d1e69750b92c47c8d07f7b519530ae6b",
-    "topology": "bc09465018082a40dfca6d35d75f9931d256c293c8d6893dde688245e15a2c19"
+    "technology": "a197a2931eabf71ca64ab1b256ed1a2fdbf4ca17ecb7dbeee0cbe6a20b180fce",
+    "topology": "d7cab826cdb058597d23725ca1395940d84b15ef1e6a83d58020081468254184"
   },
-  "cells": "aeabefbbe7359f07a34baa1c3abeb4c813f90d02ce85b24b82ca79d1de43f37c",
-  "cost": "356f5ba86f91667536823801e3db6dc9d734d8c4638f36ba99325e691f3aad19",
-  "sampling": "2ee7fd8596fe38b2764e6615582e5cfbe99d9425e4a0612267db80509257a75c",
-  "sources": "6297fd99a278d8ede44fac022b43fff4c0f44bf65322c42a34e657c3fc1feef5"
+  "cells": "5c4c0f8d43d5297bf20c46f914f94b3fd1eb731c9eb97b7642cc0bd76fce3b31",
+  "cost": "8c44cd4ddcfc0a240b98dc5eac75514bebbbf064d75ee1734b3d48c627552014",
+  "sampling": "0a611b8269e764fea04237ff71b200269eca08b8c0ec0ee0a00d6cc277d46c13",
+  "sources": "9903e7599c0c2deff8d8444a7fee624285c25816f706cdc8eeaa05d787374aa8"
 }

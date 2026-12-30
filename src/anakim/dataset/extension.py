@@ -26,7 +26,7 @@ from anakim.performance.arrays import SPAN, transfer
 from anakim.performance.benchmarks import METRICS, response
 from anakim.performance.interfaces import metrics
 from anakim.simulation import analog_extension, functional, icsprout55, reliability
-from anakim.simulation.benchmarks import inputs, tests
+from anakim.simulation.benchmarks import STRICT_SWITCHES, inputs, tests
 from anakim.simulation.git_circuits import primary
 from anakim.simulation.performance import NOMINAL, analysis_for, disputed, floor, windowed_slew
 from anakim.simulation.qualification import write_json
@@ -43,6 +43,10 @@ FUNCTIONAL_PARENTS = {
 RELIABILITY_PARENTS = {
     "phase1": "10c74607af6c6810904e6f716d98f247ef5cc529c856950a3c44e3e6e07f9c11",
     "phase5": "6cdb6220fc53821736561bf88dbe78c9a800c656fff0560ffed32a076556cb4c",
+}
+SWITCH_PARENTS = {
+    "phase1": "72519199da4e86ff97346c2e86ff41d7b5929e3fcc4d5336551d026ffbc02bf8",
+    "phase5": "2a9b4f71ce858f934694489a358aa7fa0743172ef3f71b065a2be12176c2f66b",
 }
 CAMPAIGNS = {m.SPACE: m for m in (icsprout55, analog_extension)}
 SPLITS = ("train", "validation", "test")
@@ -279,6 +283,15 @@ def publish(repo, work, process, analog, staged, jobs):
         stage_rows(ds, folder, jobs, sources, graphs, points, parts, history, trials, fixes, models, review)
 
 
+def register_addition(ds, parts, space, campaign, parent_key, parents):
+    """Pin the previous compressed bytes for every affected table, including its audit probes."""
+    info = ds.manifest["extension"]
+    old = {f.name: [f.stat().st_size, ds.manifest["sha256"][f.name]]
+           for kind in parts if kind in ds.categories for f in (ds.file(kind), ds.file(kind, audit=True))}
+    info[parent_key] = dict(manifest=parents[ds.phase], tables=old)
+    info["campaigns"][space] = campaign
+
+
 def publish_functional(repo, work, grid, pilot, startup, staged, jobs):
     """Append only fully replayed training designs. Keep all old target and probe bytes."""
     from anakim.simulation.startup import ramps
@@ -298,11 +311,8 @@ def publish_functional(repo, work, grid, pilot, startup, staged, jobs):
     for phase in PHASES:
         ds, folder = Dataset(phase, releases), staged / phase
         shutil.copytree(ds.folder, folder)
-        info = ds.manifest["extension"]
-        old = {f.name: [f.stat().st_size, ds.manifest["sha256"][f.name]]
-               for kind in parts if kind in ds.categories for f in (ds.file(kind), ds.file(kind, audit=True))}
-        info["functional_parent"] = dict(manifest=FUNCTIONAL_PARENTS[phase], tables=old)
-        info["campaigns"][functional.SPACE] = dict(campaign, startup=startup)
+        register_addition(ds, parts, functional.SPACE, dict(campaign, startup=startup),
+                          "functional_parent", FUNCTIONAL_PARENTS)
         stage_rows(ds, folder, jobs, sources, graphs, points, parts, history, trials, fixes,
                    ds.load("models"), review, train_only=True)
 
@@ -333,11 +343,8 @@ def publish_reliability(repo, work, grid, pilot, widths, parallel, staged, jobs)
         if read(device / "models.json") != {KIT: models[KIT]}:
             raise ValueError("different device revision")
         shutil.copytree(ds.folder, folder)
-        info = ds.manifest["extension"]
-        old = {f.name: [f.stat().st_size, ds.manifest["sha256"][f.name]]
-               for kind in parts if kind in ds.categories for f in (ds.file(kind), ds.file(kind, audit=True))}
-        info["reliability_parent"] = dict(manifest=RELIABILITY_PARENTS[phase], tables=old)
-        info["campaigns"][reliability.SPACE] = dict(campaign, characterization=proofs)
+        register_addition(ds, parts, reliability.SPACE, dict(campaign, characterization=proofs),
+                          "reliability_parent", RELIABILITY_PARENTS)
         ds.manifest["design_checks"] = dict(runs=[grid, *campaign["reuse"]], temperatures_c=[-40, 25, 125],
                                             rule="all three operating points", minimum_fraction=.5)
         append(folder / "device_curves.csv", curves)
@@ -345,6 +352,33 @@ def publish_reliability(repo, work, grid, pilot, widths, parallel, staged, jobs)
         sources[path] = digest(repo / path)
         stage_rows(ds, folder, jobs, sources, graphs, points, parts, history, trials, fixes,
                    models, None, train_only=True)
+
+
+def publish_switches(repo, work, grid, pilot, staged, jobs):
+    """Add measured training cells for three existing switch circuits on the characterized kit."""
+    releases = work / "data/releases"
+    if {p: digest(releases / p / "manifest.json") for p in PHASES} != SWITCH_PARENTS:
+        raise ValueError("expected the pinned three-point design audit")
+    campaign, sources, graphs, points, parts, history, trials, fixes = replay_campaign(
+        repo, work, STRICT_SWITCHES, grid, pilot)
+    if set(parts) != {"sampler", "mux"} or set(campaign["models"]) != {KIT}:
+        raise ValueError("unexpected switch categories or process")
+    for phase in PHASES:
+        ds, folder = Dataset(phase, releases), staged / phase
+        if phase == "phase5":
+            cells = pd.read_csv(ds.folder / "cells.csv")
+            if (not graphs.keys() <= ds.load("graphs").keys()
+                    or cells.loc[cells.pdk.eq(KIT), "topology"].isin(graphs).any()):
+                raise ValueError("expected existing topologies in new ICsprout55 cells")
+        shutil.copytree(ds.folder, folder)
+        register_addition(ds, parts, STRICT_SWITCHES, campaign, "switch_parent", SWITCH_PARENTS)
+        checks = ds.manifest["design_checks"]
+        checks["runs"].extend([grid, *campaign["reuse"]])
+        checks["minimum_original_fraction"] = .25
+        path = "src/anakim/dataset/operation.py"
+        ds.manifest["benches"][path] = digest(repo / path)
+        stage_rows(ds, folder, jobs, sources, graphs, points, parts, history, trials, fixes,
+                   ds.load("models"), None, train_only=True)
 
 
 def stage_rows(ds, folder, jobs, sources, graphs, points, parts, history, trials, fixes, models, review,
@@ -467,7 +501,7 @@ def verify_extension(repo, datasets):
     configs = {space: read(repo / space) for space in CAMPAIGNS}
     models = datasets[0].load("models")
     campaigns = datasets[0].manifest["extension"]["campaigns"]
-    for space in (functional.SPACE, reliability.SPACE):
+    for space in (functional.SPACE, reliability.SPACE, STRICT_SWITCHES):
         if space in campaigns:
             configs[space] = read(repo / space)
     if set(campaigns) != set(configs) or len(models) != 7:
@@ -484,7 +518,8 @@ def verify_extension(repo, datasets):
         info = ds.manifest["extension"]
         expected_new = ["current_sum"] if ds.phase == "phase1" else []
         for space, label, pins in ((functional.SPACE, "functional_parent", FUNCTIONAL_PARENTS),
-                                   (reliability.SPACE, "reliability_parent", RELIABILITY_PARENTS)):
+                                   (reliability.SPACE, "reliability_parent", RELIABILITY_PARENTS),
+                                   (STRICT_SWITCHES, "switch_parent", SWITCH_PARENTS)):
             if space not in campaigns:
                 continue
             specs = configs[space]["circuits"]
@@ -507,6 +542,10 @@ def verify_extension(repo, datasets):
             run = campaigns[reliability.SPACE]
             checks = dict(runs=[run["run"], *run["reuse"]], temperatures_c=[-40, 25, 125],
                           rule="all three operating points", minimum_fraction=.5)
+            if STRICT_SWITCHES in campaigns:
+                switches = campaigns[STRICT_SWITCHES]
+                checks["runs"].extend([switches["run"], *switches["reuse"]])
+                checks["minimum_original_fraction"] = .25
             if (ds.manifest.get("design_checks") != checks
                     or set(curves.loc[curves.pdk.eq(KIT), "size"]) != set(reliability.WIDTHS)):
                 raise ValueError("unexpected operating checks or width grid")
@@ -552,7 +591,7 @@ def verify_extension(repo, datasets):
                         or graph["topology_id"] != key(dut)
                         or top == "current_sum" and graph != graph_for_git(kind, top, dut, top)):
                     raise ValueError(f"changed source graph for {top}")
-                if space == reliability.SPACE:
+                if space in (reliability.SPACE, STRICT_SWITCHES):
                     if (reliability.graph_for(kind, top, dut, graph["cluster"]) != graph
                             or not cell.split.eq("train").all()):
                         raise ValueError(f"changed training graph or split for {top}")

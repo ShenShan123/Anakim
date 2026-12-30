@@ -32,6 +32,7 @@ from anakim.simulation.scale import snapshot
 SPACE = "configs/spaces/benchmarks.json"
 SKY_SPACE = "configs/spaces/sky_circuits.json"
 PAIRED = "configs/spaces/paired_targets.json"
+STRICT_SWITCHES = "configs/spaces/strict_switches.json"
 # Some campaigns pin their parent spaces too. Select the most specific match first.
 SPACES = (PAIRED, interfaces.SPACE, ampic.SPACE, RADIO, AMPLIFIERS, RESPONSES, BLOCK_SPACE,
           CANDIDATE_SPACE, MODULE_SPACE, GIT_SPACE, SKY_SPACE, SPACE)
@@ -246,7 +247,7 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
     if space == icsprout55.SPACE:
         return icsprout55.prepare(repo, work, run, pilot, replay)
     analog = space == analog_extension.SPACE
-    infill = space == reliability.SPACE
+    infill = space in (reliability.SPACE, STRICT_SWITCHES)
     recovery = space == functional.SPACE or infill
     if space not in SPACES and not (analog or recovery):
         raise ValueError(f"unknown benchmark space {space}")

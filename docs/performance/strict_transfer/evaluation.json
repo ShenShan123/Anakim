@@ -1,0 +1,49 @@
+{
+  "manifests": {
+    "phase1": "3e3dbd336c9b8f371fcd8c7d4c012baf470a5aba2df7abfc08f0de9799b88a19",
+    "phase5": "06938c45fa38f58a9a9196e2113fa140b6435e91e2f4f593dd560f43d6396b5a"
+  },
+  "queries": "7b8996ac827a7fbe3647425bdb5df04231ee92dc48f9bf6be07d3eccef8a4e91",
+  "weights": {
+    "technology-20261221.pt": "5d1e674c4634301823321dc6255b838f3f5905df89e84208f8f2cae1b2b0650a",
+    "topology-20261221.pt": "62868e9ed42861b71731b0bdb0095eecee796cfc5a8d6f4a23e5aba4418a085c"
+  },
+  "initialization": "scratch",
+  "recipe": "matched_both",
+  "seed": 20261221,
+  "metrics": {
+    "ota": [
+      "gm_s",
+      "gain_db",
+      "gbw_hz",
+      "phase_margin_deg",
+      "supply_power_w"
+    ],
+    "opamp": [
+      "step_gain",
+      "gain_db",
+      "gbw_hz",
+      "phase_margin_deg",
+      "supply_power_w"
+    ],
+    "bandgap": [
+      "ref_v",
+      "tempco_ppm_c",
+      "line_regulation",
+      "psrr_1khz_db",
+      "supply_power_w"
+    ],
+    "ldo": [
+      "load_regulation_v",
+      "line_regulation",
+      "dropout_v",
+      "psrr_1khz_db",
+      "supply_power_w"
+    ]
+  },
+  "device": "cuda:0",
+  "torch": "2.6.0+cu124",
+  "baselines": "0c08e6b785fc436264d14f01cfaa7944bdb41d3a323463cce4af384161f0bda6",
+  "scores": "ebcc78a98d4d4f63d72f56d1862f2005abc08d55d3f1d22518deb57a897372d6",
+  "checks": 96
+}

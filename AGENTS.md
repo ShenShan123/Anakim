@@ -26,7 +26,7 @@ Keep [the same eight cells](docs/plan.md#transfer-studies) out of every pretrain
 - **Cross-topology.** Use all 42 categories on all seven processes wherever available. Exclude the four clusters everywhere. Score only the same eight target cells as cross-technology.
 - **Deployment.** Use every available cell except the eight targets. Report this separately. Both axes are familiar.
 
-- Before training, verify the [design audit](docs/pretraining.md). At least half the distinct designs in every category must operate at all three points in the releases and each study. Retain the original per-point checks and disclose any relaxed limits.
+- Before training, verify the [design audit](docs/pretraining.md). In each category, at least 50% of distinct designs must operate at all three points and at least 25% must pass every original, unrelaxed check at all three. Apply both minimums separately to the releases, all train partitions, cross-technology and cross-topology. Retain the original per-point checks and disclose any relaxed limits.
 - Collect every final performance metric. Exclude intermediate probes. Separate simulation status, functionality and specification compliance. Timeouts leave functionality unknown without other evidence. Retain valid measurements from nonfunctional designs.
 - Freeze evaluation candidates before adaptive sampling. Group near duplicates and all PVT observations of a design in one split. Count designs and observations separately. Fit preprocessing on training data only.
 - Validate ranges against device constraints. Preserve legal bounds and document evidence for changes.

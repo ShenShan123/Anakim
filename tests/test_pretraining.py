@@ -18,6 +18,8 @@ if AVAILABLE:
     from anakim.dataset.performance import FINAL_TARGETS
     from anakim.dataset.phases import Dataset, PHASES
     from anakim.simulation import reliability
+    from anakim.simulation.benchmarks import STRICT_SWITCHES
+    from anakim.simulation.performance import check_response_labels
 
 
 @unittest.skipUnless(AVAILABLE, "install data dependencies")
@@ -59,21 +61,49 @@ class DesignTests(unittest.TestCase):
                 self.assertEqual(operating(kind, frame).tolist(), [True, False])
 
     def test_exact_cutoff_and_missing_categories(self):
-        categories = pd.DataFrame([dict(axis=a, category=k, designs=20, working=10, unknown_points=0)
+        categories = pd.DataFrame([dict(axis=a, category=k, designs=20, working=10, original_working=5, unknown_points=0)
                                    for a in ("train", "release", "technology", "topology") for k in FINAL_TARGETS])
         require_quality(categories)
         with self.assertRaises(ValueError):
             require_quality(categories.iloc[1:])
-        categories.loc[0, ["designs", "working"]] = [100001, 50000]
         with self.assertRaises(ValueError):
-            require_quality(categories)
+            require_quality(categories.drop(columns="original_working"))
+        for axis in categories.axis.unique():
+            for basic, strict in ((50000, 25001), (100001, 25000), (100001, 100002), (100001, None)):
+                bad = categories.copy()
+                mask = bad.axis.eq(axis) & bad.category.eq("sampler")
+                bad.loc[mask, ["designs", "working", "original_working"]] = [100001, basic, strict]
+                with self.assertRaisesRegex(ValueError, "quality|incomplete"):
+                    require_quality(bad)
+
+    def test_one_strict_failure_is_enough_even_if_all_points_work(self):
+        rows = pd.DataFrame(dict(design_id="a", split="train", topology="series_hold", pdk="icsprout55",
+                                 temperature_c=[25, -40, 125], vdd_v=1., status="completed", low_v=.25,
+                                 high_v=.75, track_v=.75, droop_v=[0, 0, .03],
+                                 functionality=["functional", "functional", "nonfunctional"]))
+        design = design_status("sampler", rows).iloc[0]
+        self.assertTrue(design.working)
+        self.assertEqual(design.original_points, 2)
+        self.assertFalse(design.original_working)
+
+    def test_near_threshold_order_changes_are_rejected(self):
+        for kind, pair in (
+            ("sampler", dict(low_v=.25, high_v=.75, track_v=.75, initial_v=.75, i_vdd=0)),
+            ("mux", dict(before_v=.2, high_v=.8, branch_v=.8, low_v=.2, i_vdd=0)),
+        ):
+            limit = .3 if kind == "sampler" else .28
+            with self.assertRaisesRegex(ValueError, "order-dependent"):
+                check_response_labels(kind + "_functional", 1., {1: dict(pair, low_v=limit - 1e-9)},
+                                      {1: dict(pair, low_v=limit + 1e-9)})
 
     def test_checked_releases_and_frozen_draw(self):
         datasets = [Dataset(phase, ROOT / "data/releases") for phase in PHASES]
         summary, processes = study_counts(datasets)
         require_quality(summary)
         totals = summary.groupby("axis").sum(numeric_only=True)
-        self.assertEqual(totals.added.tolist(), [39696] * 4)
+        self.assertEqual(totals.added.tolist(), [39696 + 7011] * 4)
+        self.assertFalse(summary.strict_shortfall.any())
+        self.assertTrue(summary.strict_fraction.eq(summary.original_working / summary.designs).all())
         self.assertFalse(totals.lost.any())
         self.assertEqual(set(processes[processes.added.gt(0)].pdk), {"icsprout55"})
         own = summary[summary.axis.eq("release")].set_index("category")
@@ -91,6 +121,23 @@ class DesignTests(unittest.TestCase):
         self.assertFalse(rows.duplicated(["width", "mir"]).any())
         old = read(ROOT / "configs/spaces/ota_5t/icsprout55.json")["pilot_sizes"]
         self.assertFalse(rows.width.isin(old).any() or rows.mir.isin(old).any())
+
+    def test_new_cells_use_the_frozen_draw_and_no_evaluation_designs(self):
+        ds = Dataset("phase5", ROOT / "data/releases")
+        graphs, kit = ds.load("graphs"), "icsprout55"
+        config = read(ROOT / STRICT_SWITCHES)
+        for top, spec in config["circuits"].items():
+            kind = spec["category"]
+            args = (ROOT, config, top, graphs[top], kit, ds.load("models")[kit], ["width", *spec["levels"]])
+            frozen = reliability.draw(*args)
+            self.assertEqual(frozen.design_id.nunique(), spec["train"])
+            self.assertTrue(frozen.group_id.is_unique and frozen.split.eq("train").all())
+            rows = ds.table(kind, ["topology", "pdk", "design_id", "temperature_c", "split"])
+            cell = rows[rows.topology.eq(top) & rows.pdk.eq(kit)]
+            self.assertTrue(cell.split.eq("train").all())
+            self.assertEqual(set(cell.temperature_c), {-40, 25, 125})
+            for _, part in cell.groupby("temperature_c"):
+                self.assertTrue(part.design_id.reset_index(drop=True).equals(frozen.design_id))
 
     @unittest.skipUnless(find_spec("torch") and find_spec("sklearn"), "install training dependencies")
     def test_independent_runs_never_load_a_control(self):
