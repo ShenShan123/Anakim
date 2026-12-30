@@ -1,14 +1,12 @@
 # Anakim datasets
 
-**Two releases contain 1,849,116 designs and 5,547,348 HSPICE observations.** Each design has three operating points. The loader exposes 591 final category–metric pairs across 42 categories. The [pretraining audit](pretraining.md) requires at least 10% of designs in each category to pass [all performance limits](performance-limits.md), at least 25% to pass every original functional check and at least 50% to operate at all three points.
+**Phase 1 and Phase 5 contain 1,849,116 designs across 7,101 topologies and seven processes.** Each design has three HSPICE observations. All 42 categories meet the [three quality thresholds](#design-quality). Check [source restrictions](#rights-and-attribution) before use.
 
-**License scope.** The eight `ampic_` topologies and their adaptations in Phase 1 are for noncommercial research under CC BY-NC 4.0. The [attribution and filtering example](source-audit.md#rights-and-attribution) identifies them from the manifest.
+[Load data](#load-a-dataset-in-python) · [Measurements](#measured-coverage) · [Splits](#splits-and-holdouts) · [Verification](#verification) · [Model](architecture.md)
 
-The [ICsprout55 preview kit](../pdks/README.md#icsprout55-source-process) is intended for education, academic research and small-batch test tapeouts. Its upstream project prohibits commercial mass-production tapeouts. Model libraries stay local.
+## Audited releases
 
-## Read the complete collections
-
-| Release | Categories | Topologies | Designs | Observations | Stored category–measurement pairs |
+| Release | Categories | Topologies | Designs | Observations | Stored category–metric pairs |
 |---|---:|---:|---:|---:|---:|
 | [Phase 1 · schematics](../data/releases/phase1/) | 17 | 5,268 | 945,330 | 2,835,990 | 284 |
 | [Phase 5 · systems](../data/releases/phase5/) | 25 | 1,833 | 903,786 | 2,711,358 | 314 |
@@ -16,51 +14,34 @@ The [ICsprout55 preview kit](../pdks/README.md#icsprout55-source-process) is int
 
 ### Load a dataset in Python
 
-Run from the repository root with pandas and `PYTHONPATH=src`. Omit filters for a full category or pass `joint_source=True` for the separate joint control.
+Run from the repository root with pandas and `PYTHONPATH=src`. Omit filters for a whole category. Reuse a `Dataset` to verify a release once.
 
 ```python
-from anakim.dataset import Dataset, load_samples
+from anakim.dataset import Dataset
 
-samples = load_samples("samplebank", scale="medium", split="train", pdk="sky130")
-x, y = samples.inputs, samples.targets
+ds = Dataset("phase5")
+samples = ds.samples("samplebank", scale="medium", split="train", pdk="sky130")
 measured = samples.target_mask["hold_error_v"]
-print(x.loc[measured].head(), y.loc[measured, "hold_error_v"].head())
+print(samples.inputs.loc[measured].head())
+print(samples.targets.loc[measured, "hold_error_v"].head())
 print(samples.keys.design_id.nunique(), "designs")
-
-# Verify a release once when reading multiple categories.
-ds = Dataset("phase1")
-train = ds.samples("gainstage", scale="small", split="train", pdk="sky130")
-print(ds.categories, ds.variables("gainstage"), ds.targets("gainstage"))
-blocks = train.inputs.topology.str.startswith("blk_")
-assert train.keys.loc[blocks, "design_id"].nunique() == 853 * 8
-
-# The joint holdout excludes the folded cascode on all source processes.
-ota = ds.samples("ota", pdk="icsprout55", joint_source=True)
-assert "folded_cascode" not in set(ota.inputs.topology)
-assert ota.inputs.topology.nunique() == 5
-assert ota.keys.design_id.nunique() == 21_611 and len(ota.keys) == 64_833
 ```
 
-Use `ds.design_status("opamp")` for one row per distinct design. The `working` field requires [basic operation](pretraining.md#operating-checks) at all three points. The `original_working` field requires three passes of the original per-point flag. The `full_pass` field additionally requires a complete set of final measurements within the numerical limits. The audit checks design-wide outputs at nominal temperature only. These fields do not affect the regression mask or support order.
-
-Use `ds.rows(category)` for a standard-library iterator. `ds.table(category)` includes functionality and accepts named audit columns.
+Each `<category>.csv.gz` row has a unique (`design_id`, `condition_id`) key. The [loader](../src/anakim/dataset/phases.py) also offers `load_samples` across releases, `ds.rows(category)` for streaming and `ds.table(category)` for stored measurements and optional audit columns.
 
 ### Design variables
 
-| Field | Meaning and lookup |
-|---|---|
-| `inputs` | `topology`, `pdk`, `corner`, `temperature_c`, `vdd_v` and category-specific design variables. See `ds.manifest["variables"][category]` for units. |
-| `keys` | `design_id` and `condition_id` together identify an observation. `split` belongs to the design. |
-| Circuit graph | `ds.load("graphs")[topology]` gives the cluster, nets, instances and sizing bindings. `ds.load("models")[pdk]` supplies the revision and width unit, nm or fins. |
-| Device curves | Match `ds.load("conditions")[condition_id]["device_condition_id"]` to `condition_id` in `device_curves.csv`, then match device model and drawn size. Keep multiplicity separate. |
+- `inputs` combines topology, process, corner, temperature, supply and sizing. See `ds.manifest["variables"][category]` for units. `ds.load("graphs")[topology]` maps nets, devices, subcircuits and sizing fields. `models.json` records process revisions.
+- Join `device_condition_id` in `conditions.json` to `condition_id` in `device_curves.csv`, then match model and drawn size. Keep multiplicity separate. ASAP7 and FreePDK3 use fins. Other kits use nm.
+- The [seven processes](performance/pretraining/technologies.csv) use FF at −40 °C, TT at 25 °C and SS at 125 °C. FreePDK3 uses TT throughout. SKY130, GF180MCU, IHP SG13G2 and ICsprout55 are physical processes. FreePDK45, ASAP7 and FreePDK3 are predictive.
+- [Size counts](dataset/scales/candidate-scales.csv) use flattened MOS and bipolar instances, excluding fixtures and multiplicity. The four bands are 1–19, 21–100, 101–999 and ≥1,000. Exactly 20 is `unassigned_20`. The [category inventory](dataset/scales/scale-classes.csv) covers both releases. The two overlapping subsets are [5,760 designs](dataset/scales/candidate-topologies.csv) from `balanced_candidates` and [27,648](dataset/scales/scale-topologies.csv) from `balanced`.
 
-See the [design variable dictionary](measurements.md#design-variables) and [encoded example](architecture.md#from-an-example-to-a-prediction).
+## Measured coverage
 
-### Multi-metric performance targets
+**72,502,614 of 74,631,270 eligible final values are measured.** The [audit](dataset/training-audit.csv) counts 72,509,838 of 74,638,494 including seven transmitter tank probes. Excluding their 7,224 readings leaves [591 final category–metric pairs](performance/pretraining/outputs.csv). The standalone VCO retains its frequency outputs.
 
-- `targets` follows the [registry](../src/anakim/dataset/performance.py) in physical units. `target_mask` includes measured zeros and valid outputs from nonfunctional designs. NaN marks ineligible, undefined or unconfirmed values. [Prediction tests](../tests/test_metric.py) check that query labels and validity masks stay hidden.
-- The [slot registry](performance/pretraining/outputs.csv) identifies three design-wide outputs scored once at 25 °C.
-- `Dataset.targets` and `Dataset.table` preserve all stored fields. Seven [transmitter tank probes](../circuits/transmitter/shared/tb_tran.sp) contribute 7,224 diagnostic readings. Removing them leaves **72,502,614 measured final values out of 74,631,270 eligible**. The standalone VCO measures its own output.
+- `targets` uses physical units. `target_mask` keeps measured zeros and valid readings from failed designs. NaN marks ineligible, undefined or disputed values. Count `gm_span_s`, `ref_span_v` and `tempco_ppm_c` once per design at 25 °C.
+- Match the [output names](../src/anakim/dataset/performance.py) to the [testbenches](../circuits/) and [measurement code](../src/anakim/performance/). [Hierarchical systems](../src/anakim/design/modules.py) use ideal controls. Supply power excludes external generators. [RF measurements](../src/anakim/performance/radio.py) describe the specified loads and time windows only.
 
 ## Splits and holdouts
 
@@ -70,9 +51,18 @@ See the [design variable dictionary](measurements.md#design-variables) and [enco
 | Phase 5 | 837,186 | 23,594 | 43,006 |
 | **Total** | **1,668,268** | **65,604** | **115,244** |
 
-[The study selector](../src/anakim/dataset/focus.py) maps each [transfer study](plan.md#transfer-studies) to eligible cells. It checks the [two manifest hashes](../src/anakim/dataset/joint.py) before loading data. Use only `phase1` and `phase5` for training. Historical snapshots support replay.
+A cell pairs a topology with a process. **Filtering on `split="train"` alone includes reserved supports.** Use [`split_roster`](../src/anakim/dataset/focus.py) to select eligible cells, then [`training_cells`](../src/anakim/training/paired.py) to select frozen training rows. The [audit](performance/pretraining/audit.json) pins both manifests. Earlier releases serve only for replay.
 
-The [reserved designs](performance/pretraining/holdouts.csv.gz) cover the same four variants on ASAP7 and FreePDK3. The table shows distinct designs **per kit**. [The study tests](../tests/test_study_contract.py) check each split and every ranked support prefix against the [original fingerprints](performance/challenge/queries.json).
+| Population | Excluded from pretraining | Train designs |
+|---|---|---:|
+| [Technology](performance/pretraining/technology.csv.gz) | Both target kits | 1,214,292 |
+| [Topology](performance/pretraining/topology.csv.gz) | All four target clusters on every kit. See [eligible variants](performance/pretraining/variants.csv). | 1,586,044 |
+| [Joint control](performance/pretraining/sources.csv.gz) | Both kits and all four clusters | 1,159,292 |
+| Deployment | Only the eight target cells | 1,641,044 |
+
+For example, the [132 training designs](../data/releases/phase1/cells.csv) for `folded_cascode` on ICsprout55 enter technology and deployment only. Use `joint_source=True` for the joint control.
+
+The [reserved panel](performance/pretraining/holdouts.csv.gz) repeats these counts **per kit** on ASAP7 and FreePDK3. Together they provide 27,224 support candidates, 1,848 validation designs and 3,696 tests.
 
 | Category | Held variant | Support pool | Validation | Test |
 |---|---|---:|---:|---:|
@@ -81,75 +71,54 @@ The [reserved designs](performance/pretraining/holdouts.csv.gz) cover the same f
 | bandgap | `shunt_trim` | 3,628 | 156 | 312 |
 | ldo | `pmos_input` | 3,328 | 256 | 512 |
 
-For example, `folded_cascode` on ICsprout55 contributes training rows to technology transfer and deployment. It belongs to a reserved cluster for topology transfer and the joint control.
+## Design quality
+
+`ds.design_status(category)` counts a design once across all three points. Every [category](performance/pretraining/categories.csv) clears these minimums across the releases, the combined training partitions and each transfer study. Individual [category–process pairs](performance/pretraining/processes.csv) can fall below them. These checks never filter regression examples.
+
+| Field | Minimum | Pass condition |
+|---|---:|---|
+| `full_pass` | 10% | Original functionality and all applicable [numerical limits](../configs/performance_limits.csv), with complete measurements |
+| `original_working` | 25% | All original functional checks pass |
+| `working` | 50% | Basic response under the [operating checks](../src/anakim/dataset/operation.py), relaxed for seven categories |
+
+[677,426 designs pass in full](performance/pretraining/full-performance.csv). The [lowest category rate](performance/pretraining/full-performance.svg) is 13.59% for op-amps. The [limits](../scripts/propose_performance_limits.py) use each design’s worst reading, percentile bounds and engineering floors. The reference includes only complete, functional joint training designs before the latest expansion. Targeted sampling precludes yield estimates.
+
+The [additions](performance/pretraining/additions.csv) preserved earlier splits and support ranks. The [668 repair designs](performance/pretraining/functional.csv) include [regulators and bandgaps](performance/pretraining/operating-ranges.svg). ICsprout55 reached 252,452 designs after adding [39,696 at intermediate widths](performance/pretraining/reliability.csv), [7,011 switch designs](performance/pretraining/switches.csv) and [201,797 across 23 categories](performance/pretraining/balance55.csv). Its width grid spans 200–1,000 nm at 100 nm length. The [sizing audit](performance/pretraining/ranges.csv) found no violations of the [configured bounds](../configs/spaces/).
+
+## Rights and attribution
+
+**Eight Phase 1 `ampic_` adaptations require noncommercial use under [CC BY-NC 4.0](licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt).** Credit Vishal Saxena, AMPIC Group, [AMPICBench v0.1.0](https://github.com/AMPICLab/AMPICBench/tree/4ba5fc7a9b082df144225672e33d58a8e162af96). We flattened bias networks and changed device models, sizing and stimuli. To exclude them, apply the same mask to inputs, targets, validity and keys in `opamp` and `biasref`.
 
 ```python
-from pathlib import Path
 from anakim.dataset import Dataset
-from anakim.dataset.focus import inventory
 
-# Use "technology", "topology", "deployment" or the default "joint".
-_, _, _, sources, targets = inventory(Path("data/releases"), axis="topology")
-assert sources.train.sum() == 1_586_044 and targets.test.sum() == 3_696
-keys = ["topology", "pdk"]
-ota = Dataset("phase1").table("ota")
-train = ota[ota.split.eq("train")].merge(sources[keys], on=keys, validate="many_to_one")
+phase1 = Dataset("phase1")
+restricted = {t for t, spec in phase1.imported.items() if spec.get("license") == "CC-BY-NC-4.0"}
+assert len(restricted) == 8
+rows = phase1.samples("opamp", split="train")
+keep = ~rows.inputs.topology.isin(restricted)
+x, y, mask, keys = (table.loc[keep] for table in (rows.inputs, rows.targets, rows.target_mask, rows.keys))
 ```
 
-All targeted additions belong to train. The [668 repairs](functional.md), [39,696 designs on intermediate widths](pretraining.md#additional-measurements) and [7,011 switch designs](pretraining.md#sampler-and-multiplexer-measurements) preceded the [201,797-design ICsprout55 expansion](balance55.md). The latter added 43 topology–process cells and expanded 17 existing cells. [Split tests](../tests/test_phases.py) check design groups and operating points. [Preprocessing](../src/anakim/training/normalization.py) fits on training rows. The [historical folds](paired-targets.md) apply only to replay.
+- [LOADBench](https://doi.org/10.5281/zenodo.21759759) by [M. Leibl et al.](https://doi.org/10.1145/3831599.3840321) uses [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We adapted circuit definitions to local device models, sizing, loads and benches. HSPICE supplied the measurements. Analog Design Bench solutions and reference results stay outside training.
+- Retain the [SKY130 notice](licenses/benchmarks/NOTICE), [Apache license](licenses/benchmarks/LICENSE), [component licenses](licenses/benchmarks/LICENSES/) and terms for [AnalogGym](licenses/benchmarks/AnalogGym-BSD-3-Clause.txt), [AnalogToBi](licenses/benchmarks/AnalogToBi-MIT.txt), [AICircuit](licenses/benchmarks/AICircuit-MIT.txt) and [SkyWater](licenses/benchmarks/SkyWater-HD-Apache-2.0.txt). SkyWater cells © 2020 The SkyWater PDK Authors. Ported cells tie wells to the rails and substitute process devices.
+- The [ICsprout55 preview](../pdks/README.md#icsprout55-source-process) excludes commercial mass-production tapeouts. Keep process libraries local.
 
-The [sizing audit](design-ranges.md) checks the eligible training designs against configured limits and counts unusual combinations separately. The [updated variant roster](performance/pretraining/variants.csv) lists training coverage and input transistor polarity in the four transfer categories.
+[Source registers](../scripts/audit_sources.py) cover [original circuits](circuit-sources.csv), [arrays](scale-sources.csv), [benchmarks](benchmark-circuits.csv), [SKY130](sky130-circuits.csv), [blocks](block-sources.csv), [responses including OCB](source-responses.csv) and [interfaces](source-interfaces.csv).
 
-## Circuit taxonomy
+## Verification
 
-| Phase | Circuit group | Category names |
-|---|---|---|
-| 1 | Amplification, regulation and power | `ota`, `opamp`, `bandgap`, `ldo`, `buck` |
-| 1 | Building blocks and arrays | `gainstage`, `biasref`, `passbank`, `linearizer`, `shunt`, `gainbank`, `powergate` |
-| 1 | Loaded stages and RF amplifiers | `currentport`, `voltageamp`, `rfstage`, `lna`, `pa` |
-| 5 | Signal paths and conversion | `sensor`, `differential`, `filter`, `adc`, `dac`, `converter` |
-| 5 | Sampling, switching and timing | `sampler`, `mux`, `comparator`, `delay`, `samplebank`, `clockbank`, `slicer`, `chargepump` |
-| 5 | Controlled stages and systems | `currentstage`, `lcstage`, `tuning`, `flash`, `rdac`, `currentdac`, `sensorhub` |
-| 5 | Frequency conversion and oscillation | `mixer`, `receiver`, `vco`, `transmitter` |
+```sh
+python3 scripts/datasets.py --jobs 8 --audit-training runs/training-audit.csv
+cmp docs/dataset/training-audit.csv runs/training-audit.csv
+python3 scripts/audit_design_ranges.py --out runs/design-ranges.csv
+cmp docs/performance/pretraining/ranges.csv runs/design-ranges.csv
+```
 
-[Building blocks](blocks.md) · [Hierarchical systems](modules.md) · [Source selection and RF limits](source-audit.md)
+Rebuild the [training audit tables](performance/pretraining/) with [report_extension.py](../scripts/report_extension.py). [circuit_scale.py](../scripts/circuit_scale.py) reports categories by default and totals by size with `--populations`.
 
-### Four-size design candidates
+Use [`scripts/datasets.py`](../scripts/datasets.py) to add columns to each category. Freeze geometry groups before adaptive sampling and keep all operating points together. [Trace](../README.md#trace-a-result) `<category>_audit.csv.gz` through `attempts.csv` by run, batch, bench and row. `outcomes.csv` explains missing values.
 
-Count flattened MOS and bipolar instances, excluding test fixtures and multiplicity. The 20-device boundary is separate.
+Use the [pilot grid](../configs/pilot.json), [qualification](../scripts/qualify.py) and [analytic checks](../scripts/check_measures.py). Compare single runs and both sweep orders with logs, raw measurements and [independent waveforms](dataset/checks/). Check FineSim against HSPICE before accepting accelerated labels.
 
-| `scale` | Transistors | All topologies | All designs | Selected topologies | Selected designs |
-|---|---:|---:|---:|---:|---:|
-| `small` | 1–19 | 4,860 | 1,782,855 | 16 | 1,440 |
-| `medium` | 21–100 | 2,015 | 44,867 | 16 | 1,440 |
-| `large` | 101–999 | 59 | 17,602 | 16 | 1,440 |
-| `extra_large` | ≥1,000 | 16 | 1,440 | 16 | 1,440 |
-| `unassigned_20` | 20 | 151 | 2,352 | 0 | 0 |
-
-`ds.balanced_candidates(category)` retains the [5,760 original designs](candidate-topologies.csv) across six processes. Per phase, size and process the train/validation/test counts are 80/20/20. With `joint_source=True` the original four source kits supply 576 small designs and 640 per other size after holding out `shunt_trim`. [Counts by phase](candidate-scales.csv)
-
-### Balanced circuit scales
-
-`ds.balanced(category)` selects the [historical 32-topology benchmark](measurements.md#balanced-circuit-scales) with 27,648 designs. Each topology has 132/4/8 train/validation/test designs per kit. The two selections overlap.
-
-### Processes and operating conditions
-
-The [pilot](../configs/pilot.json) offers 75 combinations of process corner, supply voltage and temperature (PVT). [Workspace tests](../tests/test_workspace.py) check each grid axis. SKY130, GF180MCU, IHP SG13G2 and ICsprout55 are real kits. FreePDK45, ASAP7 and FreePDK3 are predictive. The [three operating points](measurements.md#processes-and-operating-conditions) couple temperature and corner except on FreePDK3.
-
-| Process group | Designs | Observations | Measured values | Eligible values |
-|---|---:|---:|---:|---:|
-| Real | 1,091,624 | 3,274,872 | 42,633,548 | 43,831,026 |
-| Predictive | 757,492 | 2,272,476 | 29,876,290 | 30,807,468 |
-
-## Changes and verification
-
-Add measurements as columns through [the dataset builder](../scripts/datasets.py), one table per category. Record units, masks and provenance here. [Release checks](../tests/test_study_contract.py) verify the counts above, output order, units and nominal-only flags. The guidance audit changed no rows, thresholds, splits or release hashes.
-
-- [Sampling and sizing](design-ranges.md) · [Training quality](pretraining.md) · [Process balance](balance55.md)
-- [Bench definitions and recovery](measurements.md) · [Numerical limits](performance-limits.md) · [Source rights](source-audit.md#rights-and-attribution)
-
-## Measured coverage
-
-**72,509,838 of 74,638,494 eligible values are measured (97.15%).** Of 598 category–metric pairs, 346 cover seven processes, 117 cover SKY130, FreePDK45, ICsprout55 and both target kits, and 135 cover SKY130, ICsprout55 and both target kits. All observations completed. Of those, 1,995,681 failed an original observation-level check. The [numerical audit](performance-limits.md) is separate from simulator-time flags. Application-specific qualification remains open.
-
-Recheck with `python3 scripts/datasets.py --audit-training runs/training-audit.csv`. See [the audit](training-audit.csv), [Phase 1](../data/releases/phase1/coverage.csv), [Phase 5](../data/releases/phase5/coverage.csv) and [numerical limits](measurements.md#numerical-checks).
+[Rechecking 400 support designs](dataset/checks/solver/precision.csv) found timestep sensitivity in op-amp steps and near-zero ASAP7 bandgap references. Keep signed values and leave rechecks outside training. [42 disputed temperature coefficients](dataset/checks/repair-disputed.csv) remain masked. For buck converters prefer `steady_v` and `steady_ripple_v` over the original timestep-sensitive readings.

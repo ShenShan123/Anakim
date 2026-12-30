@@ -1,16 +1,77 @@
-# How the shared predictor works
+# Shared graph Transformer
 
-**One graph encoder, four Transformer layers and one scalar readout serve all 591 final outputs.** Both the [transfer](full-transfer.md) and [deployment](transfer.md) models have 4.78M parameters. Each task contains K measured examples and Q queries at one topology, process and PVT. Query measurements and masks stay hidden.
+**At 100 support designs per cell, the frozen predictor passes 13 of 40 technology comparisons and 11 of 40 topology comparisons.** Both studies use the same architecture and train independently from scratch. A pass requires MAPE ≤10% and R² ≥0.9 together for one circuit, process and metric.
+
+[Prediction](#one-prediction-per-metric) · [Training](#train-and-export) · [Inference](#use-the-frozen-checkpoint) · [Dataset and holdouts](dataset.md#splits-and-holdouts)
+
+## Frozen results
+
+| Supports per cell | Technology passes | Median MAPE | Median R² | Topology passes | Median MAPE | Median R² |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 250.94% | 0.032 | 0 | 284.30% | −0.345 |
+| 5 | 1 | 74.53% | 0.503 | 3 | 103.00% | 0.176 |
+| 10 | 3 | 57.90% | 0.696 | 3 | 78.64% | 0.489 |
+| 20 | 5 | 36.10% | 0.821 | 5 | 47.85% | 0.699 |
+| 50 | 9 | 27.06% | 0.902 | 7 | 32.66% | 0.833 |
+| 100 | 13 | 22.74% | 0.946 | 11 | 32.02% | 0.871 |
+
+At 100 supports, four circuit–metric pairs passed on both kits in the technology study and two in the topology study. Among [matched baselines](performance/full_transfer/controls.csv), TabPFN passed 4 of 40 comparisons, Gaussian processes 3, trees 2 and the support mean 0. The two transfer fits use one seed and a reused test panel.
+
+[Scores by budget](performance/full_transfer/curves.csv) · [By category](performance/full_transfer/categories.csv) · [Per comparison](performance/full_transfer/metrics.csv.gz) · [Checkpoint and score hashes](performance/full_transfer/evaluation.json)
+
+Use [full_transfer](performance/full_transfer/) for current results and [pretraining](performance/pretraining/) for the matching training data audit. Other report directories retain inputs for replay, controls and earlier checkpoint verification.
 
 ## One prediction per metric
 
-[The graph encoder](../src/anakim/models/circuit.py) combines the wiring and device inputs. Each metric has a slot that identifies the requested output. The [scalar predictor](../src/anakim/models/metric.py) combines that slot with the design and six values per measured example. It predicts in transformed units. [Decoding](../src/anakim/training/normalization.py) restores physical units.
+Each task fixes topology, process, fixture and operating point. A support example reveals measured outcomes. A query reveals only its inputs. All 591 outputs share **one graph encoder, four Transformer layers of width 336 and one scalar readout**. Each model has 4,776,209 parameters and predicts directly without ensembles or output corrections.
 
-A metric without a valid example uses the same model’s zero-shot path. [Isolation tests](../tests/test_metric.py) vary other queries and hidden outcomes. [Pooled fine-tuning](transfer.md#pooled-fine-tuning) updates one copy across all eight cells.
+1. The [graph encoder](../src/anakim/models/circuit.py) pools wiring, device types, sizes, multiplicities and five current samples into 32 features. Each design adds [109 global inputs](../src/anakim/dataset/endpoints.py) covering 30 sizing values, 30 presence flags, seven process and operating features and 42 category flags.
+2. A [slot](performance/pretraining/outputs.csv) identifies the requested metric within a category. The [predictor](../src/anakim/models/metric.py) encodes each visible response with its standardized value, magnitude, transformed value and sign, validity and a support flag.
+3. Queries attend to supports and themselves. One head has no distance penalty. One combines sizing and relative device-current distances when currents vary. Two emphasize sizes associated with the visible response. With no valid support for a metric, the model uses its zero-shot path.
+4. The readout returns one scalar. [Decoding](../src/anakim/training/normalization.py) reverses the signed asinh transform and restores physical units. Response scales use visible supports only.
 
-### Use the frozen checkpoint
+## Evaluation
 
-After [exporting weights](pretraining.md#pretraining), run from the repository root with `PYTHONPATH=src`. Each array has one row per operating point and one column per query.
+[Kernel herding](../src/anakim/evaluation/support.py) orders support designs by sizing alone. Both studies use [identical prefixes](performance/challenge/queries.json) on the eight [held-out cells](dataset.md#splits-and-holdouts). At the maximum budget that costs 800 designs or 2,400 operating points. Only the [five requested measurements](../src/anakim/dataset/focus.py) per circuit are visible on supports and scored on queries.
+
+| Circuit | Five outputs |
+|---|---|
+| OTA | Transconductance, gain, gain-bandwidth product, phase margin, supply power |
+| Op-amp | Step gain, gain, gain-bandwidth product, phase margin, supply power |
+| Bandgap | Reference voltage, temperature coefficient, line regulation, 1 kHz supply rejection, supply power |
+| LDO | Load regulation, line regulation, dropout, 1 kHz supply rejection, supply power |
+
+[Scoring](../src/anakim/evaluation/paired.py) retains 51,498 test values and masks 2,694 gaps. MAE and R² include measured zeros. MAPE uses the 50,594 nonzero values, including [tiny bandgap voltages](dataset.md#verification) that dominate pooled MAPE. R² is undefined for constant or singleton targets. All 96 [hidden-query checks](../tests/test_metric.py) passed.
+
+Keep joint control and deployment separate. [Pooled fine-tuning](../src/anakim/evaluation/axes.py) updates one copy across all eight cells. [Calibration](../src/anakim/evaluation/calibration.py) fits residuals on held-out supports. Both are separate baselines.
+
+## Validation and scaling
+
+At 100 supports the current fits passed 14 technology and 12 topology comparisons on validation. [Rank recipes](../src/anakim/evaluation/axes.py) across both complete panels by passes, then pairs passing on both kits, threshold violations and relative MAE against the support mean at the same operating point.
+
+[Earlier validation](performance/extension/validation.json) selected `matched_both`. In a [separate scaling study](performance/challenge/forecasts.csv), the previous size’s relative MAE predicted the next size’s error more accurately than a power law in all 12 comparisons.
+
+## Train and export
+
+The [trainer](../scripts/transfer_axes.py) uses seed 20261221, 48,000 updates and 24 tasks per update. In the four target categories, [sampling weights](../src/anakim/training/paired.py) favor cells with at least 132 designs. Those matching the target topology or process get weight 12, others get 2. All remaining cells get 1.
+
+In these four categories, tasks with supports have a 90% chance of restricting labels to the five requested outputs. The trainer samples up to two visible metrics per supported task. [Schedules](performance/pretraining/sampling.csv) cover every eligible training design at all three points.
+
+Run after [dataset verification](dataset.md#verification) with the training dependencies and a CUDA device. Use a fresh output directory for a new run.
+
+```sh
+for axis in technology topology; do
+    python3 scripts/transfer_axes.py --axis "$axis" --runs matched_both --seeds 20261221 \
+        --out runs/full-transfer --device cuda:0
+done
+python3 scripts/report_foundations.py --fits runs/full-transfer --out runs/full-transfer/report --device cuda:0
+```
+
+The [report](../scripts/report_foundations.py) verifies both training runs before test scoring. [Training](performance/full_transfer/fits.csv) took 246.6 and 249.7 seconds on an RTX 4090. Frozen evaluation took 2.1 and 1.8 seconds. These times exclude data preparation and [simulation](performance/pretraining/cost.csv).
+
+## Use the frozen checkpoint
+
+Run from the repository root with `PYTHONPATH=src`. Weights stay local. [`load_frozen`](../src/anakim/evaluation/axes.py) checks the axis and release hashes. Earlier exports must match their published file hashes. Each output has three operating-point rows and one column per query.
 
 ```python
 from pathlib import Path
@@ -18,7 +79,7 @@ from anakim.dataset.focus import CRITICAL, focused_transfer
 from anakim.evaluation.axes import load_frozen, predict_cell
 from anakim.evaluation.support import herd
 
-axis = "technology"  # use "topology" for the other independent model
+axis = "technology"  # or "topology"
 model, norm = load_frozen(f"runs/full-transfer/report/{axis}-20261221.pt", axis=axis)
 _, tasks, _ = focused_transfer(Path("data/releases"), "graph", targets_only=True, axis=axis)
 cell = next(herd(tasks, 100)).cell
@@ -27,53 +88,4 @@ pred = predict_cell(model, norm, cell, cell.indices("train"), cell.indices("test
 print(cell.topology, cell.pdk, pred["supply_power_w"])
 ```
 
-[`load_frozen`](../src/anakim/evaluation/axes.py) checks the split and release hashes. Earlier exports work only with their published file hashes. See [deployment](transfer.md#reproduction), [earlier independent fits](foundations.md) and [six-process results](transfer-study.md#reproduction).
-
-## Transfer experiments
-
-The four attention heads use no distance penalty, sizing distance or two estimates of which coordinates matter to the response. [`drive_distance` and `metric_geometry`](../src/anakim/models/metric.py) implement two variations.
-
-- Device-current attention gives sizing distance and relative current distance equal weight when current varies across supports.
-- Causal attention limits each support to itself and earlier examples. Preprocessing still sees the full support set.
-
-[Calibration](transfer-study.md#calibration) is a separate baseline.
-
-## Reading the four paths
-
-![Four paths through the graph Transformer, token Transformer, scratch PFN and TabPFN-initialized PFN](assets/model-paths.svg)
-
-| Reference model | Encoding |
-|---|---|
-| [Joint graph](../src/anakim/models/circuit.py) | Encode terminal roles, device types and ports into 16 features per net, then 32 per device. Add sizing and device curves. Sum valid devices and divide by √D. Concatenate 109 global features. |
-| [Token Transformer](../src/anakim/models/tabular.py) | Pool scalar tokens with four learned queries, then decode a metric token per output. |
-| Scratch PFN | Group features, attend within and across designs and use a learned prior row at K = 0. |
-| [TabPFN-initialized PFN](../src/anakim/training/paired.py) | Start from v2 encoder blocks with new adapters and readout. Train on circuit tasks. The [local TabPFN baseline](../scripts/transfer_controls.py) fits only on target examples. |
-
-Only the graph receives connectivity. The other paths use up to seven MOS bindings, each with eight device inputs, two polarity flags and ten sizing-field flags.
-
-### Joint graph attention
-
-The [joint reference](../src/anakim/models/circuit.py) predicts 24 slots at once. Its 73 context entries are three 24-wide blocks and a support flag. The frozen scalar model instead uses six entries per response.
-
-Queries attend to supports and themselves. Standardize sizing on supports, ignoring variances ≤10⁻⁸. The four heads subtract 0, 0.5, 2 or 8 times mean squared sizing distance. Self-attention has no penalty. The [trainer](../src/anakim/training/paired.py) permutes labels and masks together on 25% of supported tasks in the distance-and-permutation experiment.
-
-## From an example to a prediction
-
-![Global input, support context, hidden queries and a 23-metric Phase 5 sensor hub output](assets/model-vectors.svg)
-
-[The sensor hub test](../tests/test_study_contract.py) rebuilds design `14e0c7f0…` from Phase 5 at SKY130 TT, 25 °C and 1.8 V. It checks the graph, all 109 global inputs, the first MOS device’s eight inputs and two physical outputs against the released data. For a support example the model sees 0.70217 V/V gain and 3.88816 mW supply power. For a query it sees neither.
-
-```sh
-python3 -m unittest discover -s tests -p test_study_contract.py
-```
-
-## Check the implementation
-
-This six-update CPU check requires the pinned TabPFN v2 checkpoint. It tests compatibility and hidden labels. See the [full evaluation](transfer.md#reproduction) for accuracy.
-
-```sh
-export TABPFN_DISABLE_TELEMETRY=1
-python3 scripts/paired_performance.py --run-id systems-token-check --device cpu \
-    --methods tokens scratch tabpfn_init --folds 0 --depths 2 --steps 6 --batch 2 \
-    --budgets 0 5 --validation-only --herding
-```
+[Study tests](../tests/test_study_contract.py) reconstruct a Phase 5 sensor hub input and replay the published curves offline without checkpoints.

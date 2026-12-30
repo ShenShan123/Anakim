@@ -51,7 +51,7 @@ def compare(reference, predictions, clusters):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--prior", type=Path, default=REPO / "docs/performance")
+    parser.add_argument("--prior", type=Path, default=REPO / "docs/performance/systems/prior")
     parser.add_argument("--systems", type=Path, required=True, help="metric-order ensemble report")
     parser.add_argument("--blend", type=Path, required=True, help="support_blend.py report")
     parser.add_argument("--out", type=Path, required=True)

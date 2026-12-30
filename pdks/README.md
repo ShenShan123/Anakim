@@ -4,7 +4,7 @@
 
 ## OTA qualification inputs
 
-Run `python3 scripts/qualify.py` from the repository root. A `ready` result confirms a runner and matching checksums. The [six pilot kits](../configs/pdks/checksums.json) retain their original pins. [ICsprout55](#icsprout55-source-process) stores its pins in the process mapping. Verify [device curves and the OTA](../docs/plan.md#simulation-checks) before accepting labels.
+Run `python3 scripts/qualify.py` from the repository root. A `ready` result confirms a runner and matching checksums. The [six pilot kits](../configs/pdks/checksums.json) retain their original pins. [ICsprout55](#icsprout55-source-process) stores its pins in the process mapping. Verify [device curves and the OTA](../docs/dataset.md#verification) before accepting labels.
 
 | Mapping | Root and model selection |
 |---|---|
@@ -24,9 +24,9 @@ Store aliases, entry points, pins and units in `configs/pdks/<pdk_id>.json`. Rec
 
 Load the [HSPICE library](https://github.com/openecos-projects/icsprout55-pdk/tree/c8af27462417697b366abfd0d438295e0a8517e6/model) at the selected MOS corner, then load `pre_layout`. Use `nm1p2_svt_lp` and `pm1p2_svt_lp`, each with one finger. The [drawn dimensions](../configs/spaces/ota_5t/icsprout55.json) use 100 nm length and eight widths from 200 to 1,000 nm. The [design rule manual](https://github.com/openecos-projects/icsprout55-pdk/blob/c8af27462417697b366abfd0d438295e0a8517e6/docs/ZJCX%2055nm%20Design%20Rule%20Manual_V1.1.9.pdf) gives a 120 nm minimum width, 150 nm recommended width (ACT-W.3a) and 60 nm minimum length (POLY-W.2a). The library applies its own 0.9 scale. Store drawn sizes in the data and apply no extra scale.
 
-For the [pretraining additions](../docs/pretraining.md), the width grid now includes the 73 intermediate 10 nm steps between 200 and 1,000 nm. Independent single-device sweeps on each corner supply the five gate-current samples at every new width. The pilot grid and length are unchanged.
+For the [pretraining additions](../docs/dataset.md#design-quality), the width grid now includes the 73 intermediate 10 nm steps between 200 and 1,000 nm. Independent single-device sweeps on each corner supply the five gate-current samples at every new width. The pilot grid and length are unchanged.
 
-The [59 successful HSPICE runs](../docs/performance/extension/ics55-qualification.csv) used W-2024.09-SP1 and took 592.0 summed seconds including license checkout. A separate initial RC attempt failed at license checkout before simulation. The process checks use nominal 1.2 V at TT/25 °C, SS/125 °C and FF/−40 °C. SF and FS are mapped and remain untested.
+The [59 successful HSPICE runs](../docs/dataset/checks/ics55-qualification.csv) used W-2024.09-SP1 and took 592.0 summed seconds including license checkout. A separate initial RC attempt failed at license checkout before simulation. The process checks use nominal 1.2 V at TT/25 °C, SS/125 °C and FF/−40 °C. SF and FS are mapped and remain untested.
 
 - The RC magnitudes passed the analytic check. Nine clamped OTA observations agreed across individual, batched and reversed runs and an independent waveform replay. Five passed the transconductance threshold.
 - At |VDS| = 0.6 V, all 240 drain currents matched across individual, batched and reversed sweeps. Each of 48 curves has five increasing measurements from zero to full gate drive. All 480 checks of `M=2` and `M=8` agreed with explicit parallel instances at printed precision and with the scaled single-device current within 8 × 10⁻¹⁰ relative error.

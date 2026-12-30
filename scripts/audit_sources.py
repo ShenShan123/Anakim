@@ -1,4 +1,4 @@
-"""Rebuild or check the final audit of all seven sources in original_plan.md section 2.1."""
+"""Rebuild or verify the circuit source registers listed in docs/dataset.md."""
 
 import argparse
 from collections import Counter

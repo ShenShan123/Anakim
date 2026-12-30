@@ -3,34 +3,28 @@
 </p>
 <h1 align="center"><img src="docs/assets/anakim-initial.svg" alt="A" height="23">nakim</h1>
 
-Anakim predicts analog circuit performance from a circuit graph, sizing, process and operating conditions. Following [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), it uses measured [support examples](docs/plan.md#in-context-regression) to predict new designs with frozen weights.
+Anakim predicts analog circuit performance from a circuit graph, sizing, process and operating conditions. Following [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), it uses measured [support examples](docs/architecture.md#one-prediction-per-metric) to predict new designs with frozen weights.
 
-**In [all 42 categories](docs/pretraining.md), at least 10% of designs pass every original functional check and every applicable [performance limit](docs/performance-limits.md) at all three points.** The lowest rate is 13.59% for op-amps. All categories also clear 25% strict functionality and 50% basic operation. We added [201,797 HSPICE training designs](docs/balance55.md) to bring ICsprout55 to 252,452 designs. Every previous row and holdout stays in place.
+At 100 support designs per cell, the [frozen models](docs/architecture.md#frozen-results) passed **13/40 technology and 11/40 topology comparisons**. The goal is MAPE ≤10% and R² ≥0.9 together on every comparison.
 
-The [two models pretrained from scratch](docs/full-transfer.md) passed **13/40 cross-technology and 11/40 cross-topology** test comparisons at 100 support designs per cell. The [previous results](docs/strict-transfer.md) were 14/40 and 11/40. Median R² rose slightly and median MAPE increased in both studies. The goal is MAPE ≤10% and R² ≥0.9 together in all 40 comparisons.
-
-[Earlier seven-process validation](docs/icsprout55.md#frozen-validation) · [Six-process test](docs/transfer-study.md) · [Deployment](docs/transfer.md) · [Use the checkpoint](docs/architecture.md#use-the-frozen-checkpoint) · [Plan](docs/plan.md) · [Changelog](docs/CHANGELOG.md)
-
-The studies share the [four held-out variants](docs/plan.md#holdout-designs-for-both-tests), ASAP7 and FreePDK3, five metrics per circuit and 3,696 test designs. [Pretraining](docs/plan.md#transfer-studies) holds out either both processes or the four topology clusters. The deployment model uses all other topology–process combinations. Every frozen fit shares weights across circuits and predicts each metric directly. [Pooled fine-tuning and two-stage calibration](docs/transfer-study.md#calibration) are scored separately.
+[Dataset](docs/dataset.md) · [Architecture and training](docs/architecture.md) · [Use a checkpoint](docs/architecture.md#use-the-frozen-checkpoint) · [Plan](docs/plan.md) · [Changelog](docs/CHANGELOG.md)
 
 ## Use the dataset
 
-[The two audited releases](docs/dataset.md#read-the-complete-collections) cover 7,101 topologies and 1,849,116 designs at three operating points each. The [dataset guide](docs/dataset.md) records splits, measurements and eligibility.
+[The two audited releases](docs/dataset.md#audited-releases) cover 7,101 topologies and 1,849,116 designs at three operating points each. All 42 categories meet the [design quality thresholds](docs/dataset.md#design-quality).
 
-**Usage limits.** Eight Phase 1 `ampic_` adaptations use [CC BY-NC 4.0](docs/licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt). Check [attribution and filtering](docs/source-audit.md#rights-and-attribution) before use. The [ICsprout55 preview kit](pdks/README.md#icsprout55-source-process) prohibits commercial mass-production tapeouts.
+**Usage limits.** Eight Phase 1 `ampic_` adaptations use [CC BY-NC 4.0](docs/licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt). Check [attribution and filtering](docs/dataset.md#rights-and-attribution) before use. The [ICsprout55 preview kit](pdks/README.md#icsprout55-source-process) prohibits commercial mass-production tapeouts.
 
 The [loader](docs/dataset.md#load-a-dataset-in-python) returns inputs, physical targets, validity masks and observation keys. The [study selector](docs/dataset.md#splits-and-holdouts) determines which cells contribute to pretraining.
 
-Run from the project root with pandas for the first command and PyTorch for the last. The short run checks the historical graph model on CPU.
+Run from the project root with pandas.
 
 ```sh
 PYTHONPATH=src python3 -c 'from anakim.dataset import load_samples; print(load_samples("gainstage", scale="small", split="train").inputs.head())'
 python3 scripts/datasets.py
-python3 scripts/scale_performance.py --run-id joint-smoke --method graph --steps 6 --batch 2 \
-    --widths 16 --seeds 17 --draws 17 --budgets 0 10
 ```
 
-See [coverage](docs/dataset.md#measured-coverage), [measurement definitions](docs/measurements.md#multi-metric-performance-targets) and [numerical limits](docs/measurements.md#numerical-checks). Some transient labels depend on timestep.
+See [measurement coverage](docs/dataset.md#measured-coverage) and [timestep sensitivity](docs/dataset.md#verification).
 
 ## Workspace setup
 
@@ -42,7 +36,7 @@ python3 scripts/check_project.py
 python3 -m unittest discover -s tests
 ```
 
-The [project check](scripts/check_project.py) checks repository paths, local links, section references and example syntax. The [study tests](tests/test_study_contract.py) need the training dependencies. See the [guidance audit](docs/guidance.md) for the context experiment.
+The [project check](scripts/check_project.py) checks repository paths, local links, section references and example syntax. The [study tests](tests/test_study_contract.py) need the training dependencies.
 
 To store generated files elsewhere, set `ANAKIM_WORKDIR` to an absolute path before initialization.
 
@@ -65,7 +59,7 @@ Existing files stay in place. Git ignore rules do not control cloud synchronizat
 | `data/releases/` | Phase 1 and Phase 5, one table per category |
 | `data/{sources,topology,design,pdk,performance}/` | Snapshots, graphs, sizing, device curves and simulation records |
 | `runs/` | Simulator artifacts, experiment manifests, checkpoints and scores |
-| `docs/` | [Datasets](docs/dataset.md), [research decisions](docs/plan.md), [original discussion](docs/original_plan.md) and evidence |
+| `docs/` | [Datasets](docs/dataset.md), [model and results](docs/architecture.md), [research decisions](docs/plan.md) and evidence |
 
 ### Where a new circuit goes
 
@@ -100,7 +94,7 @@ python3 scripts/qualify.py --run-id ota-dc --pdk sky130 gf180mcu freepdk45 asap7
 python3 scripts/qualify.py --run-id ota-tt --pdk sky130 gf180mcu freepdk45 asap7 --finesim
 ```
 
-Use a fresh run ID. A named run without a PDK checks RC alone. With a PDK it checks RC, devices and the OTA in sequence. FreePDK3 supports TT only. Limit concurrency with `--jobs`. Read the [verification protocol](docs/plan.md#simulation-checks) before scaling.
+Use a fresh run ID. A named run without a PDK checks RC alone. With a PDK it checks RC, devices and the OTA in sequence. FreePDK3 supports TT only. Limit concurrency with `--jobs`. Read the [verification protocol](docs/dataset.md#verification) before scaling.
 
 ### Reproduce the five-class pilot
 
@@ -114,7 +108,7 @@ python3 scripts/release_phase1.py --release pilot-replay --ota ota-dc-replay --t
 python3 scripts/release_phase1.py --release pilot-replay --verify
 ```
 
-For the original collections, run the offline checks below. See [hierarchical systems](docs/modules.md#reproduction), [blocks](docs/blocks.md#reproduction) and [source imports](docs/source-audit.md#verification-and-reproduction) for later additions.
+For the original collections, run the offline checks below. For current releases, use the [dataset audit](docs/dataset.md#verification).
 
 ```sh
 PYTHONPATH=src python3 -c 'from anakim.dataset import observations; print(next(observations("phase1", "ota")))'
@@ -126,4 +120,4 @@ python3 scripts/phase5.py --verify
 
 1. Find run IDs, splits and checksums in `data/releases/<release_id>/manifest.json`. Qualification runs use `runs/experiments/<run_id>/manifest.json`.
 2. Resolve `condition_id` to PVT and fixture settings. Match the accepted attempt by design, condition and analysis.
-3. Match `batch_id` and `row_id` to the deck, row map and measurements under `runs/<simulator>/<run_id>/`. Check instance bindings and model revision against the [provenance records](docs/measurements.md#execution-and-provenance).
+3. Match `batch_id` and `row_id` to the deck, row map and measurements under `runs/<simulator>/<run_id>/`. Check instance bindings and model revision against the [release records](docs/dataset.md#design-variables).
