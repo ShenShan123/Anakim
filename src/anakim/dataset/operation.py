@@ -3,6 +3,8 @@
 import numpy as np
 import pandas as pd
 
+from anakim.dataset.specifications import performance_status
+
 # Probe names for the seven categories whose original checks included accuracy limits.
 # The original observation flags, targets and masks remain available for audit.
 PROBES = {
@@ -61,10 +63,15 @@ def design_status(kind, rows):
         known &= np.isfinite(rows[PROBES[kind].split()]).all(axis=1)
     passed = known & operating(kind, rows)
     strict = known & rows.functionality.eq("functional")
-    state = pd.DataFrame(dict(points=passed, original_points=strict, unknown_points=~known))
+    missing, outside = performance_status(kind, rows)
+    state = pd.DataFrame(dict(points=passed, original_points=strict, unknown_points=~known,
+                              missing_metrics=missing, outside_limits=outside))
     counts = state.groupby(by, sort=False).sum()
     counts["working"] = counts.points.eq(3)
     counts["original_working"] = counts.original_points.eq(3)
+    counts["complete"] = counts.missing_metrics.eq(0)
+    counts["within_limits"] = counts.complete & counts.outside_limits.eq(0)
+    counts["full_pass"] = counts.original_working & counts.within_limits
     return ids.join(counts, on="design_id").reset_index(drop=True)
 
 
@@ -79,13 +86,17 @@ def design_counts(kind, rows, audit, runs):
     designs["added"] = designs.design_id.isin(new)
     designs["added_working"] = designs.added & designs.working
     designs["added_original"] = designs.added & designs.original_working
+    designs["added_full"] = designs.added & designs.full_pass
     designs["changed"] = designs.working & ~designs.original_working
     designs["lost"] = ~designs.working & designs.original_working
     report = designs.groupby(KEYS).agg(
         designs=("design_id", "size"), original_working=("original_working", "sum"),
         working=("working", "sum"), changed=("changed", "sum"), lost=("lost", "sum"),
         added=("added", "sum"), added_working=("added_working", "sum"), added_original=("added_original", "sum"),
-        working_points=("points", "sum"), unknown_points=("unknown_points", "sum"))
+        working_points=("points", "sum"), unknown_points=("unknown_points", "sum"),
+        complete=("complete", "sum"), within_limits=("within_limits", "sum"), full_pass=("full_pass", "sum"),
+        added_full=("added_full", "sum"), missing_metrics=("missing_metrics", "sum"),
+        outside_limits=("outside_limits", "sum"))
     return report.reset_index().assign(category=kind)
 
 
@@ -119,25 +130,29 @@ def study_counts(datasets):
         report["before_working"] = report.original_working - report.added_original
         report["working_fraction"] = report.working / report.designs
         report["strict_fraction"] = report.original_working / report.designs
+        report["full_fraction"] = report.full_pass / report.designs
         report["shortfall"] = (report.designs - 2 * report.working).clip(lower=0)
         # Adding x strict passes also grows the denominator: 4 * (passes + x) >= designs + x.
         report["strict_shortfall"] = ((report.designs - 4 * report.original_working + 2) // 3).clip(lower=0)
+        report["full_shortfall"] = ((report.designs - 10 * report.full_pass + 8) // 9).clip(lower=0)
         reports.append(report)
     return reports
 
 
 def require_quality(categories):
-    """Require 50% basic operation and 25% original passes in every category and population."""
+    """Require 50% basic operation, 25% original passes and 10% full passes per category and population."""
     from anakim.dataset.performance import FINAL_TARGETS
 
     wanted = {(axis, k) for axis in ("release", "train", "technology", "topology") for k in FINAL_TARGETS}
-    fields = ["designs", "working", "original_working", "unknown_points"]
+    fields = ["designs", "working", "original_working", "full_pass", "unknown_points"]
     if (len(categories) != len(wanted) or not {"axis", "category", *fields} <= set(categories)
             or set(zip(categories.axis, categories.category)) != wanted
             or categories[fields].isna().any().any()):
         raise ValueError("incomplete category audit")
     bad = categories[(categories.working * 2 < categories.designs)
                      | (categories.original_working * 4 < categories.designs)
+                     | (categories.full_pass * 10 < categories.designs)
+                     | categories.full_pass.gt(categories.original_working)
                      | categories.designs.le(0) | categories.working.gt(categories.designs)
                      | categories.original_working.gt(categories.designs) | categories.unknown_points.ne(0)]
     if not bad.empty:

@@ -19,7 +19,7 @@ differential,freepdk45,p1db_v,no_1db_compression,647
 differential,freepdk45,p1db_v,nonpositive_initial_gain,2
 differential,gf180mcu,p1db_v,below_dc_resolution,2
 differential,gf180mcu,p1db_v,no_1db_compression,3352
-differential,icsprout55,p1db_v,no_1db_compression,2
+differential,icsprout55,p1db_v,no_1db_compression,124
 differential,ihp_sg13g2,p1db_v,below_dc_resolution,2
 differential,ihp_sg13g2,p1db_v,no_1db_compression,1916
 differential,ihp_sg13g2,p1db_v,nonpositive_initial_gain,2
@@ -84,8 +84,8 @@ comparator,freepdk45,delay_s,crossing_outside_window,242
 comparator,freepdk45,delay_s,no_threshold_crossing,8874
 comparator,gf180mcu,delay_s,crossing_outside_window,112
 comparator,gf180mcu,delay_s,no_threshold_crossing,7061
-comparator,icsprout55,delay_s,crossing_outside_window,2
-comparator,icsprout55,delay_s,no_threshold_crossing,123
+comparator,icsprout55,delay_s,crossing_outside_window,145
+comparator,icsprout55,delay_s,no_threshold_crossing,1612
 comparator,ihp_sg13g2,delay_s,crossing_outside_window,257
 comparator,ihp_sg13g2,delay_s,no_threshold_crossing,8522
 comparator,sky130,delay_s,crossing_outside_window,623
@@ -94,7 +94,7 @@ comparator,asap7,delay_small_s,no_threshold_crossing,14214
 comparator,freepdk3,delay_small_s,no_threshold_crossing,10570
 comparator,freepdk45,delay_small_s,no_threshold_crossing,15533
 comparator,gf180mcu,delay_small_s,no_threshold_crossing,11961
-comparator,icsprout55,delay_small_s,no_threshold_crossing,211
+comparator,icsprout55,delay_small_s,no_threshold_crossing,7887
 comparator,ihp_sg13g2,delay_small_s,no_threshold_crossing,13840
 comparator,sky130,delay_small_s,no_threshold_crossing,28674
 comparator,asap7,reset_time_s,no_threshold_crossing,9
@@ -108,13 +108,13 @@ delay,asap7,tplh_s,no_rise_in_window,2572
 delay,freepdk3,tplh_s,no_rise_in_window,3840
 delay,freepdk45,tplh_s,no_rise_in_window,3573
 delay,gf180mcu,tplh_s,no_rise_in_window,4215
-delay,icsprout55,tplh_s,no_rise_in_window,32
+delay,icsprout55,tplh_s,no_rise_in_window,203
 delay,ihp_sg13g2,tplh_s,no_rise_in_window,4207
 delay,sky130,tplh_s,no_rise_in_window,6021
 delay,asap7,tphl_s,no_fall_in_window,2290
 delay,freepdk3,tphl_s,no_fall_in_window,3819
 delay,freepdk45,tphl_s,no_fall_in_window,3119
 delay,gf180mcu,tphl_s,no_fall_in_window,3528
-delay,icsprout55,tphl_s,no_fall_in_window,27
+delay,icsprout55,tphl_s,no_fall_in_window,98
 delay,ihp_sg13g2,tphl_s,no_fall_in_window,3837
 delay,sky130,tphl_s,no_fall_in_window,5219

@@ -1,6 +1,6 @@
 # How the shared predictor works
 
-**One graph encoder, four Transformer layers and one scalar readout serve all 591 final outputs.** Both the [transfer](transfer-study.md) and [deployment](transfer.md) models have 4.78M parameters. Each task contains K measured examples and Q queries at one topology, process and PVT. Query measurements and masks stay hidden.
+**One graph encoder, four Transformer layers and one scalar readout serve all 591 final outputs.** Both the [transfer](full-transfer.md) and [deployment](transfer.md) models have 4.78M parameters. Each task contains K measured examples and Q queries at one topology, process and PVT. Query measurements and masks stay hidden.
 
 ## One prediction per metric
 
@@ -19,7 +19,7 @@ from anakim.evaluation.axes import load_frozen, predict_cell
 from anakim.evaluation.support import herd
 
 axis = "technology"  # use "topology" for the other independent model
-model, norm = load_frozen(f"runs/strict-transfer/report/{axis}-20261221.pt", axis=axis)
+model, norm = load_frozen(f"runs/full-transfer/report/{axis}-20261221.pt", axis=axis)
 _, tasks, _ = focused_transfer(Path("data/releases"), "graph", targets_only=True, axis=axis)
 cell = next(herd(tasks, 100)).cell
 pred = predict_cell(model, norm, cell, cell.indices("train"), cell.indices("test")[:2],

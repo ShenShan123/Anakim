@@ -226,11 +226,17 @@ def agrees(a, b, floors=None):
 def check_response_labels(test, vd, first, second):
     """Even a numerically small difference must not move a design across a functional threshold."""
     kind = category(test)
-    if test in ("ldo_functional", "bandgap_functional", "sampler_functional", "mux_functional"):
+    if test.endswith("_functional") and kind in {*DC, "buck", "delay", "converter", "comparator"}:
         from anakim.performance.interfaces import metrics
         for i, other in second.items():
             if other is not None and metrics(kind, first[i], vd)["functionality"] != metrics(kind, other, vd)["functionality"]:
                 raise ValueError(f"order-dependent {kind} functionality in row {i}")
+        return
+    if test == "ota_dc":
+        from anakim.performance.ota import ota_metrics
+        for i, other in second.items():
+            if other is not None and ota_metrics(first[i], vd)["functionality"] != ota_metrics(other, vd)["functionality"]:
+                raise ValueError(f"order-dependent OTA functionality in row {i}")
         return
     if kind not in RESPONSE and (kind not in radio.METRICS or not test.endswith("_functional")):
         return

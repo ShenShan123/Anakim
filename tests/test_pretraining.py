@@ -17,6 +17,7 @@ if AVAILABLE:
     from anakim.dataset.operation import design_status, operating, require_quality, study_counts
     from anakim.dataset.performance import FINAL_TARGETS
     from anakim.dataset.phases import Dataset, PHASES
+    from anakim.dataset.specifications import LIMITS, check_metric, limits, validate_limits
     from anakim.simulation import reliability
     from anakim.simulation.benchmarks import STRICT_SWITCHES
     from anakim.simulation.performance import check_response_labels
@@ -28,6 +29,7 @@ class DesignTests(unittest.TestCase):
         rows = pd.DataFrame(dict(design_id=["a"] * 3 + ["b"] * 3, split="train", pdk="sky130",
                                  topology="toy", temperature_c=[125, -40, 25] * 2, vdd_v=1.8,
                                  status="completed", functionality="functional"))
+        rows[list(FINAL_TARGETS["ota"])] = float("nan")
         rows.loc[0, "functionality"] = "nonfunctional"
         self.assertEqual(design_status("ota", rows).working.tolist(), [False, True])
         rows.loc[4, ["status", "functionality"]] = ["timeout", "unknown"]
@@ -61,7 +63,8 @@ class DesignTests(unittest.TestCase):
                 self.assertEqual(operating(kind, frame).tolist(), [True, False])
 
     def test_exact_cutoff_and_missing_categories(self):
-        categories = pd.DataFrame([dict(axis=a, category=k, designs=20, working=10, original_working=5, unknown_points=0)
+        categories = pd.DataFrame([dict(axis=a, category=k, designs=20, working=10, original_working=5,
+                                        full_pass=2, unknown_points=0)
                                    for a in ("train", "release", "technology", "topology") for k in FINAL_TARGETS])
         require_quality(categories)
         with self.assertRaises(ValueError):
@@ -69,10 +72,12 @@ class DesignTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             require_quality(categories.drop(columns="original_working"))
         for axis in categories.axis.unique():
-            for basic, strict in ((50000, 25001), (100001, 25000), (100001, 100002), (100001, None)):
+            for basic, strict, full in ((50000, 25001, 10001), (100001, 25000, 10001), (100001, 100002, 10001),
+                                        (100001, None, 10001), (50001, 25001, 10000), (50001, 25001, 25002),
+                                        (50001, 25001, None)):
                 bad = categories.copy()
                 mask = bad.axis.eq(axis) & bad.category.eq("sampler")
-                bad.loc[mask, ["designs", "working", "original_working"]] = [100001, basic, strict]
+                bad.loc[mask, ["designs", "working", "original_working", "full_pass"]] = [100001, basic, strict, full]
                 with self.assertRaisesRegex(ValueError, "quality|incomplete"):
                     require_quality(bad)
 
@@ -81,10 +86,54 @@ class DesignTests(unittest.TestCase):
                                  temperature_c=[25, -40, 125], vdd_v=1., status="completed", low_v=.25,
                                  high_v=.75, track_v=.75, droop_v=[0, 0, .03],
                                  functionality=["functional", "functional", "nonfunctional"]))
+        rows[[m for m in FINAL_TARGETS["sampler"] if m not in rows]] = float("nan")
         design = design_status("sampler", rows).iloc[0]
         self.assertTrue(design.working)
         self.assertEqual(design.original_points, 2)
         self.assertFalse(design.original_working)
+
+    def test_every_bound_is_inclusive_and_required_at_its_declared_points(self):
+        import numpy as np
+
+        self.assertEqual(sum(map(len, limits().values())), 591)
+        for kind, rules in limits().items():
+            self.assertEqual(tuple(r.metric for r in rules), FINAL_TARGETS[kind])
+            for rule in rules:
+                for endpoint in (rule.minimum, rule.maximum):
+                    if np.isfinite(endpoint):
+                        sample = endpoint * (2 if rule.scale == "VDD" else 1)
+                        self.assertTrue(check_metric(rule, np.array([sample]), np.array([2.]))[0])
+                        if rule.value == "magnitude":
+                            self.assertTrue(check_metric(rule, np.array([-sample]), np.array([2.]))[0])
+        rows = pd.DataFrame(dict(design_id="a", split="train", pdk="toy", topology="toy",
+                                 temperature_c=[-40, 25, 125], vdd_v=1., status="completed",
+                                 functionality="functional"))
+        for r in limits()["ota"]:
+            value = r.minimum if np.isfinite(r.minimum) else r.maximum
+            rows[r.metric] = [np.nan, value, np.nan] if r.pvt == "nominal" else value
+        self.assertTrue(design_status("ota", rows).full_pass.item())
+        for field, point, value in (("gm_span_s", 1, np.nan), ("noise_1mhz_vrthz", 0, np.inf),
+                                    ("phase_margin_deg", 2, 0), ("offset_v", 0, -1)):
+            bad = rows.copy()
+            bad.loc[point, field] = value
+            result = design_status("ota", bad).iloc[0]
+            self.assertTrue(result.original_working)
+            self.assertFalse(result.full_pass)
+            self.assertEqual(result.complete, np.isfinite(value))
+        rows.loc[0, "functionality"] = "nonfunctional"
+        failed = design_status("ota", rows).iloc[0]
+        self.assertTrue(failed.within_limits)
+        self.assertFalse(failed.full_pass)
+        with self.assertRaises(ValueError):
+            design_status("ota", rows.assign(gm_span_s=0.))
+
+    def test_limit_registry_rejects_bad_scales_missing_rules_and_extra_probes(self):
+        table = pd.read_csv(ROOT / LIMITS)
+        for invalid in (table.iloc[1:], pd.concat([table, table.iloc[:1]]), table.assign(unit="V"),
+                        table.assign(pvt="nominal"), table.assign(scale="physical"), table.assign(value="wrong"),
+                        table.assign(minimum=1, maximum=0), table.assign(minimum=float("nan"), maximum=float("nan"))):
+            with self.assertRaises(ValueError):
+                validate_limits(invalid)
 
     def test_near_threshold_order_changes_are_rejected(self):
         for kind, pair in (
@@ -101,8 +150,12 @@ class DesignTests(unittest.TestCase):
         summary, processes = study_counts(datasets)
         require_quality(summary)
         totals = summary.groupby("axis").sum(numeric_only=True)
-        self.assertEqual(totals.added.tolist(), [39696 + 7011] * 4)
+        self.assertEqual(totals.added.tolist(), [39696 + 7011 + 201797] * 4)
         self.assertFalse(summary.strict_shortfall.any())
+        self.assertFalse(summary.full_shortfall.any())
+        self.assertTrue(summary.full_pass.le(summary.within_limits).all())
+        self.assertTrue(summary.full_pass.le(summary.original_working).all())
+        self.assertTrue(summary.within_limits.le(summary.complete).all())
         self.assertTrue(summary.strict_fraction.eq(summary.original_working / summary.designs).all())
         self.assertFalse(totals.lost.any())
         self.assertEqual(set(processes[processes.added.gt(0)].pdk), {"icsprout55"})
@@ -126,15 +179,17 @@ class DesignTests(unittest.TestCase):
         ds = Dataset("phase5", ROOT / "data/releases")
         graphs, kit = ds.load("graphs"), "icsprout55"
         config = read(ROOT / STRICT_SWITCHES)
+        campaign = ds.manifest["extension"]["campaigns"][STRICT_SWITCHES]
         for top, spec in config["circuits"].items():
             kind = spec["category"]
             args = (ROOT, config, top, graphs[top], kit, ds.load("models")[kit], ["width", *spec["levels"]])
             frozen = reliability.draw(*args)
             self.assertEqual(frozen.design_id.nunique(), spec["train"])
             self.assertTrue(frozen.group_id.is_unique and frozen.split.eq("train").all())
-            rows = ds.table(kind, ["topology", "pdk", "design_id", "temperature_c", "split"])
+            rows = ds.table(kind, ["topology", "pdk", "design_id", "temperature_c", "split", "run_id"])
             cell = rows[rows.topology.eq(top) & rows.pdk.eq(kit)]
             self.assertTrue(cell.split.eq("train").all())
+            cell = cell[cell.run_id.isin([campaign["run"], *campaign["reuse"]])]
             self.assertEqual(set(cell.temperature_c), {-40, 25, 125})
             for _, part in cell.groupby("temperature_c"):
                 self.assertTrue(part.design_id.reset_index(drop=True).equals(frozen.design_id))

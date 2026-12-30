@@ -351,8 +351,8 @@ class PairedTests(unittest.TestCase):
     def test_challenge_split_covers_all_remaining_sources_and_only_four_targets(self):
         _, graphs, held, train, test = inventory(ROOT / "data/releases")
         self.assertEqual(held, TRANSFER_HOLDOUTS)
-        self.assertEqual((train.topology.nunique(), train.category.nunique(), len(train)), (7094, 42, 7754))
-        self.assertEqual((train.train.sum(), test.validation.sum(), test.test.sum()), (957495, 1848, 3696))
+        self.assertEqual((train.topology.nunique(), train.category.nunique(), len(train)), (7097, 42, 7797))
+        self.assertEqual((train.train.sum(), test.validation.sum(), test.test.sum()), (1159292, 1848, 3696))
         self.assertEqual(set(train.topology), set(graphs) - set(held.values()))
         self.assertFalse(set(train.pdk) & set(TEST_PDKS))
         self.assertEqual(set(zip(test.topology, test.pdk)), {(t, p) for t in held.values() for p in TEST_PDKS})
@@ -381,7 +381,7 @@ class PairedTests(unittest.TestCase):
                            for ds in datasets], ignore_index=True)
         common = set(zip(base.topology, base.pdk))
         reserved = set(zip(test.topology, test.pdk))
-        expected = {"technology": (7774, 1012495), "topology": (8192, 1384247), "deployment": (8212, 1439247)}
+        expected = {"technology": (7817, 1214292), "topology": (8235, 1586044), "deployment": (8255, 1641044)}
         for axis, counts in expected.items():
             sources, queries = split_roster(cells, graphs, held, axis=axis)
             pd.testing.assert_frame_equal(queries, test)

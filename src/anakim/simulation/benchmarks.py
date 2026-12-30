@@ -21,7 +21,7 @@ from anakim.design.modules import SPACE as MODULE_SPACE, CANDIDATE_SPACE, system
 from anakim.performance import radio
 from anakim.performance.arrays import SPAN
 from anakim.performance.benchmarks import RESPONSE
-from anakim.simulation import analog_extension, functional, icsprout55, reliability
+from anakim.simulation import analog_extension, balance55, functional, icsprout55, reliability
 from anakim.simulation.git_circuits import BASES, primary, draw, bind_response
 from anakim.design.transient import render_dut
 from anakim.pdk.catalog import digest, inventory, model_lines
@@ -32,7 +32,7 @@ from anakim.simulation.scale import snapshot
 SPACE = "configs/spaces/benchmarks.json"
 SKY_SPACE = "configs/spaces/sky_circuits.json"
 PAIRED = "configs/spaces/paired_targets.json"
-STRICT_SWITCHES = "configs/spaces/strict_switches.json"
+STRICT_SWITCHES = balance55.SWITCHES
 # Some campaigns pin their parent spaces too. Select the most specific match first.
 SPACES = (PAIRED, interfaces.SPACE, ampic.SPACE, RADIO, AMPLIFIERS, RESPONSES, BLOCK_SPACE,
           CANDIDATE_SPACE, MODULE_SPACE, GIT_SPACE, SKY_SPACE, SPACE)
@@ -247,7 +247,8 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
     if space == icsprout55.SPACE:
         return icsprout55.prepare(repo, work, run, pilot, replay)
     analog = space == analog_extension.SPACE
-    infill = space in (reliability.SPACE, STRICT_SWITCHES)
+    balance = space == balance55.SPACE
+    infill = space in (reliability.SPACE, STRICT_SWITCHES) or balance
     recovery = space == functional.SPACE or infill
     if space not in SPACES and not (analog or recovery):
         raise ValueError(f"unknown benchmark space {space}")
@@ -266,7 +267,11 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
     devices = {p["device_condition_id"]: p for p in read(prior / "conditions.json").values()}
     catalog = read(prior / "models.json")
     paths = {repo / space, repo / "configs/spaces/transient.json", *(repo / "configs/spaces/ota_5t").glob("*.json")}
-    if infill:
+    if balance:
+        paths.update(repo / p for p in balance55.INPUTS)
+        released = {t: g for phase in ("phase1", "phase5")
+                    for t, g in read(work / "data/releases" / phase / "graphs.json").items()}
+    elif infill:
         paths.update(repo / p for p in ("configs/pilot.json", "configs/spaces/phase5-v3.json",
                                          "src/anakim/simulation/reliability.py"))
     elif recovery:
@@ -335,12 +340,20 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
             parse = functional.graph_for
             if "ports" in spec:
                 spec = dict(spec, ports={p: "supply_pos" if p == "vdd" else "" for p in spec["ports"]})
-        graph = graphs[top] = parse(kind, top, dut, spec["cluster"])
+        if balance and spec.get("new"):
+            graph = balance55.regulator(top, spec, dut, released[spec["parent"]])
+        else:
+            graph = released[top] if balance else parse(kind, top, dut, spec["cluster"])
+        graphs[top] = graph
+        if balance and graph["topology_id"] != key(dut):
+            raise ValueError(f"changed circuit source for {top}")
         if infill:
             spec["ports"] = {p: "supply_pos" if p == "vdd" else "" for p in graph["ports"]}
             if kind == "rfstage":
                 source = interfaces.SPACE
         files = inputs(repo, kind)
+        if balance and kind in SPAN:
+            files[kind + "_port"] = path.parent.parent / "shared/tb_port.sp"
         paths.update([path, *files.values()])
         for kit, model in models.items():
             if recovery and spec.get("kit_only") and kit != icsprout55.KIT:
@@ -351,6 +364,8 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
             if recovery or analog:
                 params = files[primary(kind)].read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
                 sampler = reliability if infill else functional
+                if balance:
+                    sampler = balance55
                 rows = (sampler.draw(repo, sampling, top, graph, kit, model, params) if recovery else
                         analog_extension.additional_draw(repo, sampling, graph, kit, model, params))
             elif source == interfaces.SPACE and kind in ("voltageamp", "mixer"):
@@ -362,6 +377,8 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
             else:
                 params, rows = candidates(repo, sampling, graph, kit, model)
             frozen[top + "/" + kit] = key(rows.to_dict("records"))
+            if balance and pilot:
+                rows = rows.head(3)
             startup = spec.get("startup", False)
             pair = (spec["source"], kind, kit, startup, top in ("ag_active", "ag_qu_lec"))
             if pilot and space in (SPACE, SKY_SPACE) and pair in qualified:
@@ -523,6 +540,12 @@ def run_sweeps(repo, work, run, jobs, pilot, reuse, *, space=SPACE, settings=Non
     folder, tasks, pins, _ = prepare(repo, work, run, pilot, space=space)
     if settings and pilot:
         raise ValueError("use the unmodified pilot for qualification")
+    if space == balance55.SPACE and not pilot:
+        # Keep coarse and reverse sweeps on the same boundaries. Long transients need smaller batches.
+        caps = read(repo / "configs/spaces/balance55_batches.json")
+        defaults = {"/".join(map(str, (test, *group[:4]))): {"batch": caps.get(test, caps["default"])}
+                    for test, group, _, rows, *_ in tasks if len(rows) > caps.get(test, caps["default"])}
+        settings = defaults | (settings or {})
     tasks = list(refinements(tasks, settings or {}))
     record = dict(**pins, reuse=reuse, complete=False, settings=settings or {})
     write_json(folder / "run.json", record)
@@ -541,6 +564,10 @@ def run_sweeps(repo, work, run, jobs, pilot, reuse, *, space=SPACE, settings=Non
         tasks.sort(key=lambda t: (t[0] != "transmitter_functional", t[1][1] != "freepdk45", t[1][2] != "FF"))
     if space in (MODULE_SPACE, CANDIDATE_SPACE):
         tasks.sort(key=lambda t: (t[1][1] not in ("ihp_sg13g2", "freepdk3"), -len(t[4])))
+    if space == balance55.SPACE:
+        # Check regulators and amplifiers early, then spread expensive transients across workers.
+        tasks.sort(key=lambda t: (t[5] != 0, t[0].split("_")[0] not in ("ldo", "opamp"),
+                                  t[0] not in ("buck_load", "adc_tone", "converter_load"), t[5]))
     with ThreadPoolExecutor(jobs) as pool:
         failures = [e for e in pool.map(execute, tasks) if e]
     write_json(folder / "run.json", dict(record, complete=not failures, errors=failures))

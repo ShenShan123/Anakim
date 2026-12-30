@@ -133,10 +133,12 @@ class SystemMeasurements(unittest.TestCase):
         from anakim.dataset.performance import BALANCED
         from anakim.dataset.phases import Dataset, PHASES
         from anakim.performance.arrays import SYSTEMS, check_transfer, probe_names
+        from anakim.simulation import balance55
 
         self.assertEqual(len(BALANCED), 19)
         self.assertFalse(set(BALANCED).intersection(SYSTEMS))
         sprout = read(ROOT / "configs/spaces/icsprout55.json")["circuits"]
+        expanded = read(ROOT / balance55.SPACE)["circuits"]
         count = values = 0
         for phase in PHASES:
             ds = Dataset(phase, ROOT / "data/releases")
@@ -164,6 +166,12 @@ class SystemMeasurements(unittest.TestCase):
                 self.assertTrue(added.groupby("family_group_id").split.nunique().eq(1).all())
                 originals = {top for top, spec in SPECS.items() if spec["category"] == kind}
                 for pdk, group in added.groupby("pdk"):
+                    if pdk == "icsprout55":
+                        recent = group[group.topology.isin(expanded)]
+                        self.assertEqual(recent.groupby("topology").design_id.nunique().to_dict(),
+                                         {t: expanded[t]["train"] for t in originals.intersection(expanded)})
+                        self.assertTrue(recent.split.eq("train").all())
+                        group = group[~group.topology.isin(expanded)]
                     n = 32 if pdk == "icsprout55" else 12
                     self.assertEqual(set(group.topology), originals.intersection(sprout)
                                      if pdk == "icsprout55" else originals)
@@ -171,6 +179,7 @@ class SystemMeasurements(unittest.TestCase):
                         group.topology.nunique()).all())
                     self.assertTrue(group.groupby("topology").design_id.nunique().eq(n).all())
                 check_transfer(kind, added)
-                count += len(added)
-                values += len(added) * len(ds.targets(kind))
+                prior = added[~(added.pdk.eq("icsprout55") & added.topology.isin(expanded))]
+                count += len(prior)
+                values += len(prior) * len(ds.targets(kind))
         self.assertEqual((count, values), (10368 + 4 * 96, 209088 + (24 * 3 + 23) * 96))

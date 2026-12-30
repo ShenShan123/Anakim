@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from anakim.dataset.phases import PHASES, Dataset
+from anakim.dataset.files import original_cells
 from anakim.dataset.quality import connectivity as signature
 from anakim.dataset.release import read
 from anakim.design.scale import circuits, roster, tier, transistor_count
@@ -101,8 +102,11 @@ class ArrayTests(unittest.TestCase):
             graphs = ds.load("graphs")
             graphs.update({top: g for top, g, _ in circuits(ROOT, CONFIG)
                            if CONFIG["classes"][g["class"]]["phase"] == phase})
-            cells = pd.read_csv(ds.folder / "cells.csv")
+            # The frozen six-process roster predates the training-only ICsprout55 cells.
+            cells = original_cells(ds)
+            self.assertEqual(cells.pdk.nunique(), 6)
             chosen = roster(phase, graphs, CONFIG, ds.manifest["holdouts"], cells)["topologies"]
+            self.assertEqual(chosen, ds.roster)
             self.assertEqual(Counter(d["scale"] for d in chosen.values()),
                              dict(simple=4, medium=4, large=4, very_large=4))
             train = {s["cluster"] for s in chosen.values() if not s["holdout"]}

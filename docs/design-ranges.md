@@ -1,8 +1,8 @@
 # Unusual inputs in pretraining
 
-**All 1,439,247 eligible training designs on the seven processes fit the configured ranges.** The [expanded sizing audit](performance/pretraining/ranges.csv) flags 145,923 in the outer group defined below. Of their observations, 47.53% were nonfunctional, compared with 37.57% elsewhere. The cutoff sets the approximate group size. The releases cannot establish how often these settings occur in production designs.
+**All 1,641,044 eligible training designs on the seven processes fit the configured ranges.** The [expanded sizing audit](performance/pretraining/ranges.csv) flags 166,116 in the outer group defined below. Of their observations, 43.04% were nonfunctional, compared with 33.42% elsewhere. The cutoff sets the approximate group size. The releases cannot establish how often these settings occur in production designs.
 
-The [new regulator, reference and 55 nm training draws](functional.md) use a subset of the characterized widths and legal bias and compensation settings. The [two subsequent draws](pretraining.md) use independently characterized intermediate widths at 10 nm intervals on ICsprout55. All 7,011 new sampler and multiplexer designs also use the [existing passive component settings](../configs/spaces/phase5-v3.json). Earlier designs and bounds are unchanged. This sizing report uses the original per-point flags. The separate design audit requires operation at all three points.
+The [new regulator, reference and 55 nm training draws](functional.md) use a subset of the characterized widths and legal bias and compensation settings. The [later draws](pretraining.md) use independently characterized intermediate widths at 10 nm intervals on ICsprout55. The [201,797 new designs](balance55.md) stay on this grid. The new regulators use the [original compensation levels](../configs/spaces/transient.json). Earlier designs and bounds are unchanged. This sizing report uses the original per-point flags. The separate design audit requires operation at all three points.
 
 ### Earlier six-process study
 

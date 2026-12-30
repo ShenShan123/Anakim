@@ -1,31 +1,48 @@
-# Pretraining data and operating checks
+# Pretraining data and design quality
 
-**All 42 categories meet both minimums in all four populations.** At least 25% of designs pass every original check at all three points, and at least 50% pass the basic operating checks. We added 7,011 ICsprout55 training designs. Of these, 6,790 passed strictly and all 7,011 operated. No limit, earlier measurement or [holdout design](plan.md#holdout-designs-for-both-tests) changed.
+**All 42 categories pass all three requirements in the releases, all training partitions and both transfer studies.** The lowest full performance pass rate is 13.59%. No [approved limit](performance-limits.md) was relaxed. The [ICsprout55 expansion](balance55.md) added 201,797 training designs and 8,112,654 measured final values. Every previous design and [holdout assignment](plan.md#holdout-designs-for-both-tests) stays in place.
 
-[Results by category](performance/pretraining/categories.csv) · [By category and process](performance/pretraining/processes.csv) · [New designs by circuit](performance/pretraining/switches.csv) · [Earlier additions](performance/pretraining/reliability.csv)
+[By category](performance/pretraining/categories.csv) · [By category and process](performance/pretraining/processes.csv) · [Before and after](performance/pretraining/full-performance.csv) · [New designs by circuit](performance/pretraining/balance55.csv) · [Technology balance](performance/pretraining/technologies.csv)
 
 ## How to read the audit
 
-Count each distinct design once. It must pass at −40, 25 and 125 °C with its recorded process corner and supply. Missing, repeated or split observations fail verification. A timeout without evidence leaves operation unknown. Every eligible training design stays in the pool, including valid measurements from failed circuits.
+Count a distinct design once. It must pass at −40, 25 and 125 °C with its recorded process corner and supply. Missing, repeated or split operating points fail verification. A timeout without evidence leaves operation unknown. Keep all eligible train designs and all valid measurements, including those from failed circuits.
 
-- **Strict** requires three original `functional` flags. This is `original_working` in [Phase 1](../data/releases/phase1/design_checks.csv) and [Phase 5](../data/releases/phase5/design_checks.csv). Application-specific limits remain unevaluated, with `specification=not_run`.
-- **Basic** requires three operating responses. The `working` count uses [relaxed performance limits](#operating-checks) in seven categories.
-- The [audit](../src/anakim/dataset/operation.py) compares exact counts in each category. The `strict_fraction` and `working_fraction` columns report the rates. The `strict_shortfall` and `shortfall` columns give the minimum number of additional passing designs needed if every addition passes. The denominator grows with each added design.
+| Minimum in every category | Test at all three points | Design field |
+|---|---|---|
+| 10% full performance | Pass every original functional check and every applicable [numerical limit](../configs/performance_limits.csv). Missing measurements prevent a pass. Three design-wide metrics apply once at nominal PVT. | `full_pass` |
+| 25% strict functionality | Pass all original, unrelaxed functional checks. | `original_working` |
+| 50% basic operation | Show an operating response under the [basic checks](#operating-checks), including the previous relaxations in seven categories. | `working` |
 
-| Population | Total designs | Strict passes | Lowest strict rate | Basic passes | Lowest basic rate |
-|---|---:|---:|---|---:|---|
-| Both releases | 1,647,319 | 837,750 | Sampler 25.69% | 1,004,166 | Op-amp 50.13% |
-| All train partitions | 1,466,471 | 755,660 | Mux 27.21% | 901,865 | Op-amp 50.62% |
-| Cross-technology | 1,012,495 | 521,896 | Mux 25.74% | 620,154 | DAC 51.22% |
-| Cross-topology | 1,384,247 | 733,799 | Mux 27.21% | 875,130 | DAC 53.21% |
+Use [Phase 1](../data/releases/phase1/design_checks.csv) and [Phase 5](../data/releases/phase5/design_checks.csv) for counts by topology, process and split. The [audit](../src/anakim/dataset/operation.py) compares integer counts without rounding. For each threshold the shortfall is the fewest additional designs needed if every addition passes, allowing for growth of the denominator.
 
-The minimums apply across eligible processes in each category. In [cross-technology](performance/pretraining/technology-coverage.csv), 25 of 163 category–process pairs fall below 25% strict and 31 fall below 50% basic. In [cross-topology](performance/pretraining/topology-coverage.csv), the counts are 46 and 57 of 247. Five and 24 pairs respectively have zero strict passes. Both rounds of targeted sampling used a single 55 nm process. These rates describe the selected designs and cannot estimate manufacturing yield.
+| Population | Designs | Full passes | Lowest full rate | Lowest strict rate | Lowest basic rate |
+|---|---:|---:|---|---|---|
+| Both releases | 1,849,116 | 677,426 | Op-amp 13.59% | Sampler 26.70% | Pass bank 50.86% |
+| All train partitions | 1,668,268 | 627,594 | Op-amp 14.56% | Sampler 28.40% | Op-amp 56.57% |
+| Cross-technology | 1,214,292 | 517,471 | Op-amp 18.17% | Sampler 29.40% | Multiplexer 55.57% |
+| Cross-topology | 1,586,044 | 623,994 | Op-amp 16.68% | Sampler 28.40% | Pass bank 57.44% |
+
+## Full performance results
+
+With the same [591 numerical limits](performance-limits.md), only op-amps and LDOs were below 10% before the new measurements. A design with all measurements present can still fail. Across both releases 1,518,545 designs have complete readings, 690,465 satisfy the numerical limits and 677,426 also pass the original functional checks. The overall full pass rate rose from 532,480 of 1,647,319 (32.32%) to 677,426 of 1,849,116 (36.64%).
+
+| Category | Full passes before | Full passes in new draw | Full passes now |
+|---|---:|---:|---:|
+| LDO | 4,834 / 149,988 (3.22%) | 23,040 / 24,093 | 27,874 / 174,081 (16.01%) |
+| Op-amp | 12,012 / 159,080 (7.55%) | 12,192 / 19,078 | 24,204 / 178,158 (13.59%) |
+
+Phase margin was the most common missed limit in both categories among originally functional joint-control training designs. [Three new Miller regulator variants](balance55.md#regulator-design) improved hot-corner loop gain. Of the new op-amps, 3,212 two-stage Miller, 5,708 nulling-resistor and 3,272 split-source designs passed. All 5,000 new push-pull examples missed the 1 kHz supply rejection limit. Their valid measurements stay available.
+
+![Full performance rates in all 42 categories and four populations](performance/pretraining/full-performance.svg)
+
+The minimum applies by category across eligible processes. In the [process breakdown](performance/pretraining/processes.csv), 62 of 247 release pairs are below 10%, including 41 with zero full passes. All 42 categories on ICsprout55 alone reach 10%. The lowest rate there is 1,134 of 10,774 differential chains (10.53%). This is targeted sampling, so the rates cannot estimate manufacturing yield or performance beyond the recorded testbenches.
 
 ## Sampler and multiplexer measurements
 
-Only samplers and multiplexers fell below the new strict minimum. The table compares the previous draw with the expanded one under identical checks. Neither category contains a held-out cluster, so their all-train and cross-topology counts coincide.
+This earlier round established the 25% original functional minimum before the [technology expansion](balance55.md). Only samplers and multiplexers fell short. The table compares the draws immediately before and after those 7,011 designs, using the same limits. Neither category contains a held-out cluster, so their all-train and cross-topology counts coincide.
 
-| Population | Sampler before | Sampler now | Multiplexer before | Multiplexer now |
+| Population | Sampler before | Sampler after | Multiplexer before | Multiplexer after |
 |---|---:|---:|---:|---:|
 | Both releases | 16,118 / 77,784 (20.72%) | 21,393 / 83,259 (25.69%) | 19,162 / 77,784 (24.63%) | 20,677 / 79,320 (26.07%) |
 | All train partitions | 13,641 / 63,924 (21.34%) | 18,916 / 69,399 (27.26%) | 16,299 / 63,924 (25.50%) | 17,814 / 65,460 (27.21%) |
@@ -69,11 +86,11 @@ These tests permit weak followers, lossy switches and regulators with imperfect 
 
 ## Additional measurements
 
-Before the switch campaign, an earlier draw targeted 20 categories below 50% operation. Thirteen crossed 50% with new measurements alone. The seven above still need the relaxed checks to reach 50%. Of 39,696 earlier additions, 38,771 passed the original checks at all three points. The other 925 were 899 samplers and 26 multiplexers. All passed the basic checks.
+Before the switch campaign, an earlier draw targeted 20 categories below 50% operation. Thirteen crossed 50% with new measurements alone. The seven above needed relaxed checks to reach 50% in that draw. After the latest expansion, converters reach 53.37% on the original checks. The other six still need the basic checks for the 50% requirement. Of 39,696 earlier additions, 38,771 passed the original checks at all three points. The other 925 were 899 samplers and 26 multiplexers. All passed the basic checks.
 
 ![Strict and basic pass rates for the 20 categories originally below 50%](performance/pretraining/operation.svg)
 
-In the chart and [category report](performance/pretraining/categories.csv), “Before” uses the original limits on the 1,600,612 designs before either targeted draw. The `added`, `added_working` and `added_original` counts cover both draws together. “Strict” applies the original checks to all designs. “Basic” uses the relaxed checks in the seven categories above. No original pass was lost.
+In the chart and [category report](performance/pretraining/categories.csv), “Before” uses the original limits on the 1,600,612 designs before the three targeted draws. The `added`, `added_working`, `added_original` and `added_full` counts cover all three together. “Strict” applies the original checks to all designs. “Basic” uses the relaxed checks in the seven categories above. No original pass was lost.
 
 The [earlier draw](../configs/spaces/reliability.json) covers 21 circuits in 16 categories. All additions are frozen train rows. We used the original fixtures with new geometries, retaining the initial conditions and loading of the earlier repairs. [The sampler](../src/anakim/simulation/reliability.py) excludes every original width and rejects unbound device sizes. Geometry groups omit bias. Related circuits sharing sizes stay in one split.
 
@@ -90,13 +107,15 @@ All 1,236 production calls completed and contributed 119,088 operating-point obs
 
 ## Verification
 
-Run these commands from the repository root. The first rebuilds the strict and basic counts from the category tables and audit probes. The remaining checks verify support ordering, training schedules, sizing bounds and the eligible source measurements.
+Run these commands from the repository root. The first rebuilds all three pass counts from the category tables and audit probes. The remaining checks verify support ordering, training schedules, sizing bounds and the eligible source measurements.
 
 ```sh
 out=runs/pretraining-checks
 mkdir -p "$out"
 python3 scripts/datasets.py --audit-training "$out/training.csv" --jobs 12
 python3 scripts/report_extension.py --out "$out"
+python3 scripts/propose_performance_limits.py --jobs 8 --out "$out/limits.csv"
+cmp configs/performance_limits.csv "$out/limits.csv"
 python3 scripts/audit_design_ranges.py --out "$out/ranges.csv"
 python3 scripts/audit_transfer_variants.py > "$out/variants.csv"
 for axis in joint technology topology; do
@@ -106,7 +125,7 @@ done
 python3 -m unittest discover -s tests
 ```
 
-To reproduce the switch collection, start in a separate workspace with the [parent release data](https://github.com/ShenShan123/Anakim/tree/3447eeb/data/releases), the current scripts, the [qualified ICsprout55 kit](../pdks/README.md#icsprout55-source-process) and a working HSPICE license. Use fresh run IDs. The published grid used 20 jobs. Exact simulator times can differ.
+For the latest collection, see [ICsprout55 reproduction](balance55.md#verification-and-reproduction). To reproduce the earlier switch collection, start in a separate workspace with the [parent release data](https://github.com/ShenShan123/Anakim/tree/3447eeb/data/releases), the [switch collection scripts](https://github.com/ShenShan123/Anakim/tree/19ddc9e), the [qualified ICsprout55 kit](../pdks/README.md#icsprout55-source-process) and a working HSPICE license. Use fresh run IDs. The published grid used 20 jobs. Exact simulator times can differ.
 
 ```sh
 python3 scripts/qualify.py --run-id audit-rc --spice-only
@@ -124,14 +143,14 @@ The [earlier collection procedure](https://github.com/ShenShan123/Anakim/blob/34
 
 ## Pretraining
 
-[Both frozen models](strict-transfer.md) were trained after the category checks passed. The [source rosters](performance/pretraining/audit.json) use the same pinned releases. [Schedule replay](performance/pretraining/sampling.csv) checks every design at each of its three points before fitting. The fixed recipe uses the earlier validation choice of device-current attention with matched task weight 12 and 90% requested-output sampling. Each independent fit uses 48,000 updates in a single schedule, matching the earlier total of 38,400 plus 9,600. The same seed controls initial weights and sampling for comparability. Each process constructs a fresh predictor with no parent checkpoint.
+[Both frozen models](full-transfer.md) were trained after the category checks passed. The [source rosters](performance/pretraining/audit.json) use the same pinned releases. [Schedule replay](performance/pretraining/sampling.csv) checks every design at each of its three points before fitting. The fixed recipe uses the earlier validation choice of device-current attention with matched task weight 12 and 90% requested-output sampling. Each independent fit uses 48,000 updates in a single schedule, matching the earlier total of 38,400 plus 9,600. The same seed controls initial weights and sampling for comparability. Each process constructs a fresh predictor with no parent checkpoint.
 
 ```sh
 for axis in technology topology; do
     python3 scripts/transfer_axes.py --axis "$axis" --runs matched_both --seeds 20261221 \
-        --out runs/strict-transfer --device cuda:0
+        --out runs/full-transfer --device cuda:0
 done
-python3 scripts/report_foundations.py --fits runs/strict-transfer --out runs/strict-transfer/report --device cuda:0
+python3 scripts/report_foundations.py --fits runs/full-transfer --out runs/full-transfer/report --device cuda:0
 ```
 
 The [scoring command](../scripts/report_foundations.py) verifies the sampled designs and the fixed panel, exports both models and evaluates frozen predictions at all six budgets. The [inference example](architecture.md#use-the-frozen-checkpoint) loads one exported checkpoint at a time.

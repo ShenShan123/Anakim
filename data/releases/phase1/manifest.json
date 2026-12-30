@@ -169,7 +169,10 @@
       "ag_ldo_folded_cascode",
       "ag_ldo_simple",
       "ag_direct",
-      "git_lead_direct"
+      "git_lead_direct",
+      "stacked_pair",
+      "stacked_input",
+      "stacked_mirror"
     ],
     "buck": [
       "cmos_driver",
@@ -5403,18 +5406,18 @@
     }
   },
   "rows_sha256": {
-    "ota": "0263fd858209b1159e0a66837efcbc796bde23de5ff57cc393de106142180957",
-    "opamp": "ce609bb55b461f825e41f24ec94288d783ca4af2fd9eacea863dbde15dd3d33f",
-    "bandgap": "e345bfb3ed051ad0c167d1c74aa3063ed990a25b89c17d6d719f6110c03b23cf",
-    "ldo": "3e012c398a808fb346b217db0f4a3d719b8f268f7b11c17e3c5b50ab444dc752",
-    "buck": "b1b76d1eafaa3d25f4baef0cb7073f6c76afb5711d14cfa5d26114c5e8af3178",
-    "linearizer": "477aff78f2e961d63f062d1f0d0faa0a442a56b178fa304314b86280d0e0c2b8",
-    "shunt": "a30f54750606abef06bfb4adb8b3c4531684c4741c3528831061b4b3c470762c",
+    "ota": "da4c3508f4789336fd841f7c47eddfd9a4b209bbef8bcb4a87a7859e06e82e9f",
+    "opamp": "43381f66dc322f6000c88f7dc4e32a2f05ea56ccefb7a9042e0821ec4618da39",
+    "bandgap": "45c96d0f742443bb2b2f0f0bbb4d9ebb09ee90264d989f7ee35015073f67a327",
+    "ldo": "3d7eb4a2479a05d7ad92b19fb34d84c6d09049b63aa432fc7caf71ef76a42aa0",
+    "buck": "e8724804a90c6b5b9466739a95dfd8754a4c6043a628b996feeb762fa2775cfa",
+    "linearizer": "fbf723e039ae9cd03a087f08bf92a8ee1a02d4ebcc1f71dd9a79571b45387f4c",
+    "shunt": "4d4fb0c903fa563ba1927689d24989bf8268b97f777486e141a81ef31f0c79b0",
     "biasref": "af870a79f71e09d7910132b98aab919d2cb76d9b1866ed09cc5c9712c5b0fa18",
     "gainstage": "f76f516c5acc110b95856f335e997eece017a37894524d8240d6432e15eced32",
     "passbank": "94c84252600e845627533454c2bd4fc9fd126d8c0fbf7519ee06abaa0d17bf9a",
-    "gainbank": "529861d5d3a5608ca77ccd93399c0a70f83ac7663a303c2eb25e7f23f0f010c4",
-    "powergate": "4ff2ec0d542de5762edb4575dfb6f4b687e4ce5aca4d77e75b241865aa3bd649",
+    "gainbank": "851e780db3843cde4592378f5fe333c53a8a6efe5bc1b8d63cf1891d97bfdb81",
+    "powergate": "b6d5fcd9936d3ab3b990fef3db056a35fa2ffd616163d69412bd3aa204670f7d",
     "currentport": "8e08873317dbfc42937cefab79ed85ce94bc06a20c3775d8262c1e429528a69b",
     "rfstage": "0d0b92e06db5cdda112e9e2632e94f5fa772b311c7cf32c2cdd8f9cfd3864c66",
     "voltageamp": "6b7c9d849fc77dd95ac0c4f695b9bdd46a4a1f1b34a02c59b52f63209456186a",
@@ -12660,11 +12663,35 @@
     "circuits/samplebank/split_hold_bank/dut.sp": "270913d1eb85ca45d8411f8196c9bebfa97d561e56c2167c964c3fa34bfcde98",
     "configs/spaces/reliability.json": "00b0c2bc7361ea0a94c8ec0f332995942296b23ba7f5ca353a58998b66b46881",
     "src/anakim/simulation/reliability.py": "0bdb0c2557a2a6f37c036d2d0f50791c4359f2b166d9a95a1af5193a950efc52",
-    "src/anakim/dataset/operation.py": "a136c41587192c3cfa9e6dc12ab10b8c85a1b2bb05324892b2167fa606e7ae14",
+    "src/anakim/dataset/operation.py": "de5dd2e1327e522516451c6823041212fbf11324aa81302899d16f36545b599d",
     "circuits/mux/t_switch_mux/dut.sp": "36c391c271ba9d6d8c026d528052778d49305dbb1204db072a2c93414e36ea62",
     "circuits/sampler/dummy_hold/dut.sp": "d64fc76bce448e798d4ea6f5021c2e7777391a1519189ea25d192eaa07140bd1",
     "circuits/sampler/series_hold/dut.sp": "17ec9ea1bde2d4ab4bf81c6141408fd290d761896512f2fe92af2c669f1880f4",
-    "configs/spaces/strict_switches.json": "5e351f4a3e48c9654c9bbc8324e1c943217961e66851dc321b1fb226d72b8ebe"
+    "configs/spaces/strict_switches.json": "5e351f4a3e48c9654c9bbc8324e1c943217961e66851dc321b1fb226d72b8ebe",
+    "circuits/adc/interpolating_flash/dut.sp": "1e08dbbf963a306dc21cac473144ac2507cea9fb5d9315ae717148b59f9727cf",
+    "circuits/adc/subranging_3b/dut.sp": "6f64945db1a1fca17e95c488130d024b9ac49d73489b8b74aa4611a753c566c6",
+    "circuits/comparator/equalized_latch/dut.sp": "81ee122cce7cc9bd9f03bccdbbe655e95bc92900510dbf8267c24d738d316577",
+    "circuits/comparator/n_latch/dut.sp": "670eea08429e716cc0fd2c4178330fc0e33029448e569b6aedbee2678184d71d",
+    "circuits/converter/interleaved_2to1/dut.sp": "2b70595edbf001e2bc0558bfb7046cd5944ba2c488a4827da3d2142f11a0a4cf",
+    "circuits/converter/rail_switch_2to1/dut.sp": "999ceeba27d720a1f1c0e9e6122d8f4c73c6cd272114d9349f2fe6a2018d685c",
+    "circuits/dac/segmented_3b/dut.sp": "a95a3b8c3626417cb1f4448f642e3a16c6709540c49378a90ba9c271c4a7a0fd",
+    "circuits/dac/weighted_3b/dut.sp": "9288716535be3ac73db4e3254ace357f434402fd3cf4663b0aee01c9993e97dc",
+    "circuits/delay/delay_four/dut.sp": "ed407faa05d7b24674bb5a9c0b40fddde9b3e35d930de068fd53db091e397940",
+    "circuits/delay/delay_six/dut.sp": "a23942a142c3f631d4d3881d67f787ce70cf2fa14929558e33d32958a9a62e78",
+    "circuits/differential/cascode_chain/dut.sp": "7c7f25467eea1ba8e962b5832e7cea908e12da3bbc8fdb1fcf1c009013485ceb",
+    "circuits/differential/degenerated_chain/dut.sp": "09f95812a0524e7324f0f8bba52911f4045374bbde1501639136241b3ed7e39f",
+    "circuits/filter/gm_c_third_order/dut.sp": "87d04493749471ccd283e42c9d87c52a2daa33af0d1f20cca3bd9f2b13a7cb18",
+    "circuits/filter/sallen_key/dut.sp": "aa11a124f462c25dc5d25beeb6c4cbc2a60442a4c512e77e1ebd610264bb2663",
+    "circuits/ldo/stacked_input/dut.sp": "73fd6907af268da3e0c964c70847a0f70d26c1578f2e8dcfca9f5bd11f4b4953",
+    "circuits/ldo/stacked_mirror/dut.sp": "7b645e39b5f8179bf58fa9c6a886bc85dbd336c824a341e6b9a400eb7db1e3aa",
+    "circuits/ldo/stacked_pair/dut.sp": "b2450deb53a41f535af4786793829b395e3a3279d65299e4d47ba970519ae016",
+    "circuits/sensor/half_bridge/dut.sp": "dfb910ca1cdde70262e2635ec7099e78ac2fa9bfd2f6422a2862446a9b1ee1f2",
+    "circuits/sensor/pmos_bridge/dut.sp": "53f4f5c081d47f336ee03c3fc1b5b467d90df8a5157fbe445c48fa355678eae1",
+    "configs/spaces/balance55.json": "0d07a1ddfca18fbac02dd40a48d44d20fec7bb64e525d56e8031195de1045e37",
+    "src/anakim/simulation/balance55.py": "dd6be52fda9ec4576da174ad7c7b91f7a8196b905beb0a47423c52889a3e268d",
+    "configs/performance_limits.csv": "27adb5f35b48aa793079b5b9d38a7e77c496366daa1d7db913aa59ea3a3ed2b1",
+    "src/anakim/dataset/specifications.py": "9e9db9de118df66ae62c801df46a6684b85e579e3154e8839a358d8ed3beb180",
+    "configs/spaces/balance55_batches.json": "8c112d8c0adccdb3d1cd2e36dc4c72e8793999aa12873b2fc021dfb29e7b51cc"
   },
   "origin": {
     "phase1-v2": "09fb0c469f77f44d8eb82f57d18ef763a73195c3fd8a1a8309460eeed9da3e76",
@@ -12993,12 +13020,12 @@
     ]
   },
   "splits": {
-    "train": 721900,
+    "train": 831082,
     "validation": 42010,
     "test": 72238
   },
-  "designs": 836148,
-  "observations": 2508444,
+  "designs": 945330,
+  "observations": 2835990,
   "holdouts": {
     "ota": "folded_cascode",
     "opamp": "nested_miller",
@@ -13012,60 +13039,60 @@
   ],
   "sha256": {
     "array_port_checks.csv": "5d4e75b9cb9b07ca4cfab009fcd8b7fe9ba3fbe2b391714809fbe7cf6e402e5e",
-    "attempts.csv": "62b5db4a5feefb2ab448cd27315f501eef81bc266b9f16af8d89954b3e3ab6d4",
-    "bandgap.csv.gz": "f5e291bb98d4f0b3ae3fafff61c53be05aeff02328925a1ebe29294c6b648f75",
-    "bandgap_audit.csv.gz": "6621a8a53806a1caf3411bd59050bc254e8cfbb72527975e12a2938758991d2a",
+    "attempts.csv": "e6584aaffe6472f2979332300fd2c0adc3cf9a311e248b2876042f2540e7a8ac",
+    "bandgap.csv.gz": "15d1d2dc2e6bf83b83e5c5f4f70355a7351d72359e642fa61a8363eac30fdf34",
+    "bandgap_audit.csv.gz": "fe65e60e19969e93923dc242db3e2a5193e52baf65e00e973aa1f3a71dbd6097",
     "benchmark_pilot.csv": "4da73c76178e453877eded0c7e4487001dc68ecbac048c2480eecef4ddf08d96",
     "biasref.csv.gz": "b3f132382a3c603098d921055a754ce56d43aa87ab5711788a32d0624849bb62",
     "biasref_audit.csv.gz": "5096c425d85d0468fe5f83ca14872cef5943c6795181f3e2e1bcfb642605d77c",
-    "buck.csv.gz": "d8272ec00d14e6972297f7f53de059cf6fb2166a3ce0f4be32bac66115517149",
-    "buck_audit.csv.gz": "28d76b21b6ff02e896a4fb0d88c6adfb38bd04b1f7e688859ad31a844d22be59",
+    "buck.csv.gz": "97e0b9ad18d4f3540ca61b796a3b7fce6fd68d7d68509c8a853f5021b6a426b8",
+    "buck_audit.csv.gz": "ba6be0e661e9158bd141503d968ab7477536af8ba47d9e9eeaae0dea44475189",
     "candidate_designs.csv": "440dedfafdbc46c290e82b509b2c4498e2b4e5d0406a2e366d6b068fffe90352",
-    "cells.csv": "d36013692d0cf97430cca77e37516d8f4cd14b4b939a0bc8bebfe426fd69d17d",
-    "conditions.json": "7245ec84eade7187545c85f60df9c9b3e4f1bc98fad701055f873f7e165c5538",
+    "cells.csv": "e2f8773625790dc02e08b12861f9169472a31710259066f5a46bf23ead9df150",
+    "conditions.json": "be6b882b9e9c78fbda1487471b13c9ba0c5e7615f1bb38e0c942dd066742b508",
     "confirmations.csv": "70d7318d4b0a4ccd661d45d8da4fe82a5dfa7c2f480a520cd65ce1ca483746bf",
     "corrections.csv": "b5ce75d1580e815c6f98f83208caaff5b9634ed56e554a4e0b156edcb78a7792",
-    "coverage.csv": "9d37126913d97442ccc1d0370210836fd7641bac2415505a7526a96775e4aaf1",
+    "coverage.csv": "8a270f3be2ba914c614050b371e6b4c356c1bdc5ca61db66f775c4c3ea4e94d2",
     "currentport.csv.gz": "f286c3b8cd0bad0439a5f9bfaadb030b4975207f716d15ad496ab143798ae285",
     "currentport_audit.csv.gz": "0bdda8a1957e4f19e8bf688f77ef617a3c62d75dd782dce7db730e482f7b1e29",
     "dc_checks.csv": "f406446c5374de81ef55b6781f6f17e8f01e8b6ce2606d8b09d38b22cd1085c2",
-    "design_checks.csv": "8928603c7aef1828b9b47580513039e6fe57130093e0a9251b1359ac3eceaefb",
+    "design_checks.csv": "8dd6d5cef3280076a66188d4684e54e7da49ba0cf23770c4221ac563d0d0e390",
     "device_curves.csv": "d6e611ba17963d191076ce79546bddb2864329f4421b8b3a5f5e5b1ac442fcc7",
-    "extension_pilot.csv": "255e7354e97c69a56244303e6f6461681dff3ebe6378c1afbdad8d6e451ac0b9",
+    "extension_pilot.csv": "79ebb968a5c5ecdbcf1c882415a553ef1459d123df60f1ee7c41354be2f86d14",
     "follower_points.csv.gz": "32690596350e71541969cfbf43f46a71f129f2eb874c25e0e3ff42cb53e119fc",
-    "gainbank.csv.gz": "806d13ba5a1aea2deec149a1fc57d9bf2e3510e1051065d063153dedfc1b4b5b",
-    "gainbank_audit.csv.gz": "04586c90b2c1a1aff3c020afa6d4145f8c3a3dea38b8e1e818e20ad04b203c1b",
+    "gainbank.csv.gz": "666999ec030ab8acb6bafffaa25732ae31e41e07760a8fd4c13e39b09b7dbc8b",
+    "gainbank_audit.csv.gz": "63f11ae6b56865008e2026e0307e1666e9ae93bcc0021498d4e5750637bdbe0c",
     "gainstage.csv.gz": "a025c61ea5ff7e98c9ff89fb50da4713c3287284489dad2cbfcb03002099fc22",
     "gainstage_audit.csv.gz": "c8f3ddff0739bbcac23da30e44ae771870354ac52d0a79a1c416099c960513c8",
-    "graphs.json": "b1322409a4585935a494768a26caea7ef82a212d0f6b800a023efed84564bef2",
-    "ldo.csv.gz": "7cf44cc3e02346e7056554341da0e30e7f6739e8b6011dbb7e857345bcfe9f61",
-    "ldo_audit.csv.gz": "e19a912e355bcdd73bf172d520ec2bd26e5462f0a0918717ef38cd76f492ed0c",
-    "linearizer.csv.gz": "b82936a6797f7fea274933ac1c082f9f7b62d96a0bfe3887a0af723b3082f7fe",
-    "linearizer_audit.csv.gz": "f60227828287e36307871b6b6cc2e0596b39b950e8ff9e846245096e64b59ee8",
+    "graphs.json": "9c8f2d5079e4f6672bdf3155e45fc60ca62c4cd08fda0b487090ab9ae171d065",
+    "ldo.csv.gz": "7d516a845ed098b59906707d0a2842eac8ae0fea9e1b081cbd939ecb6c84c620",
+    "ldo_audit.csv.gz": "eec26374611583e94d885093be5f5b674efa24f8c032a56504deb3841d5b6c03",
+    "linearizer.csv.gz": "df188d46f8112235ad1ad43dd4bea4318971347f06bb9d9a354b4ecb6f64e0d1",
+    "linearizer_audit.csv.gz": "1a421fe4731313355f631320920f98e0170c282bf23ff2c14f0d7bd5fcd65388",
     "lna.csv.gz": "973157cf4ee7c89112fc77c18e7774fe065be8cf5ee2d79c470ccbb26b164fc3",
     "lna_audit.csv.gz": "0162f35c56aacd17e9ac97bcd5041fa16323a500da84cf2a2103f03c7e50bea5",
     "models.json": "b8ec37c82ca80b1af41988abb965ab32724943b497020becd760436075dea1c8",
     "offset_checks.csv": "f7921b43610da761536c074584c68120a91db08407d7addd13466603c5368bd0",
     "offset_samples.csv.gz": "5c20f91ba581bb308c92beaa26e1cfe3e5ee56358836a61cebd7a7f743af6c59",
-    "opamp.csv.gz": "7bec1ffcd3e1cd16f37bcc494aa6dcadf7d43bf1ca6b2b046edec9576e6bf1df",
-    "opamp_audit.csv.gz": "949ddd3a345052683b570abb169827e9281216cdaed74d48b6527eba294eb262",
+    "opamp.csv.gz": "be3d81c2852a5c1ae245c63bdf9773f0ee84fc141a5db144819602a02118fb90",
+    "opamp_audit.csv.gz": "b5da5850daa5cb354f9b4f67de44500fefd86cdc031f41c25d4541bde9f66ff1",
     "optimization_checks.csv": "a28233089b2c551099de8196a143c1ef9493f4d554cda1106c23566e379400be",
-    "ota.csv.gz": "2dbac40481dd20dc4fa86d0ed0329ae26857f58ce0a42ea8a4b800753f0c7c20",
-    "ota_audit.csv.gz": "193049bad647790eb77162498d20912cc7a209d89a1462805b9e2dd8bbdcd3a0",
-    "outcomes.csv": "bac2d54aa20ef1e984653340be2c304299001d2667b6ecae89f56ba1e7b0ea38",
+    "ota.csv.gz": "55cdaffe6d8d9908e035d3182a8384e41326ffdb02133006a2d34b2bfdaf276c",
+    "ota_audit.csv.gz": "a5eaeadbe3c0b22c1656309ff636965ceedd8f3407a43cc609ec142dad67ca45",
+    "outcomes.csv": "ac89d77d8e6914503e5ce02bc25b0a6380255b1e53e23dd307f99bc80a640f16",
     "pa.csv.gz": "3b64f66105e97356b132768485a5d05c3348f56bf623c7654894f37a5112b705",
     "pa_audit.csv.gz": "73d73764cf264c9857142b0b6f8a7958f87ed1e2be69bde1041f678ede8fe2f0",
     "passbank.csv.gz": "7ebde579647dcdef397a5875b1d907d21a85287541e85650d47455cceb338767",
     "passbank_audit.csv.gz": "328c60fd3460e755891b79a47b6bb098445d21ddfe3ee0a6fee90c9aef6975c6",
     "point_checks.csv": "f811215e66853f4c3d82b420da68ed112c0a934c0346ff20399d409f1bbff014",
     "point_results.csv": "bd89c469aa8997913b6b37151d23a5b2180f39be8cd8dd54cc9548a0ae7e5542",
-    "powergate.csv.gz": "c3820351f8f25ec1049675faf3ad08baec5c9cb3144bec4f89ebbab90438853f",
-    "powergate_audit.csv.gz": "3179d7229de27029cfa860bfd11ac9c465c025bd68c83e845e0c8cce0947009a",
+    "powergate.csv.gz": "1af28ded41518cb8c4d286297bd4b27492a7bb826f1698cb0bdee373f8c5c76e",
+    "powergate_audit.csv.gz": "b6067bb76c5422bdd8ce96352c0501fde585a5f04f8bd1a8de04bd27c3f363f5",
     "rfstage.csv.gz": "197462f677256176ae441f0056da48e8602c5abf70cb2e65ab39f6ddc1220570",
     "rfstage_audit.csv.gz": "54b793f811785a0c84ae9d518b473c8a7d81855256986f1d5a7fc6d9b5deab36",
     "scale_pilot.csv": "3e4e070a3eb76fa024ad3f546bc5e42be50a70c201b60c94c0428808acf4b547",
-    "shunt.csv.gz": "7ea3daf7a29bd003ec2504716fc4f39a249b22c7b61f7cdc7c0610bf167598f3",
-    "shunt_audit.csv.gz": "4c1c432c5ce1eea2c749699de3564e35bbab9d0269c2962b79bdefb5e13f7750",
+    "shunt.csv.gz": "889f6c0931d44cdc0fe80493cfc21b41c1c6ef7f40bc181e79bced67b039e265",
+    "shunt_audit.csv.gz": "472cb6229a07db37a1740eb0c083eb0b9a2166900adfe4173fd47921847e4dcd",
     "temperature_checks.csv": "8abc02e948a3fe56ba5d7536e3338e099ea244a3920f8b8b50800f2c283fa65c",
     "timing_checks.csv": "8e624b2b50c288ec8c525113acbda356738aee1829d1af80a5388207db4af504",
     "timing_review_checks.csv": "761ab31f6825e71a1c50f0f833049f92931af656b4d03408fc883b0164f76449",
@@ -58269,6 +58296,1514 @@
             "batch": 256
           }
         }
+      },
+      "configs/spaces/balance55.json": {
+        "run": "balance55-grid",
+        "pilot": "balance55-final-qual",
+        "reuse": [
+          "balance55-batches",
+          "balance55-regulators",
+          "balance55-regulators-resume"
+        ],
+        "pilot_reuse": [
+          "balance55-qual",
+          "balance55-pilot"
+        ],
+        "models": {
+          "icsprout55": {
+            "model/hspice/ICsprout_55LLULP1225_V1p1_hsp.lib": "20fce7bf65e306f38e684e8cfa73d105167d2c6842c9ce160677463df853988e",
+            "model/hspice/model_wrapper1_hsp.lib": "f6ea4ac547d6a7a3c879daaf45e2779c11d8870687f652aa4ef770d2b609b98e",
+            "model/hspice/mos/nhvt.mdl": "a1bf855bf86014bbd54391e701dc8fb5d22581e4b46791dea931a9486c97b014",
+            "model/hspice/mos/nio25.mdl": "83e56efaa3ce68521eb7aaf9eca83d0b1b9191b8e221c26e1ec49ff2903d5705",
+            "model/hspice/mos/nio25od33.mdl": "142fdf4301381d3d50255564e9264b47bef4c504a7c0a43ec0a1b37fb7ceeda2",
+            "model/hspice/mos/nlvt.mdl": "f7f600fc685536a5568e15d51f3878d9a5f5e23246e8296753cf8878f88bd838",
+            "model/hspice/mos/nnat1p2_lp.mdl": "d9d97406b42b05394fdf4307578d1362ff7ccded726ff8fc76b0fcb789a566dc",
+            "model/hspice/mos/nsvt.mdl": "d1fa4d7b1a99c6cf776f9655de2d126c9ce2a79a5641d7c0b502ad3e7b1df9da",
+            "model/hspice/mos/nt25.mdl": "4e4af20c76fb7850c20ce733ef4c2e08c79c6fa1cc788fa288b18dcfbe383ecb",
+            "model/hspice/mos/nt25od33.mdl": "344a0ced4c7948ee1c484c213ced88ea2bf5980751b1cf9afc7d748ea8b22bc4",
+            "model/hspice/mos/phvt.mdl": "5c726b183dbde55b94c0377da04c2bdd696c3f1372ebfc4202d38da8cab4bac9",
+            "model/hspice/mos/pio25.mdl": "6a5a2181f4d34bd0613f7ab146ef9c1f6b7d91af6a87dd04e8c2c7fd796676b3",
+            "model/hspice/mos/piood33.mdl": "c12c3e13250f0d26435f093a62218b2d087800a7a0f1eeb7df090608ea877353",
+            "model/hspice/mos/plvt.mdl": "28580a020eaad2b87dfc40dc37e10b57ec3a0722732e2e247dc139af2ce2d924",
+            "model/hspice/mos/psvt.mdl": "37ae635f729b2a96da31aa176d1c8065cda7612c8f46fad2b10da0e3ee870f89"
+          }
+        },
+        "candidates": "bb700a94b6dc9f217408e4a48520dccd19fba00cf90ed0e9ecd36478cbc3fbc9",
+        "version": "W-2024.09-SP1 linux64",
+        "settings": {
+          "bandgap_functional/dual_pnp/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap/dual_pnp/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_dc/dual_pnp/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_noise/dual_pnp/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_start/dual_pnp/icsprout55/TT/25": {
+            "batch": 2048
+          },
+          "bandgap_supply/dual_pnp/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_temp/dual_pnp/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_functional/dual_pnp/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap/dual_pnp/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_dc/dual_pnp/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_noise/dual_pnp/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_start/dual_pnp/icsprout55/SS/125": {
+            "batch": 2048
+          },
+          "bandgap_supply/dual_pnp/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_functional/dual_pnp/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap/dual_pnp/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_dc/dual_pnp/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_noise/dual_pnp/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_start/dual_pnp/icsprout55/FF/-40": {
+            "batch": 2048
+          },
+          "bandgap_supply/dual_pnp/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_functional/emitter_ballast/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap/emitter_ballast/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_dc/emitter_ballast/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_noise/emitter_ballast/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_start/emitter_ballast/icsprout55/TT/25": {
+            "batch": 2048
+          },
+          "bandgap_supply/emitter_ballast/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_temp/emitter_ballast/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_functional/emitter_ballast/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap/emitter_ballast/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_dc/emitter_ballast/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_noise/emitter_ballast/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_start/emitter_ballast/icsprout55/SS/125": {
+            "batch": 2048
+          },
+          "bandgap_supply/emitter_ballast/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_functional/emitter_ballast/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap/emitter_ballast/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_dc/emitter_ballast/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_noise/emitter_ballast/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_start/emitter_ballast/icsprout55/FF/-40": {
+            "batch": 2048
+          },
+          "bandgap_supply/emitter_ballast/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_functional/ptat_feedback/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap/ptat_feedback/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_dc/ptat_feedback/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_noise/ptat_feedback/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_start/ptat_feedback/icsprout55/TT/25": {
+            "batch": 2048
+          },
+          "bandgap_supply/ptat_feedback/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_temp/ptat_feedback/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_functional/ptat_feedback/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap/ptat_feedback/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_dc/ptat_feedback/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_noise/ptat_feedback/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_start/ptat_feedback/icsprout55/SS/125": {
+            "batch": 2048
+          },
+          "bandgap_supply/ptat_feedback/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_functional/ptat_feedback/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap/ptat_feedback/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_dc/ptat_feedback/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_noise/ptat_feedback/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_start/ptat_feedback/icsprout55/FF/-40": {
+            "batch": 2048
+          },
+          "bandgap_supply/ptat_feedback/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_functional/lowpass_reference/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap/lowpass_reference/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_dc/lowpass_reference/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_noise/lowpass_reference/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_start/lowpass_reference/icsprout55/TT/25": {
+            "batch": 2048
+          },
+          "bandgap_supply/lowpass_reference/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_temp/lowpass_reference/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_functional/lowpass_reference/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap/lowpass_reference/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_dc/lowpass_reference/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_noise/lowpass_reference/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_start/lowpass_reference/icsprout55/SS/125": {
+            "batch": 2048
+          },
+          "bandgap_supply/lowpass_reference/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_functional/lowpass_reference/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap/lowpass_reference/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_dc/lowpass_reference/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_noise/lowpass_reference/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_start/lowpass_reference/icsprout55/FF/-40": {
+            "batch": 2048
+          },
+          "bandgap_supply/lowpass_reference/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_functional/cascode_reference/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap/cascode_reference/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_dc/cascode_reference/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_noise/cascode_reference/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_start/cascode_reference/icsprout55/TT/25": {
+            "batch": 2048
+          },
+          "bandgap_supply/cascode_reference/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_temp/cascode_reference/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "bandgap_functional/cascode_reference/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap/cascode_reference/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_dc/cascode_reference/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_noise/cascode_reference/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_start/cascode_reference/icsprout55/SS/125": {
+            "batch": 2048
+          },
+          "bandgap_supply/cascode_reference/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "bandgap_functional/cascode_reference/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap/cascode_reference/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_dc/cascode_reference/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_noise/cascode_reference/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "bandgap_start/cascode_reference/icsprout55/FF/-40": {
+            "batch": 2048
+          },
+          "bandgap_supply/cascode_reference/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "comparator_edges/p_latch/icsprout55/TT/25": {
+            "batch": 2048
+          },
+          "comparator_edges/p_latch/icsprout55/SS/125": {
+            "batch": 2048
+          },
+          "comparator_edges/p_latch/icsprout55/FF/-40": {
+            "batch": 2048
+          },
+          "comparator_edges/n_latch/icsprout55/TT/25": {
+            "batch": 2048
+          },
+          "comparator_edges/n_latch/icsprout55/SS/125": {
+            "batch": 2048
+          },
+          "comparator_edges/n_latch/icsprout55/FF/-40": {
+            "batch": 2048
+          },
+          "comparator_edges/equalized_latch/icsprout55/TT/25": {
+            "batch": 2048
+          },
+          "comparator_edges/equalized_latch/icsprout55/SS/125": {
+            "batch": 2048
+          },
+          "comparator_edges/equalized_latch/icsprout55/FF/-40": {
+            "batch": 2048
+          },
+          "differential_tone/dual_stage/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "differential_tone/dual_stage/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "differential_tone/dual_stage/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "differential_tone/degenerated_chain/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "differential_tone/degenerated_chain/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "differential_tone/degenerated_chain/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "differential_tone/cascode_chain/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "differential_tone/cascode_chain/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "differential_tone/cascode_chain/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "dac_tone/segmented_3b/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "dac_tone/segmented_3b/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "dac_tone/segmented_3b/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "dac_tone/r2r_3b/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "dac_tone/r2r_3b/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "dac_tone/r2r_3b/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "dac_tone/weighted_3b/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "dac_tone/weighted_3b/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "dac_tone/weighted_3b/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "mux_tone/t_switch_mux/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "mux_tone/t_switch_mux/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "mux_tone/t_switch_mux/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "sampler_tone/dummy_hold/icsprout55/TT/25": {
+            "batch": 384
+          },
+          "sampler_tone/dummy_hold/icsprout55/SS/125": {
+            "batch": 384
+          },
+          "sampler_tone/dummy_hold/icsprout55/FF/-40": {
+            "batch": 384
+          },
+          "sampler_tone/series_hold/icsprout55/TT/25": {
+            "batch": 384
+          },
+          "sampler_tone/series_hold/icsprout55/SS/125": {
+            "batch": 384
+          },
+          "sampler_tone/series_hold/icsprout55/FF/-40": {
+            "batch": 384
+          },
+          "filter_functional/gm_c_biquad/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "filter_step/gm_c_biquad/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "filter_functional/gm_c_biquad/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "filter_step/gm_c_biquad/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "filter_functional/gm_c_biquad/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "filter_step/gm_c_biquad/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "filter_functional/sallen_key/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "filter_step/sallen_key/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "filter_functional/sallen_key/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "filter_step/sallen_key/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "filter_functional/sallen_key/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "filter_step/sallen_key/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "filter_functional/gm_c_third_order/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "filter_step/gm_c_third_order/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "filter_functional/gm_c_third_order/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "filter_step/gm_c_third_order/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "filter_functional/gm_c_third_order/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "filter_step/gm_c_third_order/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "adc_functional/flash_3b/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "adc_ramp/flash_3b/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "adc_tone/flash_3b/icsprout55/TT/25": {
+            "batch": 384
+          },
+          "adc_functional/flash_3b/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "adc_ramp/flash_3b/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "adc_tone/flash_3b/icsprout55/SS/125": {
+            "batch": 384
+          },
+          "adc_functional/flash_3b/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "adc_ramp/flash_3b/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "adc_tone/flash_3b/icsprout55/FF/-40": {
+            "batch": 384
+          },
+          "adc_functional/interpolating_flash/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "adc_ramp/interpolating_flash/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "adc_tone/interpolating_flash/icsprout55/TT/25": {
+            "batch": 384
+          },
+          "adc_functional/interpolating_flash/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "adc_ramp/interpolating_flash/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "adc_tone/interpolating_flash/icsprout55/SS/125": {
+            "batch": 384
+          },
+          "adc_functional/interpolating_flash/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "adc_ramp/interpolating_flash/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "adc_tone/interpolating_flash/icsprout55/FF/-40": {
+            "batch": 384
+          },
+          "adc_functional/subranging_3b/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "adc_ramp/subranging_3b/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "adc_tone/subranging_3b/icsprout55/TT/25": {
+            "batch": 384
+          },
+          "adc_functional/subranging_3b/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "adc_ramp/subranging_3b/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "adc_tone/subranging_3b/icsprout55/SS/125": {
+            "batch": 384
+          },
+          "adc_functional/subranging_3b/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "adc_ramp/subranging_3b/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "adc_tone/subranging_3b/icsprout55/FF/-40": {
+            "batch": 384
+          },
+          "converter_functional/flying_cap_2to1/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "converter_load/flying_cap_2to1/icsprout55/TT/25": {
+            "batch": 384
+          },
+          "converter_functional/flying_cap_2to1/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "converter_load/flying_cap_2to1/icsprout55/SS/125": {
+            "batch": 384
+          },
+          "converter_functional/flying_cap_2to1/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "converter_load/flying_cap_2to1/icsprout55/FF/-40": {
+            "batch": 384
+          },
+          "converter_functional/rail_switch_2to1/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "converter_load/rail_switch_2to1/icsprout55/TT/25": {
+            "batch": 384
+          },
+          "converter_functional/rail_switch_2to1/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "converter_load/rail_switch_2to1/icsprout55/SS/125": {
+            "batch": 384
+          },
+          "converter_functional/rail_switch_2to1/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "converter_load/rail_switch_2to1/icsprout55/FF/-40": {
+            "batch": 384
+          },
+          "converter_functional/interleaved_2to1/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "converter_load/interleaved_2to1/icsprout55/TT/25": {
+            "batch": 384
+          },
+          "converter_functional/interleaved_2to1/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "converter_load/interleaved_2to1/icsprout55/SS/125": {
+            "batch": 384
+          },
+          "converter_functional/interleaved_2to1/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "converter_load/interleaved_2to1/icsprout55/FF/-40": {
+            "batch": 384
+          },
+          "buck_functional/synchronous_pwm/icsprout55/TT/25": {
+            "batch": 768
+          },
+          "buck_load/synchronous_pwm/icsprout55/TT/25": {
+            "batch": 384
+          },
+          "buck_functional/synchronous_pwm/icsprout55/SS/125": {
+            "batch": 768
+          },
+          "buck_load/synchronous_pwm/icsprout55/SS/125": {
+            "batch": 384
+          },
+          "buck_functional/synchronous_pwm/icsprout55/FF/-40": {
+            "batch": 768
+          },
+          "buck_load/synchronous_pwm/icsprout55/FF/-40": {
+            "batch": 384
+          },
+          "buck_functional/snubber_pwm/icsprout55/TT/25": {
+            "batch": 768
+          },
+          "buck_load/snubber_pwm/icsprout55/TT/25": {
+            "batch": 384
+          },
+          "buck_functional/snubber_pwm/icsprout55/SS/125": {
+            "batch": 768
+          },
+          "buck_load/snubber_pwm/icsprout55/SS/125": {
+            "batch": 384
+          },
+          "buck_functional/snubber_pwm/icsprout55/FF/-40": {
+            "batch": 768
+          },
+          "buck_load/snubber_pwm/icsprout55/FF/-40": {
+            "batch": 384
+          },
+          "buck_functional/cmos_driver/icsprout55/TT/25": {
+            "batch": 768
+          },
+          "buck_load/cmos_driver/icsprout55/TT/25": {
+            "batch": 384
+          },
+          "buck_functional/cmos_driver/icsprout55/SS/125": {
+            "batch": 768
+          },
+          "buck_load/cmos_driver/icsprout55/SS/125": {
+            "batch": 384
+          },
+          "buck_functional/cmos_driver/icsprout55/FF/-40": {
+            "batch": 768
+          },
+          "buck_load/cmos_driver/icsprout55/FF/-40": {
+            "batch": 384
+          },
+          "buck_functional/interleaved_pwm/icsprout55/TT/25": {
+            "batch": 768
+          },
+          "buck_load/interleaved_pwm/icsprout55/TT/25": {
+            "batch": 384
+          },
+          "buck_functional/interleaved_pwm/icsprout55/SS/125": {
+            "batch": 768
+          },
+          "buck_load/interleaved_pwm/icsprout55/SS/125": {
+            "batch": 384
+          },
+          "buck_functional/interleaved_pwm/icsprout55/FF/-40": {
+            "batch": 768
+          },
+          "buck_load/interleaved_pwm/icsprout55/FF/-40": {
+            "batch": 384
+          },
+          "buck_functional/two_section/icsprout55/TT/25": {
+            "batch": 768
+          },
+          "buck_load/two_section/icsprout55/TT/25": {
+            "batch": 384
+          },
+          "buck_functional/two_section/icsprout55/SS/125": {
+            "batch": 768
+          },
+          "buck_load/two_section/icsprout55/SS/125": {
+            "batch": 384
+          },
+          "buck_functional/two_section/icsprout55/FF/-40": {
+            "batch": 768
+          },
+          "buck_load/two_section/icsprout55/FF/-40": {
+            "batch": 384
+          },
+          "ota/telescopic/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_pulse/telescopic/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_dc/telescopic/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_open/telescopic/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "ota_static/telescopic/icsprout55/TT/25": {
+            "batch": 768
+          },
+          "ota/telescopic/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_pulse/telescopic/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_dc/telescopic/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_open/telescopic/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "ota_static/telescopic/icsprout55/SS/125": {
+            "batch": 768
+          },
+          "ota/telescopic/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_pulse/telescopic/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_dc/telescopic/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_open/telescopic/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "ota_static/telescopic/icsprout55/FF/-40": {
+            "batch": 768
+          },
+          "ota/symmetric_mirror/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_pulse/symmetric_mirror/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_dc/symmetric_mirror/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_open/symmetric_mirror/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "ota_static/symmetric_mirror/icsprout55/TT/25": {
+            "batch": 768
+          },
+          "ota/symmetric_mirror/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_pulse/symmetric_mirror/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_dc/symmetric_mirror/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_open/symmetric_mirror/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "ota_static/symmetric_mirror/icsprout55/SS/125": {
+            "batch": 768
+          },
+          "ota/symmetric_mirror/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_pulse/symmetric_mirror/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_dc/symmetric_mirror/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_open/symmetric_mirror/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "ota_static/symmetric_mirror/icsprout55/FF/-40": {
+            "batch": 768
+          },
+          "ota/source_degenerated/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_pulse/source_degenerated/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_dc/source_degenerated/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_open/source_degenerated/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "ota_static/source_degenerated/icsprout55/TT/25": {
+            "batch": 768
+          },
+          "ota/source_degenerated/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_pulse/source_degenerated/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_dc/source_degenerated/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_open/source_degenerated/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "ota_static/source_degenerated/icsprout55/SS/125": {
+            "batch": 768
+          },
+          "ota/source_degenerated/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_pulse/source_degenerated/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_dc/source_degenerated/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_open/source_degenerated/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "ota_static/source_degenerated/icsprout55/FF/-40": {
+            "batch": 768
+          },
+          "ota/ota_5t/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_pulse/ota_5t/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_dc/ota_5t/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_open/ota_5t/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "ota_static/ota_5t/icsprout55/TT/25": {
+            "batch": 768
+          },
+          "ota/ota_5t/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_pulse/ota_5t/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_dc/ota_5t/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_open/ota_5t/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "ota_static/ota_5t/icsprout55/SS/125": {
+            "batch": 768
+          },
+          "ota/ota_5t/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_pulse/ota_5t/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_dc/ota_5t/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_open/ota_5t/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "ota_static/ota_5t/icsprout55/FF/-40": {
+            "batch": 768
+          },
+          "ota/diode_load/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_pulse/diode_load/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_dc/diode_load/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ota_open/diode_load/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "ota_static/diode_load/icsprout55/TT/25": {
+            "batch": 768
+          },
+          "ota/diode_load/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_pulse/diode_load/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_dc/diode_load/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ota_open/diode_load/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "ota_static/diode_load/icsprout55/SS/125": {
+            "batch": 768
+          },
+          "ota/diode_load/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_pulse/diode_load/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_dc/diode_load/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ota_open/diode_load/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "ota_static/diode_load/icsprout55/FF/-40": {
+            "batch": 768
+          },
+          "opamp_functional/miller_2stage/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "opamp_dc/miller_2stage/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_open/miller_2stage/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_range/miller_2stage/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "opamp_step/miller_2stage/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_functional/miller_2stage/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "opamp_dc/miller_2stage/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_open/miller_2stage/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_range/miller_2stage/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "opamp_step/miller_2stage/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_functional/miller_2stage/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "opamp_dc/miller_2stage/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "opamp_open/miller_2stage/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "opamp_range/miller_2stage/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "opamp_step/miller_2stage/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "opamp_functional/nulling_resistor/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "opamp/nulling_resistor/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "opamp_dc/nulling_resistor/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_open/nulling_resistor/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_range/nulling_resistor/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "opamp_step/nulling_resistor/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_functional/nulling_resistor/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "opamp/nulling_resistor/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "opamp_dc/nulling_resistor/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_open/nulling_resistor/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_range/nulling_resistor/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "opamp_step/nulling_resistor/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_functional/nulling_resistor/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "opamp/nulling_resistor/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "opamp_dc/nulling_resistor/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "opamp_open/nulling_resistor/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "opamp_range/nulling_resistor/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "opamp_step/nulling_resistor/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "opamp_functional/split_source/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "opamp/split_source/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "opamp_dc/split_source/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_open/split_source/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_range/split_source/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "opamp_step/split_source/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_functional/split_source/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "opamp/split_source/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "opamp_dc/split_source/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_open/split_source/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_range/split_source/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "opamp_step/split_source/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_functional/split_source/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "opamp/split_source/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "opamp_dc/split_source/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "opamp_open/split_source/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "opamp_range/split_source/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "opamp_step/split_source/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "opamp_functional/push_pull/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "opamp/push_pull/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "opamp_dc/push_pull/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_open/push_pull/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_range/push_pull/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "opamp_step/push_pull/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_functional/push_pull/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "opamp/push_pull/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "opamp_dc/push_pull/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_open/push_pull/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_range/push_pull/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "opamp_step/push_pull/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_functional/push_pull/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "opamp/push_pull/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "opamp_dc/push_pull/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "opamp_open/push_pull/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "opamp_range/push_pull/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "opamp_step/push_pull/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "ldo_supply/miller_pass/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "ldo_supply/miller_pass/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "ldo_supply/miller_pass/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "ldo_functional/stacked_pair/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "ldo/stacked_pair/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ldo_dc/stacked_pair/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ldo_load/stacked_pair/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "ldo_loop/stacked_pair/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "ldo_noise/stacked_pair/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ldo_supply/stacked_pair/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "ldo_functional/stacked_pair/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "ldo/stacked_pair/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ldo_dc/stacked_pair/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ldo_load/stacked_pair/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "ldo_loop/stacked_pair/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "ldo_noise/stacked_pair/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ldo_supply/stacked_pair/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "ldo_functional/stacked_pair/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "ldo/stacked_pair/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ldo_dc/stacked_pair/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ldo_load/stacked_pair/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "ldo_loop/stacked_pair/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "ldo_noise/stacked_pair/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ldo_supply/stacked_pair/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "ldo_functional/stacked_input/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "ldo/stacked_input/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ldo_dc/stacked_input/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ldo_load/stacked_input/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "ldo_loop/stacked_input/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "ldo_noise/stacked_input/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ldo_supply/stacked_input/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "ldo_functional/stacked_input/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "ldo/stacked_input/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ldo_dc/stacked_input/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ldo_load/stacked_input/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "ldo_loop/stacked_input/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "ldo_noise/stacked_input/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ldo_supply/stacked_input/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "ldo_functional/stacked_input/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "ldo/stacked_input/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ldo_dc/stacked_input/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ldo_load/stacked_input/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "ldo_loop/stacked_input/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "ldo_noise/stacked_input/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ldo_supply/stacked_input/icsprout55/FF/-40": {
+            "batch": 1024
+          },
+          "ldo_functional/stacked_mirror/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "ldo/stacked_mirror/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ldo_dc/stacked_mirror/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ldo_load/stacked_mirror/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "ldo_loop/stacked_mirror/icsprout55/TT/25": {
+            "batch": 1536
+          },
+          "ldo_noise/stacked_mirror/icsprout55/TT/25": {
+            "batch": 3800
+          },
+          "ldo_supply/stacked_mirror/icsprout55/TT/25": {
+            "batch": 1024
+          },
+          "ldo_functional/stacked_mirror/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "ldo/stacked_mirror/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ldo_dc/stacked_mirror/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ldo_load/stacked_mirror/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "ldo_loop/stacked_mirror/icsprout55/SS/125": {
+            "batch": 1536
+          },
+          "ldo_noise/stacked_mirror/icsprout55/SS/125": {
+            "batch": 3800
+          },
+          "ldo_supply/stacked_mirror/icsprout55/SS/125": {
+            "batch": 1024
+          },
+          "ldo_functional/stacked_mirror/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "ldo/stacked_mirror/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ldo_dc/stacked_mirror/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ldo_load/stacked_mirror/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "ldo_loop/stacked_mirror/icsprout55/FF/-40": {
+            "batch": 1536
+          },
+          "ldo_noise/stacked_mirror/icsprout55/FF/-40": {
+            "batch": 3800
+          },
+          "ldo_supply/stacked_mirror/icsprout55/FF/-40": {
+            "batch": 1024
+          }
+        },
+        "interrupted": [
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_input-icsprout55-FF--40-3800-noise-batch",
+            "rows_sha256": "5ffee0014136553063628d632a5cd65b00e9c58e020f14febf93741e0718ddbd",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "62aaaa430dd6069df2bb922a254a7730b6d2c7a5fd53f9900e7bc251f3921bf4"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_input-icsprout55-FF--40-3800-reverse",
+            "rows_sha256": "d3a3386d43b98308ca050c314dce1a69f5c52496ffc259e0af805804e1a9d077",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "9b3a89fde12f385a3c227d42af919c527e44a4ecb238531fe3fbf532adafed7c"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_input-icsprout55-FF--40-4608-loop-batch",
+            "rows_sha256": "0b8732b76c644e28472743b284ff6fae3e97f3507e093427da9fa105920dcb0c",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "02eccb4953cd62a40aff43822bc32299703f94edf1741d0418822eff456e1062"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_input-icsprout55-SS-125-3800-noise-reverse",
+            "rows_sha256": "92bebf51b51ec61d2501ec1913f275cf306ef763eb63c6b5ba71d34e76c49307",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "c65bff066718a33b3377a72944c9ba10aaa7ad10cfa6343c06d72be0a32551c9"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_input-icsprout55-SS-125-4608-loop-batch",
+            "rows_sha256": "c07d89b3b97edc32ea4d0f9e24a1ddf4ed248b568e456d2fa22721bee70fa478",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "4072ac481694bf310afa3da3dcc5ef6bb8e145c6120f4b8e56899088b1633e79"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_input-icsprout55-SS-125-5120-supply-batch",
+            "rows_sha256": "01e6401977d258c0e3a664a127418db8ab269162735db80f602c137aec0ea80c",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "d90aeb397b725bf85a75251ee2aa963c5708c46db8bc6c9a2ce7fa7862fba488"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_input-icsprout55-TT-25-3800-noise-batch",
+            "rows_sha256": "233c03ddb20e7a70bd53086609dc171d3c761b20de44d8569067e44a56af0d07",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "8d21a925017b1737da7a06b28385487307f5d1068845b38a7d30e859c21ceac1"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_input-icsprout55-TT-25-3800-reverse",
+            "rows_sha256": "b8807d6313f12803c161cc531afd6641cd296ec04e72a897d7f406b688e41b43",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "d9bb5efdd68229d09b7798b555def55fcf21bfb490f0b08fa87a0560f61c7df7"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_input-icsprout55-TT-25-4608-loop-batch",
+            "rows_sha256": "bca4abd7ed98b69bf84d9b62c42ec2366c20b315030447d3add751b524397fea",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "ea9dde8825af22a10bdc43221eebf42d6fe7efaceff787b40f7e74c73e0508c8"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_input-icsprout55-TT-25-5120-supply-batch",
+            "rows_sha256": "55c5a481b0255a0f718fb732397120ac0fbdce4df24f054ae879a2e5c419217e",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "a07349c37e7166e35ab60f7e9a2e5ee454366845c91298fb0280a4802613ebee"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_mirror-icsprout55-FF--40-3800-noise-batch",
+            "rows_sha256": "ebf96f70b52023c7827dc8a55ed94c547f48435591b619eb6b5091490a11ffc2",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "3e6dcdaa473e4ad81ddab95c342a203fc80774dbbdd85a462885c6dc2835f960"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_mirror-icsprout55-FF--40-3800-reverse",
+            "rows_sha256": "ae54c0cc8aa75de64fa5096e1332b832e4f629f096c01d582f3799abb61b43ac",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "348586675f28e0c8bf802c5b0ccae89238ce466cc3dcc23d3d897f53d1ae1ec4"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_mirror-icsprout55-FF--40-4608-loop-batch",
+            "rows_sha256": "58e316a678593b86b29693747af0092139f6928c3873713dc855cd34585264b1",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "2a90dd2c7ec327624711f1606af2e59179ac2d0d7871618ca6c819524266388a"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_mirror-icsprout55-SS-125-4608-loop-batch",
+            "rows_sha256": "a26a37fe4a26f4f2a7b4dac0cbf4e2f6c24a9818395140616495ae5af83df74a",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "ee2367ae60fc660b65ebf70b4a8a858bee11da508d064baf1c1deb514d2488b5"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_mirror-icsprout55-TT-25-3800-noise-batch",
+            "rows_sha256": "01e4d7146ac250a95f0c5e634a7ebb9a3fee52453b99b5172e9aface34b42faf",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "1de6f0735228e24a25d880ee2ef03292a8cc3a4a533173a9b311b6de9873d030"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_mirror-icsprout55-TT-25-3800-reverse",
+            "rows_sha256": "8cf9a702135fd9980ea20f69b74b7bb5b2d7f873d98071d1122e852c35a8d296",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "a7d520064af5764efb4f989d628beb01c2ba88791c027c7e3f20c92ae24138c3"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_mirror-icsprout55-TT-25-4608-loop-batch",
+            "rows_sha256": "eba2ec1b59f8f00baf83ffe9f592ce12e455a8070b8f4a92dbd3b72fa7923a2d",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "b575f5c0af40991365c271014505aea9c117db15029f37b84ab5a7dab74088ad"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_pair-icsprout55-FF--40-3800-noise-batch",
+            "rows_sha256": "0e79fef26fba8f355d34e2c2d045cbfba0ff282d30a0d851f317f5f169c3371e",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "2b0736b9313e67c9603ee147673f96288379d2babf09e643d99441869bda45d9"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_pair-icsprout55-FF--40-3800-reverse",
+            "rows_sha256": "67e61adcbb1a12f4efb6bb751c0704019640f2608f31b63f327da213c96c8c66",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "067272ae27df960e9375ff993cbc219a474ae7ab70012b4f7cc688c6e8ed263d"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_pair-icsprout55-FF--40-4608-loop-batch",
+            "rows_sha256": "1dc89df7d198be9fb354f9183b35e94c86c16aca5bcc0e23bd853e5924cebbcd",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "1a8c01ef543bdced7c66881f68d0e5b9e8ccbcda3194d28ccd25c26049fcff10"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_pair-icsprout55-FF--40-5120-supply-batch",
+            "rows_sha256": "18a6f72756ad9ffc02aa9f3e32ca2322e2be7d8d2172e318645707a9923bee20",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "cc69f0d9d11ba8031823e70716980f5defb50678699af97cba42c217ba7c207a"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_pair-icsprout55-SS-125-5120-supply-reverse",
+            "rows_sha256": "061d670fc3b80dfdc09cb2a3d649e3c891921fb4561a993244306371cf7d9820",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "e7ef23f32e3eea7c635e47a78c5c4fb0c3c0ab13dcbb0d119e8b76c3007628bc"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_pair-icsprout55-TT-25-3800-noise-reverse",
+            "rows_sha256": "945794e3340c9f0efe8b0a156c02ff8e0508bddbbd0c2b8c368ece619357ab8c",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "4fe49c52ba5af427d193d3972d6713058434294ae0b98befcf89bc1d0cea5801"
+          },
+          {
+            "run": "balance55-regulators",
+            "batch": "stacked_pair-icsprout55-TT-25-4608-loop-reverse",
+            "rows_sha256": "f5deeb376f7564d4f456f4876ed532552b1d15ee7fae3c1831d6a223d860f147",
+            "replacement": "balance55-regulators-resume",
+            "deck_sha256": "f2cbc331594c9601311acb0ed6c04c0b7ddc18f2202e68061e6633a07e97d7f8"
+          }
+        ]
       }
     },
     "prior_tables": {
@@ -58418,7 +59953,10 @@
       "port_return",
       "ac_push_pull",
       "rf_shunt",
-      "diode_bias"
+      "diode_bias",
+      "stacked_pair",
+      "stacked_input",
+      "stacked_mirror"
     ],
     "added": {
       "folded_cascode/icsprout55": {
@@ -58487,12 +60025,12 @@
         "test": 0
       },
       "ota_5t/icsprout55": {
-        "train": 132,
+        "train": 4428,
         "validation": 4,
         "test": 8
       },
       "miller_2stage/icsprout55": {
-        "train": 3716,
+        "train": 7466,
         "validation": 4,
         "test": 8
       },
@@ -58532,7 +60070,7 @@
         "test": 8
       },
       "dual_pnp/icsprout55": {
-        "train": 132,
+        "train": 4408,
         "validation": 4,
         "test": 8
       },
@@ -58612,7 +60150,7 @@
         "test": 8
       },
       "synchronous_pwm/icsprout55": {
-        "train": 132,
+        "train": 4408,
         "validation": 4,
         "test": 8
       },
@@ -58775,6 +60313,121 @@
         "train": 176,
         "validation": 0,
         "test": 0
+      },
+      "diode_load/icsprout55": {
+        "train": 4295,
+        "validation": 0,
+        "test": 0
+      },
+      "source_degenerated/icsprout55": {
+        "train": 4296,
+        "validation": 0,
+        "test": 0
+      },
+      "symmetric_mirror/icsprout55": {
+        "train": 4296,
+        "validation": 0,
+        "test": 0
+      },
+      "telescopic/icsprout55": {
+        "train": 4296,
+        "validation": 0,
+        "test": 0
+      },
+      "nulling_resistor/icsprout55": {
+        "train": 6478,
+        "validation": 0,
+        "test": 0
+      },
+      "push_pull/icsprout55": {
+        "train": 5000,
+        "validation": 0,
+        "test": 0
+      },
+      "split_source/icsprout55": {
+        "train": 3850,
+        "validation": 0,
+        "test": 0
+      },
+      "cascode_reference/icsprout55": {
+        "train": 4275,
+        "validation": 0,
+        "test": 0
+      },
+      "emitter_ballast/icsprout55": {
+        "train": 4276,
+        "validation": 0,
+        "test": 0
+      },
+      "lowpass_reference/icsprout55": {
+        "train": 4275,
+        "validation": 0,
+        "test": 0
+      },
+      "ptat_feedback/icsprout55": {
+        "train": 4275,
+        "validation": 0,
+        "test": 0
+      },
+      "miller_pass/icsprout55": {
+        "train": 1053,
+        "validation": 0,
+        "test": 0
+      },
+      "stacked_input/icsprout55": {
+        "train": 7680,
+        "validation": 0,
+        "test": 0
+      },
+      "stacked_mirror/icsprout55": {
+        "train": 7680,
+        "validation": 0,
+        "test": 0
+      },
+      "stacked_pair/icsprout55": {
+        "train": 7680,
+        "validation": 0,
+        "test": 0
+      },
+      "cmos_driver/icsprout55": {
+        "train": 4275,
+        "validation": 0,
+        "test": 0
+      },
+      "interleaved_pwm/icsprout55": {
+        "train": 4275,
+        "validation": 0,
+        "test": 0
+      },
+      "snubber_pwm/icsprout55": {
+        "train": 4276,
+        "validation": 0,
+        "test": 0
+      },
+      "two_section/icsprout55": {
+        "train": 4275,
+        "validation": 0,
+        "test": 0
+      },
+      "linear_deg_9/icsprout55": {
+        "train": 833,
+        "validation": 0,
+        "test": 0
+      },
+      "shunt_series_15/icsprout55": {
+        "train": 833,
+        "validation": 0,
+        "test": 0
+      },
+      "sys_gainbank_park_8/icsprout55": {
+        "train": 56,
+        "validation": 0,
+        "test": 0
+      },
+      "sys_powergate_stack_8/icsprout55": {
+        "train": 56,
+        "validation": 0,
+        "test": 0
       }
     },
     "ports": {
@@ -58789,7 +60442,19 @@
       "bdddb6fd50035dcca6ae6fe2c38b46820884ccb851205f243518aaaccaed25ec": "4b18cd200346432fff329185703a95cc846ad28c7ee790e0516056faa4cd1cbb",
       "76ba62fd441fa19a8cb13b3d2a2e8c50c16efd474424ae66d0178306877ccdd1": "c685f64abb6d1e4b0125a691a48bf11973bd4373f8ba084c6d4dd1ad4eb14baa",
       "b50b31e67d2b21fa5b462ecab459a4228a3f1481de6416426b36cfac17585d6b": "3a442083130daf292b3691def5fc19475ff0a3e27543ee446962820229198306",
-      "e77e546340127f57661c808fa96064cfc44257aa62f8ada694fbdce409be433e": "da652812b27742940b76ad5d18ae2d2997fc0c4e7fdde526015f886a16732f97"
+      "e77e546340127f57661c808fa96064cfc44257aa62f8ada694fbdce409be433e": "da652812b27742940b76ad5d18ae2d2997fc0c4e7fdde526015f886a16732f97",
+      "d015d689058fa5d88a49c3c239b0578b50f0313e94197eaa21dde126f254098a": "2921ae939dd662a027ec2860ef4fa4d79e2fb0eb996fc12db414f478494863d3",
+      "ec0798a3d378b8ce7795c8117eb8f098bb26dc035d87550ca7521b5c76d47f0a": "9d6b19caaa20a19a5b174a5aac4ea520c9cb522719489bc34d81ca17fd66e876",
+      "f3ddd36690168c0bbf6caf99f630aabe12f7274a83a4c65804ae5a303d233d47": "2ff4a9cdb267b8a6f8b7b40e00bfce4619b8cc432fc017e96eb423146087bd90",
+      "64b460f0327424aae45c290349cea7a783f62f566ae820bfb8b7a09fc9ebd427": "5d7974c16da3f46dbe711248c1141e528777e987b00680c05935d9b468f12e69",
+      "652a4af011ec5eb3e94f5dd62259be6000fa599dd971b043318c5c5555cd3cfe": "3ecc7f9340280e3cac1b7ec1e8dff6f1e617d9507be5f36acf9d7611c1693f5a",
+      "c9463ce6c2315225819d97a02cfe0a267c1f633e40c2f4a8611af201e5488867": "9eaf2ec9f7b3e62ac70169f134ac1ea74eeeb5b3e66de7d7e6f38c5bde9d7e85",
+      "ab2ffbe7e35fc9da7b7a28868b9262a22b481b06bc06f8af1f463d36311dc0bb": "57477ebe6e3b290ba454e4984fae0b95dca233dc5cfb3dce49f8c9072cd89a46",
+      "c718e0b6f66f4b7cdcc9ad9194fd24964a1c35501c495479a970e4d1008bc68d": "9de83b8babb1edcd8f9c561103c6f0d09f2208fdae436cd579ab3cdb15238a70",
+      "f5f86f9007f8556f1fbb5aa50b2c29e94ab30233fd253418c44bbf91dd52fe69": "13329104d78a96f8bfd35676c8d1574bf7f6fc519b61f33e4d48dbb9a095a23f",
+      "97381843ebc270491bcb6fb63a9c58c1ce805e802eb9ff02031f740e12c9c585": "cd74bff648ca2733ee23416396eea8a6a91639de3bd15b9519fc82108aa456e1",
+      "ccfdf91fea6bc0d9beb4c6be5773f61ce9f10a704bb796a0cd6c9c61a16f5acb": "64e4261c4a24b8e814ba126518dca999c836f87dc1a603d43fa7ab056c34b740",
+      "eb22aa4a5b6c565681e735d0dded0e62d76b913478cc0814c3740e2d98f0a14f": "7580f2ed3853c10b187d06de186f19a3caecfa78f90cc4227c5347c4bdbabda3"
     },
     "temperature_review": {
       "run": [
@@ -58917,6 +60582,83 @@
     "switch_parent": {
       "manifest": "72519199da4e86ff97346c2e86ff41d7b5929e3fcc4d5336551d026ffbc02bf8",
       "tables": {}
+    },
+    "balance_parent": {
+      "manifest": "3e3dbd336c9b8f371fcd8c7d4c012baf470a5aba2df7abfc08f0de9799b88a19",
+      "tables": {
+        "bandgap.csv.gz": [
+          34041679,
+          "f5e291bb98d4f0b3ae3fafff61c53be05aeff02328925a1ebe29294c6b648f75"
+        ],
+        "bandgap_audit.csv.gz": [
+          34435227,
+          "6621a8a53806a1caf3411bd59050bc254e8cfbb72527975e12a2938758991d2a"
+        ],
+        "buck.csv.gz": [
+          42449478,
+          "d8272ec00d14e6972297f7f53de059cf6fb2166a3ce0f4be32bac66115517149"
+        ],
+        "buck_audit.csv.gz": [
+          52861245,
+          "28d76b21b6ff02e896a4fb0d88c6adfb38bd04b1f7e688859ad31a844d22be59"
+        ],
+        "ota.csv.gz": [
+          60641141,
+          "2dbac40481dd20dc4fa86d0ed0329ae26857f58ce0a42ea8a4b800753f0c7c20"
+        ],
+        "ota_audit.csv.gz": [
+          27310026,
+          "193049bad647790eb77162498d20912cc7a209d89a1462805b9e2dd8bbdcd3a0"
+        ],
+        "opamp.csv.gz": [
+          73130885,
+          "7bec1ffcd3e1cd16f37bcc494aa6dcadf7d43bf1ca6b2b046edec9576e6bf1df"
+        ],
+        "opamp_audit.csv.gz": [
+          39053464,
+          "949ddd3a345052683b570abb169827e9281216cdaed74d48b6527eba294eb262"
+        ],
+        "ldo.csv.gz": [
+          66512101,
+          "7cf44cc3e02346e7056554341da0e30e7f6739e8b6011dbb7e857345bcfe9f61"
+        ],
+        "ldo_audit.csv.gz": [
+          38821992,
+          "e19a912e355bcdd73bf172d520ec2bd26e5462f0a0918717ef38cd76f492ed0c"
+        ],
+        "linearizer.csv.gz": [
+          1976566,
+          "b82936a6797f7fea274933ac1c082f9f7b62d96a0bfe3887a0af723b3082f7fe"
+        ],
+        "linearizer_audit.csv.gz": [
+          1759127,
+          "f60227828287e36307871b6b6cc2e0596b39b950e8ff9e846245096e64b59ee8"
+        ],
+        "shunt.csv.gz": [
+          1992788,
+          "7ea3daf7a29bd003ec2504716fc4f39a249b22c7b61f7cdc7c0610bf167598f3"
+        ],
+        "shunt_audit.csv.gz": [
+          1759508,
+          "4c1c432c5ce1eea2c749699de3564e35bbab9d0269c2962b79bdefb5e13f7750"
+        ],
+        "powergate.csv.gz": [
+          347912,
+          "c3820351f8f25ec1049675faf3ad08baec5c9cb3144bec4f89ebbab90438853f"
+        ],
+        "powergate_audit.csv.gz": [
+          258400,
+          "3179d7229de27029cfa860bfd11ac9c465c025bd68c83e845e0c8cce0947009a"
+        ],
+        "gainbank.csv.gz": [
+          347698,
+          "806d13ba5a1aea2deec149a1fc57d9bf2e3510e1051065d063153dedfc1b4b5b"
+        ],
+        "gainbank_audit.csv.gz": [
+          266412,
+          "04586c90b2c1a1aff3c020afa6d4145f8c3a3dea38b8e1e818e20ad04b203c1b"
+        ]
+      }
     }
   },
   "design_checks": {
@@ -58924,7 +60666,11 @@
       "reliability-final",
       "reliability-grid",
       "reliability-dynamic",
-      "switches-grid"
+      "switches-grid",
+      "balance55-grid",
+      "balance55-batches",
+      "balance55-regulators",
+      "balance55-regulators-resume"
     ],
     "temperatures_c": [
       -40,
@@ -58933,6 +60679,8 @@
     ],
     "rule": "all three operating points",
     "minimum_fraction": 0.5,
-    "minimum_original_fraction": 0.25
+    "minimum_original_fraction": 0.25,
+    "minimum_full_fraction": 0.1,
+    "constraints": "configs/performance_limits.csv"
   }
 }

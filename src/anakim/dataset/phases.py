@@ -196,12 +196,13 @@ class Dataset:
         return read(self.folder / f"{name}.json")
 
     def design_status(self, category: str) -> "DataFrame":
-        """One audit record per design, including the all-three operating-point decision."""
+        """Audit operation, original checks and all applicable performance limits per design."""
         from anakim.dataset.operation import KEYS, PROBES, design_status
+        from anakim.dataset.performance import FINAL_TARGETS
 
         fields = ["design_id", *KEYS, "temperature_c", "vdd_v", "status", "functionality",
-                  *PROBES.get(category, "").split()]
-        return design_status(category, self.table(category, fields))
+                  *PROBES.get(category, "").split(), *FINAL_TARGETS[category]]
+        return design_status(category, self.table(category, list(dict.fromkeys(fields))))
 
     def rows(self, category: str) -> Iterator[dict[str, str]]:
         """Stream one category without pandas."""

@@ -2,7 +2,7 @@
 
 **At 100 supports per cell, cross-technology gained one test pass, from 13 to 14 of 40. Cross-topology stayed at 11 of 40.** Both median percentage errors fell. The [25% strict design minimum](pretraining.md) is met, but neither predictor meets the goal of 40 passes. One seed and a changed training order limit what we can attribute to the new designs.
 
-[Earlier results](foundations.md) · [Updated scores](performance/strict_transfer/curves.csv) · [Per-metric errors](performance/strict_transfer/metrics.csv.gz) · [By category and process](performance/strict_transfer/categories.csv) · [Checkpoint hashes](performance/strict_transfer/evaluation.json)
+[Latest results](full-transfer.md) · [Earlier results](foundations.md) · [Updated scores](performance/strict_transfer/curves.csv) · [Per-metric errors](performance/strict_transfer/metrics.csv.gz) · [By category and process](performance/strict_transfer/categories.csv) · [Checkpoint hashes](performance/strict_transfer/evaluation.json)
 
 ## What changed at 100 supports?
 
@@ -33,8 +33,8 @@ At 100 supports, technology transfer passed 8 of 20 on ASAP7 and 6 of 20 on Free
 ## Checks and reproduction
 
 - The [new training cells](performance/pretraining/switches.csv) contain two samplers and a multiplexer on ICsprout55. The earlier training IDs matched in all 7,771 technology and 8,189 topology cells. The updated fits share identical design IDs in 7,754 cells. No test cell supplied training designs.
-- Both fits used the [same architecture and recipe](pretraining.md#pretraining) from random initialization with seed 20261221, 48,000 updates and 1,152,000 tasks. Each [schedule](performance/pretraining/sampling.csv) visited every training design at all three points. Three topology tasks lacked a valid sampled query target and contributed no loss. All technology tasks had a valid target.
+- Both fits used the [same architecture and recipe](pretraining.md#pretraining) from random initialization with seed 20261221, 48,000 updates and 1,152,000 tasks. Each [schedule](https://github.com/ShenShan123/Anakim/blob/19ddc9e/docs/performance/pretraining/sampling.csv) visited every training design at all three points. Three topology tasks lacked a valid sampled query target and contributed no loss. All technology tasks had a valid target.
 - All 32,768 [reserved designs](plan.md#holdout-designs-for-both-tests), including support ranks, were unchanged. Both models scored 51,498 measured values over the same 3,696 test designs. MAPE uses 50,594 nonzero values. The 2,694 missing values remained masked. All 96 checks of hidden query outcomes and masks passed.
 - The [fit records](performance/strict_transfer/fits.csv) give 247.1 and 246.3 seconds of training on RTX 4090 GPUs, excluding data preparation. Frozen evaluation took 2.0 and 1.7 seconds. The [simulation costs](pretraining.md#switch-verification) are separate. At 100 supports the target budget stays at 800 designs and 2,400 observations.
 
-Use the [audit and training commands](pretraining.md#verification) and the [inference example](architecture.md#use-the-frozen-checkpoint). The exported weights are local to `runs/strict-transfer/report/`. This comparison used frozen models throughout. The joint control, deployment and fine-tuning results remain separate.
+Use the [audit and training commands at the original commit](https://github.com/ShenShan123/Anakim/blob/19ddc9e/docs/pretraining.md#verification) for this earlier study. The exported weights are local to `runs/strict-transfer/report/`. This comparison used frozen models throughout. The joint control, deployment and fine-tuning results remain separate.

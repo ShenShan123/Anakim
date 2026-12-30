@@ -1,8 +1,15 @@
 # Anakim changelog
 
-[Current plan](plan.md) · [Results](strict-transfer.md) · [Dataset audit](dataset.md#measured-coverage)
+[Current plan](plan.md) · [Results](full-transfer.md) · [Dataset audit](dataset.md#measured-coverage)
 
 ## 2026-12-30
+
+### Full performance limits and ICsprout55 balance
+
+- All 42 categories meet the [10% full performance minimum](pretraining.md#full-performance-results) in the releases, all training partitions and both transfer studies. The [591 numerical limits](performance-limits.md) are unchanged from the proposal. LDOs rose from 3.22% to 16.01% and op-amps from 7.55% to 13.59% in the releases. The 25% original and 50% basic minimums still hold.
+- [Added 201,797 HSPICE training designs](balance55.md) in 23 underrepresented categories, including [three new regulators](balance55.md#regulator-design). ICsprout55 grew from 50,655 to 252,452 designs. SKY130 retains all 334,844. Every prior design, split and support rank is unchanged.
+- Of the additions, 144,946 pass every limit. The releases gained 8,112,654 measured final values, including 296,822 from observations that failed original checks. The 92,058 missing readings stay masked. [Reverse sweeps and independent waveforms](balance55.md#verification-and-reproduction) confirmed the results.
+- [Pretrained both models independently](full-transfer.md) with the same seed, 48,000 updates each and unchanged evaluation IDs. At 100 supports the technology test count fell from 14/40 to 13/40. Topology stayed at 11/40. Median R² rose slightly and median MAPE increased in both studies. All 96 hidden-query checks passed.
 
 ### Strict design checks and training examples
 

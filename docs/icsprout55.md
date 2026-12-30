@@ -1,6 +1,6 @@
 # ICsprout55 and analog circuit expansion
 
-**ICsprout55 has 50,655 designs across 70 cells and all 42 categories.** The [pretraining audit](pretraining.md) added 39,696 training designs and then [7,011 switch designs](pretraining.md#sampler-and-multiplexer-measurements) after the [first repair campaign](functional.md). Of 151,965 observations, 146,081 pass the original functionality checks. All 5,884 failures retain their valid measurements. The releases contain 1,997,740 of 2,000,046 eligible final values on this kit. Joint and cross-topology training use 66 cells. Cross-technology and deployment use all 70.
+**ICsprout55 has 252,452 designs across 113 cells and all 42 categories.** The [latest expansion](balance55.md) added 201,797 training designs. Of 757,356 observations, 724,072 pass the original functionality checks. All 33,284 failures retain their valid measurements. The releases contain 10,110,394 of 10,204,758 eligible final values on this kit. Joint and cross-topology training use 109 cells. Cross-technology and deployment use all 113.
 
 The rest of this report describes the original expansion, including validation before the repairs. It added 7,456 designs, 22,368 observations and 329,221 measured final values across seven processes. The [original eight evaluation cells](plan.md#joint-holdout) stay fixed.
 
@@ -101,7 +101,7 @@ The [fit records](performance/extension/fits.csv) include counts, timings, media
 
 ## Reproduction
 
-Start with the [parent release](https://github.com/ShenShan123/Anakim/tree/7d96b98fea3594b36e8b616d10ca1d0bbe54247f/data/releases) in a separate work directory under `data/releases/phase1` and `data/releases/phase5` for a rebuild. Use the current code, the [pinned PDK setup](../pdks/README.md) and an HSPICE license. Follow the [device characterization commands](../pdks/README.md#icsprout55-source-process) first. To reproduce this historical expansion use [the corresponding code](https://github.com/ShenShan123/Anakim/tree/4602f4d). For the latest releases, follow the [subsequent collection](functional.md#reproduction) or verify the published data offline.
+Start with the [parent release](https://github.com/ShenShan123/Anakim/tree/7d96b98fea3594b36e8b616d10ca1d0bbe54247f/data/releases) in a separate work directory under `data/releases/phase1` and `data/releases/phase5` for a rebuild. Use the current code, the [pinned PDK setup](../pdks/README.md) and an HSPICE license. Follow the [device characterization commands](../pdks/README.md#icsprout55-source-process) first. To reproduce this historical expansion use [the corresponding code](https://github.com/ShenShan123/Anakim/tree/4602f4d). For the latest releases, follow the [collection sequence](balance55.md#verification-and-reproduction) or [verify the published data offline](pretraining.md#verification).
 
 ```sh
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1

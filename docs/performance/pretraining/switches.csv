@@ -1,4 +1,4 @@
-phase,category,topology,pdk,split,designs,observations,nonfunctional,measured,missing,from_nonfunctional,working,original_working
-phase5,sampler,dummy_hold,icsprout55,train,3285,9855,90,137970,0,1260,3285,3195
-phase5,sampler,series_hold,icsprout55,train,2190,6570,110,91980,0,1540,2190,2080
-phase5,mux,t_switch_mux,icsprout55,train,1536,4608,21,55296,0,252,1536,1515
+phase,category,topology,pdk,split,designs,observations,nonfunctional,measured,missing,from_nonfunctional,working,original_working,complete,full_pass
+phase5,sampler,dummy_hold,icsprout55,train,3285,9855,90,137970,0,1260,3285,3195,3285,3123
+phase5,sampler,series_hold,icsprout55,train,2190,6570,110,91980,0,1540,2190,2080,2190,2013
+phase5,mux,t_switch_mux,icsprout55,train,1536,4608,21,55296,0,252,1536,1515,1536,1310

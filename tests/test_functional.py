@@ -12,7 +12,7 @@ AVAILABLE = all(find_spec(p) for p in ("numpy", "pandas"))
 if AVAILABLE:
     import numpy as np
     import pandas as pd
-    from anakim.dataset.extension import appended_rows
+    from anakim.dataset.extension import appended_rows, campaign_tables
     from anakim.dataset.files import read
     from anakim.dataset.joint import partition
     from anakim.simulation import functional
@@ -81,12 +81,11 @@ class FunctionalTests(unittest.TestCase):
         for phase in ("phase1", "phase5"):
             root = ROOT / "data/releases" / phase
             manifest = read(root / "manifest.json")
-            parent = manifest["extension"]["functional_parent"]["tables"]
+            parent, stop = campaign_tables(manifest, "functional_parent")
             for name in parent:
                 if "_audit" in name:
                     continue
-                table = appended_rows(root / name, parent,
-                                      until=manifest["extension"].get("reliability_parent", {}).get("tables"))
+                table = appended_rows(root / name, parent, until=stop)
                 self.assertTrue(table.split.eq("train").all())
                 self.assertTrue(table.groupby("design_id").temperature_c.nunique().eq(3).all())
                 self.assertTrue(table.groupby(["topology", "pdk"]).functionality.apply(

@@ -113,7 +113,7 @@ def verify(root, jobs, *, archive=False):
         categories, _ = study_counts(datasets)
         require_quality(categories)
         print("Lowest category fractions passing all three points by population")
-        print(categories.groupby("axis")[["working_fraction", "strict_fraction"]].min().to_string())
+        print(categories.groupby("axis")[["working_fraction", "strict_fraction", "full_fraction"]].min().to_string())
 
 
 def replace(staged, releases, backup):
@@ -165,8 +165,10 @@ def save_report(report, path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--balance55", nargs=2, metavar=("GRID", "PILOT"),
+                      help="Append verified ICsprout55 training designs and check all three quality thresholds")
     mode.add_argument("--strict-switches", nargs=2, metavar=("GRID", "PILOT"),
-                      help="Append verified sampler and multiplexer training cells and check both quality thresholds")
+                      help="Append verified sampler and multiplexer training cells")
     mode.add_argument("--reliability", nargs=4, metavar=("GRID", "PILOT", "WIDTHS", "PARALLEL"),
                       help="Append verified training-only geometries and count designs working at all three points")
     mode.add_argument("--functional", nargs=3, metavar=("GRID", "PILOT", "STARTUP"),
@@ -207,9 +209,9 @@ def main():
     special = next((s for s in (args.confirm, args.extend_dc, args.optimize, args.repair, args.recover)
                     if s is not None), None)
     ids = [special] if special is not None else args.benchmarks or args.scale or args.array_ports or args.runs or []
-    growing = args.extension or args.functional or args.reliability or args.strict_switches
+    growing = args.extension or args.functional or args.reliability or args.strict_switches or args.balance55
     if growing:
-        ids = args.strict_switches or args.reliability or args.functional or [*args.extension, *args.analog]
+        ids = args.balance55 or args.strict_switches or args.reliability or args.functional or [*args.extension, *args.analog]
         if len(set(ids)) != len(ids):
             parser.error("use separate pilot and grid run IDs for each campaign")
     if args.timing_review:
@@ -234,9 +236,12 @@ def main():
             parser.error(f"{backup} already holds a previous dataset")
         with TemporaryDirectory(dir=releases) as tmp:
             staged = Path(tmp)
-            if args.strict_switches:
-                from anakim.dataset.extension import publish_switches
-                publish_switches(REPO, work, *args.strict_switches, staged, args.jobs)
+            if args.balance55 or args.strict_switches:
+                from anakim.dataset.extension import publish_55_training
+                from anakim.simulation import balance55
+                from anakim.simulation.benchmarks import STRICT_SWITCHES
+                publish_55_training(REPO, work, *ids, staged, args.jobs,
+                                    space=balance55.SPACE if args.balance55 else STRICT_SWITCHES)
             elif args.reliability:
                 from anakim.dataset.extension import publish_reliability
                 publish_reliability(REPO, work, *args.reliability, staged, args.jobs)

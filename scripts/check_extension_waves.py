@@ -16,7 +16,7 @@ sys.path.insert(0, str(REPO / "src"))
 from anakim.dataset.files import read
 from anakim.pdk.catalog import digest
 from anakim.simulation.git_circuits import primary
-from anakim.simulation import benchmarks, functional, icsprout55, reliability
+from anakim.simulation import balance55, benchmarks, functional, icsprout55, reliability
 from anakim.simulation.performance import RAW, analysis_for, optional, raised_gmin, replay, staged_deck
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import render_sweep, simulate
@@ -132,22 +132,19 @@ def main():
     parser.add_argument("--pilot", required=True)
     parser.add_argument("--jobs", type=int, default=4)
     study = parser.add_mutually_exclusive_group()
-    study.add_argument("--functional", action="store_true", help="Check the seven-kit training additions")
-    study.add_argument("--reliability", action="store_true", help="Check the additional 55 nm geometries")
-    study.add_argument("--strict-switches", action="store_true", help="Check the sampler and multiplexer additions")
+    for option, space in (("--functional", functional.SPACE), ("--reliability", reliability.SPACE),
+                          ("--strict-switches", benchmarks.STRICT_SWITCHES), ("--balance55", balance55.SPACE)):
+        study.add_argument(option, dest="space", action="store_const", const=space)
     parser.add_argument("--verify", action="store_true")
     args = parser.parse_args()
     if not all(re.fullmatch(r"[\w-]+", name) for name in (args.run_id, args.pilot)) or args.jobs < 1:
         parser.error("use plain run IDs and positive jobs")
     work = Path(os.getenv("ANAKIM_WORKDIR") or REPO)
     pilot = work / "runs/hspice" / args.pilot
-    detailed = args.functional or args.reliability or args.strict_switches
+    detailed = args.space is not None
     if detailed:
-        space = reliability.SPACE if args.reliability else functional.SPACE
-        if args.strict_switches:
-            space = benchmarks.STRICT_SWITCHES
         folder, tasks, pins, _ = benchmarks.prepare(REPO, work, args.run_id, True, replay=args.verify,
-                                                    space=space)
+                                                    space=args.space)
     else:
         _, tasks, pins, _ = icsprout55.prepare(REPO, work, args.pilot, True, replay=True)
         folder = pilot.parent / args.run_id

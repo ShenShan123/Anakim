@@ -10,7 +10,7 @@
 
 ## Execution and provenance
 
-Pin each manifest before training and verify every file hash. For imported circuits start at `benchmarks.topologies`. For the [ICsprout55 and analog additions](icsprout55.md), use `extension.added` for additional designs and `cells.csv` for totals. The earlier benchmark records describe the original draws. The [functional additions](functional.md) use the original functionality criteria. The [design audit](pretraining.md#operating-checks) counts both the original unrelaxed passes and basic operation across all three points. The [new switch designs](pretraining.md#sampler-and-multiplexer-measurements) use the same stimuli and limits. For the two direct-drive LDOs, the input pair compares 0.80 times the reference with 0.64 times the output. For temperature checks, join on design and condition, then match the ramp run, batch and row.
+Pin each manifest before training and verify every file hash. For imported circuits start at `benchmarks.topologies`. For the [ICsprout55 and analog additions](icsprout55.md), use `extension.added` for additional designs and `cells.csv` for totals. The earlier benchmark records describe the original draws. The [functional additions](functional.md) use the original functionality criteria. The [design audit](pretraining.md#operating-checks) counts the original unrelaxed passes, basic operation and [full performance passes](performance-limits.md) across all three points. The [new switch designs](pretraining.md#sampler-and-multiplexer-measurements) use the same stimuli and limits. For the two direct-drive LDOs, the input pair compares 0.80 times the reference with 0.64 times the output. For temperature checks, join on design and condition, then match the ramp run, batch and row.
 
 | Release | Split and functionality | Missing values | Simulator jobs |
 |---|---|---|---|
@@ -27,7 +27,7 @@ Pin each manifest before training and verify every file hash. For imported circu
 | `cells.csv` and `candidate_designs.csv` | Split and failure counts by topology and process, plus frozen design membership in the four-size subset. |
 | `coverage.csv` and `outcomes.csv` | Eligible, measured and missing counts by metric and process, with reasons for eligible blanks. |
 | `attempts.csv` | Match run, batch, bench and local row. Exclude superseded rows. Check simulator build and deck, row map, raw output and listing hashes. |
-| `extension_pilot.csv` | Nominal single, batch and reverse checks for the two new campaigns. Join by run and batch together. |
+| `extension_pilot.csv` | Nominal single, batch and reverse checks for the extension campaigns. Join by run and batch together. |
 | `corrections.csv` and `confirmations.csv` | Follow original, control and replacement IDs through both solver settings and sweep orders. |
 
 For later benches, use the original design and condition plus the accepted analysis and run. The original grid sorts by `design_id` within topology, PDK, corner and temperature. Subtract the batch offset to locate each row. Array audits give `batch` and `row_id` directly. Check the [raw artifacts](../README.md#trace-a-result) before counting retries. Summed job seconds can exceed wall time.

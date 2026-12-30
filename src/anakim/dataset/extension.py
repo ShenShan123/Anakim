@@ -17,6 +17,7 @@ from anakim.dataset.outcomes import annotate
 from anakim.dataset.performance import TARGETS
 from anakim.dataset.phases import Dataset, IDENTITY, PHASES
 from anakim.dataset.scale import append
+from anakim.dataset.specifications import LIMITS
 from anakim.dataset.trainability import check_curves, check_domains, check_probes
 from anakim.dataset.updates import derive, finish, order_hash, physical
 from anakim.design.git_circuits import graph_for_git
@@ -25,7 +26,7 @@ from anakim.performance import radio
 from anakim.performance.arrays import SPAN, transfer
 from anakim.performance.benchmarks import METRICS, response
 from anakim.performance.interfaces import metrics
-from anakim.simulation import analog_extension, functional, icsprout55, reliability
+from anakim.simulation import analog_extension, balance55, functional, icsprout55, reliability
 from anakim.simulation.benchmarks import STRICT_SWITCHES, inputs, tests
 from anakim.simulation.git_circuits import primary
 from anakim.simulation.performance import NOMINAL, analysis_for, disputed, floor, windowed_slew
@@ -47,6 +48,10 @@ RELIABILITY_PARENTS = {
 SWITCH_PARENTS = {
     "phase1": "72519199da4e86ff97346c2e86ff41d7b5929e3fcc4d5336551d026ffbc02bf8",
     "phase5": "2a9b4f71ce858f934694489a358aa7fa0743172ef3f71b065a2be12176c2f66b",
+}
+BALANCE_PARENTS = {
+    "phase1": "3e3dbd336c9b8f371fcd8c7d4c012baf470a5aba2df7abfc08f0de9799b88a19",
+    "phase5": "06938c45fa38f58a9a9196e2113fa140b6435e91e2f4f593dd560f43d6396b5a",
 }
 CAMPAIGNS = {m.SPACE: m for m in (icsprout55, analog_extension)}
 SPLITS = ("train", "validation", "test")
@@ -155,7 +160,7 @@ def append_category(ds, folder, kind, parts, review=None):
     """Append gzip members, preserving all prior row values, links and order."""
     rows = derive(kind, pd.concat(parts, ignore_index=True))
     rows = rows.assign(status="completed", specification="not_run", stage="extension")
-    if kind == "bandgap":
+    if kind == "bandgap" and rows.topology.eq("current_sum").any():
         summary = temperature_checks(rows, review, published=False)
         path = folder / TEMPERATURE_CHECKS
         if path.exists():
@@ -354,27 +359,68 @@ def publish_reliability(repo, work, grid, pilot, widths, parallel, staged, jobs)
                    models, None, train_only=True)
 
 
-def publish_switches(repo, work, grid, pilot, staged, jobs):
-    """Add measured training cells for three existing switch circuits on the characterized kit."""
+def interrupted_sweeps(work, campaign, history):
+    """Keep the identity of interrupted launches. Only complete, separately replayed retries count."""
+    results = []
+    folder = work / "runs/hspice"
+    for run in campaign["reuse"]:
+        for deck in sorted((folder / run).glob("*/deck.sp")):
+            path = deck.parent
+            if (path / "attempt.json").exists():
+                continue
+            retry = history[history.batch_id.eq(path.name) & history.status.eq("completed")]
+            if len(retry) != 1 or retry.deck_sha256.item() != digest(deck) or retry.run_id.item() == run:
+                raise ValueError(f"no exact replacement for interrupted {run}/{path.name}")
+            replacement = folder / retry.run_id.item() / path.name / "rows.csv"
+            mapping = path / "rows.csv"
+            with mapping.open() as first, replacement.open() as second:
+                for old, new in zip(csv.DictReader(first), csv.DictReader(second), strict=True):
+                    if old["run_id"] != run or dict(old, run_id=retry.run_id.item()) != new:
+                        raise ValueError(f"changed row mapping after interruption in {path.name}")
+            results.append(dict(run=run, batch=path.name, rows_sha256=digest(mapping),
+                                replacement=retry.run_id.item(), deck_sha256=digest(deck)))
+    return results
+
+
+def publish_55_training(repo, work, grid, pilot, staged, jobs, *, space):
+    """Replay a frozen training draw on characterized ICsprout55 widths."""
     releases = work / "data/releases"
-    if {p: digest(releases / p / "manifest.json") for p in PHASES} != SWITCH_PARENTS:
-        raise ValueError("expected the pinned three-point design audit")
+    parents, label = {STRICT_SWITCHES: (SWITCH_PARENTS, "switch_parent"),
+                      balance55.SPACE: (BALANCE_PARENTS, "balance_parent")}[space]
+    if {p: digest(releases / p / "manifest.json") for p in PHASES} != parents:
+        raise ValueError("expected the audited parent releases")
     campaign, sources, graphs, points, parts, history, trials, fixes = replay_campaign(
-        repo, work, STRICT_SWITCHES, grid, pilot)
-    if set(parts) != {"sampler", "mux"} or set(campaign["models"]) != {KIT}:
-        raise ValueError("unexpected switch categories or process")
+        repo, work, space, grid, pilot)
+    config = read(repo / space)
+    if (set(parts) != {s["category"] for s in config["circuits"].values()}
+            or set(campaign["models"]) != {KIT} or set(graphs) != config["circuits"].keys()):
+        raise ValueError("unexpected training categories or process")
+    if space == balance55.SPACE:
+        campaign["interrupted"] = interrupted_sweeps(work, campaign, history)
     for phase in PHASES:
         ds, folder = Dataset(phase, releases), staged / phase
-        if phase == "phase5":
+        existing = ds.load("graphs")
+        for top, graph in graphs.items():
+            if graph["class"] not in ds.categories:
+                continue
+            if config["circuits"][top].get("new"):
+                if top in existing or space != balance55.SPACE:
+                    raise ValueError("unexpected new training topology")
+            elif existing.get(top) != graph:
+                raise ValueError("changed training topology")
+        if space == STRICT_SWITCHES and phase == "phase5":
             cells = pd.read_csv(ds.folder / "cells.csv")
-            if (not graphs.keys() <= ds.load("graphs").keys()
-                    or cells.loc[cells.pdk.eq(KIT), "topology"].isin(graphs).any()):
+            if cells.loc[cells.pdk.eq(KIT), "topology"].isin(graphs).any():
                 raise ValueError("expected existing topologies in new ICsprout55 cells")
         shutil.copytree(ds.folder, folder)
-        register_addition(ds, parts, STRICT_SWITCHES, campaign, "switch_parent", SWITCH_PARENTS)
+        register_addition(ds, parts, space, campaign, label, parents)
         checks = ds.manifest["design_checks"]
         checks["runs"].extend([grid, *campaign["reuse"]])
         checks["minimum_original_fraction"] = .25
+        if space == balance55.SPACE:
+            checks.update(minimum_full_fraction=.1, constraints=LIMITS)
+            for name in (LIMITS, "src/anakim/dataset/specifications.py", "configs/spaces/balance55_batches.json"):
+                sources[name] = digest(repo / name)
         path = "src/anakim/dataset/operation.py"
         ds.manifest["benches"][path] = digest(repo / path)
         stage_rows(ds, folder, jobs, sources, graphs, points, parts, history, trials, fixes,
@@ -425,6 +471,17 @@ def stage_rows(ds, folder, jobs, sources, graphs, points, parts, history, trials
             info["ports"].update({cid: readings_hash(part) for cid, part in targets.groupby("condition_id")})
     indexed.reset_index()[cells.columns].astype(cells.dtypes).to_csv(folder / "cells.csv", index=False)
     finish(folder, manifest, jobs)
+
+
+def campaign_tables(manifest, label):
+    """Bound each table by the next campaign that actually appended to that category."""
+    info = manifest["extension"]
+    order = ["functional_parent", "reliability_parent", "switch_parent", "balance_parent"]
+    stop = {}
+    for later in order[order.index(label) + 1:]:
+        for name, pin in info.get(later, {}).get("tables", {}).items():
+            stop.setdefault(name, pin)
+    return info[label]["tables"], stop
 
 
 def appended_rows(path, prior, *, until=None):
@@ -501,7 +558,7 @@ def verify_extension(repo, datasets):
     configs = {space: read(repo / space) for space in CAMPAIGNS}
     models = datasets[0].load("models")
     campaigns = datasets[0].manifest["extension"]["campaigns"]
-    for space in (functional.SPACE, reliability.SPACE, STRICT_SWITCHES):
+    for space in (functional.SPACE, reliability.SPACE, STRICT_SWITCHES, balance55.SPACE):
         if space in campaigns:
             configs[space] = read(repo / space)
     if set(campaigns) != set(configs) or len(models) != 7:
@@ -514,12 +571,21 @@ def verify_extension(repo, datasets):
     owners = {run: space for space, info in campaigns.items() for run in (info["run"], *info["reuse"])}
     if len(owners) != sum(1 + len(info["reuse"]) for info in campaigns.values()):
         raise ValueError("ambiguous extension run")
+    interrupted = {}
+    for event in campaigns.get(balance55.SPACE, {}).get("interrupted", []):
+        pair = event["replacement"], event["batch"]
+        if (pair in interrupted or event["run"] == pair[0]
+                or any(owners.get(run) != balance55.SPACE for run in (event["run"], pair[0]))
+                or len(event["rows_sha256"]) != 64):
+            raise ValueError("invalid interrupted batch record")
+        interrupted[pair] = event["deck_sha256"]
     for ds in datasets:
         info = ds.manifest["extension"]
         expected_new = ["current_sum"] if ds.phase == "phase1" else []
         for space, label, pins in ((functional.SPACE, "functional_parent", FUNCTIONAL_PARENTS),
                                    (reliability.SPACE, "reliability_parent", RELIABILITY_PARENTS),
-                                   (STRICT_SWITCHES, "switch_parent", SWITCH_PARENTS)):
+                                   (STRICT_SWITCHES, "switch_parent", SWITCH_PARENTS),
+                                   (balance55.SPACE, "balance_parent", BALANCE_PARENTS)):
             if space not in campaigns:
                 continue
             specs = configs[space]["circuits"]
@@ -546,12 +612,21 @@ def verify_extension(repo, datasets):
                 switches = campaigns[STRICT_SWITCHES]
                 checks["runs"].extend([switches["run"], *switches["reuse"]])
                 checks["minimum_original_fraction"] = .25
+            if balance55.SPACE in campaigns:
+                batch = campaigns[balance55.SPACE]
+                checks["runs"].extend([batch["run"], *batch["reuse"]])
+                checks.update(minimum_full_fraction=.1, constraints=LIMITS)
+                if ds.manifest["benches"].get(LIMITS) != digest(repo / LIMITS):
+                    raise ValueError("unrecognized performance limits")
             if (ds.manifest.get("design_checks") != checks
                     or set(curves.loc[curves.pdk.eq(KIT), "size"]) != set(reliability.WIDTHS)):
                 raise ValueError("unexpected operating checks or width grid")
         events = pd.read_csv(ds.folder / "attempts.csv", low_memory=False, dtype=dict.fromkeys(HASHES, str))
         events = events[events.run_id.isin(owners)]
         jobs = events.set_index(["run_id", "batch_id"], drop=False, verify_integrity=True)
+        for pair in interrupted.keys() & set(jobs.index):
+            if jobs.at[pair, "status"] != "completed" or jobs.at[pair, "deck_sha256"] != interrupted.pop(pair):
+                raise ValueError("interrupted batch lacks a matching completed sweep")
         pilot = pd.read_csv(ds.folder / "extension_pilot.csv", dtype=dict.fromkeys(HASHES, str))
         expected, ports, counts = defaultdict(dict), {}, {}
         for kind in ds.categories:
@@ -591,7 +666,13 @@ def verify_extension(repo, datasets):
                         or graph["topology_id"] != key(dut)
                         or top == "current_sum" and graph != graph_for_git(kind, top, dut, top)):
                     raise ValueError(f"changed source graph for {top}")
-                if space in (reliability.SPACE, STRICT_SWITCHES):
+                if space == balance55.SPACE:
+                    spec = config["circuits"][top]
+                    if (not cell.split.eq("train").all() or spec.get("new")
+                            and graph != balance55.regulator(top, spec, dut, graphs[spec["parent"]])):
+                        raise ValueError(f"unexpected ICsprout55 evaluation design for {top}")
+                    frozen = balance55.draw(repo, config, top, graph, kit, models[kit], params)
+                elif space in (reliability.SPACE, STRICT_SWITCHES):
                     if (reliability.graph_for(kind, top, dut, graph["cluster"]) != graph
                             or not cell.split.eq("train").all()):
                         raise ValueError(f"changed training graph or split for {top}")
@@ -645,6 +726,8 @@ def verify_extension(repo, datasets):
             trials = pilot[pilot.run_id.isin([campaign["pilot"], *campaign["pilot_reuse"]])]
             verify_sweeps(events[events.run_id.map(owners).eq(space)], required, pilot=False)
             verify_sweeps(trials, {k: v for k, v in required.items() if v[0]["temperature_c"] == 25}, pilot=True)
+    if interrupted:
+        raise ValueError("missing replacement sweep for an interrupted batch")
     for space, config in configs.items():
         wanted = {f"{t}/{p}" for t, spec in config["circuits"].items() for p in config["pdks"]
                   if not spec.get("kit_only") or p == KIT}
