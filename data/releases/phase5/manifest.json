@@ -135,7 +135,8 @@
       "gap_at_0776",
       "gap_at_0784",
       "gap_at_0920",
-      "gap_at_0954"
+      "gap_at_0954",
+      "gap_pullup"
     ],
     "lcstage": [
       "sky_at_1191",
@@ -1788,7 +1789,8 @@
       "gap_at_0740",
       "gap_at_0741",
       "gap_at_0742",
-      "gap_at_1056"
+      "gap_at_1056",
+      "blk_autozero"
     ],
     "tuning": [
       "sky_at_0640",
@@ -1826,7 +1828,8 @@
       "port_at_1132",
       "port_at_1133",
       "port_at_1134",
-      "port_at_1169"
+      "port_at_1169",
+      "blk_tank"
     ],
     "chargepump": [
       "ag_quench",
@@ -1863,10 +1866,12 @@
       "ai_mixer"
     ],
     "receiver": [
-      "ai_receiver"
+      "ai_receiver",
+      "ai_rx_coupled"
     ],
     "transmitter": [
-      "ai_transmitter"
+      "ai_transmitter",
+      "ai_tx_match"
     ],
     "vco": [
       "ai_vco"
@@ -2019,17 +2024,17 @@
     "flash": "7d4281df1f057edc2ce093c0dfdcf1e084cd58b40cbfeb01f844da9d54233244",
     "rdac": "abc58e49e747f8d41aad2417f2af382767c53034acd825b7d2b9a57db6f8ecaf",
     "clockbank": "baeb21d8ea9713b38d9c56827d033a880985b5cbf311a6b6e03ded829ae62094",
-    "currentstage": "25e294d7a5064abd9ba7407d73bd4dfa87208ca68b260f0a54f845daeed7849b",
+    "currentstage": "435bceea433dd97c631dbe72fe9bfd57f273dccde49838560de015231d570412",
     "lcstage": "0df8c38f098c1580a9274138f2d48de63ea47b620f4adbcdab146347ccaa999d",
     "samplebank": "dfd1ba08b5132eb929da436b103b4c11b8792e7be6af5a342bb2c8685a30110a",
-    "slicer": "e59b940e6ea6714d2da35ced1b67ed4302d98657ddf39a263956dca8b62d01d8",
-    "tuning": "8422922e4838ce4e6f0e9c04085a02746d9984307f9194b59fe99e1f86937a75",
+    "slicer": "348a8bd16475c05f5ea49faeaf866970d23209e1e4d4913c4f7f6145f24072f9",
+    "tuning": "5f96e74bf9ed449ddb4875d319c3900b33fe9f5c2b7c32d08bb22be18febed5d",
     "chargepump": "44cee10b8946650d2401b912e8ffeff5944fdbe4edf209f15ceb3c38e5966911",
     "currentdac": "46d4ea40ee87d406a91c895f7abd451ee27c283ab87fab82cd64fb94c0dfbeee",
     "sensorhub": "d8de9f090ffaaf680a777492715522696f04ff65b8f5cb3af1ed6bb20d86e0d3",
     "mixer": "cf951f163032159d13a439682ab5fb21530de67fadf2b7cb40c59c7e9e1fc06c",
-    "receiver": "7db8f4c2a6f814c29872c796e0af88a4a862b1c6f6455a0c912414cb02add831",
-    "transmitter": "cba5e1841652b067a770ddcf3f60ff3ce51e87a78400a15a5dc64b07ab1668be",
+    "receiver": "282243454b41f30340142715983e7297bca91304128ca63587abfe9d6c0b5685",
+    "transmitter": "47e6e84c06cca640c2f5d8b0beb59d6e9de2da6f9372d234884cd302d0e8de62",
     "vco": "2de15c2b475ea99762ee28d0aaae28cfe2217594f72d784230a682a3aee2c0ce"
   },
   "benches": {
@@ -9244,7 +9249,18 @@
     "circuits/bandgap/current_sum/dut.sp": "89f3beaf071a4836de07e5b9f9bdd65f17b549b866961b61d8abef01e2c0c067",
     "configs/spaces/analog_extension.json": "b28f8448ca5ebe6d7f5bfd5495a36fb7173e9bdf6c9eb5513fb9df13663d48a4",
     "scripts/collect_analog_extension.py": "8afd6a85ca7fc65a6528d4b4271b178981b973b1a2579ac2d4eced1023cbc28a",
-    "src/anakim/simulation/analog_extension.py": "667a9306f2cf39b2a268e5d600fbe3480d36cb96f512145163960aaae5b56444"
+    "src/anakim/simulation/analog_extension.py": "667a9306f2cf39b2a268e5d600fbe3480d36cb96f512145163960aaae5b56444",
+    "circuits/currentport/port_return/dut.sp": "9cd6ef54b505cf32641c843fcde51b03e6a2432f6dc3c32b5b656589a34f8d7c",
+    "circuits/currentstage/gap_pullup/dut.sp": "e4b0a49aec5e3684268457fb3e0984c6a9d9f1f7d4ecfcd9b0dfa86ce2775197",
+    "circuits/ldo/ag_direct/dut.sp": "68a1a9dfae5e24d5543dcc9bad2a0773a5ab9b8439b03b291c9284f77293bc30",
+    "circuits/ldo/git_lead_direct/dut.sp": "fc79f1dd494562383c7c678deea843950cf94c572511703a68a31407c6eee486",
+    "circuits/passbank/blk_balanced_pass/dut.sp": "1d96e0194d10980d9cbd2d61f77fffc475c65a72011b6539b8a8763697f960b2",
+    "circuits/receiver/ai_rx_coupled/dut.sp": "de07bb71b35141203ac7967509d394f2912a5217e27bd45e3feb68f2a981d585",
+    "circuits/slicer/blk_autozero/dut.sp": "923cd6182fe533b4364b624b74c160667db6a2f999c309eff2b71fe44cfe9736",
+    "circuits/transmitter/ai_tx_match/dut.sp": "7cb2efebe9f729dd14d7edde22870d05d8aa0197af4256ea53dcdb60485a5de1",
+    "circuits/tuning/blk_tank/dut.sp": "2d3bebd3bf3c37439c95cc956d03cce9783b30d9b5b69178a3a758dea6ae379f",
+    "configs/spaces/functional.json": "340700213b40a18e70c371d99d9eb8a0852c7299abbdbc6facfd03470ad5f363",
+    "src/anakim/simulation/functional.py": "36ead0846ff1ea68d793f9e594f9d0243de2000ecc924a32b5db92535bd462e7"
   },
   "origin": {
     "phase5-v4": "78fda6f9a69793b1508a73a0ba5e63c0bc214612b35870907660c3e0a2444db1",
@@ -9617,12 +9633,12 @@
     ]
   },
   "splits": {
-    "train": 708012,
+    "train": 708104,
     "validation": 23594,
     "test": 43006
   },
-  "designs": 774612,
-  "observations": 2323836,
+  "designs": 774704,
+  "observations": 2324112,
   "holdouts": {
     "sensor": "half_bridge",
     "differential": "cascode_chain",
@@ -9643,26 +9659,26 @@
     "adc.csv.gz": "2c4562747df9e10c105fb244b2161fc1e4a238778151f782ac45965b3c7a7331",
     "adc_audit.csv.gz": "76a3f0efaee4f4eb3db50b41f453dd9fcf3510e01237574def6ffae81c107d34",
     "array_port_checks.csv": "7e39fb4e14f3ae14023152556852b030f9ca3c6e043e6ef168a37532932edec5",
-    "attempts.csv": "9112ebb412a9e0c34fab9c7918a1a85be78e285895e407a88b018055100e4aa0",
+    "attempts.csv": "c2fdaecad0c8c4ec45d5575e8a01dbde06536e51654559f531d73a6ab8462140",
     "benchmark_pilot.csv": "839c77dde5ad8f62b0617b8fb91c4b3619b1a4d899a355fd0d43388c04526952",
     "candidate_designs.csv": "15a0d41bbc8314c7cc09a746e7ec937a0747f059dbb09fca0d1f4101368ade72",
-    "cells.csv": "b454bf7ac5ecbee5fe52641642296f47402dbd7ae06f72704b4df147c3956eba",
+    "cells.csv": "1b6cd1785c0ba3e6cf56675c0b0cf7a454bd2726ad6a79d9220ed096d964068b",
     "chargepump.csv.gz": "0424a66fd5c32448f44408680c4b028819b1a23cd195822fe505666a29dadd34",
     "chargepump_audit.csv.gz": "d176b8ecb8f24ea5f898fffe82f9cb9d4285f473112ed7fde2d231e0382274c7",
     "clockbank.csv.gz": "c5058eb94dce4c3c6f103d203f920223b2cce4899b20ea4b68b269abb9c7707b",
     "clockbank_audit.csv.gz": "7fde292a5a21b86a001c10801b3e43cf19485c2d81c019b07ed3da8971a5251e",
     "comparator.csv.gz": "e4b881c912fdba7c349ef821c33fab6a5a4e20aa53efebc212fae02d3f7916a1",
     "comparator_audit.csv.gz": "21b351f17b2ccaabdd96829a9d12033368c38f585945af3592b623fbe133159d",
-    "conditions.json": "41b69b5f7f86a74bcc8d0e5953df563a26ad78a971608d99caffcebec84a2152",
+    "conditions.json": "bf3e1c43a9ea606e07e7afc375ee6ace9f05c25ad39bfeb7068f170042045622",
     "confirmations.csv": "5f21626ba501df8c77a79b6fa591fc60247bc941b145f2db91d099e95bc09b86",
     "converter.csv.gz": "e940a757fc86e23f1874835e3a35e9224df859fdacf3b588b20c18f02d787867",
     "converter_audit.csv.gz": "29b3c9c3c94435d10ab184751e870fea253a9ca1a20d89977b32eaf1ef102762",
     "corrections.csv": "93ec2f5bf47fd46e49fb37833675fabac6b731d470fd830f6d075e12324ea728",
-    "coverage.csv": "d5d83999a71f6349dfd7ab882858cef630a7fadb2767c4ff81647b9db5153fa4",
+    "coverage.csv": "50db2e6ee90bc08d8f695e096119a9808460fd3f3d7e1b11aaa045fc2bafa9cd",
     "currentdac.csv.gz": "ce9045e46e2c20e93e9b717df860105ae28fca298806f7dabfef7b7f9d640893",
     "currentdac_audit.csv.gz": "711aaabbac64d72957b589a5a29ff4008eb863c0f059c50080d027143eec6725",
-    "currentstage.csv.gz": "b4ebb4f496d878b0b5fb4e76029bd4752e4db892c8750740d826bacc12bbec62",
-    "currentstage_audit.csv.gz": "c7fafde7773dcd6b0c9ee4b363c842578053dae9055042d138769318e02b2a0a",
+    "currentstage.csv.gz": "4500940c650eb4f6678f125ab1ec9d945399a0c5f094666f830efd6d080bfdd8",
+    "currentstage_audit.csv.gz": "3ce6c3c96fbe857edeee1327055468364f25a774710b760b32c340243341f93b",
     "dac.csv.gz": "0563a3e2c87b3dc09896fc4b2360e5d1829767710c600368627d795e176c437a",
     "dac_audit.csv.gz": "4c3d5dd0eb62c8e89a9817a81a40d1afe0fa9dc72a8163e869c6e59f88ec0551",
     "dc_checks.csv": "00f8093e7ffd8a4f1b00d14aa7a77865548a313f84bfcee758968fa1c7f03a2d",
@@ -9671,12 +9687,12 @@
     "device_curves.csv": "bd8bc06ca209eb7d92c13475dd725d02ca408eff710ed3224819cfa703a07c34",
     "differential.csv.gz": "c338b4d6c402eb15b3bb917d09fbc7e8bed9a382f67d1da6a9167e445c94c264",
     "differential_audit.csv.gz": "7f66f7bc4c8d647c5dbdd904bf577a9e802a4138a6f90d438414c23e6ebc9458",
-    "extension_pilot.csv": "ca3d20ab15ff152595c1fa8e5bce8a90d236d75c6af59562e53684987cd57f37",
+    "extension_pilot.csv": "a02963eedae56d5d331ca66945c8083a2d7c8c580fdb6346695e37439f657299",
     "filter.csv.gz": "fce6b677544ca14a196cdbe6078138d329b70c7d2670ffcf9865507af0fae731",
     "filter_audit.csv.gz": "1ef574dadcb270aafa56b13640cd64cabbb1c36d553dbbebe232a51101ec1c43",
     "flash.csv.gz": "f89da706fb84ce48efaf8b35d9dc83d6678cf2d75b9a986437032313f997cc6e",
     "flash_audit.csv.gz": "a935ba6f7bdcb455452b7259a40ba9d0ae5a4fe3b8f00df1e3dd34ef9358a8bc",
-    "graphs.json": "73b3e51bdd96c62b0123b5c72ce0459e75f5727a874268d8263323233192e59f",
+    "graphs.json": "89c36ba92c3af2985fca77ba2e85c3e11cf95bd8bdd67d5a60da0605fa7d281b",
     "lcstage.csv.gz": "f4cf4e05f7bf6068af801d6dc2c0cde1587119cf4f62578d7e4d32a93366a252",
     "lcstage_audit.csv.gz": "f9f1b7f9c56ba5d4e577a16cc4722c9ab700a8777ad40840911bb20f30d82cce",
     "mixer.csv.gz": "815ba874be52f1de38f8867856df0d03b396bf6ef8b14cdd84f7bc015b904268",
@@ -9690,8 +9706,8 @@
     "point_results.csv": "6c0462ef2c22adb0bc17b53c02d47006942fffb2e3f07bb30054c19e769781e5",
     "rdac.csv.gz": "a7ef5067ed7fba1e22bd4bcadc4f4a6c9757d6b67e32ab977e7895aff0bd6530",
     "rdac_audit.csv.gz": "c290a3949362e884a980590072d541ea73f318c5aa8250279e95fb1134b4dbb4",
-    "receiver.csv.gz": "b375914db9f26c48decb926755d3de4e1bc8998a41617a7588dcb2be839562d2",
-    "receiver_audit.csv.gz": "436c27d2424d4261ec1cd2dea15226c40e49be61c729721a8686436b2881caf4",
+    "receiver.csv.gz": "7b5dc456e786788b53eaef4f3556104bf01597274339a771ce61934591aeeeb6",
+    "receiver_audit.csv.gz": "7977eec6abef43d7768e08baa65f257d70471e03ffb2ae2416962e5f65601932",
     "samplebank.csv.gz": "e0701e1854c36ffccc7bd6d17230094f738e859880d3b5697002bfdedce1bbc4",
     "samplebank_audit.csv.gz": "89010976f6a5f790db19580e8a42788a18f7a37936404e05ce7a123042ec00cd",
     "sampler.csv.gz": "24fa5a879ed4b2fb1e130db95458bd059018256850e351a606653779d5bad8e0",
@@ -9701,13 +9717,13 @@
     "sensor_audit.csv.gz": "7b517fdb8e18f04ae5a64ca66e56baa642cee6104e27eef178812c7069894e0e",
     "sensorhub.csv.gz": "a74f6179c5e7a0bcf05d16a5cff7b3514f5bf5a3f53516a964d9d3e01ff076dc",
     "sensorhub_audit.csv.gz": "1211aec50768fbb58b97dccf26b93ec20b76f26bb1e97ba45a935b1dc885adbe",
-    "slicer.csv.gz": "d46da84912932a27bdee80dd20d4d391fe21e772ef3c78143d5c1d33d6e0216b",
-    "slicer_audit.csv.gz": "b886a09e03a178ef555e279ad47637fb290d7f6480e3d5deda41c42025dafce8",
+    "slicer.csv.gz": "4b72c241808e69eea2919d09097d6b854c8d1211c38beccd8cc761664063dee8",
+    "slicer_audit.csv.gz": "a9a2270f40994937fef0d4b8ca9df7ca495579ab43b086e704e597399e151f29",
     "timing_checks.csv": "a01eed51b1941165487b394b7ca9a9367a4b16307a68e74efda1ef3ea79afb14",
-    "transmitter.csv.gz": "0e5b754d47dd944e468915a9fb41c93502d8cd88f5eb91cb122660d44978e4ee",
-    "transmitter_audit.csv.gz": "c106266c057e4018d1b98d1446a368a0d76df15d93c69aa983116d145cf7c842",
-    "tuning.csv.gz": "eaf44d5408b1dfbbcf4fca27abccc1a405e8c11787b06d1e1c75a5e81d1805c9",
-    "tuning_audit.csv.gz": "1b0f92fe1ae10600645ee8f32e0b40184c65593fe313921f0a35a14b90f37188",
+    "transmitter.csv.gz": "94f2731b898b43e1b109ca04b4d81891f3c0fefa590c9a36e74ccf9edad019a9",
+    "transmitter_audit.csv.gz": "accfef6897e6c2fb20cd1bb97702c684ffad6f29272ea31c49a403183e4a4a39",
+    "tuning.csv.gz": "09a4325ceae5fbc521f2a889da2f9c92408825b1ad5f8203e89a3de41301f651",
+    "tuning_audit.csv.gz": "7d8defd97f2c8ed7d4f69c996bc4cc43975699afdd54b3baeaae5151191a63ba",
     "vco.csv.gz": "9c59398e2d5e4203b03bd08a7f24477e33b585f10eee632febecbc5e4ba148e0",
     "vco_audit.csv.gz": "9d651c86ea22ba679df70fd558ea8671e86faf3e7e0b828911b663e873d2b003"
   },
@@ -26695,6 +26711,109 @@
             "solver": "bounded"
           }
         }
+      },
+      "configs/spaces/functional.json": {
+        "run": "fix55-final",
+        "pilot": "fix55-qual",
+        "reuse": [
+          "fix55-start",
+          "fix55-grid",
+          "fix55-newton"
+        ],
+        "pilot_reuse": [
+          "fix55-pilot"
+        ],
+        "models": {
+          "sky130": {
+            ".config/nodeinfo.json": null,
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ff.pm3.spice": "abbf671996e76bf3e75ea2bb26036fa17b99f92599330e25bb814ac498b600fe",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__mismatch.corner.spice": "24a3b29d7d7f26f99098811c31eb5497950a3aed520ab83768a96f35467fe818",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__ss.pm3.spice": "4a70607ef6e016b426e9b447fe75ca417cdb7e44fe98ca6d7f0319656e65ed0c",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__nfet_01v8__tt.pm3.spice": "459eca963a134574cf7c842ad6d3814e7e0752bfb5de8e581c2f483534b5ad06",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.corner.spice": "30ba71bde4024ff291a68352930bf2fc3e07f627efb090e1575b9dbd7b6e75da",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ff.pm3.spice": "2712f1132a4b21c608db59697c9ed284a8702b6a5a38c9e09a49fc592255d958",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__mismatch.corner.spice": "f4d560668712678ea60641de923fce7691e64acda951949f840986837c31741a",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.corner.spice": "8d8b59726b48aa7a435b8f9bf0d0ecce0cef9f6359d4bb206f0a31306712e310",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__ss.pm3.spice": "14f5f987c67b0d1d0b0c3d0f5ea21fcee06485798661a44832cf36a9da0b80f2",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.corner.spice": "641d251a08bf9ddcfc67ba4bd4698ae1978d09447eb6ebf90055fdf3d21917ab",
+            "libs.ref/sky130_fd_pr/spice/sky130_fd_pr__pfet_01v8__tt.pm3.spice": "c943246ce012ea3db2777e3f4633ddccdfee7c8f1bf4dca79af9f7ff17b3d51f",
+            "libs.tech/ngspice/all.spice": "ada86dba53017af314dfa04dac253c8424e0941158cf476a7ca191c55aea3bbb",
+            "libs.tech/ngspice/corners/ff.spice": "3635cfbfc67a8375c1c9fff99cd32bac57ef04cc0a9e7372d2b55e17599a4a04",
+            "libs.tech/ngspice/corners/ss.spice": "1a1c30ec682899f9c890f21b02fa225002cc6ff7577c304c38b491687c24abb8",
+            "libs.tech/ngspice/corners/tt.spice": "961b2e4f381bb8a6306a16840afacd8772b400b42cd4dee6c284d58e03983d9d",
+            "libs.tech/ngspice/parameters/lod.spice": "6200b50c14eebb68d8009ca68e452d4c045e2d25d7438ee417c155883527fd7c",
+            "libs.tech/ngspice/sky130.lib.spice": "5efa041a988893c1a3580d0ecd57870ea3146b27741c7d42b56baaa336b9549e"
+          },
+          "gf180mcu": {
+            "models/ngspice/design.ngspice": "8d9721a5bf8f079d3fddbd03339af9a0c84d4feb06db8e06465fbd02c7500508",
+            "models/ngspice/sm141064.ngspice": "73fc67d38747d95ce03f3c2ba5f0a25c98f56a293363a9df4c971a3a28a3dcda"
+          },
+          "ihp_sg13g2": {
+            "ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+            "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod.lib": "84ec57080b9dd4666417f05db6f7b34c8dd3f12118929f9b308018613bece16e",
+            "ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/Common103_macrodefs.include": "14fb6781da0b440a7627aa605c3c59fbf9f755c8eca2b641765bb8d6248029e7",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_InitModel.include": "335c2b2e8d1ffc9a9c7d820cbe82308e4a91894455f6bbae0e62cdfa9049c690",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_macrodefs.include": "00d5153fe0a5f1da6523e67354e05c1ae08db2196bf711534fe44b65fb907b65",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_parlist.include": "d4350de852c966098f74adbd24f70b3e2ed8fec87c7f7d3569ee18168ece5901",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/JUNCAP200_varlist.include": "ee30317a2f4a03bfb6bdca471d72feacfa02d5f7cce664fe6ede99482fed37e7",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_macrodefs.include": "fcb3d0830353c28710645cd28c9caf7610ebc0a05ed1ef89e0ef3e0799581d2b",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_module.include": "1a37803aea033a823a472d13c9a4fcd98fd8c0e069d8b95474e01a49647cc069",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_parlist.include": "7adbc8e7010fdc6b9c906dace441f2a443c4079693733387dad0d3e3a737ec6f",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/PSP103_scaling.include": "1a560ceffd722940f3aa67d64bcfc8f7925d4aa55a0c2caf0c933cf7a47dd54b",
+            "ihp-sg13g2/libs.tech/verilog-a/psp103/psp103.va": "9bab5086f8e203a820043538ede898d0812d07371b1aa6f081d806aaad95cd50"
+          },
+          "freepdk45": {
+            "ncsu_basekit/models/hspice/tran_models/models_ff/NMOS_VTG.inc": "da493d23d096fda91bea155a4403e80770a245df22c41bb50d4bda9ebcfd9139",
+            "ncsu_basekit/models/hspice/tran_models/models_ff/PMOS_VTG.inc": "3f0f6adf64860db926d44b37d2f2701a6bfbe7785740b0800c39371d4290da1c",
+            "ncsu_basekit/models/hspice/tran_models/models_nom/NMOS_VTG.inc": "3cb730470427d99b6d22ab4d029493fa949daa1040d2ed51179118263682a14c",
+            "ncsu_basekit/models/hspice/tran_models/models_nom/PMOS_VTG.inc": "a7d95a2631897134d2f52a9fa8469aef4e7c6dd2a2b5a499fc08645da3465d4a",
+            "ncsu_basekit/models/hspice/tran_models/models_ss/NMOS_VTG.inc": "8a1c18b90c489562b1f82b62c3695b98d4e89cb5196cb663c20535adee4a4fc5",
+            "ncsu_basekit/models/hspice/tran_models/models_ss/PMOS_VTG.inc": "ac491ad6f58c07458145b72eddd2f2781dd1754d5836ec29b96430a66a1f2f20"
+          },
+          "asap7": {
+            "models/hspice/7nm_FF.pm": "cdb1f67e81cbfb49cd9f570c276dcdbab860cd1f06deb1878d0e1137911c5b56",
+            "models/hspice/7nm_SS.pm": "ae06193a1a31e72d759a852dabda5b4c02b631068a34a02731e7285fa7e7b302",
+            "models/hspice/7nm_TT.pm": "684708eec0f7d5960be1df6a045de811c8dd2d6b0e1ed7d0f805a3f697f262fc"
+          },
+          "freepdk3": {
+            "hspice/models/fet.mod": "b6135e87905a218b5c4696323233d064a0dcb6545ff8e412ad0cdd7ae87960b0"
+          },
+          "icsprout55": {
+            "model/hspice/ICsprout_55LLULP1225_V1p1_hsp.lib": "20fce7bf65e306f38e684e8cfa73d105167d2c6842c9ce160677463df853988e",
+            "model/hspice/model_wrapper1_hsp.lib": "f6ea4ac547d6a7a3c879daaf45e2779c11d8870687f652aa4ef770d2b609b98e",
+            "model/hspice/mos/nhvt.mdl": "a1bf855bf86014bbd54391e701dc8fb5d22581e4b46791dea931a9486c97b014",
+            "model/hspice/mos/nio25.mdl": "83e56efaa3ce68521eb7aaf9eca83d0b1b9191b8e221c26e1ec49ff2903d5705",
+            "model/hspice/mos/nio25od33.mdl": "142fdf4301381d3d50255564e9264b47bef4c504a7c0a43ec0a1b37fb7ceeda2",
+            "model/hspice/mos/nlvt.mdl": "f7f600fc685536a5568e15d51f3878d9a5f5e23246e8296753cf8878f88bd838",
+            "model/hspice/mos/nnat1p2_lp.mdl": "d9d97406b42b05394fdf4307578d1362ff7ccded726ff8fc76b0fcb789a566dc",
+            "model/hspice/mos/nsvt.mdl": "d1fa4d7b1a99c6cf776f9655de2d126c9ce2a79a5641d7c0b502ad3e7b1df9da",
+            "model/hspice/mos/nt25.mdl": "4e4af20c76fb7850c20ce733ef4c2e08c79c6fa1cc788fa288b18dcfbe383ecb",
+            "model/hspice/mos/nt25od33.mdl": "344a0ced4c7948ee1c484c213ced88ea2bf5980751b1cf9afc7d748ea8b22bc4",
+            "model/hspice/mos/phvt.mdl": "5c726b183dbde55b94c0377da04c2bdd696c3f1372ebfc4202d38da8cab4bac9",
+            "model/hspice/mos/pio25.mdl": "6a5a2181f4d34bd0613f7ab146ef9c1f6b7d91af6a87dd04e8c2c7fd796676b3",
+            "model/hspice/mos/piood33.mdl": "c12c3e13250f0d26435f093a62218b2d087800a7a0f1eeb7df090608ea877353",
+            "model/hspice/mos/plvt.mdl": "28580a020eaad2b87dfc40dc37e10b57ec3a0722732e2e247dc139af2ce2d924",
+            "model/hspice/mos/psvt.mdl": "37ae635f729b2a96da31aa176d1c8065cda7612c8f46fad2b10da0e3ee870f89"
+          }
+        },
+        "candidates": "f5e7c3032889a9e037a501fcd4b12006b08429870b86a11e3acbbc051e30c042",
+        "version": "W-2024.09-SP1 linux64",
+        "settings": {
+          "bandgap_dc/current_sum/sky130/FF/-40": {
+            "solver": "adaptive"
+          },
+          "transmitter_functional/ai_tx_match/icsprout55/FF/-40": {
+            "batch": 2
+          },
+          "transmitter_functional/ai_tx_match/icsprout55/SS/125": {
+            "batch": 2
+          },
+          "transmitter_functional/ai_tx_match/icsprout55/TT/25": {
+            "batch": 2
+          }
+        },
+        "startup": "fix55-ramps"
       }
     },
     "prior_tables": {
@@ -26900,7 +27019,13 @@
       ]
     },
     "characterization": "4383c0ca98cbc602d1a23a192946ac2d4c050cb33145c0ffccce2e26502fa370",
-    "new_topologies": [],
+    "new_topologies": [
+      "gap_pullup",
+      "blk_autozero",
+      "blk_tank",
+      "ai_rx_coupled",
+      "ai_tx_match"
+    ],
     "added": {
       "bridge_readout/icsprout55": {
         "train": 132,
@@ -27026,6 +27151,31 @@
         "train": 24,
         "validation": 4,
         "test": 4
+      },
+      "gap_pullup/icsprout55": {
+        "train": 24,
+        "validation": 0,
+        "test": 0
+      },
+      "blk_autozero/icsprout55": {
+        "train": 24,
+        "validation": 0,
+        "test": 0
+      },
+      "blk_tank/icsprout55": {
+        "train": 24,
+        "validation": 0,
+        "test": 0
+      },
+      "ai_rx_coupled/icsprout55": {
+        "train": 12,
+        "validation": 0,
+        "test": 0
+      },
+      "ai_tx_match/icsprout55": {
+        "train": 8,
+        "validation": 0,
+        "test": 0
       }
     },
     "ports": {
@@ -27041,6 +27191,51 @@
       "1dfd85df797801278cb50468862532ac0dff5fdc7a2470a7bee40f4981f49961": "6de6fc03c73388c9b9df5fc2c1d6fb78b3b7f92c2c995ea3a4cdc3c828dfe33a",
       "5aeff6869c575121b564a7471fc667c110d5aac682c8ef7b6452d6c1164ba7ee": "2ba9912ccec046ffc0cb423d1e813d5d7c313b9775a49007f977d415c4cc8f85",
       "bf1b153c36f15dbf560e2029f7586e72dfc749e899e32cceb38d40da3bfd67dd": "f42ba12cfa52872df94a77fa28ea3e0eb47330fcc6f87c528f50331f9abfc89d"
+    },
+    "functional_parent": {
+      "manifest": "98b6efc085462b32c7d27a5543830aa7840f4c393614a957f6f203b994a9077f",
+      "tables": {
+        "currentstage.csv.gz": [
+          61085,
+          "b4ebb4f496d878b0b5fb4e76029bd4752e4db892c8750740d826bacc12bbec62"
+        ],
+        "currentstage_audit.csv.gz": [
+          65021,
+          "c7fafde7773dcd6b0c9ee4b363c842578053dae9055042d138769318e02b2a0a"
+        ],
+        "slicer.csv.gz": [
+          158222,
+          "d46da84912932a27bdee80dd20d4d391fe21e772ef3c78143d5c1d33d6e0216b"
+        ],
+        "slicer_audit.csv.gz": [
+          168497,
+          "b886a09e03a178ef555e279ad47637fb290d7f6480e3d5deda41c42025dafce8"
+        ],
+        "tuning.csv.gz": [
+          152764,
+          "eaf44d5408b1dfbbcf4fca27abccc1a405e8c11787b06d1e1c75a5e81d1805c9"
+        ],
+        "tuning_audit.csv.gz": [
+          163980,
+          "1b0f92fe1ae10600645ee8f32e0b40184c65593fe313921f0a35a14b90f37188"
+        ],
+        "receiver.csv.gz": [
+          74367,
+          "b375914db9f26c48decb926755d3de4e1bc8998a41617a7588dcb2be839562d2"
+        ],
+        "receiver_audit.csv.gz": [
+          80301,
+          "436c27d2424d4261ec1cd2dea15226c40e49be61c729721a8686436b2881caf4"
+        ],
+        "transmitter.csv.gz": [
+          77253,
+          "0e5b754d47dd944e468915a9fb41c93502d8cd88f5eb91cb122660d44978e4ee"
+        ],
+        "transmitter_audit.csv.gz": [
+          73249,
+          "c106266c057e4018d1b98d1446a368a0d76df15d93c69aa983116d145cf7c842"
+        ]
+      }
     }
   }
 }

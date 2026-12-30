@@ -5,7 +5,7 @@
 
 Anakim predicts analog circuit performance from a circuit graph, sizing, process and operating conditions. Following [TabPFN](https://pmc.ncbi.nlm.nih.gov/articles/PMC11711098/), it uses measured [support examples](docs/plan.md#in-context-regression) to predict new designs with frozen weights.
 
-**[ICsprout55](docs/icsprout55.md) adds a seventh process across all 42 circuit categories.** Four PMOS-input circuits now support 100-example training tasks on the six original kits. The new bandgap uses a transistor amplifier and current mirrors.
+**[Two revised LDOs and the current-mode bandgap](docs/functional.md) passed the circuit checks at all three operating points on all seven processes** in the latest training draw. [ICsprout55](docs/icsprout55.md) now has functional examples in all 42 categories. The eight evaluation cells are unchanged.
 
 In the [six-process test](docs/transfer-study.md), the shared frozen model passed 13/40 cross-technology and 12/40 cross-topology comparisons at 100 examples. The repeat seed passed 12 and 11 respectively. The goal is MAPE ≤10% and R² ≥0.9 together in all 40 comparisons.
 
@@ -17,9 +17,9 @@ Both studies keep the same [four topologies](docs/challenge.md#choosing-the-vari
 
 | Dataset files | Categories | Topologies | Distinct designs | Observations | Stored metrics | Measured values |
 |---|---:|---:|---:|---:|---:|---:|
-| [Phase 1 schematics](data/releases/phase1/) | 17 | 5,258 | 825,332 | 2,475,996 | 284 | 37,972,097 |
-| [Phase 5 systems](data/releases/phase5/) | 25 | 1,820 | 774,612 | 2,323,836 | 314 | 24,552,699 |
-| **Total** | **42** | **7,078** | **1,599,944** | **4,799,832** | **598** | **62,524,796** |
+| [Phase 1 schematics](data/releases/phase1/) | 17 | 5,262 | 825,908 | 2,477,724 | 284 | 38,000,871 |
+| [Phase 5 systems](data/releases/phase5/) | 25 | 1,825 | 774,704 | 2,324,112 | 314 | 24,556,059 |
+| **Total** | **42** | **7,087** | **1,600,612** | **4,801,836** | **598** | **62,556,930** |
 
 **Usage limits.** Eight Phase 1 `ampic_` adaptations use [CC BY-NC 4.0](docs/licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt). Check [attribution and filtering](docs/source-audit.md#rights-and-attribution) before use. The [ICsprout55 preview kit](pdks/README.md#icsprout55-source-process) prohibits commercial mass-production tapeouts.
 

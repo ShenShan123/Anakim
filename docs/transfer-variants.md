@@ -1,6 +1,6 @@
 # Which circuit variants could improve transfer?
 
-**The original search found only 20 of 62 alternative topologies on ASAP7 and FreePDK3 could supply a 100-example training task.** None of the 20 had the PMOS input pair found in both the held-out OTA and LDO. The [subsequent expansion](icsprout55.md) brings this to 25 of 63, including all four PMOS alternatives and the new bandgap. The counts below describe the six-process search.
+**The original search found only 20 of 62 alternative topologies on ASAP7 and FreePDK3 could supply a 100-example training task.** None of the 20 had the PMOS input pair found in both the held-out OTA and LDO. The [subsequent expansion](icsprout55.md) brings this to 25 of 63, including all four PMOS alternatives and the new bandgap. The [new regulator adaptations](functional.md) bring the count to 65 alternatives. Of these, 25 can supply a 100-example task. The counts below describe the six-process search.
 
 ## Coverage in the two releases
 
@@ -31,4 +31,4 @@ We inspected one netlist per category. The counts below are NMOS / PMOS instance
 
 No external measurements entered training. Any import needs source notices, local model qualification, frozen design groups, the [simulation checks](plan.md#simulation-checks) and a fresh audit of both collections.
 
-Rebuild the roster with `python3 scripts/audit_transfer_variants.py > runs/variants.csv`. A zero in a process column means that cell is absent. The [script](../scripts/audit_transfer_variants.py) reads the pinned manifests and records gate polarity at `ip` and `im` for amplifiers or `vref` and `fb` for LDOs.
+Rebuild the roster with `python3 scripts/audit_transfer_variants.py > runs/variants.csv`. A zero in a process column means that cell is absent. The [script](../scripts/audit_transfer_variants.py) reads the pinned manifests and records gate polarity at `ip` and `im` for amplifiers or `vref` and `fb` for LDOs. On the [two scaled-input regulators](functional.md#regulator-design), it follows the divider from `vref` to `vscale`.

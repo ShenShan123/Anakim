@@ -1,0 +1,23 @@
+{
+  "seed": 20270101,
+  "pdks": ["sky130", "gf180mcu", "ihp_sg13g2", "freepdk45", "asap7", "freepdk3", "icsprout55"],
+  "loaded_fixtures": {"icsprout55": ["ai_tx_match"]},
+  "circuits": {
+    "ag_direct": {"category": "ldo", "source": "ag_basic", "cluster": "ag_basic", "train": 24},
+    "git_lead_direct": {"category": "ldo", "source": "git_lead_ldo", "cluster": "ag_basic", "train": 24},
+    "current_sum": {"category": "bandgap", "source": "current_sum", "cluster": "current_sum", "train": 24},
+    "pmos_input": {"category": "ldo", "source": "pmos_input", "cluster": "pmos_input", "train": 24, "kit_only": true},
+    "blk_balanced_pass": {"category": "passbank", "source": "blk_at_2237", "cluster": "passbank", "train": 24,
+      "kit_only": true, "startup": true, "ports": ["vdd", "vin1", "vout1", "vref1", "vss"]},
+    "port_return": {"category": "currentport", "source": "port_at_0238", "cluster": "currentport", "train": 24,
+      "kit_only": true, "startup": true, "ports": ["vb1", "vdd", "vin1", "vout1", "vss"]},
+    "gap_pullup": {"category": "currentstage", "source": "gap_at_0239", "cluster": "currentstage", "train": 24,
+      "kit_only": true, "startup": true, "ports": ["vdd", "vin1", "vout1", "vss"]},
+    "blk_autozero": {"category": "slicer", "source": "blk_at_0749", "cluster": "slicer", "train": 24,
+      "kit_only": true, "startup": true, "ports": ["vclk1", "vclk2", "vref1", "vdd", "vin1", "vout1", "vss"]},
+    "blk_tank": {"category": "tuning", "source": "blk_at_1148", "cluster": "tuning", "train": 24,
+      "kit_only": true, "startup": true, "ports": ["vcont1", "vdd", "vout1", "vout2", "vss"]},
+    "ai_rx_coupled": {"category": "receiver", "source": "ai_receiver", "cluster": "receiver", "train": 12, "kit_only": true},
+    "ai_tx_match": {"category": "transmitter", "source": "ai_transmitter", "cluster": "transmitter", "train": 8, "kit_only": true}
+  }
+}

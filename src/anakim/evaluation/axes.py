@@ -137,9 +137,16 @@ def load_frozen(path, device="cpu", *, axis="deployment"):
         # Only the exact published files qualify. Training always checks the current pins.
         reports = Path(__file__).resolve().parents[3] / "docs/performance"
         previous = read(reports / "axes/evaluation.json")
-        expected = previous["frozen"] if axis == "deployment" else read(
-            reports / "transfer_study/evaluation.json")["weights"].get(f"{axis}-{weights['job']['seed']}.pt")
-        if weights["manifests"] != previous["manifests"] or digest(Path(path)) != expected:
+        filename = f"{axis}-{weights['job']['seed']}.pt"
+        extension = read(reports / "extension/validation.json")
+        if weights["manifests"] == extension["manifests"]:
+            expected = extension["weights"].get(filename)
+        elif weights["manifests"] == previous["manifests"]:
+            expected = previous["frozen"] if axis == "deployment" else read(
+                reports / "transfer_study/evaluation.json")["weights"].get(filename)
+        else:
+            expected = None
+        if digest(Path(path)) != expected:
             raise ValueError("unrecognized earlier checkpoint")
     model = MetricJob(**weights["job"]).model(109)
     model.load_state_dict(weights["model"])

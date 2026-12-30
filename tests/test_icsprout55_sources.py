@@ -16,6 +16,7 @@ if AVAILABLE:
     from anakim.dataset.focus import AXES, inventory, split_roster
     from anakim.dataset.performance import FINAL_TARGETS
     from anakim.dataset.phases import Dataset
+    from anakim.simulation import functional
     from anakim.simulation.icsprout55 import KIT, SPACE, additional_draw
     from anakim.simulation.performance import clean
     from check_extension_waves import measured_trace, sample_trace
@@ -28,8 +29,11 @@ class SourceProcessTests(unittest.TestCase):
         roster = pd.concat([sources, targets], ignore_index=True)
         all_new = sources[sources.pdk.eq(KIT)]
         self.assertEqual(set(all_new.category), set(FINAL_TARGETS))
-        self.assertEqual(set(all_new.topology), set(read(ROOT / SPACE)["circuits"]))
-        self.assertEqual(tuple(all_new[["train", "validation", "test"]].sum()), (3264, 184, 264))
+        additions = read(ROOT / functional.SPACE)["circuits"]
+        self.assertEqual(set(all_new.topology), set(read(ROOT / SPACE)["circuits"]) | set(additions))
+        self.assertTrue(all_new.groupby("category").functional.sum().gt(0).all())
+        self.assertTrue(all_new[all_new.topology.isin(additions)].functional.gt(0).all())
+        self.assertEqual(tuple(all_new[["train", "validation", "test"]].sum()), (3500, 184, 264))
         self.assertEqual(len(targets), 8)
         for axis in AXES:
             train, queries = split_roster(roster, graphs, held, axis=axis)
@@ -37,7 +41,7 @@ class SourceProcessTests(unittest.TestCase):
             new = train[train.pdk.eq(KIT)]
             self.assertEqual(set(new.category), set(FINAL_TARGETS))
             included = axis in ("technology", "deployment")
-            self.assertEqual(len(new), 46 if included else 42)
+            self.assertEqual(len(new), 56 if included else 52)
             self.assertEqual(set(held.values()) & set(new.topology), set(held.values()) if included else set())
         for ds in datasets:
             curves = pd.read_csv(ds.folder / "device_curves.csv")

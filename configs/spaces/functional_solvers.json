@@ -1,0 +1,6 @@
+{
+  "bandgap_dc/current_sum/sky130/FF/-40": {"solver": "adaptive"},
+  "transmitter_functional/ai_tx_match/icsprout55/FF/-40": {"batch": 2},
+  "transmitter_functional/ai_tx_match/icsprout55/SS/125": {"batch": 2},
+  "transmitter_functional/ai_tx_match/icsprout55/TT/25": {"batch": 2}
+}

@@ -4,6 +4,12 @@
 
 ## 2026-12-29
 
+### Regulator, reference and 55 nm circuit repairs
+
+- Added [668 training designs and 31,966 measured final values](functional.md) while preserving the existing rows and all evaluation splits. Both direct-drive LDOs and the `current_sum` bandgap passed all 1,512 new operating-point checks on seven processes. All 168 new temperature coefficients passed the independent startup comparison. The original 42 masks remain.
+- Measured functional training examples in the [seven previously empty ICsprout55 categories](functional.md#the-seven-icsprout55-categories). Ten of 420 new observations there failed at the hot, slow corner. Their 118 measured final values remain available.
+- Kept the eight target cells and both transfer exclusions fixed. The earlier frozen validation and test scores predate this collection.
+
 ### Seventh process and analog coverage
 
 - Collected [ICsprout55 across all 42 categories](icsprout55.md) and extended [four PMOS-input circuits and a current-mode bandgap](current-sum.md) on the six original processes. The two releases gained 7,456 designs, 22,368 observations and 329,221 measured final values.

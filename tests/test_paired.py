@@ -351,8 +351,8 @@ class PairedTests(unittest.TestCase):
     def test_challenge_split_covers_all_remaining_sources_and_only_four_targets(self):
         _, graphs, held, train, test = inventory(ROOT / "data/releases")
         self.assertEqual(held, TRANSFER_HOLDOUTS)
-        self.assertEqual((train.topology.nunique(), train.category.nunique(), len(train)), (7074, 42, 7722))
-        self.assertEqual((train.train.sum(), test.validation.sum(), test.test.sum()), (910288, 1848, 3696))
+        self.assertEqual((train.topology.nunique(), train.category.nunique(), len(train)), (7083, 42, 7740))
+        self.assertEqual((train.train.sum(), test.validation.sum(), test.test.sum()), (910788, 1848, 3696))
         self.assertEqual(set(train.topology), set(graphs) - set(held.values()))
         self.assertFalse(set(train.pdk) & set(TEST_PDKS))
         self.assertEqual(set(zip(test.topology, test.pdk)), {(t, p) for t in held.values() for p in TEST_PDKS})
@@ -381,7 +381,7 @@ class PairedTests(unittest.TestCase):
                            for ds in datasets], ignore_index=True)
         common = set(zip(base.topology, base.pdk))
         reserved = set(zip(test.topology, test.pdk))
-        expected = {"technology": (7742, 965264), "topology": (7848, 1058816), "deployment": (8176, 1391872)}
+        expected = {"technology": (7760, 965788), "topology": (7870, 1059460), "deployment": (8198, 1392540)}
         for axis, counts in expected.items():
             sources, queries = split_roster(cells, graphs, held, axis=axis)
             pd.testing.assert_frame_equal(queries, test)
@@ -394,7 +394,7 @@ class PairedTests(unittest.TestCase):
                 self.assertEqual(keys - common, {(t, kit) for t in held.values() for kit in base.pdk.unique()})
             elif axis == "topology":
                 added = sources[sources.pdk.isin(TEST_PDKS)]
-                self.assertEqual((added.topology.nunique(), set(added.category)), (63, set(held)))
+                self.assertEqual((added.topology.nunique(), set(added.category)), (65, set(held)))
                 self.assertFalse({graphs[t]["cluster"] for t in held.values()} &
                                  {graphs[t]["cluster"] for t in sources.topology})
             else:
@@ -483,6 +483,20 @@ class PairedTests(unittest.TestCase):
         smoke, partial = episodes(cells, replace(job, steps=18), cover_short=True)
         self.assertEqual((partial["short_updates"], partial["short_pvts"]), (3, 72))
         self.assertTrue(smoke[1::6, :, 0].gt(0).all())
+
+    def test_partial_short_task_covers_receiver_without_repeated_ids(self):
+        a, b = self.cell(), self.cell()
+        b.splits[12:140] = "test"
+        cells = training_cells([replace(b, topology="receiver"), a], 0)
+        job = Experiment("graph", steps=18, batch=3)
+        plan, counts = episodes(cells, job, cover_short=True)
+        self.assertEqual((counts["short_updates"], counts["short_pvts"]), (2, 36))
+        for pvt in range(3):
+            mask = (plan[..., 0] == 1) & (plan[..., 1] == pvt)
+            selected = plan[mask][:, 2:10]
+            self.assertEqual(set(selected.flatten().tolist()), set(range(12)))
+            for task in selected:
+                self.assertEqual(task.unique().numel(), 8)
 
     def test_short_episodes_are_distinct_train_only_and_resumable(self):
         a, b = self.cell(), self.cell()

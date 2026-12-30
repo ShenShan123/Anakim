@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from anakim.design import ampic, interfaces
-from anakim.simulation import icsprout55
+from anakim.simulation import functional, icsprout55
 from anakim.simulation.benchmarks import (AMPLIFIERS, BLOCK_SPACE, CANDIDATE_SPACE, GIT_SPACE, MODULE_SPACE,
                                           PAIRED, RADIO, RESPONSES, SKY_SPACE, SPACE, run_sweeps)
 
@@ -25,6 +25,7 @@ def main():
     source = parser.add_mutually_exclusive_group()
     parser.set_defaults(space=SPACE)
     for option, space, help_text in (
+        ("--functional", functional.SPACE, "Collect the training-only circuit repairs"),
         ("--icsprout55", icsprout55.SPACE, "Qualify or collect the 42-category ICsprout55 source grid"),
         ("--paired-targets", PAIRED, "Complete category coverage on ASAP7 and FreePDK3"),
         ("--interfaces", interfaces.SPACE, "SKY130 RF, current-input and additional control ports"),

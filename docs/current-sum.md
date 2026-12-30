@@ -1,8 +1,10 @@
 # PMOS input pairs and the current-mode bandgap
 
-**The six original processes gained 2,880 PMOS-input training designs and 864 bandgap designs.** The four PMOS variants can now supply a full task of 100 examples and 32 queries per process. Independent startup checks identified 42 ambiguous bandgap temperature coefficients. Their other valid measurements remain available.
+**The [follow-up study](functional.md) found working PMOS regulators and current-mode references on all seven processes.** It adds two direct-drive regulator schematics and 24 more `current_sum` designs per kit. All 168 new temperature coefficients passed startup checks. The 42 older disputes remain masked.
 
-## What changed
+The original six processes gained 2,880 PMOS-input training designs and 864 bandgap designs in the first expansion. The four PMOS variants can now supply a full task of 100 examples and 32 queries per process. Independent startup checks identified 42 ambiguous bandgap temperature coefficients. Their other valid measurements remain available.
+
+## Original draw
 
 The [sampling plan](../configs/spaces/analog_extension.json) adds designs on the eight characterized widths or fin counts per process. Each row below describes one topology on one process. Keep the original evaluation designs in place.
 
@@ -31,7 +33,7 @@ Only GF180MCU produced functional LDO observations, both in the original draws (
 
 The 100/400 kΩ divider senses about 80% of the output, so a 0.56 VDD reference targets 0.70 VDD. A [separate drive check](performance/extension/ldo-drive.csv) varied the reference from 0.55 to 0.57 VDD on three training designs per cell. All 36 center readings matched the production DC results. In the 15 cases where output changed by more than 1 µV, the PMOS gate voltage fell and output rose as expected. The other 21 barely responded. This check found no clear polarity reversal.
 
-The [regulator adaptation](../circuits/ldo/ag_basic/dut.sp) ties transistor widths, fixes pass multiplicity at eight and uses the standard PMOS model for the gate driver. The [upstream design](https://github.com/CODA-Team/AnalogGym/blob/0a9d1390ade361e2b4a2d33181e22367edbb8afc/AnalogGym/Low%20Dropout%20Regulator/spice_netlist/LDO_netlist.txt) uses distinct mirror ratios and a low-threshold driver. On GF180MCU, the median pass-to-tail width ratio including multiplicity was 26 among functional observations and 6.4 among failures. These are associations within the sampled space. A controlled sizing experiment is needed to distinguish drive limits from bias and model effects.
+The [regulator adaptation](../circuits/ldo/ag_basic/dut.sp) ties transistor widths, fixes pass multiplicity at eight and uses the standard PMOS model for the gate driver. The [upstream design](https://github.com/CODA-Team/AnalogGym/blob/0a9d1390ade361e2b4a2d33181e22367edbb8afc/AnalogGym/Low%20Dropout%20Regulator/spice_netlist/LDO_netlist.txt) uses distinct mirror ratios and a low-threshold driver. On GF180MCU, the median pass-to-tail width ratio including multiplicity was 26 among functional observations and 6.4 among failures. These are associations within the sampled space. The [controlled experiment](functional.md#regulator-design) found that changing widths and mirror ratios alone left both SKY130 and ICsprout55 without a nominal pass.
 
 ## Temperature verification
 
@@ -41,7 +43,7 @@ Multiple operating points can satisfy the same DC equations. At −25 °C one IH
 
 For every design we repeated the [50 ns supply ramp](../circuits/bandgap/shared/tb_start.sp) at each temperature, averaging the output from 9 to 10 µs. We reconstructed the three voltage statistics, using trapezoidal integration for the mean. A difference above the larger of 1 µV and 0.1% of the larger magnitude triggers a dispute. The two orders and one standalone design per kit also had to agree. The 10,368 temperature points per batch order are diagnostic simulations, separate from the three observations per design in the dataset.
 
-The [temperature checks](../data/releases/phase1/temperature_checks.csv) retain the DC statistics, ramp samples, row mappings and evidence hashes. In 24 ASAP7 and 18 FreePDK3 designs one or more statistics disagreed. Only the nominal `tempco_ppm_c` is masked with reason `solver_disagreement`. The ramp supplies no replacement label. Separate circuit measurements can still be sensitive to initial conditions. No silicon or post-layout validation was performed.
+The [temperature checks](../data/releases/phase1/temperature_checks.csv) include both campaigns. Select `ramp_run == "analog-ramps"` for the original 864 designs. The records retain the DC statistics, ramp samples, row mappings and evidence hashes. In 24 ASAP7 and 18 FreePDK3 designs one or more statistics disagreed. Only the nominal `tempco_ppm_c` is masked with reason `solver_disagreement`. The ramp supplies no replacement label. Separate circuit measurements can still be sensitive to initial conditions. No silicon or post-layout validation was performed.
 
 ## Reproduction
 

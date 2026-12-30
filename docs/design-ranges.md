@@ -1,6 +1,8 @@
 # Unusual inputs in pretraining
 
-**All 1,391,872 eligible training designs on the seven processes fit the configured ranges.** The [expanded sizing audit](performance/extension/ranges.csv) flags 141,168 in the outer group defined below. Of their observations, 48.86% were nonfunctional, compared with 38.83% elsewhere. The cutoff sets the approximate group size. The releases cannot establish how often these settings occur in production designs.
+**All 1,392,540 eligible training designs on the seven processes fit the configured ranges.** The [expanded sizing audit](performance/functional/ranges.csv) flags 141,245 in the outer group defined below. Of their observations, 48.84% were nonfunctional, compared with 38.81% elsewhere. The cutoff sets the approximate group size. The releases cannot establish how often these settings occur in production designs.
+
+The [new regulator, reference and 55 nm training draws](functional.md) use a subset of the characterized widths and legal bias and compensation settings. Earlier designs and bounds are unchanged.
 
 ### Earlier six-process study
 

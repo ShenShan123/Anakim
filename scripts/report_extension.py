@@ -27,9 +27,12 @@ from anakim.training.paired import FULL_LENGTH, episodes
 from transfer_axes import LONG, RUNS, SEED
 
 
-def count_cells(ds):
-    prior = ds.manifest["extension"]["prior_tables"]
+def count_cells(ds, prior=None):
+    if prior is None:
+        prior = ds.manifest["extension"]["prior_tables"]
     for kind in ds.categories:
+        if ds.file(kind).name not in prior:
+            continue
         table = appended_rows(ds.file(kind), prior)
         fields = list(FINAL_TARGETS[kind])
         for (top, pdk, split), group in table.groupby(["topology", "pdk", "split"]):
@@ -41,6 +44,55 @@ def count_cells(ds):
                        designs=group.design_id.nunique(), observations=len(group),
                        nonfunctional=failed.sum(), measured=counts, missing=eligible-counts,
                        from_nonfunctional=measured.loc[failed].sum().sum())
+
+
+def operating_ranges(ds, folder):
+    """Show the measured ranges of the new training rows on each process."""
+    import matplotlib.pyplot as plt
+
+    parent = ds.manifest["extension"]["functional_parent"]["tables"]
+    regulators = appended_rows(ds.file("ldo"), parent)
+    raw = appended_rows(ds.file("ldo", audit=True), parent)
+    regulators = regulators.merge(raw, on=["design_id", "condition_id"], validate="one_to_one")
+    regulators = regulators[regulators.topology.isin(["ag_direct", "git_lead_direct"])]
+    references = appended_rows(ds.file("bandgap"), parent)
+    kits = {"sky130": "SKY130", "gf180mcu": "GF180MCU", "ihp_sg13g2": "IHP SG13G2",
+            "freepdk45": "FreePDK45", "asap7": "ASAP7", "freepdk3": "FreePDK3", KIT: "ICsprout55"}
+    with plt.rc_context({"svg.hashsalt": "functional", "svg.fonttype": "none", "font.size": 11,
+                         "text.color": "#162942", "xtick.color": "#334963", "ytick.color": "#162942"}):
+        fig, (load, drift) = plt.subplots(1, 2, figsize=(12, 4.8), sharey=True)
+        fig.subplots_adjust(left=.15, right=.965, bottom=.14, top=.79, wspace=.16)
+        load.set_yticks(range(len(kits)), kits.values())
+        load.set_ylim(len(kits) - .5, -.5)
+        load.set_xlim(64.5, 75.5)
+        load.set_xticks([65, 67.5, 70, 72.5, 75], ["65%", "67.5%", "70%", "72.5%", "75%"])
+        load.axvspan(65, 75, color="#eef6f4")
+        load.axvline(70, linestyle="--", color="#547982", lw=1)
+        drift.set_xlim(0, 6000)
+        drift.set_xticks(range(0, 6001, 1500), ["0", "1,500", "3,000", "4,500", "6,000"])
+        for ax, title in [(load, "LDO output as a share of supply"), (drift, "Bandgap drift in ppm/°C")]:
+            ax.set_title(title, loc="left", weight="bold", fontsize=14, pad=35)
+            ax.spines[:].set_visible(False)
+            ax.tick_params(length=0, pad=8)
+            ax.grid(axis="y", color="#dae3ec", linewidth=.8)
+            ax.set_axisbelow(True)
+        for i, kit in enumerate(kits):
+            cell = regulators[regulators.pdk.eq(kit)]
+            tc = references.loc[references.pdk.eq(kit), "tempco_ppm_c"].dropna()
+            for ax, y, x, color, label in (
+                (load, i-.12, 100*cell.before_v/cell.vdd_v, "#096c81", "Before load step"),
+                (load, i+.12, 100*cell.after_v/cell.vdd_v, "#c14f18", "After load step"),
+                (drift, i, tc, "#5746aa", "Temperature coefficient"),
+            ):
+                ax.plot([x.min(), x.max()], [y, y], color=color, lw=3, solid_capstyle="round",
+                        label=label if i == 0 else None)
+                ax.plot(x.median(), y, "o", color=color, mec="white", mew=1, ms=8)
+        load.legend(loc="lower left", bbox_to_anchor=(0, 1), ncol=2, frameon=False, borderaxespad=0, fontsize=10)
+        drift.text(0, 1.036, "Lines show the full range. Dots show medians.", transform=drift.transAxes, fontsize=10)
+        chart = folder / "operating-ranges.svg"
+        fig.savefig(chart, metadata={"Date": None})
+        chart.write_text("".join(line.rstrip() + "\n" for line in chart.read_text().splitlines()))
+        plt.close(fig)
 
 
 def verify_targets(ds, targets):
@@ -93,6 +145,13 @@ def main():
     roster = pd.concat([sources, targets], ignore_index=True)
     args.out.mkdir(exist_ok=True, parents=True)
     added = pd.DataFrame(r for ds in datasets for r in count_cells(ds))
+    if "functional_parent" in datasets[0].manifest["extension"]:
+        changes = pd.DataFrame(r for ds in datasets for r in count_cells(
+            ds, ds.manifest["extension"]["functional_parent"]["tables"]))
+        if not changes.split.eq("train").all() or not changes.observations.eq(3 * changes.designs).all():
+            raise ValueError("unexpected training additions")
+        changes.to_csv(args.out / "functional.csv", index=False)
+        operating_ranges(datasets[0], args.out)
     if set(added[added.pdk.eq(KIT)].category) != FINAL_TARGETS.keys():
         raise ValueError("new process is missing a category")
     records, operating, schedules = [], [], []

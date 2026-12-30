@@ -1852298,5 +1852298,830 @@
     "behavioral": [
       "Fractional current-mode reference with a MOS error amplifier and external matched PNPs."
     ]
+  },
+  "ag_direct": {
+    "topology_id": "735bc7cdcfee36d1c28c9689947e45bed53c1cc5eab3886f658798cd5a29d9e4",
+    "cluster": "ag_basic",
+    "class": "ldo",
+    "ports": [
+      "vref",
+      "out",
+      "bias",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Gb": {
+        "terminals": {
+          "+": "ib",
+          "-": "vss"
+        },
+        "definition": "Gb ib vss cur='v(bias,vss)*10u/vd'",
+        "control_nets": [
+          "bias",
+          "vss"
+        ]
+      },
+      "1": {
+        "terminals": {
+          "d": "ib",
+          "g": "ib",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "n7",
+          "g": "ib",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "n8",
+          "g": "ib",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "4": {
+        "terminals": {
+          "d": "n9",
+          "g": "ib",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "5": {
+        "terminals": {
+          "d": "n10",
+          "g": "ib",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "tail",
+        "multiplicity": 2
+      },
+      "6": {
+        "terminals": {
+          "d": "n11",
+          "g": "n11",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "7": {
+        "terminals": {
+          "d": "n12",
+          "g": "n11",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "10": {
+        "terminals": {
+          "d": "out",
+          "g": "n12",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "drive",
+        "multiplicity": 4
+      },
+      "12": {
+        "terminals": {
+          "d": "n16",
+          "g": "fb",
+          "s": "n10",
+          "b": "n10"
+        },
+        "model": "pmos",
+        "size": "inp",
+        "multiplicity": 4
+      },
+      "13": {
+        "terminals": {
+          "d": "n17",
+          "g": "vscale",
+          "s": "n10",
+          "b": "n10"
+        },
+        "model": "pmos",
+        "size": "inp",
+        "multiplicity": 4
+      },
+      "14": {
+        "terminals": {
+          "d": "n9",
+          "g": "n9",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "15": {
+        "terminals": {
+          "d": "n7",
+          "g": "n9",
+          "s": "n18",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 4
+      },
+      "16": {
+        "terminals": {
+          "d": "n8",
+          "g": "n9",
+          "s": "n19",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 4
+      },
+      "17": {
+        "terminals": {
+          "d": "n11",
+          "g": "n9",
+          "s": "n16",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 4
+      },
+      "18": {
+        "terminals": {
+          "d": "n12",
+          "g": "n9",
+          "s": "n17",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 4
+      },
+      "19": {
+        "terminals": {
+          "d": "n18",
+          "g": "n7",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 4
+      },
+      "20": {
+        "terminals": {
+          "d": "n19",
+          "g": "n7",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 4
+      },
+      "21": {
+        "terminals": {
+          "d": "n16",
+          "g": "n7",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 8
+      },
+      "22": {
+        "terminals": {
+          "d": "n17",
+          "g": "n7",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 8
+      },
+      "Rref": {
+        "terminals": {
+          "+": "vref",
+          "-": "vscale"
+        },
+        "definition": "Rref vref vscale 100k"
+      },
+      "Rbase": {
+        "terminals": {
+          "+": "vscale",
+          "-": "vss"
+        },
+        "definition": "Rbase vscale vss 400k"
+      },
+      "Rtop": {
+        "terminals": {
+          "+": "out",
+          "-": "fb"
+        },
+        "definition": "Rtop out fb 180k"
+      },
+      "Rbot": {
+        "terminals": {
+          "+": "fb",
+          "-": "vss"
+        },
+        "definition": "Rbot fb vss 320k"
+      },
+      "C27": {
+        "terminals": {
+          "+": "n12",
+          "-": "out"
+        },
+        "definition": "C27 n12 out 'ccpf*1p'"
+      }
+    },
+    "behavioral": [
+      "Adapted from AnalogGym, see docs/benchmarks.md for attribution and sizing changes."
+    ]
+  },
+  "git_lead_direct": {
+    "topology_id": "ff22c0519d64e85cfdaee0158e04f7d73b310f6d5116429ca8b3092883fec209",
+    "cluster": "ag_basic",
+    "class": "ldo",
+    "ports": [
+      "vref",
+      "out",
+      "bias",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Gb": {
+        "terminals": {
+          "+": "ib",
+          "-": "vss"
+        },
+        "definition": "Gb ib vss cur='v(bias,vss)*10u/vd'",
+        "control_nets": [
+          "bias",
+          "vss"
+        ]
+      },
+      "1": {
+        "terminals": {
+          "d": "ib",
+          "g": "ib",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "n7",
+          "g": "ib",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "n8",
+          "g": "ib",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "4": {
+        "terminals": {
+          "d": "n9",
+          "g": "ib",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "5": {
+        "terminals": {
+          "d": "n10",
+          "g": "ib",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "tail",
+        "multiplicity": 2
+      },
+      "6": {
+        "terminals": {
+          "d": "n11",
+          "g": "n11",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "7": {
+        "terminals": {
+          "d": "n12",
+          "g": "n11",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "10": {
+        "terminals": {
+          "d": "out",
+          "g": "n12",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "drive",
+        "multiplicity": 4
+      },
+      "12": {
+        "terminals": {
+          "d": "n16",
+          "g": "fb",
+          "s": "n10",
+          "b": "n10"
+        },
+        "model": "pmos",
+        "size": "inp",
+        "multiplicity": 4
+      },
+      "13": {
+        "terminals": {
+          "d": "n17",
+          "g": "vscale",
+          "s": "n10",
+          "b": "n10"
+        },
+        "model": "pmos",
+        "size": "inp",
+        "multiplicity": 4
+      },
+      "14": {
+        "terminals": {
+          "d": "n9",
+          "g": "n9",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 1
+      },
+      "15": {
+        "terminals": {
+          "d": "n7",
+          "g": "n9",
+          "s": "n18",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 4
+      },
+      "16": {
+        "terminals": {
+          "d": "n8",
+          "g": "n9",
+          "s": "n19",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 4
+      },
+      "17": {
+        "terminals": {
+          "d": "n11",
+          "g": "n9",
+          "s": "n16",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 4
+      },
+      "18": {
+        "terminals": {
+          "d": "n12",
+          "g": "n9",
+          "s": "n17",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 4
+      },
+      "19": {
+        "terminals": {
+          "d": "n18",
+          "g": "n7",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 4
+      },
+      "20": {
+        "terminals": {
+          "d": "n19",
+          "g": "n7",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 4
+      },
+      "21": {
+        "terminals": {
+          "d": "n16",
+          "g": "n7",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 8
+      },
+      "22": {
+        "terminals": {
+          "d": "n17",
+          "g": "n7",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "tail",
+        "multiplicity": 8
+      },
+      "Rref": {
+        "terminals": {
+          "+": "vref",
+          "-": "vscale"
+        },
+        "definition": "Rref vref vscale 100k"
+      },
+      "Rbase": {
+        "terminals": {
+          "+": "vscale",
+          "-": "vss"
+        },
+        "definition": "Rbase vscale vss 400k"
+      },
+      "Rtop": {
+        "terminals": {
+          "+": "out",
+          "-": "fb"
+        },
+        "definition": "Rtop out fb 180k"
+      },
+      "Rbot": {
+        "terminals": {
+          "+": "fb",
+          "-": "vss"
+        },
+        "definition": "Rbot fb vss 320k"
+      },
+      "C27": {
+        "terminals": {
+          "+": "n12",
+          "-": "out"
+        },
+        "definition": "C27 n12 out 'ccpf*1p'"
+      },
+      "Clead": {
+        "terminals": {
+          "+": "out",
+          "-": "fb"
+        },
+        "definition": "Clead out fb 'ccpf*1p'"
+      }
+    },
+    "behavioral": [
+      "Adapted from AnalogGym, see docs/benchmarks.md for attribution and sizing changes."
+    ]
+  },
+  "blk_balanced_pass": {
+    "topology_id": "c613090e16e58b10e1662d073b7e7a852f9ae061875921cf5e59aceba4f735c7",
+    "cluster": "passbank",
+    "class": "passbank",
+    "ports": [
+      "vdd",
+      "vin1",
+      "vout1",
+      "vref1",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "n12",
+          "g": "n12",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "n5",
+          "g": "n12",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "n10",
+          "g": "vref1",
+          "s": "n9",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "4": {
+        "terminals": {
+          "d": "n8",
+          "g": "n11",
+          "s": "n9",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "5": {
+        "terminals": {
+          "d": "n9",
+          "g": "n6",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "6": {
+        "terminals": {
+          "d": "n12",
+          "g": "n8",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "7": {
+        "terminals": {
+          "d": "n5",
+          "g": "n10",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "8": {
+        "terminals": {
+          "d": "n10",
+          "g": "n10",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "9": {
+        "terminals": {
+          "d": "n8",
+          "g": "n8",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "10": {
+        "terminals": {
+          "d": "n6",
+          "g": "n6",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "11": {
+        "terminals": {
+          "d": "n6",
+          "g": "n7",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "R12": {
+        "terminals": {
+          "+": "n7",
+          "-": "vss"
+        },
+        "definition": "R12 n7 vss 10k"
+      },
+      "13": {
+        "terminals": {
+          "d": "n7",
+          "g": "n7",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "14": {
+        "terminals": {
+          "d": "vin1",
+          "g": "n5",
+          "s": "vout1",
+          "b": "vout1"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 24
+      },
+      "R15": {
+        "terminals": {
+          "+": "n8",
+          "-": "vss"
+        },
+        "definition": "R15 n8 vss 500k"
+      },
+      "R16": {
+        "terminals": {
+          "+": "n11",
+          "-": "vss"
+        },
+        "definition": "R16 n11 vss 200k"
+      },
+      "R17": {
+        "terminals": {
+          "+": "vout1",
+          "-": "n11"
+        },
+        "definition": "R17 vout1 n11 10k"
+      },
+      "C18": {
+        "terminals": {
+          "+": "n5",
+          "-": "vss"
+        },
+        "definition": "C18 n5 vss 100f"
+      },
+      "Rbalance": {
+        "terminals": {
+          "+": "n10",
+          "-": "vss"
+        },
+        "definition": "Rbalance n10 vss 500k"
+      }
+    },
+    "behavioral": [],
+    "port_roles": {
+      "vdd": "vdd",
+      "vin1": "vdd",
+      "vout1": "out",
+      "vref1": "vref",
+      "vss": "vss"
+    }
+  },
+  "port_return": {
+    "topology_id": "36c1a7e5151389694fb24a34231bdf9f59efa0efc2ca0117e7f167acb60b5dc5",
+    "cluster": "currentport",
+    "class": "currentport",
+    "ports": [
+      "vb1",
+      "vdd",
+      "vin1",
+      "vout1",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "vdd",
+          "g": "n5",
+          "s": "vout1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "n5",
+          "g": "vb1",
+          "s": "vin1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "R3": {
+        "terminals": {
+          "+": "vss",
+          "-": "vout1"
+        },
+        "definition": "R3 vss vout1 10k"
+      },
+      "R4": {
+        "terminals": {
+          "+": "n5",
+          "-": "vdd"
+        },
+        "definition": "R4 n5 vdd 10k"
+      },
+      "Rreturn": {
+        "terminals": {
+          "+": "vin1",
+          "-": "vss"
+        },
+        "definition": "Rreturn vin1 vss 20k"
+      }
+    },
+    "behavioral": [
+      "Scaled bias currents"
+    ],
+    "port_roles": {
+      "vb1": "bias",
+      "vdd": "vdd",
+      "vin1": "vin",
+      "vout1": "out",
+      "vss": "vss"
+    }
   }
 }

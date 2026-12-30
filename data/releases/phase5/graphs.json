@@ -888624,5 +888624,1558 @@
     "behavioral": [
       "Ideal bias sources"
     ]
+  },
+  "gap_pullup": {
+    "topology_id": "0d990bf660e1267442dae60d288957c3531e4adff09a4121d7739708586bd754",
+    "cluster": "currentstage",
+    "class": "currentstage",
+    "ports": [
+      "vdd",
+      "vin1",
+      "vout1",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "vout1",
+          "g": "n4",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "n4",
+          "g": "vin1",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "R3": {
+        "terminals": {
+          "+": "n4",
+          "-": "vdd"
+        },
+        "definition": "R3 n4 vdd 10k"
+      },
+      "Rpull": {
+        "terminals": {
+          "+": "vdd",
+          "-": "vout1"
+        },
+        "definition": "Rpull vdd vout1 10k"
+      }
+    },
+    "behavioral": [],
+    "port_roles": {
+      "vdd": "vdd",
+      "vin1": "vin",
+      "vout1": "out",
+      "vss": "vss"
+    }
+  },
+  "blk_autozero": {
+    "topology_id": "c38ac66b8783c56209fe8cc57b2bd76b2b2bb0ce6d787baeab7fa5e19a755a16",
+    "cluster": "slicer",
+    "class": "slicer",
+    "ports": [
+      "vclk1",
+      "vclk2",
+      "vref1",
+      "vdd",
+      "vin1",
+      "vout1",
+      "vss"
+    ],
+    "instances": {
+      "C1": {
+        "terminals": {
+          "+": "n8",
+          "-": "n7"
+        },
+        "definition": "C1 n8 n7 1p"
+      },
+      "C2": {
+        "terminals": {
+          "+": "vout1",
+          "-": "vss"
+        },
+        "definition": "C2 vout1 vss 1p"
+      },
+      "3": {
+        "terminals": {
+          "d": "n7",
+          "g": "vclk1",
+          "s": "vin1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 4
+      },
+      "4": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk2",
+          "s": "n8",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 4
+      },
+      "5": {
+        "terminals": {
+          "d": "vout1",
+          "g": "n8",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 4
+      },
+      "6": {
+        "terminals": {
+          "d": "n7",
+          "g": "vclk2",
+          "s": "vref1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 4
+      },
+      "7": {
+        "terminals": {
+          "d": "vout1",
+          "g": "n8",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 4
+      },
+      "8": {
+        "terminals": {
+          "d": "n7",
+          "g": "vclk2",
+          "s": "vin1",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 4
+      },
+      "9": {
+        "terminals": {
+          "d": "n7",
+          "g": "vclk1",
+          "s": "vref1",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 4
+      },
+      "10": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk1",
+          "s": "n8",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 4
+      }
+    },
+    "behavioral": [],
+    "port_roles": {
+      "vclk1": "track",
+      "vclk2": "track",
+      "vref1": "vref",
+      "vdd": "vdd",
+      "vin1": "vin",
+      "vout1": "out",
+      "vss": "vss"
+    }
+  },
+  "blk_tank": {
+    "topology_id": "335fd10145b88f68a4026a83c9db1ef568fa3da671d35651449643f0ae1fa613",
+    "cluster": "tuning",
+    "class": "tuning",
+    "ports": [
+      "vcont1",
+      "vdd",
+      "vout1",
+      "vout2",
+      "vss"
+    ],
+    "instances": {
+      "L1": {
+        "terminals": {
+          "+": "vout1",
+          "-": "vout2"
+        },
+        "definition": "L1 vout1 vout2 1u"
+      },
+      "Rloss": {
+        "terminals": {
+          "+": "vout1",
+          "-": "vout2"
+        },
+        "definition": "Rloss vout1 vout2 30k"
+      },
+      "C2": {
+        "terminals": {
+          "+": "vout2",
+          "-": "vcont1"
+        },
+        "definition": "C2 vout2 vcont1 1p"
+      },
+      "C3": {
+        "terminals": {
+          "+": "vout1",
+          "-": "vcont1"
+        },
+        "definition": "C3 vout1 vcont1 1p"
+      },
+      "4": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vout2",
+          "s": "n5",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "R5": {
+        "terminals": {
+          "+": "n5",
+          "-": "vss"
+        },
+        "definition": "R5 n5 vss 2k"
+      },
+      "6": {
+        "terminals": {
+          "d": "vout2",
+          "g": "vout1",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "7": {
+        "terminals": {
+          "d": "vout2",
+          "g": "vout1",
+          "s": "n5",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "8": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vout2",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      }
+    },
+    "behavioral": [],
+    "port_roles": {
+      "vcont1": "sel",
+      "vdd": "vdd",
+      "vout1": "out",
+      "vout2": "out",
+      "vss": "vss"
+    }
+  },
+  "ai_rx_coupled": {
+    "topology_id": "99c2824760a90a9c803c48e7b7b02b267c8ce59c2cc05b988400df4afdcc9d82",
+    "cluster": "receiver",
+    "class": "receiver",
+    "ports": [
+      "ip",
+      "im",
+      "a",
+      "b",
+      "op",
+      "om",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "ln5": {
+        "terminals": {
+          "d": "lnet4",
+          "g": "lnet4",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "ln4": {
+        "terminals": {
+          "d": "lnet12",
+          "g": "vdd",
+          "s": "lnet10",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 8
+      },
+      "ln3": {
+        "terminals": {
+          "d": "lnet10",
+          "g": "lnet9",
+          "s": "lnet11",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "ln0": {
+        "terminals": {
+          "d": "lnet6",
+          "g": "lnet3",
+          "s": "lnet5",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "ln2": {
+        "terminals": {
+          "d": "lnet1",
+          "g": "lnet1",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "ln1": {
+        "terminals": {
+          "d": "lnet7",
+          "g": "vdd",
+          "s": "lnet6",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 8
+      },
+      "Rl5": {
+        "terminals": {
+          "+": "vdd",
+          "-": "lnet12"
+        },
+        "definition": "Rl5 vdd lnet12 2k"
+      },
+      "Rl4": {
+        "terminals": {
+          "+": "vdd",
+          "-": "lnet4"
+        },
+        "definition": "Rl4 vdd lnet4 '3k/vb'"
+      },
+      "Rl3": {
+        "terminals": {
+          "+": "lnet4",
+          "-": "lnet8"
+        },
+        "definition": "Rl3 lnet4 lnet8 10k"
+      },
+      "Rl2": {
+        "terminals": {
+          "+": "vdd",
+          "-": "lnet7"
+        },
+        "definition": "Rl2 vdd lnet7 2k"
+      },
+      "Rl1": {
+        "terminals": {
+          "+": "lnet1",
+          "-": "lnet2"
+        },
+        "definition": "Rl1 lnet1 lnet2 10k"
+      },
+      "Rl0": {
+        "terminals": {
+          "+": "vdd",
+          "-": "lnet1"
+        },
+        "definition": "Rl0 vdd lnet1 '3k/vb'"
+      },
+      "RLl5": {
+        "terminals": {
+          "+": "vdd",
+          "-": "wLl5"
+        },
+        "definition": "RLl5 vdd wLl5 1"
+      },
+      "Ll5": {
+        "terminals": {
+          "+": "wLl5",
+          "-": "lnet12"
+        },
+        "definition": "Ll5 wLl5 lnet12 10n"
+      },
+      "RLl4": {
+        "terminals": {
+          "+": "lnet8",
+          "-": "wLl4"
+        },
+        "definition": "RLl4 lnet8 wLl4 1"
+      },
+      "Ll4": {
+        "terminals": {
+          "+": "wLl4",
+          "-": "lnet9"
+        },
+        "definition": "Ll4 wLl4 lnet9 5n"
+      },
+      "RLl3": {
+        "terminals": {
+          "+": "lnet11",
+          "-": "wLl3"
+        },
+        "definition": "RLl3 lnet11 wLl3 1"
+      },
+      "Ll3": {
+        "terminals": {
+          "+": "wLl3",
+          "-": "vss"
+        },
+        "definition": "Ll3 wLl3 vss 1n"
+      },
+      "RLl2": {
+        "terminals": {
+          "+": "lnet5",
+          "-": "wLl2"
+        },
+        "definition": "RLl2 lnet5 wLl2 1"
+      },
+      "Ll2": {
+        "terminals": {
+          "+": "wLl2",
+          "-": "vss"
+        },
+        "definition": "Ll2 wLl2 vss 1n"
+      },
+      "RLl1": {
+        "terminals": {
+          "+": "lnet2",
+          "-": "wLl1"
+        },
+        "definition": "RLl1 lnet2 wLl1 1"
+      },
+      "Ll1": {
+        "terminals": {
+          "+": "wLl1",
+          "-": "lnet3"
+        },
+        "definition": "Ll1 wLl1 lnet3 5n"
+      },
+      "RLl0": {
+        "terminals": {
+          "+": "vdd",
+          "-": "wLl0"
+        },
+        "definition": "RLl0 vdd wLl0 1"
+      },
+      "Ll0": {
+        "terminals": {
+          "+": "wLl0",
+          "-": "lnet7"
+        },
+        "definition": "Ll0 wLl0 lnet7 10n"
+      },
+      "Cl5": {
+        "terminals": {
+          "+": "lnet12",
+          "-": "lm"
+        },
+        "definition": "Cl5 lnet12 lm 10p"
+      },
+      "Cl4": {
+        "terminals": {
+          "+": "lm",
+          "-": "vss"
+        },
+        "definition": "Cl4 lm vss 100f"
+      },
+      "Cl3": {
+        "terminals": {
+          "+": "im",
+          "-": "lnet8"
+        },
+        "definition": "Cl3 im lnet8 10p"
+      },
+      "Cl2": {
+        "terminals": {
+          "+": "lp",
+          "-": "vss"
+        },
+        "definition": "Cl2 lp vss 100f"
+      },
+      "Cl1": {
+        "terminals": {
+          "+": "lnet7",
+          "-": "lp"
+        },
+        "definition": "Cl1 lnet7 lp 10p"
+      },
+      "Cl0": {
+        "terminals": {
+          "+": "ip",
+          "-": "lnet2"
+        },
+        "definition": "Cl0 ip lnet2 10p"
+      },
+      "mn5": {
+        "terminals": {
+          "d": "mnet2",
+          "g": "rm",
+          "s": "mnet3",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 4
+      },
+      "mn4": {
+        "terminals": {
+          "d": "mnet1",
+          "g": "rp",
+          "s": "mnet3",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 4
+      },
+      "mn3": {
+        "terminals": {
+          "d": "fm",
+          "g": "a",
+          "s": "mnet2",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 4
+      },
+      "mn2": {
+        "terminals": {
+          "d": "fp",
+          "g": "b",
+          "s": "mnet2",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 4
+      },
+      "mn1": {
+        "terminals": {
+          "d": "fm",
+          "g": "b",
+          "s": "mnet1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 4
+      },
+      "mn0": {
+        "terminals": {
+          "d": "fp",
+          "g": "a",
+          "s": "mnet1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 4
+      },
+      "Rm1": {
+        "terminals": {
+          "+": "vdd",
+          "-": "fm"
+        },
+        "definition": "Rm1 vdd fm 5k"
+      },
+      "Rm0": {
+        "terminals": {
+          "+": "vdd",
+          "-": "fp"
+        },
+        "definition": "Rm0 vdd fp 5k"
+      },
+      "Cm1": {
+        "terminals": {
+          "+": "vdd",
+          "-": "fm"
+        },
+        "definition": "Cm1 vdd fm 100f"
+      },
+      "Cm0": {
+        "terminals": {
+          "+": "vdd",
+          "-": "fp"
+        },
+        "definition": "Cm0 vdd fp 100f"
+      },
+      "Gmi14": {
+        "terminals": {
+          "+": "mnet3",
+          "-": "vss"
+        },
+        "definition": "Gmi14 mnet3 vss cur='vb*100u'"
+      },
+      "Rdcp": {
+        "terminals": {
+          "+": "lp",
+          "-": "vss"
+        },
+        "definition": "Rdcp lp vss 1g"
+      },
+      "Cmixp": {
+        "terminals": {
+          "+": "lp",
+          "-": "rp"
+        },
+        "definition": "Cmixp lp rp 10p"
+      },
+      "Rmixp": {
+        "terminals": {
+          "+": "rp",
+          "-": "cm"
+        },
+        "definition": "Rmixp rp cm 10k"
+      },
+      "Rfp": {
+        "terminals": {
+          "+": "fp",
+          "-": "xp"
+        },
+        "definition": "Rfp fp xp 1k"
+      },
+      "Cfp": {
+        "terminals": {
+          "+": "xp",
+          "-": "vss"
+        },
+        "definition": "Cfp xp vss 100f"
+      },
+      "Rdcm": {
+        "terminals": {
+          "+": "lm",
+          "-": "vss"
+        },
+        "definition": "Rdcm lm vss 1g"
+      },
+      "Cmixm": {
+        "terminals": {
+          "+": "lm",
+          "-": "rm"
+        },
+        "definition": "Cmixm lm rm 10p"
+      },
+      "Rmixm": {
+        "terminals": {
+          "+": "rm",
+          "-": "cm"
+        },
+        "definition": "Rmixm rm cm 10k"
+      },
+      "Rfm": {
+        "terminals": {
+          "+": "fm",
+          "-": "xm"
+        },
+        "definition": "Rfm fm xm 1k"
+      },
+      "Cfm": {
+        "terminals": {
+          "+": "xm",
+          "-": "vss"
+        },
+        "definition": "Cfm xm vss 100f"
+      },
+      "Vcm": {
+        "terminals": {
+          "+": "cm",
+          "-": "vss"
+        },
+        "definition": "Vcm cm vss '0.5*vd'"
+      },
+      "Vcas": {
+        "terminals": {
+          "+": "cas",
+          "-": "vss"
+        },
+        "definition": "Vcas cas vss '0.8*vd'"
+      },
+      "cn3": {
+        "terminals": {
+          "d": "cnet2",
+          "g": "gm",
+          "s": "cnet4",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 4
+      },
+      "cn2": {
+        "terminals": {
+          "d": "om",
+          "g": "cas",
+          "s": "cnet2",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 4
+      },
+      "cn1": {
+        "terminals": {
+          "d": "cnet1",
+          "g": "gp",
+          "s": "cnet4",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 4
+      },
+      "cn0": {
+        "terminals": {
+          "d": "op",
+          "g": "cas",
+          "s": "cnet1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 4
+      },
+      "Rc1": {
+        "terminals": {
+          "+": "vdd",
+          "-": "om"
+        },
+        "definition": "Rc1 vdd om 5k"
+      },
+      "Rc0": {
+        "terminals": {
+          "+": "vdd",
+          "-": "op"
+        },
+        "definition": "Rc0 vdd op 5k"
+      },
+      "Cc1": {
+        "terminals": {
+          "+": "om",
+          "-": "vss"
+        },
+        "definition": "Cc1 om vss 100f"
+      },
+      "Cc0": {
+        "terminals": {
+          "+": "op",
+          "-": "vss"
+        },
+        "definition": "Cc0 op vss 100f"
+      },
+      "Gci10": {
+        "terminals": {
+          "+": "cnet4",
+          "-": "vss"
+        },
+        "definition": "Gci10 cnet4 vss cur='vb*100u'"
+      },
+      "Cifp": {
+        "terminals": {
+          "+": "xp",
+          "-": "gp"
+        },
+        "definition": "Cifp xp gp 10p"
+      },
+      "Cifm": {
+        "terminals": {
+          "+": "xm",
+          "-": "gm"
+        },
+        "definition": "Cifm xm gm 10p"
+      },
+      "Rifp": {
+        "terminals": {
+          "+": "gp",
+          "-": "cm"
+        },
+        "definition": "Rifp gp cm 100k"
+      },
+      "Rifm": {
+        "terminals": {
+          "+": "gm",
+          "-": "cm"
+        },
+        "definition": "Rifm gm cm 100k"
+      }
+    },
+    "behavioral": [
+      "Ideal bias sources"
+    ]
+  },
+  "ai_tx_match": {
+    "topology_id": "5019719f0ddb9038ed10ca47de103b6a88cf627139f613ac0e3bb41862bc1a10",
+    "cluster": "transmitter",
+    "class": "transmitter",
+    "ports": [
+      "sel",
+      "a",
+      "b",
+      "op",
+      "om",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "vn9": {
+        "terminals": {
+          "d": "vnet2",
+          "g": "vnet11",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 8
+      },
+      "vn8": {
+        "terminals": {
+          "d": "vdd",
+          "g": "b",
+          "s": "vnet2",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "vn7": {
+        "terminals": {
+          "d": "vnet1",
+          "g": "vnet11",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 8
+      },
+      "vn6": {
+        "terminals": {
+          "d": "vdd",
+          "g": "a",
+          "s": "vnet1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "vn5": {
+        "terminals": {
+          "d": "vnet11",
+          "g": "vnet11",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 8
+      },
+      "vn4": {
+        "terminals": {
+          "d": "vnet3",
+          "g": "vnet11",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 8
+      },
+      "vn3": {
+        "terminals": {
+          "d": "sel",
+          "g": "b",
+          "s": "sel",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 8
+      },
+      "vn2": {
+        "terminals": {
+          "d": "sel",
+          "g": "a",
+          "s": "sel",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 8
+      },
+      "vn1": {
+        "terminals": {
+          "d": "a",
+          "g": "b",
+          "s": "vnet3",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "vn0": {
+        "terminals": {
+          "d": "b",
+          "g": "a",
+          "s": "vnet3",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "Cv1": {
+        "terminals": {
+          "+": "vdd",
+          "-": "b"
+        },
+        "definition": "Cv1 vdd b 1p"
+      },
+      "Cv0": {
+        "terminals": {
+          "+": "vdd",
+          "-": "a"
+        },
+        "definition": "Cv0 vdd a 1p"
+      },
+      "Rv1": {
+        "terminals": {
+          "+": "vdd",
+          "-": "b"
+        },
+        "definition": "Rv1 vdd b 10k"
+      },
+      "Rv0": {
+        "terminals": {
+          "+": "vdd",
+          "-": "a"
+        },
+        "definition": "Rv0 vdd a 10k"
+      },
+      "RLv1": {
+        "terminals": {
+          "+": "vdd",
+          "-": "wLv1"
+        },
+        "definition": "RLv1 vdd wLv1 1"
+      },
+      "Lv1": {
+        "terminals": {
+          "+": "wLv1",
+          "-": "b"
+        },
+        "definition": "Lv1 wLv1 b 20n"
+      },
+      "RLv0": {
+        "terminals": {
+          "+": "vdd",
+          "-": "wLv0"
+        },
+        "definition": "RLv0 vdd wLv0 1"
+      },
+      "Lv0": {
+        "terminals": {
+          "+": "wLv0",
+          "-": "a"
+        },
+        "definition": "Lv0 wLv0 a 20n"
+      },
+      "Gvi0": {
+        "terminals": {
+          "+": "vdd",
+          "-": "vnet11"
+        },
+        "definition": "Gvi0 vdd vnet11 cur='vb*200u'"
+      },
+      "Cv3": {
+        "terminals": {
+          "+": "vnet2",
+          "-": "tm"
+        },
+        "definition": "Cv3 vnet2 tm 6p"
+      },
+      "Cv2": {
+        "terminals": {
+          "+": "tp",
+          "-": "vnet1"
+        },
+        "definition": "Cv2 tp vnet1 6p"
+      },
+      "Cmatchp": {
+        "terminals": {
+          "+": "tp",
+          "-": "pp"
+        },
+        "definition": "Cmatchp tp pp 10p"
+      },
+      "Rmatchp": {
+        "terminals": {
+          "+": "tp",
+          "-": "vss"
+        },
+        "definition": "Rmatchp tp vss 10k"
+      },
+      "Rdcp": {
+        "terminals": {
+          "+": "pp",
+          "-": "vss"
+        },
+        "definition": "Rdcp pp vss 25"
+      },
+      "Cmatchm": {
+        "terminals": {
+          "+": "tm",
+          "-": "pm"
+        },
+        "definition": "Cmatchm tm pm 10p"
+      },
+      "Rmatchm": {
+        "terminals": {
+          "+": "tm",
+          "-": "vss"
+        },
+        "definition": "Rmatchm tm vss 10k"
+      },
+      "Rdcm": {
+        "terminals": {
+          "+": "pm",
+          "-": "vss"
+        },
+        "definition": "Rdcm pm vss 25"
+      },
+      "Vg": {
+        "terminals": {
+          "+": "bg",
+          "-": "vss"
+        },
+        "definition": "Vg bg vss 'vd*vb'"
+      },
+      "Vcas": {
+        "terminals": {
+          "+": "cas",
+          "-": "vss"
+        },
+        "definition": "Vcas cas vss 'vd*0.82'"
+      },
+      "pn7": {
+        "terminals": {
+          "d": "pnet16",
+          "g": "cas",
+          "s": "pnet14",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 24
+      },
+      "pn6": {
+        "terminals": {
+          "d": "pnet13",
+          "g": "pnet10",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 24
+      },
+      "pn5": {
+        "terminals": {
+          "d": "pnet15",
+          "g": "cas",
+          "s": "pnet12",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 24
+      },
+      "pn4": {
+        "terminals": {
+          "d": "pnet11",
+          "g": "pnet9",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "mir",
+        "multiplicity": 24
+      },
+      "pn3": {
+        "terminals": {
+          "d": "pnet8",
+          "g": "cas",
+          "s": "pnet6",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 24
+      },
+      "pn2": {
+        "terminals": {
+          "d": "pnet5",
+          "g": "pnet2",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 24
+      },
+      "pn1": {
+        "terminals": {
+          "d": "pnet7",
+          "g": "cas",
+          "s": "pnet4",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 24
+      },
+      "pn0": {
+        "terminals": {
+          "d": "pnet3",
+          "g": "pnet1",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 24
+      },
+      "RLp15": {
+        "terminals": {
+          "+": "om",
+          "-": "wLp15"
+        },
+        "definition": "RLp15 om wLp15 6"
+      },
+      "Lp15": {
+        "terminals": {
+          "+": "wLp15",
+          "-": "pnet22"
+        },
+        "definition": "Lp15 wLp15 pnet22 10n"
+      },
+      "RLp14": {
+        "terminals": {
+          "+": "op",
+          "-": "wLp14"
+        },
+        "definition": "RLp14 op wLp14 6"
+      },
+      "Lp14": {
+        "terminals": {
+          "+": "wLp14",
+          "-": "pnet17"
+        },
+        "definition": "Lp14 wLp14 pnet17 10n"
+      },
+      "RLp13": {
+        "terminals": {
+          "+": "pm",
+          "-": "wLp13"
+        },
+        "definition": "RLp13 pm wLp13 6"
+      },
+      "Lp13": {
+        "terminals": {
+          "+": "wLp13",
+          "-": "pnet18"
+        },
+        "definition": "Lp13 wLp13 pnet18 10n"
+      },
+      "RLp12": {
+        "terminals": {
+          "+": "pp",
+          "-": "wLp12"
+        },
+        "definition": "RLp12 pp wLp12 6"
+      },
+      "Lp12": {
+        "terminals": {
+          "+": "wLp12",
+          "-": "pnet19"
+        },
+        "definition": "Lp12 wLp12 pnet19 10n"
+      },
+      "RLp11": {
+        "terminals": {
+          "+": "pnet16",
+          "-": "wLp11"
+        },
+        "definition": "RLp11 pnet16 wLp11 6"
+      },
+      "Lp11": {
+        "terminals": {
+          "+": "wLp11",
+          "-": "vdd"
+        },
+        "definition": "Lp11 wLp11 vdd 10n"
+      },
+      "RLp10": {
+        "terminals": {
+          "+": "pnet15",
+          "-": "wLp10"
+        },
+        "definition": "RLp10 pnet15 wLp10 6"
+      },
+      "Lp10": {
+        "terminals": {
+          "+": "wLp10",
+          "-": "vdd"
+        },
+        "definition": "Lp10 wLp10 vdd 10n"
+      },
+      "RLp9": {
+        "terminals": {
+          "+": "pnet13",
+          "-": "wLp9"
+        },
+        "definition": "RLp9 pnet13 wLp9 6"
+      },
+      "Lp9": {
+        "terminals": {
+          "+": "wLp9",
+          "-": "pnet14"
+        },
+        "definition": "Lp9 wLp9 pnet14 1n"
+      },
+      "RLp8": {
+        "terminals": {
+          "+": "pnet11",
+          "-": "wLp8"
+        },
+        "definition": "RLp8 pnet11 wLp8 6"
+      },
+      "Lp8": {
+        "terminals": {
+          "+": "wLp8",
+          "-": "pnet12"
+        },
+        "definition": "Lp8 wLp8 pnet12 1n"
+      },
+      "RLp7": {
+        "terminals": {
+          "+": "pnet10",
+          "-": "wLp7"
+        },
+        "definition": "RLp7 pnet10 wLp7 6"
+      },
+      "Lp7": {
+        "terminals": {
+          "+": "wLp7",
+          "-": "bg"
+        },
+        "definition": "Lp7 wLp7 bg 10n"
+      },
+      "RLp6": {
+        "terminals": {
+          "+": "pnet9",
+          "-": "wLp6"
+        },
+        "definition": "RLp6 pnet9 wLp6 6"
+      },
+      "Lp6": {
+        "terminals": {
+          "+": "wLp6",
+          "-": "bg"
+        },
+        "definition": "Lp6 wLp6 bg 10n"
+      },
+      "RLp5": {
+        "terminals": {
+          "+": "pnet8",
+          "-": "wLp5"
+        },
+        "definition": "RLp5 pnet8 wLp5 6"
+      },
+      "Lp5": {
+        "terminals": {
+          "+": "wLp5",
+          "-": "vdd"
+        },
+        "definition": "Lp5 wLp5 vdd 10n"
+      },
+      "RLp4": {
+        "terminals": {
+          "+": "pnet7",
+          "-": "wLp4"
+        },
+        "definition": "RLp4 pnet7 wLp4 6"
+      },
+      "Lp4": {
+        "terminals": {
+          "+": "wLp4",
+          "-": "vdd"
+        },
+        "definition": "Lp4 wLp4 vdd 10n"
+      },
+      "RLp3": {
+        "terminals": {
+          "+": "pnet5",
+          "-": "wLp3"
+        },
+        "definition": "RLp3 pnet5 wLp3 6"
+      },
+      "Lp3": {
+        "terminals": {
+          "+": "wLp3",
+          "-": "pnet6"
+        },
+        "definition": "Lp3 wLp3 pnet6 1n"
+      },
+      "RLp2": {
+        "terminals": {
+          "+": "pnet3",
+          "-": "wLp2"
+        },
+        "definition": "RLp2 pnet3 wLp2 6"
+      },
+      "Lp2": {
+        "terminals": {
+          "+": "wLp2",
+          "-": "pnet4"
+        },
+        "definition": "Lp2 wLp2 pnet4 1n"
+      },
+      "RLp1": {
+        "terminals": {
+          "+": "pnet2",
+          "-": "wLp1"
+        },
+        "definition": "RLp1 pnet2 wLp1 6"
+      },
+      "Lp1": {
+        "terminals": {
+          "+": "wLp1",
+          "-": "bg"
+        },
+        "definition": "Lp1 wLp1 bg 10n"
+      },
+      "RLp0": {
+        "terminals": {
+          "+": "pnet1",
+          "-": "wLp0"
+        },
+        "definition": "RLp0 pnet1 wLp0 6"
+      },
+      "Lp0": {
+        "terminals": {
+          "+": "wLp0",
+          "-": "bg"
+        },
+        "definition": "Lp0 wLp0 bg 10n"
+      },
+      "Rp0": {
+        "terminals": {
+          "+": "pnet19",
+          "-": "pnet18"
+        },
+        "definition": "Rp0 pnet19 pnet18 1"
+      },
+      "Rp1": {
+        "terminals": {
+          "+": "pnet17",
+          "-": "pnet22"
+        },
+        "definition": "Rp1 pnet17 pnet22 1"
+      },
+      "Kp5": {
+        "terminals": {
+          "primary+": "wLp11",
+          "primary-": "vdd",
+          "secondary+": "wLp15",
+          "secondary-": "pnet22"
+        },
+        "definition": "Kp5 Lp11 Lp15 0.88",
+        "windings": [
+          "Lp11",
+          "Lp15"
+        ]
+      },
+      "Kp4": {
+        "terminals": {
+          "primary+": "wLp10",
+          "primary-": "vdd",
+          "secondary+": "wLp14",
+          "secondary-": "pnet17"
+        },
+        "definition": "Kp4 Lp10 Lp14 0.88",
+        "windings": [
+          "Lp10",
+          "Lp14"
+        ]
+      },
+      "Kp3": {
+        "terminals": {
+          "primary+": "wLp5",
+          "primary-": "vdd",
+          "secondary+": "wLp7",
+          "secondary-": "bg"
+        },
+        "definition": "Kp3 Lp5 Lp7 0.88",
+        "windings": [
+          "Lp5",
+          "Lp7"
+        ]
+      },
+      "Kp2": {
+        "terminals": {
+          "primary+": "wLp4",
+          "primary-": "vdd",
+          "secondary+": "wLp6",
+          "secondary-": "bg"
+        },
+        "definition": "Kp2 Lp4 Lp6 0.88",
+        "windings": [
+          "Lp4",
+          "Lp6"
+        ]
+      },
+      "Kp1": {
+        "terminals": {
+          "primary+": "wLp13",
+          "primary-": "pnet18",
+          "secondary+": "wLp1",
+          "secondary-": "bg"
+        },
+        "definition": "Kp1 Lp13 Lp1 0.88",
+        "windings": [
+          "Lp13",
+          "Lp1"
+        ]
+      },
+      "Kp0": {
+        "terminals": {
+          "primary+": "wLp12",
+          "primary-": "pnet19",
+          "secondary+": "wLp0",
+          "secondary-": "bg"
+        },
+        "definition": "Kp0 Lp12 Lp0 0.88",
+        "windings": [
+          "Lp12",
+          "Lp0"
+        ]
+      },
+      "Cdrain7": {
+        "terminals": {
+          "+": "pnet7",
+          "-": "vss"
+        },
+        "definition": "Cdrain7 pnet7 vss 2p"
+      },
+      "Cdrain8": {
+        "terminals": {
+          "+": "pnet8",
+          "-": "vss"
+        },
+        "definition": "Cdrain8 pnet8 vss 2p"
+      },
+      "Cdrain15": {
+        "terminals": {
+          "+": "pnet15",
+          "-": "vss"
+        },
+        "definition": "Cdrain15 pnet15 vss 2p"
+      },
+      "Cdrain16": {
+        "terminals": {
+          "+": "pnet16",
+          "-": "vss"
+        },
+        "definition": "Cdrain16 pnet16 vss 2p"
+      },
+      "Ctrim1": {
+        "terminals": {
+          "+": "pnet1",
+          "-": "vss"
+        },
+        "definition": "Ctrim1 pnet1 vss 1p"
+      },
+      "Ctrim2": {
+        "terminals": {
+          "+": "pnet2",
+          "-": "vss"
+        },
+        "definition": "Ctrim2 pnet2 vss 1p"
+      },
+      "Ctrim3": {
+        "terminals": {
+          "+": "pnet9",
+          "-": "vss"
+        },
+        "definition": "Ctrim3 pnet9 vss 1p"
+      },
+      "Ctrim4": {
+        "terminals": {
+          "+": "pnet10",
+          "-": "vss"
+        },
+        "definition": "Ctrim4 pnet10 vss 1p"
+      }
+    },
+    "behavioral": [
+      "Ideal bias sources"
+    ]
   }
 }

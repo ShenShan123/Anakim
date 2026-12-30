@@ -156,6 +156,8 @@ def save_report(report, path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--functional", nargs=3, metavar=("GRID", "PILOT", "STARTUP"),
+                      help="Append verified training designs without changing the transfer holdouts")
     mode.add_argument("--extension", nargs=2, metavar=("GRID", "PILOT"),
                       help="Append the icsprout55 campaign together with --analog")
     parser.add_argument("--analog", nargs=2, metavar=("GRID", "PILOT"),
@@ -192,22 +194,22 @@ def main():
     special = next((s for s in (args.confirm, args.extend_dc, args.optimize, args.repair, args.recover)
                     if s is not None), None)
     ids = [special] if special is not None else args.benchmarks or args.scale or args.array_ports or args.runs or []
-    if args.extension:
-        ids = [*args.extension, *args.analog]
+    if args.extension or args.functional:
+        ids = args.functional or [*args.extension, *args.analog]
         if len(set(ids)) != len(ids):
             parser.error("use separate pilot and grid run IDs for each campaign")
     if args.timing_review:
-        if any((special, args.extension, args.benchmarks, args.scale, args.runs,
+        if any((special, args.extension, args.functional, args.benchmarks, args.scale, args.runs,
                 args.from_archive, args.audit_training)):
             parser.error("--timing-review can run separately or together with --array-ports")
         ids = [*ids, args.timing_review]
     if args.jobs < 1 or any(not s or Path(s).name != s or s == ".." for s in ids):
         parser.error("use a positive job count and plain collection IDs")
-    if args.audit_training and (args.from_archive or ids and not args.extension):
-        parser.error("use --audit-training alone or with --extension and --analog")
+    if args.audit_training and (args.from_archive or ids and not (args.extension or args.functional)):
+        parser.error("use --audit-training alone, with --functional or with --extension and --analog")
     work = Path(os.getenv("ANAKIM_WORKDIR") or REPO).resolve()
     releases = work / "data/releases"
-    if args.extension and args.audit_training and any(
+    if (args.extension or args.functional) and args.audit_training and any(
             args.audit_training.resolve().is_relative_to(releases / phase) for phase in PHASES):
         parser.error("write the training report outside the release directories")
     if ids or args.from_archive:
@@ -218,7 +220,10 @@ def main():
             parser.error(f"{backup} already holds a previous dataset")
         with TemporaryDirectory(dir=releases) as tmp:
             staged = Path(tmp)
-            if args.extension:
+            if args.functional:
+                from anakim.dataset.extension import publish_functional
+                publish_functional(REPO, work, *args.functional, staged, args.jobs)
+            elif args.extension:
                 from anakim.dataset.extension import publish as publish_extension
                 publish_extension(REPO, work, args.extension, args.analog, staged, args.jobs)
             elif args.benchmarks:

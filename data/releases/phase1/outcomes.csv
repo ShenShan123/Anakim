@@ -224,7 +224,7 @@ ldo,gf180mcu,recovery_time_s,late_band_crossing,2321
 ldo,gf180mcu,recovery_time_s,no_band_crossing,65
 ldo,icsprout55,recovery_time_s,crossing_before_start,2
 ldo,icsprout55,recovery_time_s,late_band_crossing,5
-ldo,icsprout55,recovery_time_s,no_band_crossing,25
+ldo,icsprout55,recovery_time_s,no_band_crossing,27
 ldo,ihp_sg13g2,recovery_time_s,late_band_crossing,343
 ldo,sky130,recovery_time_s,late_band_crossing,2500
 voltageamp,freepdk45,bw_hz,no_half_power_fall,34

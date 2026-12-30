@@ -2293,3 +2293,8 @@ mixer,ai_mixer,core,icsprout55,24,4,4,96,0,14,0,164.305
 receiver,ai_receiver,core,icsprout55,24,4,4,0,96,14,0,228.347
 transmitter,ai_transmitter,core,icsprout55,24,4,4,0,96,116,0,2776.795
 vco,ai_vco,core,icsprout55,24,4,4,96,0,14,0,349.494
+currentstage,gap_pullup,core,icsprout55,24,0,0,72,0,8,0,56.094
+slicer,blk_autozero,core,icsprout55,24,0,0,72,0,12,0,52.716
+tuning,blk_tank,core,icsprout55,24,0,0,66,6,12,0,145.775
+receiver,ai_rx_coupled,core,icsprout55,12,0,0,33,3,14,0,114.286
+transmitter,ai_tx_match,core,icsprout55,8,0,0,23,1,56,0,832.461

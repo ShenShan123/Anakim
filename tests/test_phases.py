@@ -21,8 +21,8 @@ from anakim.dataset.quality import combined_coverage
 class DatasetTests(unittest.TestCase):
     def test_complete_phase_streams_preserve_design_groups_and_splits(self) -> None:
         expected = {
-            "phase1": (17, {"train": 711084, "validation": 42010, "test": 72238}, "ota"),
-            "phase5": (25, {"train": 708012, "validation": 23594, "test": 43006}, "sampler"),
+            "phase1": (17, {"train": 711660, "validation": 42010, "test": 72238}, "ota"),
+            "phase5": (25, {"train": 708104, "validation": 23594, "test": 43006}, "sampler"),
         }
         for phase, (categories, splits, example) in expected.items():
             with self.subTest(phase=phase):

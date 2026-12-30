@@ -14,8 +14,8 @@ from anakim.evaluation.performance import balanced_cell
 from anakim.pdk.catalog import digest
 
 MANIFESTS = {
-    "phase1": "e1396ecec6a3035ee3abcc4713d98471be8e0a3f50319b011609c92311546bbd",
-    "phase5": "98b6efc085462b32c7d27a5543830aa7840f4c393614a957f6f203b994a9077f",
+    "phase1": "10c74607af6c6810904e6f716d98f247ef5cc529c856950a3c44e3e6e07f9c11",
+    "phase5": "6cdb6220fc53821736561bf88dbe78c9a800c656fff0560ffed32a076556cb4c",
 }
 SPLITS = ("validation", "test")
 PILOT_PROCESSES = {"sky130": "real", "gf180mcu": "real", "ihp_sg13g2": "real",
@@ -54,8 +54,9 @@ def fingerprint(ids):
     return sha256("\n".join(map(str, ids)).encode()).hexdigest()
 
 
-def partition(cell):
-    if len(set(cell.ids)) != len(cell.ids) or set(cell.splits) != {"train", *SPLITS}:
+def partition(cell, *, training_only=False):
+    expected = {"train"} if training_only else {"train", *SPLITS}
+    if len(set(cell.ids)) != len(cell.ids) or set(cell.splits) != expected:
         raise ValueError("duplicate design or invalid split")
     return {s: fingerprint(cell.ids[cell.indices(s)]) for s in ("train", *SPLITS)}
 

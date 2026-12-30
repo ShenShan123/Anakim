@@ -10,7 +10,7 @@ A metric without valid support uses the same model’s zero-shot path. Other que
 
 ### Use the frozen checkpoint
 
-From the repository root with `PYTHONPATH=src`, after [exporting the weights](transfer.md#reproduction), predict two test designs. Each returned array has one row per PVT and one column per query. The interface also accepts other final metrics in the category. The original six-process exports remain usable for inference when their file hashes match the published records. New training runs must pin the [expanded releases](icsprout55.md).
+From the repository root with `PYTHONPATH=src`, after [exporting the weights](transfer.md#reproduction), predict two test designs. Each returned array has one row per PVT and one column per query. The interface also accepts other final metrics in the category. The original six-process exports remain usable for inference when their file hashes match the published records. The published seven-process exports also remain usable with their original hashes. New training runs must pin the [current releases](functional.md#training-and-holdouts).
 
 ```python
 from pathlib import Path

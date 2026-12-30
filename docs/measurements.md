@@ -10,7 +10,7 @@
 
 ## Execution and provenance
 
-Pin each manifest before training and verify every file hash. For imported circuits start at `benchmarks.topologies`. For the [ICsprout55 and analog additions](icsprout55.md), use `extension.added` for additional designs and `cells.csv` for totals. The earlier benchmark records describe the original draws.
+Pin each manifest before training and verify every file hash. For imported circuits start at `benchmarks.topologies`. For the [ICsprout55 and analog additions](icsprout55.md), use `extension.added` for additional designs and `cells.csv` for totals. The earlier benchmark records describe the original draws. The [functional additions](functional.md) use the original functionality criteria. For the two direct-drive LDOs, the input pair compares 0.80 times the reference with 0.64 times the output. For temperature checks, join on design and condition, then match the ramp run, batch and row.
 
 | Release | Split and functionality | Missing values | Simulator jobs |
 |---|---|---|---|
@@ -382,6 +382,6 @@ After the initial campaigns, follow [benchmark imports](benchmarks.md#reproducti
 - Compare three nominal training designs singly and in both orders for every pilot. Compare full sweeps in both orders. Before reuse, verify rendered decks, model cards, parameters and row maps.
 - Apply the [metric tolerances](../src/anakim/simulation/performance.py), normally 0.1% relative with absolute floors including 1 fs, 1 pA, 1 pV/√Hz and 0.1 mV for code tones. Inspect listing times and stimulus boundaries. Mask conflicting crossings and both settling edges if either is disputed.
 - Raised GMINDC rejects both sweeps. Retry with tighter current balance or smaller Newton steps. After matrix rebuilds retain only unaffected readings. Repeat unresolved rows in shorter sweeps or singly. Missing required rows block export.
-- HSPICE V-2023.12-SP1 measured original functionality. N-2017.12-SP2 ran later benches. The [seventh-process expansion](icsprout55.md) used W-2024.09-SP1. FreePDK45 warnings remain under review. Independent FreePDK3 OTA checks confirmed 217 changed readings, shifting 15 training functionality labels and no evaluation labels.
+- HSPICE V-2023.12-SP1 measured original functionality. N-2017.12-SP2 ran later benches. The [seventh-process expansion](icsprout55.md) and [circuit repairs](functional.md) used W-2024.09-SP1. FreePDK45 warnings remain under review. Independent FreePDK3 OTA checks confirmed 217 changed readings, shifting 15 training functionality labels and no evaluation labels.
 - LDO recovery starts at 10.005 µs. A zero requires the whole response to stay within ±1% of the 19–20 µs mean. Later crossings must reproduce before the original deadline. Verify op-amp 20% and 80% crossings on the same transition.
 - Buck `ripple_v`, `cycle_span_v` and `avg_v` retain default timestep controls. Prefer `steady_v` and `steady_ripple_v` for accuracy. See [solver sensitivity](precision.md#numerical-sensitivity), [circuit sources](circuit-sources.csv) and [simulation checks](plan.md#simulation-checks).

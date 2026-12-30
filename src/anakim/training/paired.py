@@ -170,14 +170,16 @@ def episodes(cells, job, *, cover_short=False, category_weight=1, budgets=BUDGET
     plan = np.zeros(shape, dtype=np.int32)
     seen = np.zeros((len(cells), 3, max(sizes)), dtype=bool)
 
+    short_length = SHORT_SUPPORT + SHORT_QUERIES
+    short_repeats = weights[boundary:] * ((sizes[boundary:] + short_length - 1) // short_length)
+
     def deal(steps, start, stop, k, q, *, cover=False):
         length = k + q
         count = len(steps) * job.batch
         tasks = 3 * (stop - start)
         deck = np.arange(tasks)
         if cover:
-            repeats = weights[start:stop] * (sizes[start:stop] // length)
-            deck = np.repeat(deck, np.repeat(repeats, 3))
+            deck = np.repeat(deck, np.repeat(short_repeats, 3))
         elif start == 0:
             deck = np.repeat(deck, np.repeat(weights[start:stop], 3))
         task = rng.permuted(np.broadcast_to(deck,
@@ -190,9 +192,13 @@ def episodes(cells, job, *, cover_short=False, category_weight=1, budgets=BUDGET
             cell, pvt = divmod(i, 3)
             cell += start
             n = sizes[cell]
-            take = (n // length) * length
+            take = (math.ceil(n / length) if cover else n // length) * length
             decks = math.ceil(len(where) * length / take)
             order = rng.permuted(np.broadcast_to(np.arange(n), (decks, n)), axis=1)
+            if take > n:
+                # Finish the last short task with the start of the same shuffle.
+                # n >= length guarantees distinct support and query IDs in that task.
+                order = np.concatenate([order, order[:, :take - n]], axis=1)
             # The largest budget is dealt last. If it cannot cover a cell
             # alone, visit designs missed at earlier budgets first, keeping
             # the seeded order within both groups and the task ratios intact.
@@ -216,10 +222,7 @@ def episodes(cells, job, *, cover_short=False, category_weight=1, budgets=BUDGET
         steps = np.flatnonzero(schedule == k)
         if short and k == SHORT_SUPPORT:
             if cover_short:
-                length = k + SHORT_QUERIES
-                if np.any(sizes[boundary:] % length):
-                    raise ValueError("short cells require complete distinct-design episodes")
-                needed = math.ceil(3 * int(sizes[boundary:] @ weights[boundary:]) / (length * job.batch))
+                needed = math.ceil(3 * int(short_repeats.sum()) / job.batch)
                 if needed > len(steps) and np.any(weights[boundary:] > 1):
                     raise ValueError("insufficient K=5 steps for repeated short cells")
                 # A smoke run may have fewer K=5 updates than a complete deck.

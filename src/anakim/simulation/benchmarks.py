@@ -21,7 +21,7 @@ from anakim.design.modules import SPACE as MODULE_SPACE, CANDIDATE_SPACE, system
 from anakim.performance import radio
 from anakim.performance.arrays import SPAN
 from anakim.performance.benchmarks import RESPONSE
-from anakim.simulation import analog_extension, icsprout55
+from anakim.simulation import analog_extension, functional, icsprout55
 from anakim.simulation.git_circuits import BASES, primary, draw, bind_response
 from anakim.design.transient import render_dut
 from anakim.pdk.catalog import digest, inventory, model_lines
@@ -246,7 +246,8 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
     if space == icsprout55.SPACE:
         return icsprout55.prepare(repo, work, run, pilot, replay)
     analog = space == analog_extension.SPACE
-    if space not in SPACES and not analog:
+    recovery = space == functional.SPACE
+    if space not in SPACES and not (analog or recovery):
         raise ValueError(f"unknown benchmark space {space}")
     sky = space in (SKY_SPACE, BLOCK_SPACE, AMPLIFIERS, RESPONSES, ampic.SPACE, interfaces.SPACE)
     git = space == GIT_SPACE
@@ -255,14 +256,18 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
     folder = work / "runs/hspice" / run
     if not replay:
         folder.mkdir(parents=True)
-    models, roots = inventory(repo, read(repo / "configs/pilot.json"), spice_only=True)
+    models, roots = inventory(repo, read(repo / "configs/pilot.json"), spice_only=True,
+                              additional=(icsprout55.KIT,) if recovery else ())
     if analog:
         models = {k: models[k] for k in config["pdks"]}
     prior = work / "data/releases/phase1"
     devices = {p["device_condition_id"]: p for p in read(prior / "conditions.json").values()}
     catalog = read(prior / "models.json")
     paths = {repo / space, repo / "configs/spaces/transient.json", *(repo / "configs/spaces/ota_5t").glob("*.json")}
-    if analog:
+    if recovery:
+        paths.update(repo / p for p in (SPACE, GIT_SPACE, analog_extension.SPACE, icsprout55.SPACE,
+                                        "configs/pilot.json", "src/anakim/simulation/functional.py"))
+    elif analog:
         paths = {repo / p for p in (space, SPACE, GIT_SPACE, "configs/spaces/transient.json")}
         paths.update(repo / f"configs/spaces/ota_5t/{kit}.json" for kit in models)
     elif space == PAIRED:
@@ -318,15 +323,23 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
         parse = radio_graph if source == RADIO else system_graph if modules else graph_for_git if git else graph_of
         if analog and spec["source"] != "analoggym":
             parse = graph_for_git
+        if recovery:
+            parse = functional.graph_for
+            if "ports" in spec:
+                spec = dict(spec, ports={p: "supply_pos" if p == "vdd" else "" for p in spec["ports"]})
         graph = graphs[top] = parse(kind, top, dut, spec["cluster"])
         files = inputs(repo, kind)
         paths.update([path, *files.values()])
         for kit, model in models.items():
-            if kit not in config.get("pdks", models) or (space != PAIRED and (sky or kind in RESPONSE) and kit != "sky130"):
+            if recovery and spec.get("kit_only") and kit != icsprout55.KIT:
                 continue
-            if analog:
+            if kit not in config.get("pdks", models) or (space not in (PAIRED, functional.SPACE)
+                    and (sky or kind in RESPONSE) and kit != "sky130"):
+                continue
+            if recovery or analog:
                 params = files[primary(kind)].read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
-                rows = analog_extension.additional_draw(repo, sampling, graph, kit, model, params)
+                rows = (functional.draw(repo, sampling, top, graph, kit, model, params) if recovery else
+                        analog_extension.additional_draw(repo, sampling, graph, kit, model, params))
             elif source == interfaces.SPACE and kind in ("voltageamp", "mixer"):
                 params = files[primary(kind)].read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
                 rows = radio_subset(repo, sampling, graph, kit, model, params)
@@ -351,6 +364,8 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
                     point["base_resistance_ohm"] = dict.fromkeys(spec["ballast"], 10000)
                 if startup:
                     point["initialization"] = "zero_energy"
+                if recovery and kind == "tuning":
+                    point.update(runlvl=6, delmax_s=2e-11)
                 if spec.get("gear"):
                     point.update(method="gear", delmax_s=2e-12)
                 if spec.get("refined"):
@@ -368,6 +383,12 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
                     deck = headers[cid] + bind_bench(file, test, params, top, spec, source, dut, graph, model,
                                                      loaded=loaded, git=git,
                                                      dc_controls=modules and kind in config["dc_controls"].get(kit, []))
+                    if recovery and kind == "tuning":
+                        deck = deck.replace("runlvl=5 delmax=1n", "runlvl=6 delmax=20p").replace(".tran 1n", ".tran 20p")
+                    if recovery and test in ("ldo_dc", "ldo_supply"):
+                        deck = solver_deck(test, deck, "bounded")
+                    if recovery and test == "bandgap_temp" and kit == "ihp_sg13g2":
+                        deck = solver_deck(test, deck, "startup")
                     if analog and test == "bandgap_temp" and kit == "ihp_sg13g2":
                         # Default Newton steps raised GMINDC on a nominal pilot singleton.
                         deck = solver_deck(test, deck, "pivot")
@@ -502,7 +523,7 @@ def run_sweeps(repo, work, run, jobs, pilot, reuse, *, space=SPACE, settings=Non
             print("FAILED", failure, flush=True)
             return failure
     tasks.sort(key=lambda t: (t[1][1] != "ihp_sg13g2" or t[0] != "opamp_open", t[0] not in ("opamp_step", "chargepump_functional")))
-    if space in (RADIO, icsprout55.SPACE):
+    if space in (RADIO, icsprout55.SPACE, functional.SPACE):
         # Launch the long cold-corner, fast-process transmitter measurements first.
         tasks.sort(key=lambda t: (t[0] != "transmitter_functional", t[1][1] != "freepdk45", t[1][2] != "FF"))
     if space in (MODULE_SPACE, CANDIDATE_SPACE):

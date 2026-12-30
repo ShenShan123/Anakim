@@ -110,9 +110,11 @@ def focused_transfer(root, method=None, *, targets_only=False, axis="joint"):
                 if (top, pdk) not in expected:
                     continue
                 c = make_cell(group, kind, graphs[top], models[pdk], points, curves, method)
-                if tuple(len(c.indices(s)) for s in ("train", *SPLITS)) != expected.pop((top, pdk)):
+                expected_counts = expected.pop((top, pdk))
+                if tuple(len(c.indices(s)) for s in ("train", *SPLITS)) != expected_counts:
                     raise ValueError(f"changed split sizes for {top}/{pdk}")
-                partitions[f"{top}/{pdk}"] = partition(c)
+                source_only = expected_counts[1:] == (0, 0) and top not in holdouts.values()
+                partitions[f"{top}/{pdk}"] = partition(c, training_only=source_only)
                 if pdk in TEST_PDKS and top == holdouts.get(kind):
                     tasks.append(Task("focus", "all", c))
                 else:

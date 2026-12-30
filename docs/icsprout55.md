@@ -1,6 +1,8 @@
 # ICsprout55 and analog circuit expansion
 
-**The expansion adds 7,456 designs, 22,368 operating-point observations and 329,221 measured final values.** ICsprout55 is the fifth source process and covers all 42 categories. The [original eight evaluation cells](plan.md#joint-holdout) stay fixed.
+**All 42 ICsprout55 categories now have functional training examples.** The [follow-up measurements](functional.md) add 236 training designs on this kit. The current ICsprout55 total is 3,948 designs in 56 cells, with 7,857 functional observations out of 11,844. The 3,987 failures retain their valid measurements. Of 163,488 eligible final values, 161,182 were measured. The joint and cross-topology studies use 52 cells. Technology transfer and deployment use 56.
+
+The rest of this report describes the original expansion, including validation before the repairs. It added 7,456 designs, 22,368 observations and 329,221 measured final values across seven processes. The [original eight evaluation cells](plan.md#joint-holdout) stay fixed.
 
 [Dataset usage](dataset.md) · [New measurements by cell and split](performance/extension/additions.csv) · [Qualification](../pdks/README.md#icsprout55-source-process) · [Frozen validation](#frozen-validation) · [Reproduction](#reproduction)
 
@@ -22,7 +24,7 @@ All 22,368 observations completed. Of those, 8,395 failed the circuit's function
 | Original-kit PMOS-input LDOs | 1,392 | 4,176 | 42 | 72,045 |
 | Original-kit current-mode bandgaps | 864 | 2,592 | 2,564 | 27,606 |
 
-**The LDO additions mainly cover failure cases.** Just 1.01% of their observations passed, matching the prior sample. Most missed the output voltage range. The [gate-drive check](performance/extension/ldo-drive.csv) found no clear polarity reversal. More simulations at these same tied widths are unlikely to establish performance on well-regulated designs. Test independent mirror and pass-device sizing before scaling further.
+**The LDO additions mainly cover failure cases.** Just 1.01% of their observations passed, matching the prior sample. Most missed the output voltage range. The [gate-drive check](performance/extension/ldo-drive.csv) found no clear polarity reversal. More simulations at these same tied widths are unlikely to establish performance on well-regulated designs. The [matched sizing study](functional.md#regulator-design) followed up on this result.
 
 The [new process roster](../configs/spaces/icsprout55.json) includes a target and a different schematic in each of the four transfer categories, plus one schematic in every other category. The 20 larger draws have 132/4/8 train, validation and test designs. The eight array and ten response categories and eight RF categories have 24/4/4. These smaller budgets retain distinct sizing groups and limit the cost of large circuits and long RF traces. The new process contributes **42 cells** to the joint control and topology transfer, and **46** to technology transfer and deployment. All use the train split only.
 
@@ -38,7 +40,9 @@ This affected **42 of 864** temperature coefficients, 24 on ASAP7 and 18 on Free
 
 **151,104 of 153,408 eligible final values were measured (98.50%).** All 11,136 observations completed. Of them, 3,977 failed the functionality check. Their 54,709 measured values remain available. Missing targets retain their reasons and masks. The seven internal transmitter probes are excluded from these counts.
 
-Seven of 42 categories had no functional observation on this kit. The affected cells were `passbank`, `currentport`, `currentstage`, `slicer`, `tuning`, `receiver` and `transmitter`. Each covers one schematic with 32 designs. These results describe the tested sizing and loads. They do not establish that a category cannot work on the process. RF measurements describe the fixed time window. No specification or silicon validation was performed.
+Seven of 42 categories had no functional observation in the initial draw. The affected cells were `passbank`, `currentport`, `currentstage`, `slicer`, `tuning`, `receiver` and `transmitter`. Each covers one schematic with 32 designs. These results describe the tested sizing and loads. They do not establish that a category cannot work on the process. RF measurements describe the fixed time window. No specification or silicon validation was performed.
+
+The [revised schematics](functional.md#the-seven-icsprout55-categories) keep these original rows and add 410 functional observations in the seven categories.
 
 The [upstream preview kit](https://github.com/openecos-projects/icsprout55-pdk/blob/c8af27462417697b366abfd0d438295e0a8517e6/README.md) is intended for education, academic research and small-batch test tapeouts. It prohibits commercial mass-production tapeouts. The protected model files remain local.
 
@@ -97,7 +101,7 @@ The [fit records](performance/extension/fits.csv) include counts, timings, media
 
 ## Reproduction
 
-Start with the [parent release](https://github.com/ShenShan123/Anakim/tree/7d96b98fea3594b36e8b616d10ca1d0bbe54247f/data/releases) in a separate work directory under `data/releases/phase1` and `data/releases/phase5` for a rebuild. Use the current code, the [pinned PDK setup](../pdks/README.md) and an HSPICE license. Follow the [device characterization commands](../pdks/README.md#icsprout55-source-process) first. The published data can be verified offline without rebuilding.
+Start with the [parent release](https://github.com/ShenShan123/Anakim/tree/7d96b98fea3594b36e8b616d10ca1d0bbe54247f/data/releases) in a separate work directory under `data/releases/phase1` and `data/releases/phase5` for a rebuild. Use the current code, the [pinned PDK setup](../pdks/README.md) and an HSPICE license. Follow the [device characterization commands](../pdks/README.md#icsprout55-source-process) first. To reproduce this historical expansion use [the corresponding code](https://github.com/ShenShan123/Anakim/tree/4602f4d). For the latest releases, follow the [subsequent collection](functional.md#reproduction) or verify the published data offline.
 
 ```sh
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
@@ -126,7 +130,7 @@ python3 scripts/datasets.py --extension ics55-final ics55-pilot --analog analog-
 ### Check the published releases offline
 
 ```sh
-out="${ANAKIM_WORKDIR:-$PWD}/runs/ics55-checks"
+out="${ANAKIM_WORKDIR:-$PWD}/runs/functional-checks"
 mkdir -p "$out"
 python3 scripts/datasets.py --audit-training "$out/training.csv" --jobs 12
 python3 scripts/audit_design_ranges.py --out "$out/ranges.csv"
@@ -139,7 +143,7 @@ python3 -m unittest discover -s tests
 
 ### Retrain and score validation
 
-Use the [training environment](../README.md#workspace-setup). The commands below write checkpoints locally and export a frozen model per study and seed.
+These scores and hashes refer to the [original seven-process tree](https://github.com/ShenShan123/Anakim/tree/4602f4d). A new run on the current releases includes the additional training designs. Use the [training environment](../README.md#workspace-setup). The commands below write checkpoints locally and export a frozen model per study and seed.
 
 ```sh
 out="${ANAKIM_WORKDIR:-$PWD}/runs/ics55"

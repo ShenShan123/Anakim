@@ -19,6 +19,10 @@ def device_counts(graph):
     counts = Counter(v["model"] for v in mos)
     gates = {"ota": {"ip", "im"}, "opamp": {"ip", "im"}, "ldo": {"vref", "fb"}}
     inputs = gates.get(graph["class"], set())
+    if graph["class"] == "ldo" and "Rref" in graph["instances"]:
+        resistor = graph["instances"]["Rref"]["terminals"]
+        if resistor == {"+": "vref", "-": "vscale"}:
+            inputs = {"vscale", "fb"}
     direct = [v for v in mos if v["terminals"]["g"] in inputs]
     if {v["terminals"]["g"] for v in direct} != inputs:
         raise ValueError("input gate mapping changed")

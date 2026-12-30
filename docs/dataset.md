@@ -1,6 +1,6 @@
 # Anakim datasets
 
-**Two releases contain 1,599,944 designs and 4,799,832 HSPICE observations.** Each design has three operating points. The loader exposes 591 final category–metric pairs across 42 categories. [ICsprout55](icsprout55.md) contributes to every category as a source process.
+**Two releases contain 1,600,612 designs and 4,801,836 HSPICE observations.** Each design has three operating points. The loader exposes 591 final category–metric pairs across 42 categories. [ICsprout55](icsprout55.md) has functional examples in every category after the [latest training additions](functional.md).
 
 **License scope.** The eight `ampic_` topologies and their adaptations in Phase 1 are for noncommercial research under CC BY-NC 4.0. The [attribution and filtering example](source-audit.md#rights-and-attribution) identifies them from the manifest.
 
@@ -10,9 +10,9 @@ The [ICsprout55 preview kit](../pdks/README.md#icsprout55-source-process) is int
 
 | Release | Categories | Topologies | Designs | Observations | Stored category–measurement pairs |
 |---|---:|---:|---:|---:|---:|
-| [Phase 1 · schematics](../data/releases/phase1/) | 17 | 5,258 | 825,332 | 2,475,996 | 284 |
-| [Phase 5 · systems](../data/releases/phase5/) | 25 | 1,820 | 774,612 | 2,323,836 | 314 |
-| **Total** | **42** | **7,078** | **1,599,944** | **4,799,832** | **598** |
+| [Phase 1 · schematics](../data/releases/phase1/) | 17 | 5,262 | 825,908 | 2,477,724 | 284 |
+| [Phase 5 · systems](../data/releases/phase5/) | 25 | 1,825 | 774,704 | 2,324,112 | 314 |
+| **Total** | **42** | **7,087** | **1,600,612** | **4,801,836** | **598** |
 
 ### Load a dataset in Python
 
@@ -57,15 +57,15 @@ See the [design variable dictionary](measurements.md#design-variables) and [enco
 
 - `targets` follows the [registry](../src/anakim/dataset/performance.py) in physical units. `target_mask` includes measured zeros and valid outputs from nonfunctional designs. NaN marks ineligible, undefined or unconfirmed values. Hide query outcomes, masks and audit fields.
 - Score `gm_span_s`, `ref_span_v` and `tempco_ppm_c` only at 25 °C.
-- `Dataset.targets` and `Dataset.table` preserve all stored fields. Seven [transmitter tank probes](../circuits/transmitter/shared/tb_tran.sp) contribute 3,360 diagnostic readings. Removing them leaves **62,521,436 measured final values out of 64,558,032 eligible**. The standalone VCO measures its own output.
+- `Dataset.targets` and `Dataset.table` preserve all stored fields. Seven [transmitter tank probes](../circuits/transmitter/shared/tb_tran.sp) contribute 3,528 diagnostic readings. Removing them leaves **62,553,402 measured final values out of 64,590,000 eligible**. The standalone VCO measures its own output.
 
 ## Splits and holdouts
 
 | Designs | Train | Validation | Test |
 |---|---:|---:|---:|
-| Phase 1 | 711,084 | 42,010 | 72,238 |
-| Phase 5 | 708,012 | 23,594 | 43,006 |
-| **Total** | **1,419,096** | **65,604** | **115,244** |
+| Phase 1 | 711,660 | 42,010 | 72,238 |
+| Phase 5 | 708,104 | 23,594 | 43,006 |
+| **Total** | **1,419,764** | **65,604** | **115,244** |
 
 The [joint control](plan.md#joint-holdout) excludes four clusters on every process and both target kits everywhere. For the [single-axis studies](plan.md#transfer-studies), use the same releases and filter by exact topology–process pairs. All eight target cells stay outside pretraining, including their training partitions used for support.
 
@@ -75,15 +75,15 @@ from anakim.dataset.focus import inventory
 
 # Use "technology", "topology", "deployment" or the default "joint".
 _, _, _, sources, targets = inventory(Path("data/releases"), axis="topology")
-assert sources.train.sum() == 1_058_816 and targets.test.sum() == 3_696
+assert sources.train.sum() == 1_059_460 and targets.test.sum() == 3_696
 keys = ["topology", "pdk"]
 ota = ds.table("ota")  # ds is the Phase 1 dataset above
 train = ota[ota.split.eq("train")].merge(sources[keys], on=keys, validate="many_to_one")
 ```
 
-Fit preprocessing on training rows only. Keep `group_id`, `family_group_id` and PVT siblings together. The [historical folds](paired-targets.md) apply only to replay.
+The [668 latest designs](functional.md) are all in train. The nine new schematics have no validation or test rows. Their parent clusters still determine split eligibility. Fit preprocessing on training rows only. Keep `group_id`, `family_group_id` and PVT siblings together. The [historical folds](paired-targets.md) apply only to replay.
 
-The [sizing audit](design-ranges.md) checks the eligible training designs against configured limits and counts unusual combinations separately. The [updated variant roster](performance/extension/variants.csv) lists training coverage and input transistor polarity in the four transfer categories.
+The [sizing audit](design-ranges.md) checks the eligible training designs against configured limits and counts unusual combinations separately. The [updated variant roster](performance/functional/variants.csv) lists training coverage and input transistor polarity in the four transfer categories.
 
 ## Circuit taxonomy
 
@@ -105,7 +105,7 @@ Count flattened MOS and bipolar instances, excluding test fixtures and multiplic
 
 | `scale` | Transistors | All topologies | All designs | Selected topologies | Selected designs |
 |---|---:|---:|---:|---:|---:|
-| `small` | 1–19 | 4,837 | 1,537,228 | 16 | 1,440 |
+| `small` | 1–19 | 4,846 | 1,537,896 | 16 | 1,440 |
 | `medium` | 21–100 | 2,015 | 41,588 | 16 | 1,440 |
 | `large` | 101–999 | 59 | 17,336 | 16 | 1,440 |
 | `extra_large` | ≥1,000 | 16 | 1,440 | 16 | 1,440 |
@@ -123,11 +123,11 @@ SKY130, GF180MCU, IHP SG13G2 and ICsprout55 are real kits. FreePDK45, ASAP7 and 
 
 | Process group | Designs | Observations | Measured values | Eligible values |
 |---|---:|---:|---:|---:|
-| Real | 842,668 | 2,528,004 | 32,659,450 | 33,764,868 |
-| Predictive | 757,276 | 2,271,828 | 29,865,346 | 30,796,524 |
+| Real | 843,120 | 2,529,360 | 32,680,640 | 33,786,060 |
+| Predictive | 757,492 | 2,272,476 | 29,876,290 | 30,807,468 |
 
 ## Measured coverage
 
-**62,524,796 of 64,561,392 eligible values are measured (96.85%).** Of 598 category–metric pairs, 346 cover seven processes, 117 cover SKY130, FreePDK45, ICsprout55 and both target kits, and 135 cover SKY130, ICsprout55 and both target kits. All observations completed. Of those, 1,966,374 failed a functionality check. Specification compliance was not evaluated.
+**62,556,930 of 64,593,528 eligible values are measured (96.85%).** Of 598 category–metric pairs, 346 cover seven processes, 117 cover SKY130, FreePDK45, ICsprout55 and both target kits, and 135 cover SKY130, ICsprout55 and both target kits. All observations completed. Of those, 1,966,384 failed a functionality check. Specification compliance was not evaluated.
 
 Recheck with `python3 scripts/datasets.py --audit-training runs/training-audit.csv`. See [the audit](training-audit.csv), [Phase 1](../data/releases/phase1/coverage.csv), [Phase 5](../data/releases/phase5/coverage.csv) and [numerical limits](measurements.md#numerical-checks).
