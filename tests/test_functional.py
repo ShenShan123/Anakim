@@ -85,7 +85,8 @@ class FunctionalTests(unittest.TestCase):
             for name in parent:
                 if "_audit" in name:
                     continue
-                table = appended_rows(root / name, parent)
+                table = appended_rows(root / name, parent,
+                                      until=manifest["extension"].get("reliability_parent", {}).get("tables"))
                 self.assertTrue(table.split.eq("train").all())
                 self.assertTrue(table.groupby("design_id").temperature_c.nunique().eq(3).all())
                 self.assertTrue(table.groupby(["topology", "pdk"]).functionality.apply(

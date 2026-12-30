@@ -69,12 +69,25 @@ def pad_stack(arrays: list[np.ndarray]) -> np.ndarray:
 class Grid:
     """Keep the grid resident. Each episode samples one cell and one PVT per task."""
 
-    def __init__(self, cells: list[Cell], device: str, lut: bool = True, relative: bool = False) -> None:
+    def __init__(self, cells: list[Cell], device: str, lut: bool = True, relative: bool = False,
+                 *, pack_designs=False) -> None:
         self.cells = cells
         self.device = device
         self.relative = relative
         self.x = torch.as_tensor(pad_stack([c.model_inputs(relative) for c in cells]), device=device)
-        self.devices = torch.as_tensor(pad_stack([c.devices for c in cells]), device=device)
+        self.offsets = None
+        if pack_designs:
+            # Store only real design rows. Each still uses the same device padding.
+            offsets = np.cumsum([0, *(len(c.ids) for c in cells)])
+            shape = np.max([c.devices.shape for c in cells], axis=0)
+            shape[1] = offsets[-1]
+            packed = np.zeros(shape, dtype=np.float32)
+            for c, start, stop in zip(cells, offsets[:-1], offsets[1:]):
+                packed[:, start:stop, :c.devices.shape[2]] = c.devices
+            self.devices = torch.as_tensor(packed, device=device)
+            self.offsets = torch.as_tensor(offsets[:-1], device=device)
+        else:
+            self.devices = torch.as_tensor(pad_stack([c.devices for c in cells]), device=device)
         if not lut:
             self.devices[..., 3:] = 0
         self.graph = tuple(torch.as_tensor(pad_stack(items), device=device)
@@ -88,7 +101,10 @@ class Grid:
 
     def inputs(self, cell: Tensor, pvt: Tensor, indices: Tensor) -> tuple[tuple[Tensor, ...], Tensor, Tensor]:
         x = self.x[cell[:, None], pvt[:, None], indices]
-        devices = self.devices[cell[:, None], pvt[:, None], indices]
+        if self.offsets is None:
+            devices = self.devices[cell[:, None], pvt[:, None], indices]
+        else:
+            devices = self.devices[pvt[:, None], self.offsets[cell, None] + indices]
         return tuple(a[cell] for a in self.graph), x, devices
 
     def predict(self, model: CircuitRegressor, cell: Tensor, pvt: Tensor, indices: Tensor, k: int) -> Tensor:

@@ -16,7 +16,7 @@ sys.path.insert(0, str(REPO / "src"))
 from anakim.dataset.files import read
 from anakim.pdk.catalog import digest
 from anakim.simulation.git_circuits import primary
-from anakim.simulation import benchmarks, functional, icsprout55
+from anakim.simulation import benchmarks, functional, icsprout55, reliability
 from anakim.simulation.performance import RAW, analysis_for, optional, raised_gmin, replay, staged_deck
 from anakim.simulation.qualification import write_json
 from anakim.simulation.sweep import render_sweep, simulate
@@ -59,12 +59,18 @@ def sample_trace(listing, mode, start, end):
 
 def additional_checks(kind, listing, raw):
     """Reconstruct both sides of the load step, the conversion tones and late tank swing."""
-    if kind in ("ldo", "passbank", "currentport", "currentstage", "slicer"):
+    windows = {"opamp": [("after_v", 500, 600)], "sampler": [("high_v", 38, 39)],
+               "mux": [("high_v", 11, 12), ("low_v", 21, 22)]}
+    for name, start, end in windows.get(kind, []):
+        yield name, "avg", raw[name], sample_trace(listing, "avg", start * 1e-9, end * 1e-9)[0]
+    if kind in ("ldo", "passbank", "currentport", "currentstage", "slicer",
+                "samplebank", "lcstage", "clockbank", "biasref"):
         name, start, end = ("after_v", 1.8e-6, 2e-6) if kind == "ldo" else ("v_post", 450e-9, 500e-9)
         yield name, "avg", raw[name], sample_trace(listing, "avg", start, end)[0]
-    if kind == "receiver":
+    if kind in ("receiver", "pa", "rfstage"):
         t, v, _ = trace_window(listing, 40e-9, 60e-9)
-        for n, (letter, freq) in enumerate((("a", 300e6), ("b", 400e6)), 1):
+        tones = (300e6, 400e6) if kind == "receiver" else (1e9, 1.1e9)
+        for n, (letter, freq) in enumerate(zip("ab", tones), 1):
             amplitude = 2 * np.hypot(raw[f"q_{letter}s"], raw[f"q_{letter}c"])
             estimate = 2 * abs(np.trapezoid(v * np.exp(-2j * np.pi * freq * t), t)) / (t[-1] - t[0])
             yield f"tone{n}_v", "fourier", amplitude, estimate
@@ -125,16 +131,19 @@ def main():
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--pilot", required=True)
     parser.add_argument("--jobs", type=int, default=4)
-    parser.add_argument("--functional", action="store_true", help="Check the seven-kit training additions")
+    study = parser.add_mutually_exclusive_group()
+    study.add_argument("--functional", action="store_true", help="Check the seven-kit training additions")
+    study.add_argument("--reliability", action="store_true", help="Check the additional 55 nm geometries")
     parser.add_argument("--verify", action="store_true")
     args = parser.parse_args()
     if not all(re.fullmatch(r"[\w-]+", name) for name in (args.run_id, args.pilot)) or args.jobs < 1:
         parser.error("use plain run IDs and positive jobs")
     work = Path(os.getenv("ANAKIM_WORKDIR") or REPO)
     pilot = work / "runs/hspice" / args.pilot
-    if args.functional:
+    detailed = args.functional or args.reliability
+    if detailed:
         folder, tasks, pins, _ = benchmarks.prepare(REPO, work, args.run_id, True, replay=args.verify,
-                                                    space=functional.SPACE)
+                                                    space=reliability.SPACE if args.reliability else functional.SPACE)
     else:
         _, tasks, pins, _ = icsprout55.prepare(REPO, work, args.pilot, True, replay=True)
         folder = pilot.parent / args.run_id
@@ -147,7 +156,7 @@ def main():
     if len(selected) != len(pins["candidates"]):
         raise ValueError("missing primary benches")
     with ThreadPoolExecutor(args.jobs) as pool:
-        rows = list(pool.map(lambda t: inspect(t, folder, pilot, args.verify, detailed=args.functional), selected))
+        rows = list(pool.map(lambda t: inspect(t, folder, pilot, args.verify, detailed=detailed), selected))
     report = pd.DataFrame(r for group in rows for r in group)
     if args.verify:
         pd.testing.assert_frame_equal(pd.read_csv(folder / "waveforms.csv", float_precision="round_trip"), report)

@@ -1,6 +1,6 @@
 # ICsprout55 and analog circuit expansion
 
-**All 42 ICsprout55 categories now have functional training examples.** The [follow-up measurements](functional.md) add 236 training designs on this kit. The current ICsprout55 total is 3,948 designs in 56 cells, with 7,857 functional observations out of 11,844. The 3,987 failures retain their valid measurements. Of 163,488 eligible final values, 161,182 were measured. The joint and cross-topology studies use 52 cells. Technology transfer and deployment use 56.
+**ICsprout55 has 43,644 designs across 67 cells and all 42 categories.** The [pretraining audit](pretraining.md) added 39,696 training designs on this kit after the [first repair campaign](functional.md). Of 130,932 observations, 125,269 pass the original functionality checks. All 5,663 failures retain their valid measurements. The releases contain 1,712,494 of 1,714,800 eligible final values on this kit. Joint and cross-topology training use 63 cells. Cross-technology and deployment use all 67.
 
 The rest of this report describes the original expansion, including validation before the repairs. It added 7,456 designs, 22,368 observations and 329,221 measured final values across seven processes. The [original eight evaluation cells](plan.md#joint-holdout) stay fixed.
 

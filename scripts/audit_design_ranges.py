@@ -18,6 +18,7 @@ from anakim.dataset.performance import FINAL_TARGETS, ONCE
 from anakim.dataset.ranges import far_designs
 from anakim.dataset.trainability import check_curves
 from anakim.design.systems import configuration
+from anakim.simulation.reliability import WIDTHS as INFILL
 
 SPACES = REPO / "configs/spaces"
 KEY = ["category", "topology", "pdk"]
@@ -26,7 +27,7 @@ KEY = ["category", "topology", "pdk"]
 def check_grid(designs, kind, pdk, sizes, transient, collection, systems):
     """Return flags for off-grid designs, decade-wide sizing and expanded bandgap weights."""
     space = read(SPACES / "ota_5t" / f"{pdk}.json")
-    if sorted(sizes) != space["pilot_sizes"]:
+    if sorted(sizes) != space["pilot_sizes"] and not (pdk == "icsprout55" and tuple(sorted(sizes)) == INFILL):
         raise ValueError(f"characterization and sampling grids disagree for {pdk}")
     classes = {**transient["classes"], **systems["classes"]}
     grid = dict(classes.get(kind, {}).get("grid", {}))

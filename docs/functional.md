@@ -2,7 +2,7 @@
 
 **Both revised LDOs and the current-mode bandgap passed all 1,512 new functionality checks.** Each circuit has 24 new designs on each of seven processes, measured at three operating points. All 168 new bandgap temperature coefficients agreed with independent startup simulations. The 42 historical disputes remain masked.
 
-**ICsprout55 now has functional training examples in all 42 categories.** The seven previously empty categories passed 410 of 420 new checks. The ten failures all occurred at the slow corner at 125 °C. The separate 55 nm `pmos_input` draw passed all 72 checks.
+**This campaign gave ICsprout55 functional training examples in all 42 categories.** See the [subsequent pretraining audit](pretraining.md) for the current draw. The seven previously empty categories passed 410 of 420 new checks. The ten failures all occurred at the slow corner at 125 °C. The separate 55 nm `pmos_input` draw passed all 72 checks.
 
 These are HSPICE results for deliberately selected sizing ranges. They do not estimate manufacturing yield, guarantee specification compliance or measure predictor accuracy.
 
@@ -71,7 +71,7 @@ The [campaign](../configs/spaces/functional.json) adds **668 training designs, 2
 | Cross-topology | 644 | 30,528 |
 | Deployment | 668 | 31,966 |
 
-The [source selector](../src/anakim/dataset/focus.py) still holds out ASAP7 and FreePDK3 for technology transfer. Topology transfer still holds out all four target clusters everywhere, including `pmos_input` on ICsprout55. Both studies keep the same [eight query cells and support prefixes](performance/challenge/queries.json). The [updated roster](performance/functional/variants.csv) and [schedule replay](performance/functional/sampling.csv) cover the new training rows. A 12-design receiver cell uses two eight-design tasks per complete pass at each operating point. The second task uses the last four shuffled designs and four from the beginning. Every task has five distinct supports and three disjoint queries.
+These counts use the study definitions at the time of the repairs. The [current topology pool](plan.md#transfer-studies) includes all 668 additions except the 24 in the held-out LDO cluster. The [source selector](../src/anakim/dataset/focus.py) still holds out ASAP7 and FreePDK3 for technology transfer. Topology transfer still holds out all four target clusters everywhere, including `pmos_input` on ICsprout55. Both studies keep the same [eight query cells and support prefixes](performance/challenge/queries.json). The [updated roster](performance/functional/variants.csv) and [schedule replay](performance/functional/sampling.csv) cover the new training rows. A 12-design receiver cell uses two eight-design tasks per complete pass at each operating point. The second task uses the last four shuffled designs and four from the beginning. Every task has five distinct supports and three disjoint queries.
 
 We loaded the original frozen models for both transfer studies and both seeds. Replacing hidden outcomes and masks on two validation designs per cell left predictions unchanged in all 192 checks across six budgets. The [earlier validation scores](icsprout55.md#frozen-validation) remain historical. No model was selected or retrained on these additions.
 

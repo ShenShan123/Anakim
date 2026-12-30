@@ -89,6 +89,9 @@ def verify(root, jobs, *, archive=False):
                 raise ValueError(f"manifest disagrees with the {ds.phase} tables")
             stored = pd.read_csv(ds.folder / "coverage.csv")
             pd.testing.assert_frame_equal(stored, pd.DataFrame([r for p in parts for r in p[3]]))
+            if "design_checks" in ds.manifest:
+                checks = pd.concat([p[5] for p in parts], ignore_index=True)
+                pd.testing.assert_frame_equal(pd.read_csv(ds.folder / "design_checks.csv"), checks)
             if ds.manifest.get("confirmation_run"):
                 reasons = pd.read_csv(ds.folder / "outcomes.csv")
                 pd.testing.assert_frame_equal(reasons, pd.DataFrame([r for p in parts for r in p[4]]))
@@ -105,6 +108,12 @@ def verify(root, jobs, *, archive=False):
         for space, campaign in datasets[0].manifest["benchmarks"]["campaigns"].items():
             if key(frozen.get(space)) != campaign["candidates"]:
                 raise ValueError(f"changed pre-simulation design draw in {space}")
+    if any("design_checks" in ds.manifest for ds in datasets):
+        from anakim.dataset.operation import require_quality, study_counts
+        categories, _ = study_counts(datasets)
+        require_quality(categories)
+        print("Lowest fraction working at all three points by population")
+        print(categories.groupby("axis").working_fraction.min().to_string())
 
 
 def replace(staged, releases, backup):
@@ -156,6 +165,8 @@ def save_report(report, path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--reliability", nargs=4, metavar=("GRID", "PILOT", "WIDTHS", "PARALLEL"),
+                      help="Append verified training-only geometries and count designs working at all three points")
     mode.add_argument("--functional", nargs=3, metavar=("GRID", "PILOT", "STARTUP"),
                       help="Append verified training designs without changing the transfer holdouts")
     mode.add_argument("--extension", nargs=2, metavar=("GRID", "PILOT"),
@@ -194,22 +205,23 @@ def main():
     special = next((s for s in (args.confirm, args.extend_dc, args.optimize, args.repair, args.recover)
                     if s is not None), None)
     ids = [special] if special is not None else args.benchmarks or args.scale or args.array_ports or args.runs or []
-    if args.extension or args.functional:
-        ids = args.functional or [*args.extension, *args.analog]
+    growing = args.extension or args.functional or args.reliability
+    if growing:
+        ids = args.reliability or args.functional or [*args.extension, *args.analog]
         if len(set(ids)) != len(ids):
             parser.error("use separate pilot and grid run IDs for each campaign")
     if args.timing_review:
-        if any((special, args.extension, args.functional, args.benchmarks, args.scale, args.runs,
+        if any((special, growing, args.benchmarks, args.scale, args.runs,
                 args.from_archive, args.audit_training)):
             parser.error("--timing-review can run separately or together with --array-ports")
         ids = [*ids, args.timing_review]
     if args.jobs < 1 or any(not s or Path(s).name != s or s == ".." for s in ids):
         parser.error("use a positive job count and plain collection IDs")
-    if args.audit_training and (args.from_archive or ids and not (args.extension or args.functional)):
-        parser.error("use --audit-training alone, with --functional or with --extension and --analog")
+    if args.audit_training and (args.from_archive or ids and not growing):
+        parser.error("use --audit-training alone or when appending a verified campaign")
     work = Path(os.getenv("ANAKIM_WORKDIR") or REPO).resolve()
     releases = work / "data/releases"
-    if (args.extension or args.functional) and args.audit_training and any(
+    if growing and args.audit_training and any(
             args.audit_training.resolve().is_relative_to(releases / phase) for phase in PHASES):
         parser.error("write the training report outside the release directories")
     if ids or args.from_archive:
@@ -220,7 +232,10 @@ def main():
             parser.error(f"{backup} already holds a previous dataset")
         with TemporaryDirectory(dir=releases) as tmp:
             staged = Path(tmp)
-            if args.functional:
+            if args.reliability:
+                from anakim.dataset.extension import publish_reliability
+                publish_reliability(REPO, work, *args.reliability, staged, args.jobs)
+            elif args.functional:
                 from anakim.dataset.extension import publish_functional
                 publish_functional(REPO, work, *args.functional, staged, args.jobs)
             elif args.extension:

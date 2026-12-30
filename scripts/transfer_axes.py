@@ -1,4 +1,4 @@
-"""Continue one shared regressor per pretraining split. Score validation only."""
+"""Pretrain each single-axis regressor from scratch. Score validation only."""
 
 import argparse
 from dataclasses import asdict, replace
@@ -17,7 +17,8 @@ sys.path.insert(0, str(REPO / "src"))
 from refine_performance import CONTROL, REFERENCE, SEED, load_fit, selection_stats
 from anakim.dataset.files import read
 from anakim.dataset.endpoints import COORDINATES, PARAMETERS
-from anakim.dataset.focus import AXES, CRITICAL, critical_rows, critical_tasks, focused_transfer
+from anakim.dataset.focus import AXES, CRITICAL, critical_rows, critical_tasks, focused_transfer, inventory
+from anakim.dataset.operation import require_quality, study_counts
 from anakim.dataset.joint import MANIFESTS, fingerprint
 from anakim.dataset.ranges import far_designs
 from anakim.dataset.transfer import BUDGETS
@@ -62,6 +63,29 @@ RUNS = {
     "wide": (replace(CONTROL, context="critical", peak_lr=.00004), 4),
 }
 LONG = tuple(run for run in RUNS if run not in ("uniform", "balanced", "critical", "combined"))
+INDEPENDENT = ("technology", "topology")
+
+
+def study_job(axis, run, seed):
+    template, _ = RUNS[run]
+    if axis in INDEPENDENT:
+        # Match the historical total update count in one uninterrupted learning-rate schedule.
+        template = replace(template, steps=BASE.steps + template.steps, peak_lr=BASE.peak_lr)
+    return replace(template, seed=seed)
+
+
+def initialize(job, axis, schema, device, identity, parent_run):
+    if axis in INDEPENDENT:
+        if parent_run is not None:
+            raise ValueError("single-axis training starts from scratch")
+        torch.manual_seed(job.seed)
+        return job.model(109).to(device), None
+    model, checkpoint = parent(schema, job.seed, device, identity, wide=job.depth == 41, parent_run=parent_run)
+    if job.backbone != "base":
+        variant = job.model(109)
+        variant.load_state_dict(model.state_dict(), strict=True)
+        model = variant.to(device)
+    return model, checkpoint
 
 
 def sensitivity_weights(grids, run, seed):
@@ -123,19 +147,18 @@ def parent(schema, seed, device, identity=None, *, wide=False, parent_run=None):
 
 
 def fit(cells, tasks, schema, grids, out, run, seed, device, *, parent_run=None):
-    template, weight = RUNS[run]
-    job = replace(template, seed=seed)
     axis = schema.get("axis", "joint")
+    job = study_job(axis, run, seed)
+    _, weight = RUNS[run]
     verify_tasks(tasks, schema)
     identity = source_ids(cells)
-    model, checkpoint = parent(schema, seed, device, identity, wide=run == "wide", parent_run=parent_run)
-    if job.backbone != "base":
-        variant = job.model(109)
-        variant.load_state_dict(model.state_dict(), strict=True)
-        model = variant.to(device)
+    model, checkpoint = initialize(job, axis, schema, device, identity, parent_run)
     model.requires_grad_(True)
     budgets = (*BUDGETS, 100, 100) if run in LONG else BUDGETS
     plan, counts = episodes(cells, job, cover_short=True, category_weight=weight, budgets=budgets)
+    designs = sum(len(c.ids) for c in cells)
+    if counts["sampled_designs"] != designs or counts["sampled_pvts"] != 3 * designs:
+        raise ValueError("schedule omits training designs or conditions")
     query_weights, sensitivity = sensitivity_weights(grids, run, seed)
     counts.update(sensitivity)
     # Actual frequency includes the complete short-cell pass.
@@ -180,10 +203,15 @@ def main():
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--axis", choices=AXES, required=True)
-    parser.add_argument("--parent-run", help="joint run ID trained against the current manifests")
+    parser.add_argument("--parent-run", help="joint run ID for control or deployment only")
     parser.add_argument("--runs", choices=RUNS, nargs="+", required=True)
-    parser.add_argument("--seeds", type=int, nargs="+", default=[SEED, SEED + 1])
+    parser.add_argument("--seeds", type=int, nargs="+", default=[SEED])
     args = parser.parse_args()
+    if args.axis in INDEPENDENT:
+        if args.parent_run is not None:
+            parser.error("single-axis training starts from scratch")
+        datasets = inventory(ROOT / "data/releases", axis=args.axis)[0]
+        require_quality(study_counts(datasets)[0])
     if args.device.startswith("cuda"):
         torch.cuda.set_device(args.device)
     sources, tasks, schema = focused_transfer(ROOT / "data/releases", "graph", axis=args.axis)

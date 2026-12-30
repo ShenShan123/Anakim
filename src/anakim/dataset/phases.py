@@ -195,6 +195,14 @@ class Dataset:
         """Shared catalogs: graphs, models or conditions."""
         return read(self.folder / f"{name}.json")
 
+    def design_status(self, category: str) -> "DataFrame":
+        """One audit record per design, including the all-three operating-point decision."""
+        from anakim.dataset.operation import KEYS, PROBES, design_status
+
+        fields = ["design_id", *KEYS, "temperature_c", "vdd_v", "status", "functionality",
+                  *PROBES.get(category, "").split()]
+        return design_status(category, self.table(category, fields))
+
     def rows(self, category: str) -> Iterator[dict[str, str]]:
         """Stream one category without pandas."""
         with gzip.open(self.file(category), "rt", newline="") as stream:

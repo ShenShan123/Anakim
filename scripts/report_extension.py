@@ -1,7 +1,6 @@
 """Summarize the appended HSPICE rows and verify the unchanged eight transfer tasks."""
 
 import argparse
-from dataclasses import replace
 import os
 from pathlib import Path
 import sys
@@ -17,6 +16,7 @@ from anakim.dataset.extension import appended_rows
 from anakim.dataset.files import read
 from anakim.dataset.focus import AXES, inventory, split_roster
 from anakim.dataset.joint import MANIFESTS, fingerprint
+from anakim.dataset.operation import require_quality, study_counts
 from anakim.dataset.performance import FINAL_TARGETS, ONCE
 from anakim.dataset.transfer import BUDGETS
 from anakim.evaluation.support import select
@@ -24,16 +24,16 @@ from anakim.pdk.catalog import digest
 from anakim.simulation.icsprout55 import KIT
 from anakim.simulation.qualification import write_json
 from anakim.training.paired import FULL_LENGTH, episodes
-from transfer_axes import LONG, RUNS, SEED
+from transfer_axes import INDEPENDENT, LONG, RUNS, SEED, study_job
 
 
-def count_cells(ds, prior=None):
+def count_cells(ds, prior=None, until=None):
     if prior is None:
         prior = ds.manifest["extension"]["prior_tables"]
     for kind in ds.categories:
         if ds.file(kind).name not in prior:
             continue
-        table = appended_rows(ds.file(kind), prior)
+        table = appended_rows(ds.file(kind), prior, until=until)
         fields = list(FINAL_TARGETS[kind])
         for (top, pdk, split), group in table.groupby(["topology", "pdk", "split"]):
             measured = group[fields].notna()
@@ -99,6 +99,7 @@ def verify_targets(ds, targets):
     """Rebuild kernel-herding prefixes from sizing alone and hash all split IDs."""
     pins = read(REPO / "docs/performance/challenge/queries.json")
     models = ds.load("models")
+    panel = []
     for kind, group in targets.groupby("category"):
         fields = ["design_id", "split", "topology", "pdk", "temperature_c", "vdd_v", "corner", *ds.variables(kind)]
         rows = ds.table(kind, fields)
@@ -113,26 +114,78 @@ def verify_targets(ds, targets):
             actual = dict(partitions=parts, support={str(k): fingerprint(ids[:k]) for k in BUDGETS})
             if pins.pop(f"{row.topology}/{row.pdk}") != actual:
                 raise ValueError(f"changed {kind} transfer panel on {row.pdk}")
+            ranks = {did: rank for rank, did in enumerate(ids, 1)}
+            panel.append(data[["topology", "pdk", "split", "design_id"]].assign(
+                category=kind, support_rank=data.design_id.map(ranks).astype("Int64")))
     if pins:
         raise ValueError("missing original transfer tasks")
+    result = pd.concat(panel, ignore_index=True)
+    if not result.design_id.is_unique:
+        raise ValueError("reused design in the evaluation panel")
+    return result
+
+
+def operating_chart(categories, folder):
+    """Distinguish a change in sampled geometries from a change in performance limits."""
+    import matplotlib.pyplot as plt
+
+    rows = categories.query("axis == 'release' and before_working * 2 < before_designs").copy()
+    rows["before"] = rows.before_working / rows.before_designs
+    rows["after"] = rows.original_working / rows.designs
+    rows = rows.sort_values("before").reset_index(drop=True)
+    ink, gray, green, orange = "#142f45", "#6c7886", "#04796e", "#b64d12"
+    with plt.rc_context({"svg.hashsalt": "operating", "svg.fonttype": "none", "font.size": 11}):
+        fig, ax = plt.subplots(figsize=(11, 8))
+        fig.subplots_adjust(left=.18, right=.97, bottom=.06, top=.86)
+        fig.text(.03, .945, "Designs working at all three operating points", color=ink, fontsize=18, weight="bold")
+        fig.text(.03, .905, "Both releases  /  Categories originally below 50%", color=gray, fontsize=12)
+        ax.set(xlim=(0, 110), ylim=(len(rows) - .4, -1.3))
+        ax.set_yticks(rows.index, rows.category)
+        ax.set_xticks(range(0, 61, 10), [f"{x}%" for x in range(0, 61, 10)])
+        ax.tick_params(length=0, pad=9, colors=ink)
+        ax.spines[:].set_visible(False)
+        for i in range(0, len(rows), 2):
+            ax.axhspan(i-.5, i+.5, color="#f2f6f8")
+        for x in range(0, 61, 10):
+            ax.vlines(x, -.5, len(rows)-.5, colors=ink if x == 50 else "#d7e2e6",
+                      linewidth=1, linestyles="--" if x == 50 else "-")
+        headers = [(78, "Original", "before", gray), (93, "New designs", "after", green),
+                   (109, "New limits", "working_fraction", orange)]
+        for x, title, _, color in headers:
+            ax.text(x, -.95, title, ha="right", va="center", color=color, weight="bold")
+        for i, row in rows.iterrows():
+            left = 100 * row.before
+            for x, _, field, color in headers:
+                value = 100 * row[field]
+                if value != left or field == "before":
+                    ax.plot([left, value], [i, i], color=color, linewidth=2.5)
+                    ax.plot(value, i, "o", color=color, markersize=6, markeredgecolor="white")
+                ax.text(x, i, f"{value:.2f}%", va="center", ha="right", color=color if value != left else gray)
+                left = value
+        path = folder / "operation.svg"
+        fig.savefig(path, metadata={"Date": None})
+        path.write_text("".join(line.rstrip() + "\n" for line in path.read_text().splitlines()))
+        plt.close(fig)
 
 
 def check_schedule(axis, active, datasets):
     """Replay task indices from the actual cell order and train counts, without fitting a model."""
-    recipe = {"joint": "uniform", "deployment": "focused"}.get(axis, "matched_drive")
-    job, weights = RUNS[recipe]
+    recipe = {"joint": "uniform", "deployment": "focused"}.get(axis, "matched_both")
+    _, weights = RUNS[recipe]
     budgets = (*BUDGETS, 100, 100) if recipe in LONG else BUDGETS
     groups = {k: frame.sort_values(["topology", "pdk"]) for k, frame in active.groupby("category")}
     cells = [SimpleNamespace(kind=k, topology=c.topology, pdk=c.pdk, ids=range(c.train))
              for ds in datasets for k in ds.categories for c in groups[k].itertuples()]
     cells.sort(key=lambda c: len(c.ids) < FULL_LENGTH)
-    for seed in (SEED, SEED + 1):
-        plan, counts = episodes(cells, replace(job, seed=seed), cover_short=True,
+    for seed in ([SEED] if axis in INDEPENDENT else [SEED, SEED + 1]):
+        job = study_job(axis, recipe, seed)
+        plan, counts = episodes(cells, job, cover_short=True,
                                 category_weight=weights, budgets=budgets)
         if (counts["sampled_designs"] != active.train.sum() or counts["sampled_pvts"] != 3 * active.train.sum()
                 or plan.size(0) != job.steps):
             raise ValueError(f"incomplete training coverage for {axis}/{seed}")
-        yield dict(axis=axis, seed=seed, recipe=recipe, steps=job.steps, **counts)
+        yield dict(axis=axis, seed=seed, recipe=recipe, steps=job.steps,
+                   initialization="scratch" if axis in INDEPENDENT else "joint", **counts)
 
 
 def main():
@@ -141,13 +194,25 @@ def main():
     args = parser.parse_args()
     root = Path(os.getenv("ANAKIM_WORKDIR") or REPO) / "data/releases"
     datasets, graphs, held, sources, targets = inventory(root, axis="deployment")
-    verify_targets(datasets[0], targets)
+    panel = verify_targets(datasets[0], targets)
     roster = pd.concat([sources, targets], ignore_index=True)
     args.out.mkdir(exist_ok=True, parents=True)
+    compression = {"method": "gzip", "mtime": 0}
+    panel.to_csv(args.out / "holdouts.csv.gz", index=False, compression=compression)
     added = pd.DataFrame(r for ds in datasets for r in count_cells(ds))
+    if "design_checks" in datasets[0].manifest:
+        categories, processes = study_counts(datasets)
+        require_quality(categories)
+        operating_chart(categories, args.out)
+        categories.to_csv(args.out / "categories.csv", index=False)
+        processes.to_csv(args.out / "processes.csv", index=False)
+        changes = pd.DataFrame(r for ds in datasets for r in count_cells(
+            ds, ds.manifest["extension"]["reliability_parent"]["tables"]))
+        changes.to_csv(args.out / "reliability.csv", index=False)
     if "functional_parent" in datasets[0].manifest["extension"]:
         changes = pd.DataFrame(r for ds in datasets for r in count_cells(
-            ds, ds.manifest["extension"]["functional_parent"]["tables"]))
+            ds, ds.manifest["extension"]["functional_parent"]["tables"],
+            ds.manifest["extension"].get("reliability_parent", {}).get("tables")))
         if not changes.split.eq("train").all() or not changes.observations.eq(3 * changes.designs).all():
             raise ValueError("unexpected training additions")
         changes.to_csv(args.out / "functional.csv", index=False)
@@ -172,6 +237,9 @@ def main():
             fields = ["phase", "category", "topology", "pdk", "train"]
             active[fields].assign(cluster=active.topology.map(lambda t: graphs[t]["cluster"])).to_csv(
                 args.out / "sources.csv.gz", index=False, compression={"method": "gzip", "mtime": 0})
+        if axis in INDEPENDENT:
+            active[["phase", "category", "topology", "pdk", "train"]].to_csv(
+                args.out / f"{axis}.csv.gz", index=False, compression=compression)
         if set(zip(query.topology, query.pdk)) != set(zip(targets.topology, targets.pdk)):
             raise ValueError("target roster changed")
         train = added[added.split.eq("train")].merge(active[["topology", "pdk"]], validate="many_to_one")
@@ -184,6 +252,8 @@ def main():
     pd.DataFrame(schedules).to_csv(args.out / "sampling.csv", index=False)
     write_json(args.out / "audit.json", dict(manifests=MANIFESTS, studies=operating,
                queries=digest(REPO / "docs/performance/challenge/queries.json"),
+               holdouts=digest(args.out / "holdouts.csv.gz"),
+               rosters={axis: digest(args.out / f"{axis}.csv.gz") for axis in INDEPENDENT},
                cells=digest(args.out / "additions.csv"), cost=digest(args.out / "cost.csv"),
                sampling=digest(args.out / "sampling.csv"), sources=digest(args.out / "sources.csv.gz")))
     print(added.groupby("pdk").sum(numeric_only=True).to_string())

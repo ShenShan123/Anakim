@@ -121,7 +121,8 @@
       "sky_at_3501",
       "sky_at_3502",
       "git_hd_clockbank",
-      "port_at_0814"
+      "port_at_0814",
+      "clock_hold"
     ],
     "currentstage": [
       "sky_at_0772",
@@ -409,7 +410,8 @@
       "blk_at_1426",
       "blk_at_1427",
       "blk_at_1441",
-      "blk_at_1442"
+      "blk_at_1442",
+      "damped_control"
     ],
     "samplebank": [
       "sky_at_0753",
@@ -1748,7 +1750,13 @@
       "gap_at_0764",
       "gap_at_0794",
       "gap_at_0811",
-      "gap_at_1037"
+      "gap_at_1037",
+      "series_hold_bank",
+      "dummy_hold_bank",
+      "shunted_hold_bank",
+      "filtered_hold_bank",
+      "split_hold_bank",
+      "isolated_hold_bank"
     ],
     "slicer": [
       "sky_at_0634",
@@ -2017,24 +2025,24 @@
     "adc": "5faeb92893cec85f08bcbced9de8cdfea8d1a0dfba6b5fd9bdc732c36c95bb20",
     "dac": "ffd96eeb0f4c550689490670f634adbe7c9709d1212d75da0418e982b21a4188",
     "converter": "d784e619b7da39179066310a1f4cfb61af7dc6a38b591a3550d756992d9c115f",
-    "sampler": "03a6551756cb57d732c395c232ff446027dad8414320f146128b653643273b98",
-    "mux": "341aa704f0301393c248dc05070d9ce435b02aa3935c897cb1c42347481bdf2d",
+    "sampler": "2f7926017a62bf3a235b42082a97c322bf4dd9ed1d196a6e6ed8d5a0d6396fb0",
+    "mux": "d0a16987fa7ef40e4025ce0053938e0910d970f0c2e8dfd43827ac9ef600b380",
     "comparator": "4f2f6b9f4d6d57a1e341e208546f7f1905a28bd3039cbe116a9538e475cb4463",
     "delay": "04f62403f97db44d5fc175690838159f15179e0b2fbad4d44af6160c7c967a10",
     "flash": "7d4281df1f057edc2ce093c0dfdcf1e084cd58b40cbfeb01f844da9d54233244",
     "rdac": "abc58e49e747f8d41aad2417f2af382767c53034acd825b7d2b9a57db6f8ecaf",
-    "clockbank": "baeb21d8ea9713b38d9c56827d033a880985b5cbf311a6b6e03ded829ae62094",
-    "currentstage": "435bceea433dd97c631dbe72fe9bfd57f273dccde49838560de015231d570412",
-    "lcstage": "0df8c38f098c1580a9274138f2d48de63ea47b620f4adbcdab146347ccaa999d",
-    "samplebank": "dfd1ba08b5132eb929da436b103b4c11b8792e7be6af5a342bb2c8685a30110a",
-    "slicer": "348a8bd16475c05f5ea49faeaf866970d23209e1e4d4913c4f7f6145f24072f9",
-    "tuning": "5f96e74bf9ed449ddb4875d319c3900b33fe9f5c2b7c32d08bb22be18febed5d",
+    "clockbank": "317efbf511d1fc161092228ba7279d7a028454c2bcbfe307e82ed5b09480ba45",
+    "currentstage": "a9fc2a9aed8394d99e1a7f2ff182256f47b82f42a39d4029a7466384ad9bc36f",
+    "lcstage": "73e0317ce936c281fe13cb0a122a323483085b41bf20596399290b4b128fd470",
+    "samplebank": "06951abc1ed7b4cb19dc7d3313e941985780574ccbaca5f5ffb8284c3a7316c3",
+    "slicer": "ea887967b9553b2c24688efa9deeeac4ba8cdef24bad360df377208adb9c7016",
+    "tuning": "4c9a9878db64475692b2b8e29d05653e5318cccf19e8f488982f5246cb56111a",
     "chargepump": "44cee10b8946650d2401b912e8ffeff5944fdbe4edf209f15ceb3c38e5966911",
     "currentdac": "46d4ea40ee87d406a91c895f7abd451ee27c283ab87fab82cd64fb94c0dfbeee",
     "sensorhub": "d8de9f090ffaaf680a777492715522696f04ff65b8f5cb3af1ed6bb20d86e0d3",
     "mixer": "cf951f163032159d13a439682ab5fb21530de67fadf2b7cb40c59c7e9e1fc06c",
-    "receiver": "282243454b41f30340142715983e7297bca91304128ca63587abfe9d6c0b5685",
-    "transmitter": "47e6e84c06cca640c2f5d8b0beb59d6e9de2da6f9372d234884cd302d0e8de62",
+    "receiver": "def96818c50338e01375389a5612c7f7a87ca62eec9e9740a97c6a2f724134d7",
+    "transmitter": "1934c1041ed5e9a542fdd179e8c4f5843889cd70d9559541abd1b9d8a02e464a",
     "vco": "2de15c2b475ea99762ee28d0aaae28cfe2217594f72d784230a682a3aee2c0ce"
   },
   "benches": {
@@ -9260,7 +9268,21 @@
     "circuits/transmitter/ai_tx_match/dut.sp": "7cb2efebe9f729dd14d7edde22870d05d8aa0197af4256ea53dcdb60485a5de1",
     "circuits/tuning/blk_tank/dut.sp": "2d3bebd3bf3c37439c95cc956d03cce9783b30d9b5b69178a3a758dea6ae379f",
     "configs/spaces/functional.json": "340700213b40a18e70c371d99d9eb8a0852c7299abbdbc6facfd03470ad5f363",
-    "src/anakim/simulation/functional.py": "36ead0846ff1ea68d793f9e594f9d0243de2000ecc924a32b5db92535bd462e7"
+    "src/anakim/simulation/functional.py": "36ead0846ff1ea68d793f9e594f9d0243de2000ecc924a32b5db92535bd462e7",
+    "circuits/biasref/diode_bias/dut.sp": "438d3615c051c6d296144519f6d8a3725523635db6ffa00c167f62258c64c56a",
+    "circuits/clockbank/clock_hold/dut.sp": "84f589a6f6ae0cda4c5770b7bbd7106cb7850cf82efa90840b993f7ba3dabc37",
+    "circuits/lcstage/damped_control/dut.sp": "04f8cd69c13c0e0a69bb0e3af76cced876d067ca1ffea159a2814f3d005b1b50",
+    "circuits/pa/ac_push_pull/dut.sp": "63c6cdf6eda7c99d238765e077da610dce01ac02dbe89a331aa57ded5ef8f71e",
+    "circuits/rfstage/rf_shunt/dut.sp": "9e1823bc9c2f65dae3dff40836364555c310b8ee98dc5a8cd398c03a4b0adbf2",
+    "circuits/samplebank/dummy_hold_bank/dut.sp": "18749cce9a4b32ebe2dabb3bc1ea03b2fe42ab9a3c9c0e8aaba951f114ca9892",
+    "circuits/samplebank/filtered_hold_bank/dut.sp": "449f82513941090be41fab15fa5a4c116d28ffbe9731c6b6e236887a98e87122",
+    "circuits/samplebank/isolated_hold_bank/dut.sp": "b9c22184fd85271b8fdd07e803b79006d34a730775d0fa04151d2a42285468fd",
+    "circuits/samplebank/series_hold_bank/dut.sp": "49b2bc67355b82729b3535da7a4d8b1331941cdd94938ab40741cc68e89ca880",
+    "circuits/samplebank/shunted_hold_bank/dut.sp": "98bd4abcd882a5d8dade56d70c7919179d86190b0fc593f6aa5a9799b08b4736",
+    "circuits/samplebank/split_hold_bank/dut.sp": "270913d1eb85ca45d8411f8196c9bebfa97d561e56c2167c964c3fa34bfcde98",
+    "configs/spaces/reliability.json": "00b0c2bc7361ea0a94c8ec0f332995942296b23ba7f5ca353a58998b66b46881",
+    "src/anakim/simulation/reliability.py": "0bdb0c2557a2a6f37c036d2d0f50791c4359f2b166d9a95a1af5193a950efc52",
+    "src/anakim/dataset/operation.py": "913361dd4d2bc1a29f87aa7d6b81eddb09bb40da4345fe4bd62eb77c903ce5a8"
   },
   "origin": {
     "phase5-v4": "78fda6f9a69793b1508a73a0ba5e63c0bc214612b35870907660c3e0a2444db1",
@@ -9633,12 +9655,12 @@
     ]
   },
   "splits": {
-    "train": 708104,
+    "train": 737560,
     "validation": 23594,
     "test": 43006
   },
-  "designs": 774704,
-  "observations": 2324112,
+  "designs": 804160,
+  "observations": 2412480,
   "holdouts": {
     "sensor": "half_bridge",
     "differential": "cascode_chain",
@@ -9659,71 +9681,72 @@
     "adc.csv.gz": "2c4562747df9e10c105fb244b2161fc1e4a238778151f782ac45965b3c7a7331",
     "adc_audit.csv.gz": "76a3f0efaee4f4eb3db50b41f453dd9fcf3510e01237574def6ffae81c107d34",
     "array_port_checks.csv": "7e39fb4e14f3ae14023152556852b030f9ca3c6e043e6ef168a37532932edec5",
-    "attempts.csv": "c2fdaecad0c8c4ec45d5575e8a01dbde06536e51654559f531d73a6ab8462140",
+    "attempts.csv": "be5eedaa3e5b82c3b42f13a08e7cea55622dc52857a658786fdbea97eef2074d",
     "benchmark_pilot.csv": "839c77dde5ad8f62b0617b8fb91c4b3619b1a4d899a355fd0d43388c04526952",
     "candidate_designs.csv": "15a0d41bbc8314c7cc09a746e7ec937a0747f059dbb09fca0d1f4101368ade72",
-    "cells.csv": "1b6cd1785c0ba3e6cf56675c0b0cf7a454bd2726ad6a79d9220ed096d964068b",
+    "cells.csv": "9755b44564260327d20d2c62cabd3761259f07bc7197034b25c9fac51a1b2414",
     "chargepump.csv.gz": "0424a66fd5c32448f44408680c4b028819b1a23cd195822fe505666a29dadd34",
     "chargepump_audit.csv.gz": "d176b8ecb8f24ea5f898fffe82f9cb9d4285f473112ed7fde2d231e0382274c7",
-    "clockbank.csv.gz": "c5058eb94dce4c3c6f103d203f920223b2cce4899b20ea4b68b269abb9c7707b",
-    "clockbank_audit.csv.gz": "7fde292a5a21b86a001c10801b3e43cf19485c2d81c019b07ed3da8971a5251e",
+    "clockbank.csv.gz": "203bc44c4ef7d28b525f4ded1ce9d7b49f0da46a14a24ac489a24d81d77becd3",
+    "clockbank_audit.csv.gz": "b1fb85e5402d4cc0fea0af2e5ea4e8bcffbc8c76828a0743b8e2fd598ddfdd04",
     "comparator.csv.gz": "e4b881c912fdba7c349ef821c33fab6a5a4e20aa53efebc212fae02d3f7916a1",
     "comparator_audit.csv.gz": "21b351f17b2ccaabdd96829a9d12033368c38f585945af3592b623fbe133159d",
-    "conditions.json": "bf3e1c43a9ea606e07e7afc375ee6ace9f05c25ad39bfeb7068f170042045622",
+    "conditions.json": "6464df199e4e05b4064b607e0cbefbc0dc071a9e5f9b7c605897c45f553d3770",
     "confirmations.csv": "5f21626ba501df8c77a79b6fa591fc60247bc941b145f2db91d099e95bc09b86",
     "converter.csv.gz": "e940a757fc86e23f1874835e3a35e9224df859fdacf3b588b20c18f02d787867",
     "converter_audit.csv.gz": "29b3c9c3c94435d10ab184751e870fea253a9ca1a20d89977b32eaf1ef102762",
     "corrections.csv": "93ec2f5bf47fd46e49fb37833675fabac6b731d470fd830f6d075e12324ea728",
-    "coverage.csv": "50db2e6ee90bc08d8f695e096119a9808460fd3f3d7e1b11aaa045fc2bafa9cd",
+    "coverage.csv": "a450c2a92f9df6d81cd387e995be604cdf5290d00878df120ea65f5a4d38ee16",
     "currentdac.csv.gz": "ce9045e46e2c20e93e9b717df860105ae28fca298806f7dabfef7b7f9d640893",
     "currentdac_audit.csv.gz": "711aaabbac64d72957b589a5a29ff4008eb863c0f059c50080d027143eec6725",
-    "currentstage.csv.gz": "4500940c650eb4f6678f125ab1ec9d945399a0c5f094666f830efd6d080bfdd8",
-    "currentstage_audit.csv.gz": "3ce6c3c96fbe857edeee1327055468364f25a774710b760b32c340243341f93b",
+    "currentstage.csv.gz": "9a0fc13ec9603e26f2b6e0e9713eba961e99302e502a229377b805c382c21b12",
+    "currentstage_audit.csv.gz": "4d3d13ac5e9a3064108b735c39b7475cf83ea8389aac1c7936b8eb205e1884df",
     "dac.csv.gz": "0563a3e2c87b3dc09896fc4b2360e5d1829767710c600368627d795e176c437a",
     "dac_audit.csv.gz": "4c3d5dd0eb62c8e89a9817a81a40d1afe0fa9dc72a8163e869c6e59f88ec0551",
     "dc_checks.csv": "00f8093e7ffd8a4f1b00d14aa7a77865548a313f84bfcee758968fa1c7f03a2d",
     "delay.csv.gz": "b4bf897b313624acfb43f86643e18b43f459042ec8e759e0245d107cabc34a04",
     "delay_audit.csv.gz": "e7fa57fcf48abf37c5e9c4ce115a4fa926367dd921f4982a36b854fb7671f805",
-    "device_curves.csv": "bd8bc06ca209eb7d92c13475dd725d02ca408eff710ed3224819cfa703a07c34",
+    "design_checks.csv": "7f5ba991adefb2b8b7d890646dffc1fc8b83a68c1b109b60e0a7a35670ae4d30",
+    "device_curves.csv": "d6e611ba17963d191076ce79546bddb2864329f4421b8b3a5f5e5b1ac442fcc7",
     "differential.csv.gz": "c338b4d6c402eb15b3bb917d09fbc7e8bed9a382f67d1da6a9167e445c94c264",
     "differential_audit.csv.gz": "7f66f7bc4c8d647c5dbdd904bf577a9e802a4138a6f90d438414c23e6ebc9458",
-    "extension_pilot.csv": "a02963eedae56d5d331ca66945c8083a2d7c8c580fdb6346695e37439f657299",
+    "extension_pilot.csv": "286734eb788185c2c0d80409eb5447ea1bb38c946db384dbdee44e0b4989f481",
     "filter.csv.gz": "fce6b677544ca14a196cdbe6078138d329b70c7d2670ffcf9865507af0fae731",
     "filter_audit.csv.gz": "1ef574dadcb270aafa56b13640cd64cabbb1c36d553dbbebe232a51101ec1c43",
     "flash.csv.gz": "f89da706fb84ce48efaf8b35d9dc83d6678cf2d75b9a986437032313f997cc6e",
     "flash_audit.csv.gz": "a935ba6f7bdcb455452b7259a40ba9d0ae5a4fe3b8f00df1e3dd34ef9358a8bc",
-    "graphs.json": "89c36ba92c3af2985fca77ba2e85c3e11cf95bd8bdd67d5a60da0605fa7d281b",
-    "lcstage.csv.gz": "f4cf4e05f7bf6068af801d6dc2c0cde1587119cf4f62578d7e4d32a93366a252",
-    "lcstage_audit.csv.gz": "f9f1b7f9c56ba5d4e577a16cc4722c9ab700a8777ad40840911bb20f30d82cce",
+    "graphs.json": "05bf24b88cd1c7e7f1be6a57d3c5e35b38ea5b11638d867a5866a8c4eb399ca2",
+    "lcstage.csv.gz": "bb6deaca28ea3c88ce19ce7af366e313fa8774a2ecb56d13287495b137f6771b",
+    "lcstage_audit.csv.gz": "c56849ddaf60492900d323dec0c8bd9df441218015a8b1260fd824f3ac5a1bd0",
     "mixer.csv.gz": "815ba874be52f1de38f8867856df0d03b396bf6ef8b14cdd84f7bc015b904268",
     "mixer_audit.csv.gz": "7d4e4c3888000b0dbe0dcc576115d66522b0b8f88983bb36a35e4d2c928f6aa4",
     "models.json": "b8ec37c82ca80b1af41988abb965ab32724943b497020becd760436075dea1c8",
-    "mux.csv.gz": "5d0cda2184f633206b03f70d07e3af87e79fc2cd8df68f02955a46fa015f375f",
-    "mux_audit.csv.gz": "8f062296c7abc4515294664fdb510d14ed7f5fd38ceecf0eb5169056c257bec6",
+    "mux.csv.gz": "48cd8101a53323da5ac8eb78b005241526c9a99cb4833dc5aed9707e5b659982",
+    "mux_audit.csv.gz": "0a0417a84e74e2e4e577d474af7ee1c866d11a05e9addbe7dc79ddc9531f8ee8",
     "optimization_checks.csv": "8efcbb65e1c9f3c93f20d3aca0ec97f25426174ac09dba48e909137ce1c09c7b",
     "outcomes.csv": "ceeeb4f4901275834c8b2a49592cb5ff758a9abea24bab576b258cd41de2c772",
     "point_checks.csv": "4c2cf47fe51974b713f2e4855c2ca412db2d356d7fd299483c8b0f5870265bd9",
     "point_results.csv": "6c0462ef2c22adb0bc17b53c02d47006942fffb2e3f07bb30054c19e769781e5",
     "rdac.csv.gz": "a7ef5067ed7fba1e22bd4bcadc4f4a6c9757d6b67e32ab977e7895aff0bd6530",
     "rdac_audit.csv.gz": "c290a3949362e884a980590072d541ea73f318c5aa8250279e95fb1134b4dbb4",
-    "receiver.csv.gz": "7b5dc456e786788b53eaef4f3556104bf01597274339a771ce61934591aeeeb6",
-    "receiver_audit.csv.gz": "7977eec6abef43d7768e08baa65f257d70471e03ffb2ae2416962e5f65601932",
-    "samplebank.csv.gz": "e0701e1854c36ffccc7bd6d17230094f738e859880d3b5697002bfdedce1bbc4",
-    "samplebank_audit.csv.gz": "89010976f6a5f790db19580e8a42788a18f7a37936404e05ce7a123042ec00cd",
-    "sampler.csv.gz": "24fa5a879ed4b2fb1e130db95458bd059018256850e351a606653779d5bad8e0",
-    "sampler_audit.csv.gz": "09ac052a2145c2c3bb0db78e383d4ff27a74777c6295a0fbdf263b7f43063010",
+    "receiver.csv.gz": "0f3dd02a23d688b1a32ec39aa375501ed3465ee8f3bcf9dda6eb11946f7674cf",
+    "receiver_audit.csv.gz": "d70e602e2d441103113164b3bf254ae229c186f09797043d42f30f048a103821",
+    "samplebank.csv.gz": "a3c2b5882b702458f469eb88bec51e5ef4f18dcb32f434465362981abe07f15a",
+    "samplebank_audit.csv.gz": "363eaa8c7983a42ef98c2b044c6768a9d1e3ea65189081d87c1cfa410d30edd2",
+    "sampler.csv.gz": "7d63d9f4e70e35e0439398defeb5e693fa217161754f155a98d009a0e700484b",
+    "sampler_audit.csv.gz": "e2eecd1d4917381704c921154b462842af36aa6ee178fc9bf12cca40443ffb9d",
     "scale_pilot.csv": "e386618cf6a47322e5003aa01faa58c5620ef3df33bcfe3a11c4466f54e450d0",
     "sensor.csv.gz": "3e6bf3c9d374480b17a3cce074c082a64aa6410c85b4df701583d7e000a16445",
     "sensor_audit.csv.gz": "7b517fdb8e18f04ae5a64ca66e56baa642cee6104e27eef178812c7069894e0e",
     "sensorhub.csv.gz": "a74f6179c5e7a0bcf05d16a5cff7b3514f5bf5a3f53516a964d9d3e01ff076dc",
     "sensorhub_audit.csv.gz": "1211aec50768fbb58b97dccf26b93ec20b76f26bb1e97ba45a935b1dc885adbe",
-    "slicer.csv.gz": "4b72c241808e69eea2919d09097d6b854c8d1211c38beccd8cc761664063dee8",
-    "slicer_audit.csv.gz": "a9a2270f40994937fef0d4b8ca9df7ca495579ab43b086e704e597399e151f29",
+    "slicer.csv.gz": "3554f03d914b92d4e7785d702ec3fdb8944a7b9d3ef28e61f6b330fc18603c9e",
+    "slicer_audit.csv.gz": "72dc03d0c2f5bc6ede708cbe32a8776d5892a5363cbf8454a6221076251d53d6",
     "timing_checks.csv": "a01eed51b1941165487b394b7ca9a9367a4b16307a68e74efda1ef3ea79afb14",
-    "transmitter.csv.gz": "94f2731b898b43e1b109ca04b4d81891f3c0fefa590c9a36e74ccf9edad019a9",
-    "transmitter_audit.csv.gz": "accfef6897e6c2fb20cd1bb97702c684ffad6f29272ea31c49a403183e4a4a39",
-    "tuning.csv.gz": "09a4325ceae5fbc521f2a889da2f9c92408825b1ad5f8203e89a3de41301f651",
-    "tuning_audit.csv.gz": "7d8defd97f2c8ed7d4f69c996bc4cc43975699afdd54b3baeaae5151191a63ba",
+    "transmitter.csv.gz": "56ee2c50e16f526144570b62f81d3935e1e697b19dbf82178b116348fc7ab7ce",
+    "transmitter_audit.csv.gz": "6591fbc1c7f29db25c8829206d46ce5aeb13fe75d01b9cf3ac746032a2556ec1",
+    "tuning.csv.gz": "33f4e5f8d11e067d696d75db605605fb1b366a266ec88dd5faf8c1a09f3b9d03",
+    "tuning_audit.csv.gz": "cf97805b1c5430d242bfc291987f876d50d6f84e920be5e39176bf6b9dff5d2d",
     "vco.csv.gz": "9c59398e2d5e4203b03bd08a7f24477e33b585f10eee632febecbc5e4ba148e0",
     "vco_audit.csv.gz": "9d651c86ea22ba679df70fd558ea8671e86faf3e7e0b828911b663e873d2b003"
   },
@@ -26814,6 +26837,251 @@
           }
         },
         "startup": "fix55-ramps"
+      },
+      "configs/spaces/reliability.json": {
+        "run": "reliability-final",
+        "pilot": "reliability-qual",
+        "reuse": [
+          "reliability-grid",
+          "reliability-dynamic"
+        ],
+        "pilot_reuse": [
+          "reliability-pilot"
+        ],
+        "models": {
+          "icsprout55": {
+            "model/hspice/ICsprout_55LLULP1225_V1p1_hsp.lib": "20fce7bf65e306f38e684e8cfa73d105167d2c6842c9ce160677463df853988e",
+            "model/hspice/model_wrapper1_hsp.lib": "f6ea4ac547d6a7a3c879daaf45e2779c11d8870687f652aa4ef770d2b609b98e",
+            "model/hspice/mos/nhvt.mdl": "a1bf855bf86014bbd54391e701dc8fb5d22581e4b46791dea931a9486c97b014",
+            "model/hspice/mos/nio25.mdl": "83e56efaa3ce68521eb7aaf9eca83d0b1b9191b8e221c26e1ec49ff2903d5705",
+            "model/hspice/mos/nio25od33.mdl": "142fdf4301381d3d50255564e9264b47bef4c504a7c0a43ec0a1b37fb7ceeda2",
+            "model/hspice/mos/nlvt.mdl": "f7f600fc685536a5568e15d51f3878d9a5f5e23246e8296753cf8878f88bd838",
+            "model/hspice/mos/nnat1p2_lp.mdl": "d9d97406b42b05394fdf4307578d1362ff7ccded726ff8fc76b0fcb789a566dc",
+            "model/hspice/mos/nsvt.mdl": "d1fa4d7b1a99c6cf776f9655de2d126c9ce2a79a5641d7c0b502ad3e7b1df9da",
+            "model/hspice/mos/nt25.mdl": "4e4af20c76fb7850c20ce733ef4c2e08c79c6fa1cc788fa288b18dcfbe383ecb",
+            "model/hspice/mos/nt25od33.mdl": "344a0ced4c7948ee1c484c213ced88ea2bf5980751b1cf9afc7d748ea8b22bc4",
+            "model/hspice/mos/phvt.mdl": "5c726b183dbde55b94c0377da04c2bdd696c3f1372ebfc4202d38da8cab4bac9",
+            "model/hspice/mos/pio25.mdl": "6a5a2181f4d34bd0613f7ab146ef9c1f6b7d91af6a87dd04e8c2c7fd796676b3",
+            "model/hspice/mos/piood33.mdl": "c12c3e13250f0d26435f093a62218b2d087800a7a0f1eeb7df090608ea877353",
+            "model/hspice/mos/plvt.mdl": "28580a020eaad2b87dfc40dc37e10b57ec3a0722732e2e247dc139af2ce2d924",
+            "model/hspice/mos/psvt.mdl": "37ae635f729b2a96da31aa176d1c8065cda7612c8f46fad2b10da0e3ee870f89"
+          }
+        },
+        "candidates": "0d92a30785e8643cb98bf09e4e58525b5245c79e452d003b151ca0727d6c7c89",
+        "version": "W-2024.09-SP1 linux64",
+        "settings": {
+          "transmitter_functional/ai_tx_match/icsprout55/TT/25": {
+            "batch": 8
+          },
+          "transmitter_functional/ai_tx_match/icsprout55/SS/125": {
+            "batch": 8
+          },
+          "transmitter_functional/ai_tx_match/icsprout55/FF/-40": {
+            "batch": 8
+          },
+          "receiver_functional/ai_rx_coupled/icsprout55/TT/25": {
+            "batch": 24
+          },
+          "receiver_functional/ai_rx_coupled/icsprout55/SS/125": {
+            "batch": 24
+          },
+          "receiver_functional/ai_rx_coupled/icsprout55/FF/-40": {
+            "batch": 24
+          },
+          "tuning_functional/blk_tank/icsprout55/TT/25": {
+            "batch": 80
+          },
+          "tuning_functional/blk_tank/icsprout55/SS/125": {
+            "batch": 80
+          },
+          "tuning_functional/blk_tank/icsprout55/FF/-40": {
+            "batch": 80
+          },
+          "pa_functional/ac_push_pull/icsprout55/TT/25": {
+            "batch": 64
+          },
+          "pa_functional/ac_push_pull/icsprout55/SS/125": {
+            "batch": 64
+          },
+          "pa_functional/ac_push_pull/icsprout55/FF/-40": {
+            "batch": 64
+          },
+          "rfstage_functional/rf_shunt/icsprout55/TT/25": {
+            "batch": 96
+          },
+          "rfstage_functional/rf_shunt/icsprout55/SS/125": {
+            "batch": 96
+          },
+          "rfstage_functional/rf_shunt/icsprout55/FF/-40": {
+            "batch": 96
+          },
+          "passbank_functional/blk_balanced_pass/icsprout55/TT/25": {
+            "batch": 400
+          },
+          "passbank_functional/blk_balanced_pass/icsprout55/SS/125": {
+            "batch": 400
+          },
+          "passbank_functional/blk_balanced_pass/icsprout55/FF/-40": {
+            "batch": 400
+          },
+          "slicer_functional/blk_autozero/icsprout55/TT/25": {
+            "batch": 400
+          },
+          "slicer_functional/blk_autozero/icsprout55/SS/125": {
+            "batch": 400
+          },
+          "slicer_functional/blk_autozero/icsprout55/FF/-40": {
+            "batch": 400
+          },
+          "biasref_functional/diode_bias/icsprout55/TT/25": {
+            "batch": 400
+          },
+          "biasref_functional/diode_bias/icsprout55/SS/125": {
+            "batch": 400
+          },
+          "biasref_functional/diode_bias/icsprout55/FF/-40": {
+            "batch": 400
+          },
+          "clockbank_functional/clock_hold/icsprout55/TT/25": {
+            "batch": 400
+          },
+          "clockbank_functional/clock_hold/icsprout55/SS/125": {
+            "batch": 400
+          },
+          "clockbank_functional/clock_hold/icsprout55/FF/-40": {
+            "batch": 400
+          },
+          "lcstage_functional/damped_control/icsprout55/TT/25": {
+            "batch": 400
+          },
+          "lcstage_functional/damped_control/icsprout55/SS/125": {
+            "batch": 400
+          },
+          "lcstage_functional/damped_control/icsprout55/FF/-40": {
+            "batch": 400
+          },
+          "samplebank_functional/series_hold_bank/icsprout55/TT/25": {
+            "batch": 400
+          },
+          "samplebank_functional/series_hold_bank/icsprout55/SS/125": {
+            "batch": 400
+          },
+          "samplebank_functional/series_hold_bank/icsprout55/FF/-40": {
+            "batch": 400
+          },
+          "samplebank_functional/dummy_hold_bank/icsprout55/TT/25": {
+            "batch": 400
+          },
+          "samplebank_functional/dummy_hold_bank/icsprout55/SS/125": {
+            "batch": 400
+          },
+          "samplebank_functional/dummy_hold_bank/icsprout55/FF/-40": {
+            "batch": 400
+          },
+          "samplebank_functional/shunted_hold_bank/icsprout55/TT/25": {
+            "batch": 400
+          },
+          "samplebank_functional/shunted_hold_bank/icsprout55/SS/125": {
+            "batch": 400
+          },
+          "samplebank_functional/shunted_hold_bank/icsprout55/FF/-40": {
+            "batch": 400
+          },
+          "samplebank_functional/filtered_hold_bank/icsprout55/TT/25": {
+            "batch": 400
+          },
+          "samplebank_functional/filtered_hold_bank/icsprout55/SS/125": {
+            "batch": 400
+          },
+          "samplebank_functional/filtered_hold_bank/icsprout55/FF/-40": {
+            "batch": 400
+          },
+          "samplebank_functional/split_hold_bank/icsprout55/TT/25": {
+            "batch": 400
+          },
+          "samplebank_functional/split_hold_bank/icsprout55/SS/125": {
+            "batch": 400
+          },
+          "samplebank_functional/split_hold_bank/icsprout55/FF/-40": {
+            "batch": 400
+          },
+          "samplebank_functional/isolated_hold_bank/icsprout55/TT/25": {
+            "batch": 400
+          },
+          "samplebank_functional/isolated_hold_bank/icsprout55/SS/125": {
+            "batch": 400
+          },
+          "samplebank_functional/isolated_hold_bank/icsprout55/FF/-40": {
+            "batch": 400
+          },
+          "opamp_functional/miller_2stage/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_functional/miller_2stage/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_functional/miller_2stage/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "opamp_dc/miller_2stage/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_dc/miller_2stage/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_dc/miller_2stage/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "opamp_open/miller_2stage/icsprout55/TT/25": {
+            "batch": 256
+          },
+          "opamp_open/miller_2stage/icsprout55/SS/125": {
+            "batch": 256
+          },
+          "opamp_open/miller_2stage/icsprout55/FF/-40": {
+            "batch": 256
+          },
+          "opamp_range/miller_2stage/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_range/miller_2stage/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_range/miller_2stage/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "opamp_step/miller_2stage/icsprout55/TT/25": {
+            "batch": 512
+          },
+          "opamp_step/miller_2stage/icsprout55/SS/125": {
+            "batch": 512
+          },
+          "opamp_step/miller_2stage/icsprout55/FF/-40": {
+            "batch": 512
+          },
+          "sampler_tone/tg_hold/icsprout55/TT/25": {
+            "batch": 256
+          },
+          "sampler_tone/tg_hold/icsprout55/SS/125": {
+            "batch": 256
+          },
+          "sampler_tone/tg_hold/icsprout55/FF/-40": {
+            "batch": 256
+          },
+          "mux_tone/tg_mux/icsprout55/TT/25": {
+            "batch": 256
+          },
+          "mux_tone/tg_mux/icsprout55/SS/125": {
+            "batch": 256
+          },
+          "mux_tone/tg_mux/icsprout55/FF/-40": {
+            "batch": 256
+          }
+        },
+        "characterization": {
+          "runs/experiments/pretrain-widths/manifest.json": "9f6bd1f825e03251908af573ec0b99c952d3dd21d53f7de5fcdc91fd24188245",
+          "runs/experiments/pretrain-parallel/manifest.json": "39860548acad17ebf3c9b3cc83ddc932d8babe9856ebac5371e406c2c90eeccd"
+        }
       }
     },
     "prior_tables": {
@@ -27024,7 +27292,15 @@
       "blk_autozero",
       "blk_tank",
       "ai_rx_coupled",
-      "ai_tx_match"
+      "ai_tx_match",
+      "clock_hold",
+      "damped_control",
+      "series_hold_bank",
+      "dummy_hold_bank",
+      "shunted_hold_bank",
+      "filtered_hold_bank",
+      "split_hold_bank",
+      "isolated_hold_bank"
     ],
     "added": {
       "bridge_readout/icsprout55": {
@@ -27058,12 +27334,12 @@
         "test": 8
       },
       "tg_hold/icsprout55": {
-        "train": 132,
+        "train": 3972,
         "validation": 4,
         "test": 8
       },
       "tg_mux/icsprout55": {
-        "train": 132,
+        "train": 3972,
         "validation": 4,
         "test": 8
       },
@@ -27153,27 +27429,67 @@
         "test": 4
       },
       "gap_pullup/icsprout55": {
-        "train": 24,
+        "train": 136,
         "validation": 0,
         "test": 0
       },
       "blk_autozero/icsprout55": {
-        "train": 24,
+        "train": 472,
         "validation": 0,
         "test": 0
       },
       "blk_tank/icsprout55": {
-        "train": 24,
+        "train": 344,
         "validation": 0,
         "test": 0
       },
       "ai_rx_coupled/icsprout55": {
-        "train": 12,
+        "train": 188,
         "validation": 0,
         "test": 0
       },
       "ai_tx_match/icsprout55": {
-        "train": 8,
+        "train": 184,
+        "validation": 0,
+        "test": 0
+      },
+      "clock_hold/icsprout55": {
+        "train": 448,
+        "validation": 0,
+        "test": 0
+      },
+      "damped_control/icsprout55": {
+        "train": 3200,
+        "validation": 0,
+        "test": 0
+      },
+      "dummy_hold_bank/icsprout55": {
+        "train": 2816,
+        "validation": 0,
+        "test": 0
+      },
+      "filtered_hold_bank/icsprout55": {
+        "train": 2816,
+        "validation": 0,
+        "test": 0
+      },
+      "isolated_hold_bank/icsprout55": {
+        "train": 2816,
+        "validation": 0,
+        "test": 0
+      },
+      "series_hold_bank/icsprout55": {
+        "train": 2816,
+        "validation": 0,
+        "test": 0
+      },
+      "shunted_hold_bank/icsprout55": {
+        "train": 2816,
+        "validation": 0,
+        "test": 0
+      },
+      "split_hold_bank/icsprout55": {
+        "train": 2816,
         "validation": 0,
         "test": 0
       }
@@ -27236,6 +27552,105 @@
           "c106266c057e4018d1b98d1446a368a0d76df15d93c69aa983116d145cf7c842"
         ]
       }
+    },
+    "reliability_parent": {
+      "manifest": "6cdb6220fc53821736561bf88dbe78c9a800c656fff0560ffed32a076556cb4c",
+      "tables": {
+        "sampler.csv.gz": [
+          24612815,
+          "24fa5a879ed4b2fb1e130db95458bd059018256850e351a606653779d5bad8e0"
+        ],
+        "sampler_audit.csv.gz": [
+          17748770,
+          "09ac052a2145c2c3bb0db78e383d4ff27a74777c6295a0fbdf263b7f43063010"
+        ],
+        "mux.csv.gz": [
+          21064873,
+          "5d0cda2184f633206b03f70d07e3af87e79fc2cd8df68f02955a46fa015f375f"
+        ],
+        "mux_audit.csv.gz": [
+          15484133,
+          "8f062296c7abc4515294664fdb510d14ed7f5fd38ceecf0eb5169056c257bec6"
+        ],
+        "transmitter.csv.gz": [
+          81283,
+          "94f2731b898b43e1b109ca04b4d81891f3c0fefa590c9a36e74ccf9edad019a9"
+        ],
+        "transmitter_audit.csv.gz": [
+          77090,
+          "accfef6897e6c2fb20cd1bb97702c684ffad6f29272ea31c49a403183e4a4a39"
+        ],
+        "receiver.csv.gz": [
+          80136,
+          "7b5dc456e786788b53eaef4f3556104bf01597274339a771ce61934591aeeeb6"
+        ],
+        "receiver_audit.csv.gz": [
+          86554,
+          "7977eec6abef43d7768e08baa65f257d70471e03ffb2ae2416962e5f65601932"
+        ],
+        "tuning.csv.gz": [
+          160444,
+          "09a4325ceae5fbc521f2a889da2f9c92408825b1ad5f8203e89a3de41301f651"
+        ],
+        "tuning_audit.csv.gz": [
+          172834,
+          "7d8defd97f2c8ed7d4f69c996bc4cc43975699afdd54b3baeaae5151191a63ba"
+        ],
+        "currentstage.csv.gz": [
+          67087,
+          "4500940c650eb4f6678f125ab1ec9d945399a0c5f094666f830efd6d080bfdd8"
+        ],
+        "currentstage_audit.csv.gz": [
+          71984,
+          "3ce6c3c96fbe857edeee1327055468364f25a774710b760b32c340243341f93b"
+        ],
+        "slicer.csv.gz": [
+          165575,
+          "4b72c241808e69eea2919d09097d6b854c8d1211c38beccd8cc761664063dee8"
+        ],
+        "slicer_audit.csv.gz": [
+          177192,
+          "a9a2270f40994937fef0d4b8ca9df7ca495579ab43b086e704e597399e151f29"
+        ],
+        "clockbank.csv.gz": [
+          131035,
+          "c5058eb94dce4c3c6f103d203f920223b2cce4899b20ea4b68b269abb9c7707b"
+        ],
+        "clockbank_audit.csv.gz": [
+          138176,
+          "7fde292a5a21b86a001c10801b3e43cf19485c2d81c019b07ed3da8971a5251e"
+        ],
+        "lcstage.csv.gz": [
+          983832,
+          "f4cf4e05f7bf6068af801d6dc2c0cde1587119cf4f62578d7e4d32a93366a252"
+        ],
+        "lcstage_audit.csv.gz": [
+          1052858,
+          "f9f1b7f9c56ba5d4e577a16cc4722c9ab700a8777ad40840911bb20f30d82cce"
+        ],
+        "samplebank.csv.gz": [
+          5157084,
+          "e0701e1854c36ffccc7bd6d17230094f738e859880d3b5697002bfdedce1bbc4"
+        ],
+        "samplebank_audit.csv.gz": [
+          5194706,
+          "89010976f6a5f790db19580e8a42788a18f7a37936404e05ce7a123042ec00cd"
+        ]
+      }
     }
+  },
+  "design_checks": {
+    "runs": [
+      "reliability-final",
+      "reliability-grid",
+      "reliability-dynamic"
+    ],
+    "temperatures_c": [
+      -40,
+      25,
+      125
+    ],
+    "rule": "all three operating points",
+    "minimum_fraction": 0.5
   }
 }

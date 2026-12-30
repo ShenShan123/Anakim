@@ -56,11 +56,12 @@ def check_curves(curves, models, conditions):
                 or not group.pdk.eq(kit).all() or not group.size_unit.eq(model["size_unit"]).all()
                 or not group.length_nm.eq(model["length_nm"]).all() or not group.vbs_v.eq(0).all()
                 or not group.abs_vds_v.eq(vd / 2).all() or not np.isfinite(group.id_a).all()
-                or len(widths) != 8 or min(widths) <= 0 or sizes.setdefault(kit, widths) != widths
+                or not (len(widths) == 8 or kit == "icsprout55" and widths == tuple(range(200, 1001, 10)))
+                or min(widths) <= 0 or sizes.setdefault(kit, widths) != widths
                 or set(group.model) != set(model["models"].values())):
             raise ValueError(f"invalid device grid for {kit} at {temp} C")
         gates = group.sort_values(["model", "size", "abs_vgs_v"])
-        if (not gates.groupby(["model", "size"]).size().eq(5).all() or len(gates) != 80
+        if (not gates.groupby(["model", "size"]).size().eq(5).all() or len(gates) != 10 * len(widths)
                 or not np.allclose(gates.abs_vgs_v.to_numpy().reshape(-1, 5),
                                    np.linspace(0, vd, 5), rtol=0, atol=1e-12)):
             raise ValueError(f"invalid gate sweep for {kit} at {temp} C")

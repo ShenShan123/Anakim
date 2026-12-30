@@ -890177,5 +890177,645 @@
     "behavioral": [
       "Ideal bias sources"
     ]
+  },
+  "clock_hold": {
+    "topology_id": "2da2d0a396e29233e7636e3522dc0d85f419b39a8d95ee2a5ffda434b6381741",
+    "cluster": "clockbank",
+    "class": "clockbank",
+    "ports": [
+      "vclk1",
+      "vclk2",
+      "vb1",
+      "vout1",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "1": {
+        "terminals": {
+          "d": "midpoint",
+          "g": "vclk1",
+          "s": "vb1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "midpoint",
+          "g": "vclk2",
+          "s": "vb1",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "3": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk1",
+          "s": "midpoint",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "4": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk2",
+          "s": "midpoint",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "Cmid": {
+        "terminals": {
+          "+": "midpoint",
+          "-": "vss"
+        },
+        "definition": "Cmid midpoint vss 100f"
+      },
+      "Chold": {
+        "terminals": {
+          "+": "vout1",
+          "-": "vss"
+        },
+        "definition": "Chold vout1 vss 1p"
+      }
+    },
+    "behavioral": [],
+    "port_roles": {
+      "vclk1": "track",
+      "vclk2": "track",
+      "vb1": "bias",
+      "vout1": "out",
+      "vdd": "vdd",
+      "vss": "vss"
+    }
+  },
+  "damped_control": {
+    "topology_id": "39ec3668f871bac53037671af3963487f672ae0d4ef26693b6385dd8230713e5",
+    "cluster": "lcstage",
+    "class": "lcstage",
+    "ports": [
+      "vcont1",
+      "vdd",
+      "vout1",
+      "vss"
+    ],
+    "instances": {
+      "Rfeed": {
+        "terminals": {
+          "+": "vdd",
+          "-": "feed"
+        },
+        "definition": "Rfeed vdd feed 1k"
+      },
+      "Lfeed": {
+        "terminals": {
+          "+": "feed",
+          "-": "vout1"
+        },
+        "definition": "Lfeed feed vout1 1u"
+      },
+      "Cout": {
+        "terminals": {
+          "+": "vout1",
+          "-": "vss"
+        },
+        "definition": "Cout vout1 vss 1p"
+      },
+      "Rreturn": {
+        "terminals": {
+          "+": "vout1",
+          "-": "vss"
+        },
+        "definition": "Rreturn vout1 vss 1k"
+      },
+      "1": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vcont1",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vcont1",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      }
+    },
+    "behavioral": [],
+    "port_roles": {
+      "vcont1": "sel",
+      "vdd": "vdd",
+      "vout1": "out",
+      "vss": "vss"
+    }
+  },
+  "series_hold_bank": {
+    "topology_id": "048497fdbbc0d04e2b0065a5e2ded0bf1f91d211e7444dcf0bb7583360f92b9a",
+    "cluster": "samplebank",
+    "class": "samplebank",
+    "ports": [
+      "vclk1",
+      "vclk2",
+      "vdd",
+      "vin1",
+      "vout1",
+      "vss"
+    ],
+    "instances": {
+      "n1": {
+        "terminals": {
+          "d": "mid",
+          "g": "vclk1",
+          "s": "vin1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "p1": {
+        "terminals": {
+          "d": "mid",
+          "g": "vclk2",
+          "s": "vin1",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 2
+      },
+      "n2": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk1",
+          "s": "mid",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "p2": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk2",
+          "s": "mid",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 2
+      },
+      "Rmid": {
+        "terminals": {
+          "+": "mid",
+          "-": "vss"
+        },
+        "definition": "Rmid mid vss 100meg"
+      },
+      "Chold": {
+        "terminals": {
+          "+": "vout1",
+          "-": "vss"
+        },
+        "definition": "Chold vout1 vss 1p"
+      }
+    },
+    "behavioral": [],
+    "port_roles": {
+      "vclk1": "track",
+      "vclk2": "track",
+      "vdd": "vdd",
+      "vin1": "vin",
+      "vout1": "out",
+      "vss": "vss"
+    }
+  },
+  "dummy_hold_bank": {
+    "topology_id": "62c1f0a8227c2b88b0e951dbb757eeee32a648d3e97b60c62ea162ed7372803a",
+    "cluster": "samplebank",
+    "class": "samplebank",
+    "ports": [
+      "vclk1",
+      "vclk2",
+      "vdd",
+      "vin1",
+      "vout1",
+      "vss"
+    ],
+    "instances": {
+      "n1": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk1",
+          "s": "vin1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "p1": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk2",
+          "s": "vin1",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 2
+      },
+      "nd": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk2",
+          "s": "vout1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "pd": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk1",
+          "s": "vout1",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      },
+      "Chold": {
+        "terminals": {
+          "+": "vout1",
+          "-": "vss"
+        },
+        "definition": "Chold vout1 vss 1p"
+      }
+    },
+    "behavioral": [],
+    "port_roles": {
+      "vclk1": "track",
+      "vclk2": "track",
+      "vdd": "vdd",
+      "vin1": "vin",
+      "vout1": "out",
+      "vss": "vss"
+    }
+  },
+  "shunted_hold_bank": {
+    "topology_id": "bc844c49197ee8f2dccbdb583d5bd769f70f442b7cce221198248f9c7e7d046f",
+    "cluster": "samplebank",
+    "class": "samplebank",
+    "ports": [
+      "vclk1",
+      "vclk2",
+      "vdd",
+      "vin1",
+      "vout1",
+      "vss"
+    ],
+    "instances": {
+      "n1": {
+        "terminals": {
+          "d": "mid",
+          "g": "vclk1",
+          "s": "vin1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "p1": {
+        "terminals": {
+          "d": "mid",
+          "g": "vclk2",
+          "s": "vin1",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 2
+      },
+      "n2": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk1",
+          "s": "mid",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "p2": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk2",
+          "s": "mid",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 2
+      },
+      "ns": {
+        "terminals": {
+          "d": "mid",
+          "g": "vclk2",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "Chold": {
+        "terminals": {
+          "+": "vout1",
+          "-": "vss"
+        },
+        "definition": "Chold vout1 vss 1p"
+      }
+    },
+    "behavioral": [],
+    "port_roles": {
+      "vclk1": "track",
+      "vclk2": "track",
+      "vdd": "vdd",
+      "vin1": "vin",
+      "vout1": "out",
+      "vss": "vss"
+    }
+  },
+  "filtered_hold_bank": {
+    "topology_id": "c2b879495862ba2a01084e05e7b262660f54137b865abb2365513c3ab4ab01a3",
+    "cluster": "samplebank",
+    "class": "samplebank",
+    "ports": [
+      "vclk1",
+      "vclk2",
+      "vdd",
+      "vin1",
+      "vout1",
+      "vss"
+    ],
+    "instances": {
+      "Rin": {
+        "terminals": {
+          "+": "vin1",
+          "-": "front"
+        },
+        "definition": "Rin vin1 front 2k"
+      },
+      "Cin": {
+        "terminals": {
+          "+": "front",
+          "-": "vss"
+        },
+        "definition": "Cin front vss 500f"
+      },
+      "n1": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk1",
+          "s": "front",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "p1": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk2",
+          "s": "front",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 2
+      },
+      "Chold": {
+        "terminals": {
+          "+": "vout1",
+          "-": "vss"
+        },
+        "definition": "Chold vout1 vss 1p"
+      }
+    },
+    "behavioral": [],
+    "port_roles": {
+      "vclk1": "track",
+      "vclk2": "track",
+      "vdd": "vdd",
+      "vin1": "vin",
+      "vout1": "out",
+      "vss": "vss"
+    }
+  },
+  "split_hold_bank": {
+    "topology_id": "318a6e981810345a73919b14c1e756942d15d9eba68bd17d099bd79d0b5598fa",
+    "cluster": "samplebank",
+    "class": "samplebank",
+    "ports": [
+      "vclk1",
+      "vclk2",
+      "vdd",
+      "vin1",
+      "vout1",
+      "vss"
+    ],
+    "instances": {
+      "n1": {
+        "terminals": {
+          "d": "mid",
+          "g": "vclk1",
+          "s": "vin1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "p1": {
+        "terminals": {
+          "d": "mid",
+          "g": "vclk2",
+          "s": "vin1",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 2
+      },
+      "Cmid": {
+        "terminals": {
+          "+": "mid",
+          "-": "vss"
+        },
+        "definition": "Cmid mid vss 500f"
+      },
+      "Rtrack": {
+        "terminals": {
+          "+": "mid",
+          "-": "vout1"
+        },
+        "definition": "Rtrack mid vout1 1k"
+      },
+      "Chold": {
+        "terminals": {
+          "+": "vout1",
+          "-": "vss"
+        },
+        "definition": "Chold vout1 vss 1p"
+      }
+    },
+    "behavioral": [],
+    "port_roles": {
+      "vclk1": "track",
+      "vclk2": "track",
+      "vdd": "vdd",
+      "vin1": "vin",
+      "vout1": "out",
+      "vss": "vss"
+    }
+  },
+  "isolated_hold_bank": {
+    "topology_id": "eb1c647f1d60433e3e07f668d72747df39cda130965c3dd5b779d169eeb20d0b",
+    "cluster": "samplebank",
+    "class": "samplebank",
+    "ports": [
+      "vclk1",
+      "vclk2",
+      "vdd",
+      "vin1",
+      "vout1",
+      "vss"
+    ],
+    "instances": {
+      "n1": {
+        "terminals": {
+          "d": "a",
+          "g": "vclk1",
+          "s": "vin1",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "p1": {
+        "terminals": {
+          "d": "a",
+          "g": "vclk2",
+          "s": "vin1",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 2
+      },
+      "n2": {
+        "terminals": {
+          "d": "b",
+          "g": "vclk1",
+          "s": "a",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "p2": {
+        "terminals": {
+          "d": "b",
+          "g": "vclk2",
+          "s": "a",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 2
+      },
+      "n3": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk1",
+          "s": "b",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 2
+      },
+      "p3": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vclk2",
+          "s": "b",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 2
+      },
+      "Ca": {
+        "terminals": {
+          "+": "a",
+          "-": "vss"
+        },
+        "definition": "Ca a vss 100f"
+      },
+      "Cb": {
+        "terminals": {
+          "+": "b",
+          "-": "vss"
+        },
+        "definition": "Cb b vss 200f"
+      },
+      "Chold": {
+        "terminals": {
+          "+": "vout1",
+          "-": "vss"
+        },
+        "definition": "Chold vout1 vss 1p"
+      }
+    },
+    "behavioral": [],
+    "port_roles": {
+      "vclk1": "track",
+      "vclk2": "track",
+      "vdd": "vdd",
+      "vin1": "vin",
+      "vout1": "out",
+      "vss": "vss"
+    }
   }
 }

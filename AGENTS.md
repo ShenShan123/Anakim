@@ -1,6 +1,6 @@
 # Anakim project guidance
 
-**Build one pretrained regressor for analog circuit performance.** At ≤100 simulated support designs per topology and process, aim for MAPE ≤10% and R² ≥0.9 on the same metric in all 40 comparisons. Measure unseen technology and unseen topology separately on the same designs. Retain the joint holdout as a control.
+**Pretrain two analog circuit regressors independently from scratch.** At ≤100 simulated support designs per topology and process, aim for MAPE ≤10% and R² ≥0.9 on the same metric in all 40 comparisons. Measure unseen technology and unseen topology separately on the same designs. Use the same shared architecture in both studies. Retain the joint holdout as a separate control.
 
 ## Working agreement
 
@@ -22,10 +22,11 @@
 Keep [the same eight cells](docs/plan.md#transfer-studies) out of every pretraining run. They are `folded_cascode` (OTA), `nested_miller` (op-amp), `shunt_trim` (bandgap) and `pmos_input` (LDO) on ASAP7 and FreePDK3. Use only frozen train partitions.
 
 - **Joint control.** Exclude both kits and all four clusters. Use every other available topology across the five source processes, including ICsprout55, and all 42 categories.
-- **Cross-technology.** Add the four topologies on the five source processes. Exclude both target kits.
-- **Cross-topology.** Add only the other OTAs, op-amps, bandgaps and LDOs on both target kits to the joint control. Exclude the four clusters everywhere.
+- **Cross-technology.** Use every available topology on SKY130, FreePDK45, GF180MCU, IHP SG13G2 and ICsprout55, including the four target variants. Exclude ASAP7 and FreePDK3 everywhere.
+- **Cross-topology.** Use all 42 categories on all seven processes wherever available. Exclude the four clusters everywhere. Score only the same eight target cells as cross-technology.
 - **Deployment.** Use every available cell except the eight targets. Report this separately. Both axes are familiar.
 
+- Before training, verify the [design audit](docs/pretraining.md). At least half the distinct designs in every category must operate at all three points in the releases and each study. Retain the original per-point checks and disclose any relaxed limits.
 - Collect every final performance metric. Exclude intermediate probes. Separate simulation status, functionality and specification compliance. Timeouts leave functionality unknown without other evidence. Retain valid measurements from nonfunctional designs.
 - Freeze evaluation candidates before adaptive sampling. Group near duplicates and all PVT observations of a design in one split. Count designs and observations separately. Fit preprocessing on training data only.
 - Validate ranges against device constraints. Preserve legal bounds and document evidence for changes.

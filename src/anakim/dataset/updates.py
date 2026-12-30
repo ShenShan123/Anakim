@@ -11,6 +11,7 @@ import pandas as pd
 
 from anakim.dataset.endpoints import ENDPOINTS, TEST_PDKS
 from anakim.dataset.files import original_attempts
+from anakim.dataset.operation import design_counts
 from anakim.dataset.outcomes import annotate, check_confirmations, check_dc_range, diagnostics, validate_reasons
 from anakim.dataset.performance import ONCE, TARGETS
 from anakim.dataset.phases import IDENTITY, PHASES, Dataset
@@ -104,8 +105,10 @@ def check_audit(folder, kind, rows, manifest):
     names = ["train", "validation", "test", "functional", "nonfunctional"]
     if not counted.reindex(columns=names, fill_value=0).equals(cells[names]):
         raise ValueError(f"{kind} counts disagree with cells.csv")
+    checks = (design_counts(kind, rows, audit, manifest["design_checks"]["runs"])
+              if "design_checks" in manifest else None)
     if not manifest.get("confirmation_run"):
-        return []
+        return [], checks
     reasons = validate_reasons(kind, rows, audit)
     if "extension" in manifest:
         # Confirmation, optimization and retuning links refer to the original draw only.
@@ -126,7 +129,7 @@ def check_audit(folder, kind, rows, manifest):
         if not audit.loc[~original, links.columns].fillna("").equals(links.fillna("")):
             raise ValueError(f"inconsistent imported training retunes in {kind}")
     if not original.any():
-        return reasons
+        return reasons, checks
     if not original.all():
         rows, audit = rows.loc[original].reset_index(drop=True), audit.loc[original].reset_index(drop=True)
     if manifest.get("point_run"):
@@ -151,7 +154,7 @@ def check_audit(folder, kind, rows, manifest):
     if manifest.get("optimization_run"):
         from anakim.dataset.optimization import check_optimization
         check_optimization(folder, manifest, kind, original_rows, original_audit)
-    return reasons
+    return reasons, checks
 
 
 def summarize(folder, manifest, kind):
@@ -185,9 +188,9 @@ def summarize(folder, manifest, kind):
     for cid, *pvt in rows[["condition_id", *fields]].drop_duplicates().itertuples(index=False, name=None):
         if cid not in conditions or pvt != [conditions[cid].get(f) for f in fields]:
             raise ValueError(f"unknown or mismatched condition in {kind}: {cid}")
-    reasons = check_audit(folder, kind, rows, manifest)
+    reasons, checks = check_audit(folder, kind, rows, manifest)
     counts = coverage(kind, rows, manifest.get("scale"), manifest.get("paired_holdouts"))
-    return targets, designs.split.value_counts().to_dict(), len(rows), counts, reasons
+    return targets, designs.split.value_counts().to_dict(), len(rows), counts, reasons, checks
 
 
 def check_sweeps(dataset):
@@ -260,6 +263,8 @@ def finish(folder, manifest, jobs=5):
     with ProcessPoolExecutor(max_workers=jobs) as pool:
         parts = list(pool.map(summarize, [folder] * len(kinds), [manifest] * len(kinds), kinds))
     pd.DataFrame([row for p in parts for row in p[3]]).to_csv(folder / "coverage.csv", index=False)
+    if "design_checks" in manifest:
+        pd.concat([p[5] for p in parts]).to_csv(folder / "design_checks.csv", index=False)
     if manifest.get("confirmation_run"):
         pd.DataFrame([row for p in parts for row in p[4]]).to_csv(folder / "outcomes.csv", index=False)
     splits = {s: sum(p[1].get(s, 0) for p in parts) for s in ("train", "validation", "test")}

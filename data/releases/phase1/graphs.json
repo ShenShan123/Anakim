@@ -1853123,5 +1853123,219 @@
       "vout1": "out",
       "vss": "vss"
     }
+  },
+  "ac_push_pull": {
+    "topology_id": "a0c08817b7a43cc1f47552d8db9483331190113deda4a09ac6b54f4c7594efe4",
+    "cluster": "pa",
+    "class": "pa",
+    "ports": [
+      "ip",
+      "im",
+      "op",
+      "om",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Vbias": {
+        "terminals": {
+          "+": "bg",
+          "-": "vss"
+        },
+        "definition": "Vbias bg vss 'vd*vb'"
+      },
+      "Cip": {
+        "terminals": {
+          "+": "ip",
+          "-": "gp"
+        },
+        "definition": "Cip ip gp 5p"
+      },
+      "Cim": {
+        "terminals": {
+          "+": "im",
+          "-": "gm"
+        },
+        "definition": "Cim im gm 5p"
+      },
+      "Rbp": {
+        "terminals": {
+          "+": "gp",
+          "-": "bg"
+        },
+        "definition": "Rbp gp bg 50k"
+      },
+      "Rbm": {
+        "terminals": {
+          "+": "gm",
+          "-": "bg"
+        },
+        "definition": "Rbm gm bg 50k"
+      },
+      "1": {
+        "terminals": {
+          "d": "dp",
+          "g": "gp",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "2": {
+        "terminals": {
+          "d": "dp",
+          "g": "gp",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 16
+      },
+      "3": {
+        "terminals": {
+          "d": "dm",
+          "g": "gm",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 8
+      },
+      "4": {
+        "terminals": {
+          "d": "dm",
+          "g": "gm",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 16
+      },
+      "Cop": {
+        "terminals": {
+          "+": "dp",
+          "-": "op"
+        },
+        "definition": "Cop dp op 20p"
+      },
+      "Com": {
+        "terminals": {
+          "+": "dm",
+          "-": "om"
+        },
+        "definition": "Com dm om 20p"
+      }
+    },
+    "behavioral": [
+      "Ideal bias sources"
+    ]
+  },
+  "rf_shunt": {
+    "topology_id": "8dec1606b4324f7f658c1e536912a225ea7ca541dedd24e439a7ae08e48cf486",
+    "cluster": "rfstage",
+    "class": "rfstage",
+    "ports": [
+      "vin1",
+      "vout1",
+      "vdd",
+      "vss"
+    ],
+    "instances": {
+      "Cin": {
+        "terminals": {
+          "+": "vin1",
+          "-": "gate"
+        },
+        "definition": "Cin vin1 gate 10p"
+      },
+      "Rfb": {
+        "terminals": {
+          "+": "vout1",
+          "-": "gate"
+        },
+        "definition": "Rfb vout1 gate 20k"
+      },
+      "1": {
+        "terminals": {
+          "d": "vout1",
+          "g": "gate",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 4
+      },
+      "2": {
+        "terminals": {
+          "d": "vout1",
+          "g": "gate",
+          "s": "vdd",
+          "b": "vdd"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 8
+      }
+    },
+    "behavioral": [],
+    "port_roles": {
+      "vin1": "vin",
+      "vout1": "out",
+      "vdd": "vdd",
+      "vss": "vss"
+    }
+  },
+  "diode_bias": {
+    "topology_id": "6732573aa7d24af6f38602f02d1eaa9ea6491d035e0c3773e3d15469b285def1",
+    "cluster": "biasref",
+    "class": "biasref",
+    "ports": [
+      "vdd",
+      "vout1",
+      "vss"
+    ],
+    "instances": {
+      "Rfeed": {
+        "terminals": {
+          "+": "vdd",
+          "-": "vout1"
+        },
+        "definition": "Rfeed vdd vout1 40k"
+      },
+      "1": {
+        "terminals": {
+          "d": "vout1",
+          "g": "vout1",
+          "s": "vss",
+          "b": "vss"
+        },
+        "model": "nmos",
+        "size": "width",
+        "multiplicity": 1
+      },
+      "2": {
+        "terminals": {
+          "d": "vss",
+          "g": "vss",
+          "s": "vout1",
+          "b": "vout1"
+        },
+        "model": "pmos",
+        "size": "mir",
+        "multiplicity": 1
+      }
+    },
+    "behavioral": [],
+    "port_roles": {
+      "vdd": "vdd",
+      "vout1": "out",
+      "vss": "vss"
+    }
   }
 }

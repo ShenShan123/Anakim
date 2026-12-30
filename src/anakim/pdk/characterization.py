@@ -193,7 +193,7 @@ def verify_parallel(directory, tasks, pdk, curves):
                             raise ValueError(f"parallel mismatch in {label} row {i} {tag} gate {gate}")
                         comparisons.append(dict(condition_id=cid, model=model, size_nm=size, abs_vgs_v=gate,
                                                 multiplier=count, single_a=single, scaled_a=scaled, parallel_a=copies))
-    if len(comparisons) != 480 or len(reference) != 240:
+    if len(comparisons) != 60 * len(tasks[0][1][2]) or len(reference) != len(comparisons) // 2:
         raise ValueError("incomplete multiplicity check")
     return comparisons
 

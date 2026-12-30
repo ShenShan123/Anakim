@@ -53,7 +53,8 @@ def split_roster(cells, graphs, holdouts, *, axis="joint"):
         raise ValueError("invalid transfer roster")
     held = set(holdouts.values())
     test = cells.pdk.isin(TEST_PDKS)
-    sources = cells[~test & cells.topology.isin(transfer_sources(graphs, holdouts))]
+    eligible = cells.topology.isin(transfer_sources(graphs, holdouts))
+    sources = cells[~test & eligible]
     targets = cells[test & cells.topology.isin(held)]
     if (set(sources.topology) != graphs.keys() - held
             or set(zip(targets.topology, targets.pdk)) != {(t, p) for t in held for p in TEST_PDKS}
@@ -66,12 +67,11 @@ def split_roster(cells, graphs, holdouts, *, axis="joint"):
     if axis == "technology":
         sources = cells[~test]
     elif axis == "topology":
-        # On the target kits, add only other designs in the four challenge categories.
-        eligible = cells.topology.isin(sources.topology)
-        additions = cells[test & cells.category.isin(holdouts) & eligible]
+        # All categories contribute on every kit. Only the evaluation panel is restricted.
+        sources = cells[eligible]
+        additions = sources[sources.pdk.isin(TEST_PDKS) & sources.category.isin(holdouts)]
         if set(zip(additions.category, additions.pdk)) != {(k, p) for k in holdouts for p in TEST_PDKS}:
             raise ValueError("topology transfer requires each category on both target processes")
-        sources = cells[eligible & (~test | cells.category.isin(holdouts))]
     elif axis == "deployment":
         sources = cells[~(test & cells.topology.isin(held))]
         if set(sources.topology) != graphs.keys() or set(sources.pdk) != PROCESS.keys():

@@ -5864,7 +5864,7 @@ voltageamp,ai_csva,expansion,asap7,24,4,4,86,10,21,0,12,0,,,,,32.852,response=10
 voltageamp,ai_csva,expansion,freepdk3,24,4,4,89,7,23,0,12,0,,,,,33.961,response=7
 ota,folded_cascode,core,icsprout55,132,4,8,193,239,57,0,30,0,0.0,,,,460.172,response=239
 ota,ota_5t,core,icsprout55,132,4,8,229,203,67,0,30,0,34.0,,,,314.079,response=203
-opamp,miller_2stage,core,icsprout55,132,4,8,303,129,90,0,36,0,,,,,485.038,response=129
+opamp,miller_2stage,core,icsprout55,3716,4,8,11055,129,3674,0,294,0,,,,,8074.209000000001,response=129
 opamp,nested_miller,core,icsprout55,132,4,8,267,165,85,0,36,0,,,,,1366.181,response=165
 bandgap,current_sum,expansion,asap7,156,4,8,482,22,156,0,2,0,,,,,756.005,response=22
 bandgap,current_sum,expansion,freepdk3,156,4,8,504,0,156,0,76,0,,,,,752.527,
@@ -5904,5 +5904,8 @@ ldo,git_lead_direct,core,gf180mcu,24,0,0,72,0,24,0,0,0,,,,,410.589,
 ldo,git_lead_direct,core,icsprout55,24,0,0,72,0,24,0,42,0,,,,,404.998,
 ldo,git_lead_direct,core,ihp_sg13g2,24,0,0,72,0,24,0,0,0,,,,,663.042,
 ldo,git_lead_direct,core,sky130,24,0,0,72,0,24,0,6,0,,,,,409.491,
-passbank,blk_balanced_pass,core,icsprout55,24,0,0,72,0,24,0,6,0,,,,,50.924,
-currentport,port_return,core,icsprout55,24,0,0,72,0,24,0,6,0,,,,,54.761,
+passbank,blk_balanced_pass,core,icsprout55,3480,0,0,10440,0,3480,0,60,0,,,,,881.867,
+currentport,port_return,core,icsprout55,136,0,0,408,0,136,0,12,0,,,,,118.78,
+biasref,diode_bias,core,icsprout55,2176,0,0,6528,0,2176,0,36,0,,,,,369.612,
+rfstage,rf_shunt,core,icsprout55,736,0,0,2208,0,736,0,54,0,,,,,1723.638,
+pa,ac_push_pull,core,icsprout55,176,0,0,528,0,176,0,24,0,,,,,982.267,

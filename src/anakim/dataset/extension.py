@@ -25,7 +25,7 @@ from anakim.performance import radio
 from anakim.performance.arrays import SPAN, transfer
 from anakim.performance.benchmarks import METRICS, response
 from anakim.performance.interfaces import metrics
-from anakim.simulation import analog_extension, functional, icsprout55
+from anakim.simulation import analog_extension, functional, icsprout55, reliability
 from anakim.simulation.benchmarks import inputs, tests
 from anakim.simulation.git_circuits import primary
 from anakim.simulation.performance import NOMINAL, analysis_for, disputed, floor, windowed_slew
@@ -39,6 +39,10 @@ PARENTS = {
 FUNCTIONAL_PARENTS = {
     "phase1": "e1396ecec6a3035ee3abcc4713d98471be8e0a3f50319b011609c92311546bbd",
     "phase5": "98b6efc085462b32c7d27a5543830aa7840f4c393614a957f6f203b994a9077f",
+}
+RELIABILITY_PARENTS = {
+    "phase1": "10c74607af6c6810904e6f716d98f247ef5cc529c856950a3c44e3e6e07f9c11",
+    "phase5": "6cdb6220fc53821736561bf88dbe78c9a800c656fff0560ffed32a076556cb4c",
 }
 CAMPAIGNS = {m.SPACE: m for m in (icsprout55, analog_extension)}
 SPLITS = ("train", "validation", "test")
@@ -303,6 +307,46 @@ def publish_functional(repo, work, grid, pilot, startup, staged, jobs):
                    ds.load("models"), review, train_only=True)
 
 
+def publish_reliability(repo, work, grid, pilot, widths, parallel, staged, jobs):
+    """Replay the additional source-only designs and their independent transistor curves."""
+    releases = work / "data/releases"
+    if {p: digest(releases / p / "manifest.json") for p in PHASES} != RELIABILITY_PARENTS:
+        raise ValueError("expected the audited seven-process circuit repairs")
+    campaign, sources, graphs, points, parts, history, trials, fixes = replay_campaign(
+        repo, work, reliability.SPACE, grid, pilot)
+    proofs = {}
+    for run, count in ((widths, 2190), (parallel, 4380)):
+        path = work / "runs/experiments" / run / "manifest.json"
+        record = read(path)
+        check_files(work, record)
+        if (record["run_id"] != run or record["samples"] != count
+                or not proofs.items() <= record["sha256"].items()):
+            raise ValueError("incomplete device characterization")
+        proofs[str(path.relative_to(work))] = digest(path)
+    device = work / "data/pdk" / widths
+    curves = pd.read_csv(device / "device_curves.csv", float_precision="round_trip")
+    if len(curves) != 2190 or not curves.pdk.eq(KIT).all():
+        raise ValueError("unmatched gate sweeps and parallel checks")
+    for phase in PHASES:
+        ds, folder = Dataset(phase, releases), staged / phase
+        models = ds.load("models")
+        if read(device / "models.json") != {KIT: models[KIT]}:
+            raise ValueError("different device revision")
+        shutil.copytree(ds.folder, folder)
+        info = ds.manifest["extension"]
+        old = {f.name: [f.stat().st_size, ds.manifest["sha256"][f.name]]
+               for kind in parts if kind in ds.categories for f in (ds.file(kind), ds.file(kind, audit=True))}
+        info["reliability_parent"] = dict(manifest=RELIABILITY_PARENTS[phase], tables=old)
+        info["campaigns"][reliability.SPACE] = dict(campaign, characterization=proofs)
+        ds.manifest["design_checks"] = dict(runs=[grid, *campaign["reuse"]], temperatures_c=[-40, 25, 125],
+                                            rule="all three operating points", minimum_fraction=.5)
+        append(folder / "device_curves.csv", curves)
+        path = "src/anakim/dataset/operation.py"
+        sources[path] = digest(repo / path)
+        stage_rows(ds, folder, jobs, sources, graphs, points, parts, history, trials, fixes,
+                   models, None, train_only=True)
+
+
 def stage_rows(ds, folder, jobs, sources, graphs, points, parts, history, trials, fixes, models, review,
                *, train_only=False):
     """Merge one campaign into the same category files, cell counts and run registers."""
@@ -349,14 +393,17 @@ def stage_rows(ds, folder, jobs, sources, graphs, points, parts, history, trials
     finish(folder, manifest, jobs)
 
 
-def appended_rows(path, prior):
+def appended_rows(path, prior, *, until=None):
     """Check the original compressed bytes and read only the appended gzip member."""
     size, expected = prior[path.name]
     columns = pd.read_csv(path, nrows=0).columns
     with path.open("rb") as stream:
         if sha256(stream.read(size)).hexdigest() != expected:
             raise ValueError(f"original rows changed in {path.name}")
-        return pd.read_csv(stream, compression="gzip", names=columns, float_precision="round_trip")
+        if until and path.name in until:
+            from io import BytesIO
+            stream = BytesIO(stream.read(until[path.name][0] - size))
+        return pd.read_csv(stream, compression="gzip", names=columns, float_precision="round_trip", low_memory=False)
 
 
 def verify_sweeps(events, expected, *, pilot):
@@ -420,8 +467,9 @@ def verify_extension(repo, datasets):
     configs = {space: read(repo / space) for space in CAMPAIGNS}
     models = datasets[0].load("models")
     campaigns = datasets[0].manifest["extension"]["campaigns"]
-    if functional.SPACE in campaigns:
-        configs[functional.SPACE] = read(repo / functional.SPACE)
+    for space in (functional.SPACE, reliability.SPACE):
+        if space in campaigns:
+            configs[space] = read(repo / space)
     if set(campaigns) != set(configs) or len(models) != 7:
         raise ValueError("missing extension campaign or process")
     draws = defaultdict(dict)
@@ -435,16 +483,18 @@ def verify_extension(repo, datasets):
     for ds in datasets:
         info = ds.manifest["extension"]
         expected_new = ["current_sum"] if ds.phase == "phase1" else []
-        if functional.SPACE in campaigns:
-            specs = configs[functional.SPACE]["circuits"]
-            expected_new.extend(t for t, spec in specs.items()
-                                if spec["category"] in ds.categories and spec["source"] != t)
-            parent = info["functional_parent"]
+        for space, label, pins in ((functional.SPACE, "functional_parent", FUNCTIONAL_PARENTS),
+                                   (reliability.SPACE, "reliability_parent", RELIABILITY_PARENTS)):
+            if space not in campaigns:
+                continue
+            specs = configs[space]["circuits"]
+            expected_new.extend(t for t, spec in specs.items() if spec["category"] in ds.categories
+                                and (spec.get("new") or spec.get("source", t) != t))
+            parent = info[label]
             files = {ds.file(k, audit=b) for k in {s["category"] for s in specs.values()} & set(ds.categories)
                      for b in (False, True)}
-            if (parent["manifest"] != FUNCTIONAL_PARENTS[ds.phase]
-                    or set(parent["tables"]) != {p.name for p in files}):
-                raise ValueError("wrong functional parent")
+            if parent["manifest"] != pins[ds.phase] or set(parent["tables"]) != {p.name for p in files}:
+                raise ValueError(f"wrong parent for {space}")
             for path in files:
                 appended_rows(path, parent["tables"])
         if (info["parent"] != PARENTS[ds.phase] or info["campaigns"] != campaigns
@@ -453,6 +503,13 @@ def verify_extension(repo, datasets):
         points, graphs = ds.load("conditions"), ds.load("graphs")
         curves = pd.read_csv(ds.folder / "device_curves.csv", float_precision="round_trip")
         check_curves(curves, models, points)
+        if reliability.SPACE in campaigns:
+            run = campaigns[reliability.SPACE]
+            checks = dict(runs=[run["run"], *run["reuse"]], temperatures_c=[-40, 25, 125],
+                          rule="all three operating points", minimum_fraction=.5)
+            if (ds.manifest.get("design_checks") != checks
+                    or set(curves.loc[curves.pdk.eq(KIT), "size"]) != set(reliability.WIDTHS)):
+                raise ValueError("unexpected operating checks or width grid")
         events = pd.read_csv(ds.folder / "attempts.csv", low_memory=False, dtype=dict.fromkeys(HASHES, str))
         events = events[events.run_id.isin(owners)]
         jobs = events.set_index(["run_id", "batch_id"], drop=False, verify_integrity=True)
@@ -495,7 +552,12 @@ def verify_extension(repo, datasets):
                         or graph["topology_id"] != key(dut)
                         or top == "current_sum" and graph != graph_for_git(kind, top, dut, top)):
                     raise ValueError(f"changed source graph for {top}")
-                if space == functional.SPACE:
+                if space == reliability.SPACE:
+                    if (reliability.graph_for(kind, top, dut, graph["cluster"]) != graph
+                            or not cell.split.eq("train").all()):
+                        raise ValueError(f"changed training graph or split for {top}")
+                    frozen = reliability.draw(repo, config, top, graph, kit, models[kit], params)
+                elif space == functional.SPACE:
                     spec = config["circuits"][top]
                     if (functional.graph_for(kind, top, dut, spec["cluster"]) != graph
                             or graphs[spec["source"]]["cluster"] != graph["cluster"] or not cell.split.eq("train").all()):

@@ -21,7 +21,7 @@ from anakim.design.modules import SPACE as MODULE_SPACE, CANDIDATE_SPACE, system
 from anakim.performance import radio
 from anakim.performance.arrays import SPAN
 from anakim.performance.benchmarks import RESPONSE
-from anakim.simulation import analog_extension, functional, icsprout55
+from anakim.simulation import analog_extension, functional, icsprout55, reliability
 from anakim.simulation.git_circuits import BASES, primary, draw, bind_response
 from anakim.design.transient import render_dut
 from anakim.pdk.catalog import digest, inventory, model_lines
@@ -246,7 +246,8 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
     if space == icsprout55.SPACE:
         return icsprout55.prepare(repo, work, run, pilot, replay)
     analog = space == analog_extension.SPACE
-    recovery = space == functional.SPACE
+    infill = space == reliability.SPACE
+    recovery = space == functional.SPACE or infill
     if space not in SPACES and not (analog or recovery):
         raise ValueError(f"unknown benchmark space {space}")
     sky = space in (SKY_SPACE, BLOCK_SPACE, AMPLIFIERS, RESPONSES, ampic.SPACE, interfaces.SPACE)
@@ -258,13 +259,16 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
         folder.mkdir(parents=True)
     models, roots = inventory(repo, read(repo / "configs/pilot.json"), spice_only=True,
                               additional=(icsprout55.KIT,) if recovery else ())
-    if analog:
+    if analog or infill:
         models = {k: models[k] for k in config["pdks"]}
     prior = work / "data/releases/phase1"
     devices = {p["device_condition_id"]: p for p in read(prior / "conditions.json").values()}
     catalog = read(prior / "models.json")
     paths = {repo / space, repo / "configs/spaces/transient.json", *(repo / "configs/spaces/ota_5t").glob("*.json")}
-    if recovery:
+    if infill:
+        paths.update(repo / p for p in ("configs/pilot.json", "configs/spaces/phase5-v3.json",
+                                         "src/anakim/simulation/reliability.py"))
+    elif recovery:
         paths.update(repo / p for p in (SPACE, GIT_SPACE, analog_extension.SPACE, icsprout55.SPACE,
                                         "configs/pilot.json", "src/anakim/simulation/functional.py"))
     elif analog:
@@ -323,22 +327,30 @@ def prepare(repo, work, run, pilot, replay=False, *, space=SPACE):
         parse = radio_graph if source == RADIO else system_graph if modules else graph_for_git if git else graph_of
         if analog and spec["source"] != "analoggym":
             parse = graph_for_git
-        if recovery:
+        if infill:
+            spec = dict(spec, cluster=kind, source=top)
+            parse = reliability.graph_for
+        elif recovery:
             parse = functional.graph_for
             if "ports" in spec:
                 spec = dict(spec, ports={p: "supply_pos" if p == "vdd" else "" for p in spec["ports"]})
         graph = graphs[top] = parse(kind, top, dut, spec["cluster"])
+        if infill:
+            spec["ports"] = {p: "supply_pos" if p == "vdd" else "" for p in graph["ports"]}
+            if kind == "rfstage":
+                source = interfaces.SPACE
         files = inputs(repo, kind)
         paths.update([path, *files.values()])
         for kit, model in models.items():
             if recovery and spec.get("kit_only") and kit != icsprout55.KIT:
                 continue
-            if kit not in config.get("pdks", models) or (space not in (PAIRED, functional.SPACE)
+            if kit not in config.get("pdks", models) or (space != PAIRED and not recovery
                     and (sky or kind in RESPONSE) and kit != "sky130"):
                 continue
             if recovery or analog:
                 params = files[primary(kind)].read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
-                rows = (functional.draw(repo, sampling, top, graph, kit, model, params) if recovery else
+                sampler = reliability if infill else functional
+                rows = (sampler.draw(repo, sampling, top, graph, kit, model, params) if recovery else
                         analog_extension.additional_draw(repo, sampling, graph, kit, model, params))
             elif source == interfaces.SPACE and kind in ("voltageamp", "mixer"):
                 params = files[primary(kind)].read_text().split(".DATA candidates rid ")[1].splitlines()[0].split()
@@ -523,7 +535,7 @@ def run_sweeps(repo, work, run, jobs, pilot, reuse, *, space=SPACE, settings=Non
             print("FAILED", failure, flush=True)
             return failure
     tasks.sort(key=lambda t: (t[1][1] != "ihp_sg13g2" or t[0] != "opamp_open", t[0] not in ("opamp_step", "chargepump_functional")))
-    if space in (RADIO, icsprout55.SPACE, functional.SPACE):
+    if space in (RADIO, icsprout55.SPACE, functional.SPACE, reliability.SPACE):
         # Launch the long cold-corner, fast-process transmitter measurements first.
         tasks.sort(key=lambda t: (t[0] != "transmitter_functional", t[1][1] != "freepdk45", t[1][2] != "FF"))
     if space in (MODULE_SPACE, CANDIDATE_SPACE):

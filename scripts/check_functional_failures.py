@@ -67,7 +67,8 @@ def main():
     folder, tasks, _, _ = prepare(REPO, work, args.run_id, False, replay=args.verify, space=SPACE)
     cases = []
     for kind in SIGNALS:
-        rows = appended_rows(ds.file(kind), parent)
+        rows = appended_rows(ds.file(kind), parent,
+                             until=ds.manifest["extension"].get("reliability_parent", {}).get("tables"))
         failed = rows[rows.functionality.eq("nonfunctional")]
         if failed.empty or not (failed.corner.eq("SS") & failed.split.eq("train")).all():
             raise ValueError(f"unexpected failure population for {kind}")

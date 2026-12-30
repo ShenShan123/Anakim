@@ -1,0 +1,58 @@
+{
+  "manifests": {
+    "phase1": "72519199da4e86ff97346c2e86ff41d7b5929e3fcc4d5336551d026ffbc02bf8",
+    "phase5": "2a9b4f71ce858f934694489a358aa7fa0743172ef3f71b065a2be12176c2f66b"
+  },
+  "studies": [
+    {
+      "axis": "joint",
+      "categories": 42,
+      "topologies": 7094,
+      "cells": 7751,
+      "train": 950484,
+      "observations": 2851452,
+      "added_train": 45380,
+      "added_values": 1796617
+    },
+    {
+      "axis": "technology",
+      "categories": 42,
+      "topologies": 7098,
+      "cells": 7771,
+      "train": 1005484,
+      "observations": 3016452,
+      "added_train": 45932,
+      "added_values": 1825182
+    },
+    {
+      "axis": "topology",
+      "categories": 42,
+      "topologies": 7094,
+      "cells": 8189,
+      "train": 1377236,
+      "observations": 4131708,
+      "added_train": 46748,
+      "added_values": 1862757
+    },
+    {
+      "axis": "deployment",
+      "categories": 42,
+      "topologies": 7098,
+      "cells": 8209,
+      "train": 1432236,
+      "observations": 4296708,
+      "added_train": 47300,
+      "added_values": 1891322
+    }
+  ],
+  "queries": "7b8996ac827a7fbe3647425bdb5df04231ee92dc48f9bf6be07d3eccef8a4e91",
+  "holdouts": "dea9f8a1551769a3c38552e591a8fc9c954b1e738b83100c18a6ec79ffe238e8",
+  "rosters": {
+    "technology": "4f6a9fc0ad46de97925027f5d5d812a5d1e69750b92c47c8d07f7b519530ae6b",
+    "topology": "bc09465018082a40dfca6d35d75f9931d256c293c8d6893dde688245e15a2c19"
+  },
+  "cells": "aeabefbbe7359f07a34baa1c3abeb4c813f90d02ce85b24b82ca79d1de43f37c",
+  "cost": "356f5ba86f91667536823801e3db6dc9d734d8c4638f36ba99325e691f3aad19",
+  "sampling": "2ee7fd8596fe38b2764e6615582e5cfbe99d9425e4a0612267db80509257a75c",
+  "sources": "6297fd99a278d8ede44fac022b43fff4c0f44bf65322c42a34e657c3fc1feef5"
+}

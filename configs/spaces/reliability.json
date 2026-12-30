@@ -1,0 +1,28 @@
+{
+  "seed": 20270102,
+  "pdks": ["icsprout55"],
+  "loaded_fixtures": {"icsprout55": ["ai_tx_match"]},
+  "circuits": {
+    "miller_2stage": {"category": "opamp", "train": 3584, "bias": [0.43, 0.49], "ccpf": [0.47, 0.68, 1.0]},
+    "tg_hold": {"category": "sampler", "train": 3840, "levels": {"rsk": [0.1, 0.2, 0.4, 0.8, 1.6], "cpf": [0.1, 0.2, 0.4, 0.8], "leakmeg": [2, 5, 10, 20]}},
+    "tg_mux": {"category": "mux", "train": 3840, "levels": {"rsk": [0.1, 0.2, 0.4, 0.8], "rlk": [80, 160, 320, 640, 1280], "cpf": [0.025, 0.05, 0.1, 0.2]}},
+    "ai_tx_match": {"category": "transmitter", "train": 176, "min_nm": [700, 600], "bias": [0.57, 0.60]},
+    "ai_rx_coupled": {"category": "receiver", "train": 176, "min_nm": [750, 500], "bias": [0.56, 0.60]},
+    "blk_tank": {"category": "tuning", "train": 320, "min_nm": [600, 550], "startup": true},
+    "ac_push_pull": {"category": "pa", "train": 176, "min_nm": [500, 500], "bias": [0.49, 0.55], "new": true},
+    "rf_shunt": {"category": "rfstage", "train": 736, "min_nm": [400, 400], "new": true},
+    "blk_balanced_pass": {"category": "passbank", "train": 3456, "startup": true},
+    "port_return": {"category": "currentport", "train": 112, "bias": [0.54, 0.59], "startup": true},
+    "gap_pullup": {"category": "currentstage", "train": 112, "startup": true},
+    "blk_autozero": {"category": "slicer", "train": 448, "startup": true},
+    "diode_bias": {"category": "biasref", "train": 2176, "new": true},
+    "clock_hold": {"category": "clockbank", "train": 448, "bias": [0.35, 0.55], "new": true},
+    "damped_control": {"category": "lcstage", "train": 3200, "new": true},
+    "series_hold_bank": {"category": "samplebank", "train": 2816, "new": true},
+    "dummy_hold_bank": {"category": "samplebank", "train": 2816, "new": true},
+    "shunted_hold_bank": {"category": "samplebank", "train": 2816, "new": true},
+    "filtered_hold_bank": {"category": "samplebank", "train": 2816, "new": true},
+    "split_hold_bank": {"category": "samplebank", "train": 2816, "new": true},
+    "isolated_hold_bank": {"category": "samplebank", "train": 2816, "new": true}
+  }
+}

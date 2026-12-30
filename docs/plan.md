@@ -1,51 +1,61 @@
-# Anakim project plan v0.41
+# Anakim project plan v0.42
 
-**How well does one frozen model transfer to a new technology or a new topology?** The goal is MAPE ≤10% and R² ≥0.9 on each of 40 comparisons at a single budget of at most 100 designs per topology and process.
+**How well do two independently pretrained models transfer to a new technology and a new topology?** The goal is MAPE ≤10% and R² ≥0.9 on each of 40 comparisons at a single budget of at most 100 designs per topology and process.
 
-[Circuit repairs](functional.md) · [Seventh process](icsprout55.md) · [Prior transfer results](transfer-study.md) · [Deployment](transfer.md) · [Architecture](architecture.md) · [Datasets](dataset.md) · [Changelog](CHANGELOG.md) · [Early proposals](original_plan.md)
+[Current test results](foundations.md) · [Pretraining audit](pretraining.md) · [Circuit repairs](functional.md) · [Seventh process](icsprout55.md) · [Prior transfer results](transfer-study.md) · [Deployment](transfer.md) · [Architecture](architecture.md) · [Datasets](dataset.md) · [Changelog](CHANGELOG.md) · [Early proposals](original_plan.md)
 
 ## Decisions and priorities
 
 - **Keep the test fixed.** Compare single-axis transfer on the same eight cells, measured outputs, support prefixes and queries. Evaluate deployment separately.
-- **Use one predictor.** Share all weights across the 42 categories. Select one recipe on validation. Evaluate the frozen checkpoint first, then report joint fine-tuning on pooled support separately.
+- **Use one architecture.** Initialize each study from scratch. Within each fit, share all weights across the 42 categories. Select one recipe on validation. Evaluate the frozen checkpoint first, then report joint fine-tuning on pooled support separately.
 - **Improve transfer before increasing capacity.** Compare [task weights and attention](transfer-study.md#validation) at fixed size. Check the [numerical sensitivity](precision.md#numerical-sensitivity) of op-amp transients and near-zero bandgap outputs. Preserve signed and unclipped scores.
-- **Use all available training cells.** Include [the additional regulator, reference and ICsprout55 training designs](functional.md) under the exclusions below. Count the revised regulators in the same cluster as their parent. Preserve the original evaluation groups. Keep unusual but valid inputs in training after the [sizing checks](design-ranges.md).
+- **Check data quality first.** At least half of the distinct designs in each category must pass the [operating checks](pretraining.md#operating-checks) at all three points. Check the releases, train partitions and both study populations separately. Include all eligible training designs, including valid measurements from failed circuits. Count the revised regulators in the same cluster as their parent. Preserve the original evaluation groups. Keep unusual but valid inputs in training after the [sizing checks](design-ranges.md).
 - **Check generalization.** Test fresh designs, real processes and held-out [Phase 5 systems](modules.md). Report finite-window RF responses separately from verified system performance.
 
 ## Transfer studies
 
-The [source selector](../src/anakim/dataset/focus.py) always reserves all eight topology–process cells below. Use only train partitions in the other eligible cells. Each study starts from the same joint pretraining for a given seed.
+The [source selector](../src/anakim/dataset/focus.py) reserves the eight topology–process cells below. Each study runs from random initialization on its own frozen train partitions. Neither loads the joint control. Both report the same 40 comparisons on ASAP7 and FreePDK3. At 100 support designs per cell, [the frozen models](foundations.md) passed 13 cross-technology and 11 cross-topology comparisons.
 
-| Study | Additions to joint pretraining | Designs | PVT observations | Measured final values |
+| Study | Eligible training cells | Designs | PVT observations | Measured final values |
 |---|---|---:|---:|---:|
-| Joint control | None | 910,788 | 2,732,364 | 34,969,774 |
-| Cross-technology | Four target topologies on SKY130, FreePDK45, GF180MCU, IHP SG13G2 and ICsprout55 | 965,788 | 2,897,364 | 37,635,971 |
-| Cross-topology | 65 other topologies in the same four categories on ASAP7 and FreePDK3 | 1,059,460 | 3,178,380 | 42,503,948 |
-| Deployment | Every remaining cell outside the eight targets | 1,392,540 | 4,177,620 | 54,108,276 |
+| Cross-technology | All available topologies on SKY130, FreePDK45, GF180MCU, IHP SG13G2 and ICsprout55 | 1,005,484 | 3,016,452 | 39,187,283 |
+| Cross-topology | All available categories on seven processes, excluding the four held-out clusters | 1,377,236 | 4,131,708 | 52,993,391 |
+| Joint control | Exclude both target kits and the four clusters | 950,484 | 2,851,452 | 36,521,086 |
+| Deployment | Every available cell outside the eight targets | 1,432,236 | 4,296,708 | 55,659,588 |
 
-For cross-technology, both target kits are unseen. For cross-topology, the four clusters are unseen everywhere. For deployment both axes are familiar, but their test combinations are unseen. Use one checkpoint at a time. The [current source audit](performance/functional/audit.json) includes the 668 additional training designs. The [previous frozen validation](icsprout55.md#frozen-validation) covers seven processes before these additions. The [previous test results](transfer-study.md) cover the six-process training pools.
+The [cross-technology counts](performance/pretraining/technology-coverage.csv) include the same four variants on all five source kits. The [cross-topology counts](performance/pretraining/topology-coverage.csv) include 219 other topologies from all 42 categories on each of the two target kits. Deployment covers both axes and stays separate. The [source audit](performance/pretraining/audit.json) records the new pools. The [earlier validation](icsprout55.md#frozen-validation) and [six-process test](transfer-study.md) used continuations from joint pretraining.
+
+### Holdout designs for both tests
+
+**Both studies evaluate the same four variants on ASAP7 and FreePDK3.** The circuit table gives counts per kit. The [design list](performance/pretraining/holdouts.csv.gz) gives every reserved design ID, split and support rank. The [fingerprints](performance/challenge/queries.json) fix the order for both models. A support rank of 1 through K selects the K examples. Empty ranks stay out of the prefix.
+
+| Study | Excluded from pretraining, including support candidates | Same variants on five source kits | Other variants on ASAP7 and FreePDK3 |
+|---|---|---|---|
+| [Cross-technology](performance/pretraining/technology.csv.gz) | Every cell on both target kits, 453,976 train designs | Include all 55,000 train designs | Exclude all |
+| [Cross-topology](performance/pretraining/topology.csv.gz) | Four clusters on all seven kits, 82,224 train designs | Exclude all 55,000 | Include 426,752 train designs across 42 categories |
+
+| Category | Held-out variant | Test kits | Support pool per kit | Validation per kit | Test per kit | Metrics |
+|---|---|---|---:|---:|---:|---:|
+| OTA | [`folded_cascode`](../circuits/ota/folded_cascode/dut.sp) | ASAP7 and FreePDK3 | 3,328 | 256 | 512 | 5 |
+| Op-amp | [`nested_miller`](../circuits/opamp/nested_miller/dut.sp) | ASAP7 and FreePDK3 | 3,328 | 256 | 512 | 5 |
+| Bandgap | [`shunt_trim`](../circuits/bandgap/shunt_trim/dut.sp) | ASAP7 and FreePDK3 | 3,628 | 156 | 312 | 5 |
+| LDO | [`pmos_input`](../circuits/ldo/pmos_input/dut.sp) | ASAP7 and FreePDK3 | 3,328 | 256 | 512 | 5 |
+| **Per kit** | | | **13,612** | **924** | **1,848** | **20** |
+
+Across both kits, reserve 27,224 support candidates, 1,848 validation designs and 3,696 test designs. At most 100 support designs per cell are visible. Score only the 3,696 test designs at their 11,088 operating points. The [validation ranking](challenge.md#choosing-the-variants) selected the variants. Both studies use the [same five metrics per category](critical.md#frozen-protocol). No other excluded design contributes to reported test accuracy.
 
 ## Joint holdout
 
-The common starting checkpoint excludes ASAP7 and FreePDK3 everywhere and the four target clusters on every process. The [validation ranking](challenge.md#choosing-the-variants) chose one of six eligible variants per class before scoring. Both examples and queries use the [same five metrics per class](critical.md#frozen-protocol).
-
-| Category | Test topology | Train pool for support per kit | Validation per kit | Test per kit | Metrics |
-|---|---|---:|---:|---:|---:|
-| OTA | `folded_cascode` | 3,328 | 256 | 512 | 5 |
-| Op-amp | `nested_miller` | 3,328 | 256 | 512 | 5 |
-| Bandgap | `shunt_trim` | 3,628 | 156 | 312 | 5 |
-| LDO | `pmos_input` | 3,328 | 256 | 512 | 5 |
-
-The eight cells have 1,848 validation and 3,696 test designs. Use frozen train partitions of **all 7,083 other topologies** on available source processes, including source-only circuits.
+The separate control excludes both target kits and the four clusters on every process. Use frozen train partitions of **all 7,094 other topologies** wherever available on the five source processes.
 
 | Source coverage | Count |
 |---|---:|
-| SKY130 / FreePDK45 / GF180MCU / IHP SG13G2 / ICsprout55 topologies | 7,076 / 210 / 201 / 201 / 52 |
-| Topology–process cells | 7,740 |
-| Distinct designs / PVT observations | 910,788 / 2,732,364 |
-| Measured final values | 34,969,774 |
+| SKY130 / FreePDK45 / GF180MCU / IHP SG13G2 / ICsprout55 topologies | 7,076 / 210 / 201 / 201 / 63 |
+| Topology–process cells | 7,751 |
+| Distinct designs / PVT observations | 950,484 / 2,851,452 |
+| Measured final values | 36,521,086 |
 
-Pin the [roster](performance/functional/sources.csv.gz), [coverage](performance/functional/coverage.csv), [sizing audit](performance/functional/ranges.csv) and [split fingerprints](performance/challenge/queries.json). Respect [source restrictions](source-audit.md#rights-and-attribution) and the [ICsprout55 preview limits](../pdks/README.md#icsprout55-source-process). The [rotating study](systems.md) used 220 target topologies and three folds. Its checkpoints and holdouts are for historical replay.
+Pin the [roster](performance/pretraining/sources.csv.gz), [coverage](performance/pretraining/coverage.csv), [sizing audit](performance/pretraining/ranges.csv) and [split fingerprints](performance/challenge/queries.json). Respect [source restrictions](source-audit.md#rights-and-attribution) and the [ICsprout55 preview limits](../pdks/README.md#icsprout55-source-process). The [rotating study](systems.md) used 220 target topologies and three folds. Its checkpoints and holdouts are for historical replay.
 
 ## In-context regression
 
@@ -95,7 +105,7 @@ The last ten coordinates are `inp mir tail drive sink biasw branch highw loww wi
 
 ### Output labels
 
-Use [`FINAL_TARGETS`](../src/anakim/dataset/performance.py) for the [591 final outputs and units](performance/functional/outputs.csv). Score `gm_span_s`, `ref_span_v` and `tempco_ppm_c` once per design at nominal PVT. Preserve valid zeros, signs and missing masks.
+Use [`FINAL_TARGETS`](../src/anakim/dataset/performance.py) for the [591 final outputs and units](performance/pretraining/outputs.csv). Score `gm_span_s`, `ref_span_v` and `tempco_ppm_c` once per design at nominal PVT. Preserve valid zeros, signs and missing masks.
 
 Divide each target by its reference. Use VDD for voltages and 1 for dimensionless ratios.
 
@@ -128,13 +138,13 @@ Keep the GNN small. Test Transformer width and training data separately at match
 
 ## Data and simulation
 
-Start with the [two audited releases](dataset.md). Preserve split assignments and geometry groups. Pin schema, units, derivations and masks with the manifests. Run the [current audits](functional.md#reproduction) before [training and scoring](icsprout55.md#retrain-and-score-validation).
+Start with the [two audited releases](dataset.md). Preserve split assignments and geometry groups. Pin schema, units, derivations and masks with the manifests. Run the [current audits](pretraining.md#verification) before [independent pretraining](pretraining.md#pretraining).
 
 ### Sampling and coverage
 
 Deduplicate by device type, terminal role and connectivity. Freeze evaluation designs before adaptive sampling. Keep PVT siblings and near duplicates together. Fit preprocessing on train rows alone. Validate range proposals against device constraints, retain original legal bounds and document evidence for changes.
 
-The [OTA pilot](../configs/spaces/ota_5t/) used scrambled Sobol draws on eight characterized sizes per process. Of 256 designs per cell, 32 were test and 16 validation. The first 106 training results guided the other 102 draws. The [transient classes](../configs/spaces/transient.json) froze all 256 upfront. The [4,096-design grid](../configs/spaces/collection.json) retained earlier assignments. The [functional campaign](functional.md#training-and-holdouts) adds training rows only. The [additional targets](paired-targets.md) use 8/2/2 or 24/4/4 training, validation and test designs per topology and process.
+The [OTA pilot](../configs/spaces/ota_5t/) used scrambled Sobol draws on eight characterized sizes per process. Of 256 designs per cell, 32 were test and 16 validation. The first 106 training results guided the other 102 draws. The [transient classes](../configs/spaces/transient.json) froze all 256 upfront. The [4,096-design grid](../configs/spaces/collection.json) retained earlier assignments. The [circuit repairs](functional.md#training-and-holdouts) and [additional sizing draws](pretraining.md) add training rows only. The [additional targets](paired-targets.md) use 8/2/2 or 24/4/4 training, validation and test designs per topology and process.
 
 ### Simulation checks
 

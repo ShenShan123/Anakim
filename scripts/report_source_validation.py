@@ -12,7 +12,7 @@ from report_axes import restore
 from report_focus import export
 from report_precision import same_population
 from report_transfer_study import AXES, study_fits
-from transfer_axes import BASE, REPO, ROOT, RUNS, verify_tasks
+from transfer_axes import BASE, REPO, ROOT, RUNS, study_job, verify_tasks
 from anakim.dataset.files import read
 from anakim.dataset.focus import inventory
 from anakim.dataset.joint import MANIFESTS
@@ -80,9 +80,9 @@ def main():
         joint_fits, control = study_fits(args, {"joint": source}, seed, ("uniform",))
         joint_fits["steps"] = RUNS["uniform"][0].steps
         fits, data = study_fits(args, rosters, seed, RECIPES)
-        if not pd.concat([joint_fits, fits]).parent.eq(parent["checkpoint"]).all():
-            raise ValueError("unmatched joint parent")
-        fits["steps"] = fits.run.map(lambda r: RUNS[r][0].steps)
+        if not joint_fits.parent.eq(parent["checkpoint"]).all() or fits.parent.notna().any():
+            raise ValueError("unexpected initialization")
+        fits["steps"] = [study_job(r.axis, r.run, seed).steps for r in fits.itertuples()]
         fits["match_weight"] = fits.run.map(lambda r: RUNS[r][1]["matched"])
         if fits.groupby(["axis", "match_weight"]).episodes.nunique().ne(1).any():
             raise ValueError("metric sampling changed the task sequence")

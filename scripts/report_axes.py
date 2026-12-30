@@ -1,7 +1,7 @@
 """Compare single-pass recipes on validation and evaluate the locked selection."""
 
 import argparse
-from dataclasses import asdict, replace
+from dataclasses import asdict
 from pathlib import Path
 import sys
 
@@ -16,7 +16,7 @@ from refine_performance import REFERENCE, SEED, selection_stats, tasks_and_schem
 from report_critical import final_curves
 from report_precision import same_population
 from report_focus import export
-from transfer_axes import LONG, ROOT, RUNS, verify_tasks
+from transfer_axes import INDEPENDENT, LONG, ROOT, RUNS, study_job, verify_tasks
 from anakim.dataset.files import read
 from anakim.dataset.focus import AXES, CRITICAL, inventory
 from anakim.dataset.joint import MANIFESTS
@@ -36,11 +36,12 @@ def restore(fits, axis, seed, run, roster, device):
         raise ValueError("changed checkpoint or score file")
     state = torch.load(path / "resume.pt", map_location="cpu", weights_only=True)
     settings, schema = (state["contract"][key] for key in ("settings", "schema"))
-    job = replace(RUNS[run][0], seed=seed)
+    job = study_job(axis, run, seed)
     expected = {f"{r.topology}/{r.pdk}": r.train for r in roster.itertuples()}
     schedule = (*BUDGETS, 100, 100) if run in LONG else BUDGETS
     if (settings["job"] != asdict(job) or state["step"] != job.steps or not settings["validation_only"]
             or settings["axis"] != axis or settings["run"] != run or schema["manifests"] != MANIFESTS
+            or schema.get("axis", "joint") != axis or (settings["parent"] is None) != (axis in INDEPENDENT)
             or settings["queries"] != read(REFERENCE) or info["checks"] != 8
             or settings["parent"] != info["parent"] or settings["episodes"] != info["episodes"]
             or tuple(settings.get("budgets", BUDGETS)) != schedule or settings["category_weight"] != RUNS[run][1]

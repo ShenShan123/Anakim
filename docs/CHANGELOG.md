@@ -1,8 +1,15 @@
 # Anakim changelog
 
-[Current plan](plan.md) · [Results](transfer-study.md) · [Dataset audit](dataset.md#measured-coverage)
+[Current plan](plan.md) · [Results](foundations.md) · [Dataset audit](dataset.md#measured-coverage)
 
 ## 2026-12-29
+
+### Independent transfer pools and design quality
+
+- Expanded [cross-topology pretraining](plan.md#transfer-studies) to all 42 categories on both target kits. Cross-technology excludes both kits. The [holdout table](plan.md#holdout-designs-for-both-tests) and [32,768 reserved IDs](performance/pretraining/holdouts.csv.gz) fix the same 800 maximum supports, 1,848 validation and 3,696 test designs for both models.
+- Added [39,696 training designs and 1,551,312 measured final values](pretraining.md) on ICsprout55, including 11 new schematics. Of the 20 categories previously below half, 13 cleared the threshold under the original checks. Seven use relaxed performance limits for basic operation. All original flags and valid measurements remain available.
+- Added a [three-point design check](pretraining.md#operating-checks) before training and independent random initialization for each study. The joint holdout stays separate.
+- Trained [both models from scratch](foundations.md) for 48,000 updates each after verification. Frozen test passes were 13/40 and 11/40 at 100 examples. All 96 hidden-label checks passed.
 
 ### Regulator, reference and 55 nm circuit repairs
 

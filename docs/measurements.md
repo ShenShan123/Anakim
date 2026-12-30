@@ -10,7 +10,7 @@
 
 ## Execution and provenance
 
-Pin each manifest before training and verify every file hash. For imported circuits start at `benchmarks.topologies`. For the [ICsprout55 and analog additions](icsprout55.md), use `extension.added` for additional designs and `cells.csv` for totals. The earlier benchmark records describe the original draws. The [functional additions](functional.md) use the original functionality criteria. For the two direct-drive LDOs, the input pair compares 0.80 times the reference with 0.64 times the output. For temperature checks, join on design and condition, then match the ramp run, batch and row.
+Pin each manifest before training and verify every file hash. For imported circuits start at `benchmarks.topologies`. For the [ICsprout55 and analog additions](icsprout55.md), use `extension.added` for additional designs and `cells.csv` for totals. The earlier benchmark records describe the original draws. The [functional additions](functional.md) use the original functionality criteria. The [design audit](pretraining.md#operating-checks) preserves these per-point flags and checks basic operation across all three points. For the two direct-drive LDOs, the input pair compares 0.80 times the reference with 0.64 times the output. For temperature checks, join on design and condition, then match the ramp run, batch and row.
 
 | Release | Split and functionality | Missing values | Simulator jobs |
 |---|---|---|---|

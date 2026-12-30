@@ -27,6 +27,7 @@ def main():
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--audit", action="store_true", help="audit the saved sweeps without rerunning HSPICE")
+    parser.add_argument("--infill", action="store_true", help="measure intermediate widths on the 10 nm grid")
     parser.add_argument("--parallel", help="compare multipliers to explicit devices and a completed gate sweep run")
     parser.add_argument("--summary", type=Path, help="with --parallel, write a record of all HSPICE jobs")
     args = parser.parse_args()
@@ -43,6 +44,8 @@ def main():
     catalog, paths = inventory(REPO, pilot, additional=(KIT,))
     pdk = catalog[KIT]
     widths = read(REPO / f"configs/spaces/ota_5t/{KIT}.json")["pilot_sizes"]
+    if args.infill:
+        widths = sorted(set(range(200, 1001, 10)) - set(widths))
     bench = (REPO / CIRCUIT / "tb_dc.sp").read_text()
     points = [condition(KIT, pdk, bench, c, t)
               for c, t in pilot["ota_qualification"]["temperature_c_by_corner"].items()]
@@ -70,7 +73,8 @@ def main():
     if manifest.exists():
         saved = read(manifest)
         check_files(work, saved)
-        if saved["qualification"] != args.qualification or saved["run_id"] != args.run_id:
+        if (saved["qualification"] != args.qualification or saved["run_id"] != args.run_id
+                or saved["samples"] != len(widths) * (60 if args.parallel else 30)):
             raise ValueError("changed qualification or run")
     files = [prior / "manifest.json", prior / "rc.json"]
     if args.parallel:

@@ -95,8 +95,8 @@ def training_cells(sources, cap, *, axis="joint"):
     for c in sources:
         target = c.pdk in TEST_PDKS
         reserved = c.topology in TRANSFER_HOLDOUTS.values()
-        if axis == "topology" and (reserved or target and c.kind not in CRITICAL):
-            raise ValueError("invalid topology transfer source")
+        if reserved and axis in ("joint", "topology"):
+            raise ValueError("reserved topology in training")
         if target and (axis in ("joint", "technology") or reserved):
             raise ValueError("test process in training")
         rng = np.random.default_rng([20261227, int(str(c.ids[0])[:8], 16)])
@@ -118,8 +118,8 @@ def pool_boundary(cells):
 def training_grids(cells, device):
     """Avoid padding 8-design systems to the largest 4,090-design source cell."""
     boundary = pool_boundary(cells)
-    return (Grid(cells[:boundary], device, relative=True),
-            Grid(cells[boundary:], device, relative=True) if boundary < len(cells) else None)
+    return (Grid(cells[:boundary], device, relative=True, pack_designs=True),
+            Grid(cells[boundary:], device, relative=True, pack_designs=True) if boundary < len(cells) else None)
 
 
 def source_ids(cells):

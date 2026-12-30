@@ -4,13 +4,13 @@
 
 ## One prediction per metric
 
-Use one set of weights across the [transfer studies](plan.md#transfer-studies) within each fit. The graph encodes the circuit and the device inputs. For each requested metric, combine its slot embedding and design projection with support-standardized sizing, support responses and distances. The shared Transformer processes these sequences together. A single scalar readout predicts each query in transformed units. Invert signed asinh scaling to restore physical units.
+Initialize the [two transfer studies](plan.md#transfer-studies) independently. Share weights across circuits and metrics within each model. The graph encodes the circuit and the device inputs. For each requested metric, combine its slot embedding and design projection with support-standardized sizing, support responses and distances. The shared Transformer processes these sequences together. A single scalar readout predicts each query in transformed units. Invert signed asinh scaling to restore physical units.
 
 A metric without valid support uses the same model’s zero-shot path. Other queries cannot influence a prediction. The [previous study](precision.md#metric-separable-graph-transformer) averaged two predictions. The current model runs the full path once, with no averaging. [Pooled fine-tuning](transfer.md#pooled-fine-tuning) updates one copy across all eight cells.
 
 ### Use the frozen checkpoint
 
-From the repository root with `PYTHONPATH=src`, after [exporting the weights](transfer.md#reproduction), predict two test designs. Each returned array has one row per PVT and one column per query. The interface also accepts other final metrics in the category. The original six-process exports remain usable for inference when their file hashes match the published records. The published seven-process exports also remain usable with their original hashes. New training runs must pin the [current releases](functional.md#training-and-holdouts).
+From the repository root with `PYTHONPATH=src`, after [exporting the weights](pretraining.md#pretraining), predict two test designs. Each returned array has one row per PVT and one column per query. The interface also accepts other final metrics in the category. The original six-process exports remain usable for inference when their file hashes match the published records. The published seven-process exports also remain usable with their original hashes. New training runs must pin the [current releases](pretraining.md).
 
 ```python
 from pathlib import Path
@@ -18,15 +18,16 @@ from anakim.dataset.focus import CRITICAL, focused_transfer
 from anakim.evaluation.axes import load_frozen, predict_cell
 from anakim.evaluation.support import herd
 
-model, norm = load_frozen("runs/axes/report/frozen.pt")
-_, tasks, _ = focused_transfer(Path("data/releases"), "graph", targets_only=True)
+axis = "technology"  # use "topology" for the other independent model
+model, norm = load_frozen(f"runs/foundations/report/{axis}-20261221.pt", axis=axis)
+_, tasks, _ = focused_transfer(Path("data/releases"), "graph", targets_only=True, axis=axis)
 cell = next(herd(tasks, 100)).cell
 pred = predict_cell(model, norm, cell, cell.indices("train"), cell.indices("test")[:2],
                     CRITICAL[cell.kind])
 print(cell.topology, cell.pdk, pred["supply_power_w"])
 ```
 
-For the [seven-process exports](icsprout55.md#retrain-and-score-validation), use `load_frozen("runs/ics55/model_report/technology-20261221.pt", axis="technology")`. Use `topology` in both places for the other study. Loading a checkpoint under the wrong split raises an error. The [earlier study](transfer-study.md#reproduction) used the same filenames under `runs/transfer_study/report/`.
+For [deployment](transfer.md#reproduction), use `load_frozen("runs/axes/report/frozen.pt")`. For the [earlier seven-process exports](icsprout55.md#retrain-and-score-validation), use `load_frozen("runs/ics55/model_report/technology-20261221.pt", axis="technology")`. Use `topology` in both places for the other study. Loading a checkpoint under the wrong split raises an error. The [earlier study](transfer-study.md#reproduction) used the same filenames under `runs/transfer_study/report/`.
 
 ## Transfer experiments
 

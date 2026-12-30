@@ -57,9 +57,9 @@ def study_fits(args, rosters, seed, runs):
     fits = pd.DataFrame(records)
     metrics = pd.concat(frames, ignore_index=True)
     same_population(metrics, "method")
-    for _, part in fits.groupby("axis"):
-        if part.parent.nunique() != 1:
-            raise ValueError("fits must start from one joint parent per seed")
+    for axis, part in fits.groupby("axis"):
+        if axis in AXES and part.parent.notna().any():
+            raise ValueError("single-axis comparisons require independent pretraining")
         for block in (("focused", "drive", "causal", *SENSITIVITY),
                       ("matched", "matched_drive", "matched_outputs", "matched_both")):
             if part[part.run.isin(block)].episodes.nunique() > 1:

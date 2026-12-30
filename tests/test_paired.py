@@ -351,8 +351,8 @@ class PairedTests(unittest.TestCase):
     def test_challenge_split_covers_all_remaining_sources_and_only_four_targets(self):
         _, graphs, held, train, test = inventory(ROOT / "data/releases")
         self.assertEqual(held, TRANSFER_HOLDOUTS)
-        self.assertEqual((train.topology.nunique(), train.category.nunique(), len(train)), (7083, 42, 7740))
-        self.assertEqual((train.train.sum(), test.validation.sum(), test.test.sum()), (910788, 1848, 3696))
+        self.assertEqual((train.topology.nunique(), train.category.nunique(), len(train)), (7094, 42, 7751))
+        self.assertEqual((train.train.sum(), test.validation.sum(), test.test.sum()), (950484, 1848, 3696))
         self.assertEqual(set(train.topology), set(graphs) - set(held.values()))
         self.assertFalse(set(train.pdk) & set(TEST_PDKS))
         self.assertEqual(set(zip(test.topology, test.pdk)), {(t, p) for t in held.values() for p in TEST_PDKS})
@@ -381,7 +381,7 @@ class PairedTests(unittest.TestCase):
                            for ds in datasets], ignore_index=True)
         common = set(zip(base.topology, base.pdk))
         reserved = set(zip(test.topology, test.pdk))
-        expected = {"technology": (7760, 965788), "topology": (7870, 1059460), "deployment": (8198, 1392540)}
+        expected = {"technology": (7771, 1005484), "topology": (8189, 1377236), "deployment": (8209, 1432236)}
         for axis, counts in expected.items():
             sources, queries = split_roster(cells, graphs, held, axis=axis)
             pd.testing.assert_frame_equal(queries, test)
@@ -394,19 +394,37 @@ class PairedTests(unittest.TestCase):
                 self.assertEqual(keys - common, {(t, kit) for t in held.values() for kit in base.pdk.unique()})
             elif axis == "topology":
                 added = sources[sources.pdk.isin(TEST_PDKS)]
-                self.assertEqual((added.topology.nunique(), set(added.category)), (65, set(held)))
+                self.assertEqual((added.topology.nunique(), set(added.category)), (219, set(cells.category)))
+                self.assertEqual(keys, {(t, p) for t, p in zip(cells.topology, cells.pdk) if t not in held.values()})
                 self.assertFalse({graphs[t]["cluster"] for t in held.values()} &
                                  {graphs[t]["cluster"] for t in sources.topology})
             else:
                 self.assertEqual(keys | reserved, set(zip(cells.topology, cells.pdk)))
         with self.assertRaises(ValueError):
             split_roster(cells, graphs, held, axis="typo")
-        with self.assertRaises(ValueError):
-            training_cells([replace(self.cell(), pdk="asap7")], 0, axis="topology")
+        adc = replace(self.cell(), kind="adc", pdk="asap7")
+        self.assertEqual(len(training_cells([adc], 0, axis="topology")), 1)
+        for axis in ("joint", "topology"):
+            with self.assertRaises(ValueError):
+                training_cells([replace(adc, kind="ota", topology="folded_cascode", pdk="sky130")], 0, axis=axis)
         for axis in expected:
             with self.assertRaises(ValueError):
                 training_cells([replace(self.cell(), topology="shunt_trim", kind="bandgap", pdk="freepdk3")],
                                0, axis=axis)
+
+    def test_packed_source_devices_match_padded_rows_at_each_pvt(self):
+        from anakim.evaluation.joint import subset
+
+        a, b = self.cell(), subset(self.cell(), np.arange(17))
+        b.devices = b.devices[:, :, :1] + 7
+        padded = Grid([a, b], "cpu", relative=True)
+        packed = Grid([a, b], "cpu", relative=True, pack_designs=True)
+        self.assertLess(packed.devices.numel(), padded.devices.numel())
+        ix = torch.tensor([1, 0, 1, 0, 1, 0])
+        pvt = torch.tensor([0, 1, 2, 0, 1, 2])
+        rows = torch.tensor([[0, 16], [143, 15]] * 3)
+        torch.testing.assert_close(padded.inputs(ix, pvt, rows), packed.inputs(ix, pvt, rows),
+                                   rtol=0, atol=0)
 
     def test_weighted_long_context_does_not_drop_short_cells(self):
         c = self.cell()
