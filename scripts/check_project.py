@@ -1,12 +1,15 @@
 """Check repository layout, local Markdown links and example syntax offline."""
 
+import argparse
 import ast
+import csv
 from collections import Counter
 import json
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,7 +49,7 @@ def markdown(root: Path, paths: list[Path]):
     for path in paths:
         ids = anchors[path] = set()
         counts = Counter()
-        block = None
+        block, lang, start = None, "", 0
         for number, line in enumerate((root / path).read_text().splitlines(), 1):
             fence = FENCE.match(line)
             if block is not None:
@@ -88,11 +91,50 @@ def markdown(root: Path, paths: list[Path]):
                 yield f"{path}:{number}: missing section {target}"
 
 
-def check(root: Path):
+def tracked(root: Path):
     # Check the index as well as new files. A local PDK or run may be present but ignored.
     listing = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=root)
-    files = {Path(name) for name in listing.decode().split("\0") if name}
+    return {Path(name) for name in listing.decode().split("\0") if name and (root / name).is_file()}
+
+
+def inventory(root, files):
+    """Inventory project documentation and guidance, including evidence and nested skills."""
+    for p in sorted(files):
+        if p.name == "SKILL.md":
+            kind = "skill"
+        elif p.name in {"AGENTS.md", "CLAUDE.md", ".cursorrules", ".gitignore", ".gitattributes",
+                        "copilot-instructions.md"} or p.suffix in {".mdc", ".rules"}:
+            kind = "rule"
+        elif p.name in {"NOTICE", "LICENSE"} or p.is_relative_to("docs/licenses"):
+            kind = "notice"
+        elif p.suffix.lower() in {".md", ".mdx", ".rst", ".txt"}:
+            kind = "document"
+        elif p.is_relative_to("docs"):
+            kind = "asset" if p.is_relative_to("docs/assets") else "evidence"
+        else:
+            continue
+        yield p, (root / p).stat().st_size, kind
+
+
+def changed_guides(paths):
+    """Check the guides once per project change, including newly created data files."""
+    if not paths:
+        return
+    required = {"docs/plan.md", "docs/CHANGELOG.md"}
+    if any(p.startswith(("data/releases/", "configs/spaces/", "src/anakim/dataset/", "docs/dataset/"))
+           or p == "configs/performance_limits.csv" for p in paths):
+        required.add("docs/dataset.md")
+    for name in sorted(required - paths):
+        yield f"{name}: missing update for this change"
+
+
+def check(root: Path, base=None):
+    files = tracked(root)
+    if base:
+        diff = subprocess.check_output(["git", "diff", "--name-only", "-z", "--no-renames", base, "--"], cwd=root)
+        new = subprocess.check_output(["git", "ls-files", "-zo", "--exclude-standard"], cwd=root)
+        yield from changed_guides(set((diff + new).decode().split("\0")) - {""})
     yield from layout(files)
     docs = []
     for path in sorted(files):
@@ -105,7 +147,16 @@ def check(root: Path):
 
 
 if __name__ == "__main__":
-    errors = list(check(ROOT))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base", help="check guide updates relative to a commit, e.g. HEAD before commit")
+    parser.add_argument("--inventory", action="store_true", help="write the document inventory to stdout as CSV")
+    args = parser.parse_args()
+    errors = list(check(ROOT, args.base))
     if errors:
         raise SystemExit("\n".join(errors))
-    print("Repository layout, local links and example syntax passed.")
+    if args.inventory:
+        writer = csv.writer(sys.stdout, lineterminator="\n")
+        writer.writerow(("path", "bytes", "kind"))
+        writer.writerows(inventory(ROOT, tracked(ROOT)))
+    else:
+        print("Repository layout, local links and example syntax passed.")

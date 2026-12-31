@@ -25,27 +25,15 @@ Use [full_transfer](performance/full_transfer/) for current results and [pretrai
 
 ## One prediction per metric
 
-Each task fixes topology, process, fixture and operating point. A support example reveals measured outcomes. A query reveals only its inputs. All 591 outputs share **one graph encoder, four Transformer layers of width 336 and one scalar readout**. Each model has 4,776,209 parameters and predicts directly without ensembles or output corrections.
-
-1. The [graph encoder](../src/anakim/models/circuit.py) pools wiring, device types, sizes, multiplicities and five current samples into 32 features. Each design adds [109 global inputs](../src/anakim/dataset/endpoints.py) covering 30 sizing values, 30 presence flags, seven process and operating features and 42 category flags.
-2. A [slot](performance/pretraining/outputs.csv) identifies the requested metric within a category. The [predictor](../src/anakim/models/metric.py) encodes each visible response with its standardized value, magnitude, transformed value and sign, validity and a support flag.
-3. Queries attend to supports and themselves. One head has no distance penalty. One combines sizing and relative device-current distances when currents vary. Two emphasize sizes associated with the visible response. With no valid support for a metric, the model uses its zero-shot path.
-4. The readout returns one scalar. [Decoding](../src/anakim/training/normalization.py) reverses the signed asinh transform and restores physical units. Response scales use visible supports only.
+A task fixes the circuit, process, fixture and operating point. The [encoder](../src/anakim/models/circuit.py) combines wiring and device curves with the sizing. A [shared Transformer](../src/anakim/models/metric.py) uses the measured supports and a single scalar readout for all 591 outputs. Queries see the supports and their own inputs. [Normalization](../src/anakim/training/normalization.py) uses visible outcomes only.
 
 ## Evaluation
 
-[Kernel herding](../src/anakim/evaluation/support.py) orders support designs by sizing alone. Both studies use [identical prefixes](performance/challenge/queries.json) on the eight [held-out cells](dataset.md#splits-and-holdouts). At the maximum budget that costs 800 designs or 2,400 operating points. Only the [five requested measurements](../src/anakim/dataset/focus.py) per circuit are visible on supports and scored on queries.
+[Kernel herding](../src/anakim/evaluation/support.py) selects the same supports by sizing for both studies. The [panel](dataset.md#cross-technology-and-cross-topology-tests) fixes which metrics are visible. At 100 supports, the eight cells cost 800 designs or 2,400 operating points.
 
-| Circuit | Five outputs |
-|---|---|
-| OTA | Transconductance, gain, gain-bandwidth product, phase margin, supply power |
-| Op-amp | Step gain, gain, gain-bandwidth product, phase margin, supply power |
-| Bandgap | Reference voltage, temperature coefficient, line regulation, 1 kHz supply rejection, supply power |
-| LDO | Load regulation, line regulation, dropout, 1 kHz supply rejection, supply power |
+[Scoring](../src/anakim/evaluation/paired.py) retained 51,498 test values and masked 2,694 gaps. MAE and R² include measured zeros. The 50,594 nonzero values used for MAPE include [tiny bandgap voltages](dataset.md#verification) that dominate pooled MAPE. All 96 [hidden-query checks](../tests/test_metric.py) passed.
 
-[Scoring](../src/anakim/evaluation/paired.py) retains 51,498 test values and masks 2,694 gaps. MAE and R² include measured zeros. MAPE uses the 50,594 nonzero values, including [tiny bandgap voltages](dataset.md#verification) that dominate pooled MAPE. R² is undefined for constant or singleton targets. All 96 [hidden-query checks](../tests/test_metric.py) passed.
-
-Keep joint control and deployment separate. [Pooled fine-tuning](../src/anakim/evaluation/axes.py) updates one copy across all eight cells. [Calibration](../src/anakim/evaluation/calibration.py) fits residuals on held-out supports. Both are separate baselines.
+[Pooled fine-tuning](../src/anakim/evaluation/axes.py) updates one copy across all eight cells. [Calibration](../src/anakim/evaluation/calibration.py) fits residuals on held-out supports. Both are separate baselines.
 
 ## Validation and scaling
 
@@ -55,11 +43,7 @@ At 100 supports the current fits passed 14 technology and 11 topology comparison
 
 ## Train and export
 
-The [trainer](../scripts/transfer_axes.py) uses seed 20261221, 48,000 updates and 24 tasks per update. In the four target categories, [sampling weights](../src/anakim/training/paired.py) favor cells with at least 132 designs. Those matching the target topology or process get weight 12, others get 2. All remaining cells get 1.
-
-In these four categories, tasks with supports have a 90% chance of restricting labels to the five requested outputs. The trainer samples up to two visible metrics per supported task. Large cells can require more tasks to cover their new training designs. At the final support budget, the [scheduler](../src/anakim/training/paired.py) assigns just enough tasks from cells with spare capacity to cover designs unseen at each operating point. The update budget stays fixed. [Schedules](performance/pretraining/sampling.csv) cover every eligible training design at all three points.
-
-The training grid packs inputs, device features and targets with the same design offsets. This avoids padding every cell to the largest cell. [Tests](../tests/test_paired.py) verify exact input and target agreement with the padded representation. The [variant study](dataset.md#transfer-accuracy-of-the-variants) uses the previous release and trainer.
+[Training schedules](performance/pretraining/sampling.csv) cover each eligible design at all three points. Both studies use seed 20261221, 48,000 updates and 24 tasks per update. [The paired variant comparison](dataset.md#transfer-accuracy-of-the-variants) holds task order and category exposure fixed.
 
 Run after [dataset verification](dataset.md#verification) with the training dependencies and a CUDA device. Use a fresh output directory for a new run.
 
@@ -75,7 +59,7 @@ The [report](../scripts/report_foundations.py) verifies both training runs befor
 
 ## Use the frozen checkpoint
 
-Run from the repository root with `PYTHONPATH=src`. Weights stay local. [`load_frozen`](../src/anakim/evaluation/axes.py) checks the axis and release hashes. Earlier exports must match their published file hashes. Each output has three operating-point rows and one column per query.
+Run from the repository root with `PYTHONPATH=src` and the local checkpoint for the chosen study.
 
 ```python
 from pathlib import Path

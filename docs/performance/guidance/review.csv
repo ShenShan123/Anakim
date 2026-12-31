@@ -1,0 +1,177 @@
+path,bytes_before,kind,lines_before,classification,disposition
+.gitattributes,943,rule,all,enforce,Git applies these file patterns.
+.gitignore,5257,rule,all,enforce,Git applies these file patterns.
+AGENTS.md,1856,rule,"3,5",judgment,Resolve ambiguity and seek decisions before plan changes. Maintain the plan and reorganize dataset evidence.
+AGENTS.md,1856,rule,7,enforce,"tests/test_study_contract.py and tests/test_process_screen.py check the common readout, comparison count, budget and simultaneous thresholds."
+AGENTS.md,1856,rule,9,judgment,"Prefer simplicity, validate scaling and present frozen results first."
+AGENTS.md,1856,rule,"9,11",enforce,"tests/test_study_contract.py and tests/test_paired.py check initialization, exclusions, split and episode identities."
+AGENTS.md,1856,rule,11,restatement,Remove duplicated split definitions. src/anakim/dataset/focus.py owns the rosters.
+AGENTS.md,1856,rule,13,enforce,"scripts/audit_design_ranges.py, scripts/verify_candidates.py and scripts/report_ports.py verify bounds and simulator evidence."
+AGENTS.md,1856,rule,"13,15",judgment,"Retain review of evidence, plain writing and the explicit Git destination."
+AGENTS.md,1856,rule,"15,17-25",enforce,scripts/check_project.py --base HEAD --inventory checks changed guides and emits paths and byte counts.
+AGENTS.md,1856,rule,17-25,judgment,Keep the decision to test or remove prose with the reviewer.
+LICENSE,1065,notice,all,judgment,Preserve the original license or notice.
+README.md,7598,document,1-16,judgment,"Retain purpose, headline results, usage limits and links to evidence."
+README.md,7598,document,"18,38-39,50-86,97",restatement,"Remove the duplicate loader, directory and Python module inventories and CLI behavior."
+README.md,7598,document,"20-37,41-48,87-96,99-117",enforce,scripts/check_project.py checks examples and links. tests/test_workspace.py checks setup.
+README.md,7598,document,119-123,judgment,Retain the trace procedure for reviewers.
+docs/CHANGELOG.md,3665,document,1-28,judgment,Preserve dated history and evidence links. Distinguish historical counts from current totals.
+docs/architecture.md,9042,document,1-24,judgment,"Retain outcomes, baseline interpretation and limitations of a reused panel."
+docs/architecture.md,9042,document,"7-17,35-46",enforce,tests/test_study_contract.py recomputes both curves and checks all support prefixes and slots.
+docs/architecture.md,9042,document,"26-33,39-44,58-62,78",restatement,"Remove layer inventory, repeated metric names, scheduler internals and loader checks."
+docs/architecture.md,9042,document,"26-28,35-38,46-54,56-58,72-78",judgment,"Keep the conceptual model, measured coverage, validation history and cost evidence."
+docs/architecture.md,9042,document,"64-70,80-95",enforce,scripts/check_project.py checks examples. tests/test_metric.py checks query isolation.
+docs/assets/anakim-cover.jpg,840425,asset,all,judgment,Keep the original illustration.
+docs/assets/anakim-initial.svg,514,asset,all,judgment,Keep the original illustration.
+docs/assets/anakim.png,413256,asset,all,judgment,Keep the original illustration.
+docs/assets/anakim.svg,571,asset,all,judgment,Keep the original illustration.
+docs/benchmark-circuits.csv,32677,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/block-sources.csv,447274,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/circuit-sources.csv,8292,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/analog-waveforms.csv,12904,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/analytic.csv,4747,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/balance-order.csv,29742,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/balance-waveforms.csv,32308,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/current-sum-temperature.csv,717,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/dc-probe-checks.csv,2128,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/ics55-qualification.csv,21240,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/ics55-waveforms.csv,18510,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/latch-window.csv,38492,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/ldo-drive.csv,12484,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/paired-rf-checks.csv,20280,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/quality-waveforms.csv,36982,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/quality-widths.csv,779470,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/reference-ramp-order.csv,1701,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/reference-waveforms.csv,24595,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/repair-disputed.csv,36605,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/repair-slow-corner.csv,5246,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/repair-waveforms.csv,21890,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/retune-checks.csv,17830,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/solver/checks.csv,84407,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/solver/precision.csv,11416,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/solver/readings.csv,615241,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/solver/waveforms.csv.gz,25029,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/solver/waveforms.svg,24163,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/switch-waveforms.csv,3159,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/checks/width-waveforms.csv,19870,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/scales/candidate-scales.csv,373,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/scales/candidate-topologies.csv,4121,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/scales/scale-classes.csv,2239,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/scales/scale-topologies.csv,2138,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/scales/topologies.csv,541658,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/training-audit.csv,24979,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/variants/audit.json,1344,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/variants/effects.csv,25394,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/variants/fits.csv,18018,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/variants/metrics.csv.gz,1580789,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/variants/paired.csv,113283,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/variants/response.csv,478,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/variants/schematics.csv.gz,43314,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/variants/sources.csv,1618,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset/variants/target-effects.csv,97530,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/dataset.md,42686,document,"1-33,46-113,180-216",enforce,"scripts/circuit_scale.py, scripts/datasets.py and tests/test_study_contract.py check release, topology and split counts."
+docs/dataset.md,42686,document,"15-33,46-113,114-148",judgment,"Keep process context, searchable records, evidence on reference performance and transfer limits."
+docs/dataset.md,42686,document,"35-44,149-167",enforce,scripts/check_project.py checks examples and tests/test_phases.py exercises the loader.
+docs/dataset.md,42686,document,"35-44,164-171,188-204,218-229",restatement,Trim repeated lookup and storage details and the redundant split example.
+docs/dataset.md,42686,document,"168-178,199-227",judgment,"Retain units, population definitions, treatment of missing measurements and leakage risks."
+docs/dataset.md,42686,document,231-256,enforce,scripts/datasets.py and scripts/audit_design_ranges.py check quality and legal grids.
+docs/dataset.md,42686,document,"231-256,258-297",judgment,"Keep selection bias, circuit provenance and the historical ablation evidence."
+docs/dataset.md,42686,document,275-313,enforce,scripts/report_variant_impact.py verifies both experiments. tests/test_process_screen.py checks the validation decision.
+docs/dataset.md,42686,document,314-346,judgment,"Retain licenses, attribution, original references and upstream restrictions."
+docs/dataset.md,42686,document,"347-365,382-400",enforce,scripts/check_project.py checks commands. scripts/datasets.py and simulation replay check raw inputs and measurements.
+docs/dataset.md,42686,document,357-381,judgment,"Retain trace procedures, timestep disputes, recovery decisions and cost evidence."
+docs/licenses/benchmarks/AICircuit-MIT.txt,1284,notice,all,judgment,Preserve the original license or notice.
+docs/licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt,17649,notice,all,judgment,Preserve the original license or notice.
+docs/licenses/benchmarks/AnalogGym-BSD-3-Clause.txt,1496,notice,all,judgment,Preserve the original license or notice.
+docs/licenses/benchmarks/AnalogToBi-MIT.txt,1069,notice,all,judgment,Preserve the original license or notice.
+docs/licenses/benchmarks/LICENSE,10745,notice,all,judgment,Preserve the original license or notice.
+docs/licenses/benchmarks/LICENSES/LICENSE-AnalogGym,1496,notice,all,judgment,Preserve the original license or notice.
+docs/licenses/benchmarks/LICENSES/LICENSE-AnalogToBi,1768,notice,all,judgment,Preserve the original license or notice.
+docs/licenses/benchmarks/LICENSES/LICENSE-OCB,1067,notice,all,judgment,Preserve the original license or notice.
+docs/licenses/benchmarks/NOTICE,3961,notice,all,judgment,Preserve the original license or notice.
+docs/licenses/benchmarks/SkyWater-HD-Apache-2.0.txt,11358,notice,all,judgment,Preserve the original license or notice.
+docs/performance/axes/coverage.csv,36421,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/axes/evaluation.json,1100,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/axes/metrics.csv.gz,481181,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/challenge/forecasts.csv,57887,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/challenge/queries.json,6501,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/critical/coverage.csv,8650,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/critical/curves.csv,35969,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/critical/evaluation.json,8367,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/critical/local-metrics.csv.gz,65366,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/critical/metrics.csv.gz,167300,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/extension/fits.csv,13143,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/extension/validation.csv.gz,34103,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/extension/validation.json,910,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/foundations/evaluation.json,1313,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/foundations/metrics.csv.gz,48180,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/full_transfer/categories.csv,35022,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/full_transfer/controls.csv,3906,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/full_transfer/curves.csv,10458,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/full_transfer/evaluation.json,1313,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/full_transfer/fits.csv,843,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/full_transfer/metrics.csv.gz,48144,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/full_transfer/prior.json,1313,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/guidance/cases.csv,3059,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/guidance/coding.csv,1493,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/guidance/responses.csv,857,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/precision/metrics.csv.gz,145662,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/precision/selection.json,1457,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/additions.csv,20678,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/audit.json,2616,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/balance-categories.csv,1055,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/balance55.csv,5486,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/categories.csv,26220,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/cost.csv,877,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/coverage.csv,11295,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/full-performance.csv,31302,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/full-performance.svg,121273,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/functional.csv,1791,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/holdouts.csv.gz,1280755,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/operating-ranges.svg,24061,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/operation.svg,103003,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/outputs.csv,25173,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/processes.csv,124607,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/quality.csv,9432,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/ranges.csv,62829,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/references.csv,38524,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/reliability.csv,1549,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/sampling.csv,996,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/sources.csv.gz,27807,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/switches.csv,416,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/technologies.csv,495,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/technology-coverage.csv,11314,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/technology-outputs.csv,25173,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/technology.csv.gz,26555,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/topology-coverage.csv,16134,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/topology-outputs.csv,25173,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/topology.csv.gz,28257,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/pretraining/variants.csv,10547,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/strict_transfer/evaluation.json,1313,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/strict_transfer/metrics.csv.gz,48173,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/systems/blend-metrics.csv.gz,6109281,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/systems/blend.json,1239,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/systems/prior/ensemble-metrics.csv.gz,3298661,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/systems/prior/ensemble.json,2981,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/systems/sources.csv,124297,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/transfer_study/calibration.csv,2243,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/transfer_study/evaluation.json,725,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/transfer_study/fits.csv,17088,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/transfer_study/metrics.csv.gz,293762,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/transfer_study/ranges.csv,44752,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/transfer_study/repeat-validation.csv.gz,8454,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/transfer_study/selection.json,573,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/performance/transfer_study/validation.csv.gz,43354,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/phase1-v1-audit.csv,3181,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/plan.md,3239,document,1-12,judgment,"Retain the accuracy goal, research priorities and limits on what can be inferred."
+docs/plan.md,3239,document,"9,14-18",enforce,"tests/test_quality_growth.py and tests/test_study_contract.py cover quality gates, panel and shared architecture."
+docs/plan.md,3239,document,16,restatement,Link to the study contract and dataset instead of reciting exclusions.
+docs/plan.md,3239,document,18-23,judgment,"Keep research scope, ordering of comparisons, audit guidance and separate costs."
+docs/scale-sources.csv,1700,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/sky130-circuits.csv,745660,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/source-interfaces.csv,31119,evidence,all,judgment,Retain historical measurements or source records for replay.
+docs/source-responses.csv,973845,evidence,all,judgment,Retain historical measurements or source records for replay.
+pdks/README.md,6984,document,"1-18,21-25,45-49",judgment,"Keep installation, usage limitations, drawn dimensions and source provenance."
+pdks/README.md,6984,document,"19,25,49",restatement,"Remove mapping field lists, explicit adapter rewrites and redundant device settings."
+pdks/README.md,6984,document,27-43,enforce,scripts/qualify.py and scripts/characterize_icsprout55.py verify process controls and device measurements.
+pdks/README.md,6984,document,27-35,judgment,Retain qualification evidence and interpretation of protected-model warnings.

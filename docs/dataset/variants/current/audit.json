@@ -1,0 +1,32 @@
+{
+  "manifests": {
+    "phase1": "58f1eeae2ddf9a46f53fdc9c93614b093ff4978012bc37fc067b99510ad35335",
+    "phase5": "059353ff4d0173ec398a9dfb809f5143cded8531ec5146f691f034305ebbe1ab"
+  },
+  "queries": "7b8996ac827a7fbe3647425bdb5df04231ee92dc48f9bf6be07d3eccef8a4e91",
+  "recipe": "matched_both",
+  "seeds": [
+    20261221,
+    20261222,
+    20261223
+  ],
+  "arms": [
+    "full",
+    "proportional"
+  ],
+  "selected": "full",
+  "initialization": "scratch",
+  "steps": 48000,
+  "sha256": {
+    "effects.csv": "1436a5e451654cfa73185236749c8e281510ddcfa9d93586834e48f9a8485b85",
+    "fits.csv": "84c01ea3ff4ee2817209a531946e70db925c4c9008ba0086ad2d562bb6d5d3b2",
+    "metrics.csv.gz": "7115b22e3595626a75ac1d04e420b5f97e01db06b3d26e967e5eefeb699f1003",
+    "paired.csv": "aa07c74368ac76f6443560c143176df2306c1848bde9ad2b945d352a3c391268",
+    "quality.csv": "1af6e31e79589b1e4791feb12ea889e2bcbbc51347c8bfadf265fbeb0a36ff60",
+    "response.csv": "1d242ca370a1f8a0cbb633e635ac84231f1d92b0a120fb1b6ebd11c4603f2dac",
+    "sample.csv.gz": "c49d2080f449e65b9e3dd4383ed18476f4895aeb191423c5bc4ec31fd31a5d82",
+    "schematics.csv.gz": "2904cd1a66cf7b129acbb8032cf64f8b2016f46add1c7cbf0219d08ea9397fb4",
+    "sources.csv": "f3c3b7538f5e7b7da6529cfc3b2a2b89d883a2391cb04c5977fd53e1ff20b20a",
+    "target-effects.csv": "e564ea90e96b1b3400c45c15d6a0959a919b484ad74fc876c697459cf64e90be"
+  }
+}

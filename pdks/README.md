@@ -16,13 +16,11 @@ Run `python3 scripts/qualify.py` from the repository root. A `ready` result conf
 | [asap7](../configs/pdks/asap7.json) | ASAP7 PDK r1p7 directory containing `models/hspice/`. Bind RVT devices with integer `NFIN`. |
 | [freepdk3](../configs/pdks/freepdk3.json) | [FreePDK3 1.0](https://github.com/ncsu-eda/FreePDK3/tree/2a6dd3c6c34a36c232b6c9320e5d05b6afac24c7) with `hspice/models/fet.mod`. Load both `nfet_typ` and `pfet_typ` at TT. The inverter example uses 0.8 V. |
 
-Store aliases, entry points, pins and units in `configs/pdks/<pdk_id>.json`. Record revision and checksums per run. `ANAKIM_WORKDIR` relocates generated `data/pdk/` curves. Join them by [device condition and instance](../docs/dataset.md#design-variables).
-
 ## ICsprout55 source process
 
 **Research use only for these results.** The [upstream README](https://github.com/openecos-projects/icsprout55-pdk/blob/c8af27462417697b366abfd0d438295e0a8517e6/README.md) identifies a preview kit, permits academic research and rules out commercial mass-production tapeouts. Keep all model files local. These pre-layout checks establish simulation consistency. Layout signoff and silicon accuracy remain unverified.
 
-Load the [HSPICE library](https://github.com/openecos-projects/icsprout55-pdk/tree/c8af27462417697b366abfd0d438295e0a8517e6/model) at the selected MOS corner, then load `pre_layout`. Use `nm1p2_svt_lp` and `pm1p2_svt_lp`, each with one finger. The [drawn dimensions](../configs/spaces/ota_5t/icsprout55.json) use 100 nm length and eight widths from 200 to 1,000 nm. The [design rule manual](https://github.com/openecos-projects/icsprout55-pdk/blob/c8af27462417697b366abfd0d438295e0a8517e6/docs/ZJCX%2055nm%20Design%20Rule%20Manual_V1.1.9.pdf) gives a 120 nm minimum width, 150 nm recommended width (ACT-W.3a) and 60 nm minimum length (POLY-W.2a). The library applies its own 0.9 scale. Store drawn sizes in the data and apply no extra scale.
+The [design rule manual](https://github.com/openecos-projects/icsprout55-pdk/blob/c8af27462417697b366abfd0d438295e0a8517e6/docs/ZJCX%2055nm%20Design%20Rule%20Manual_V1.1.9.pdf) gives 120 nm minimum width, 150 nm recommended width (ACT-W.3a) and 60 nm minimum length (POLY-W.2a). The library applies its own 0.9 scale. Retain [drawn dimensions](../configs/spaces/ota_5t/icsprout55.json) without additional scaling.
 
 The [training additions](../docs/dataset.md#design-quality) use 801 integer widths from 200 to 1,000 nm at the same 100 nm length. The [pinned technology LEF](https://github.com/openecos-projects/icsprout55-pdk/blob/c8af27462417697b366abfd0d438295e0a8517e6/prtech/techLEF/N551P6M.lef#L26-L30) specifies a 0.001 µm manufacturing grid. The first expansion added 73 widths between the eight pilot sizes. The [next 720 widths](../docs/dataset/checks/quality-widths.csv) add 21,600 measured drain currents at five gate voltages per polarity and corner. All 43,200 multiplicity checks passed. Use `--infill` for the 10 nm steps or `--fine` for the intervening sizes on both characterization commands.
 
@@ -46,4 +44,4 @@ python3 scripts/characterize_icsprout55.py --qualification ics55-rc-ota-local \
 
 Use open_pdks `97d08448b2f813d15d71d3cc183014e9ac7a4f3f` and sky130_fd_pr `ce7e41ed298100b3974fb47c601ac8eadef50c4e`. Apply the open_pdks `sky130/custom/scripts/rename_cells.py` and `rename_models.py` filters to cells and models respectively. With `--spice-only` only `.config/nodeinfo.json` may be absent. All 17 SPICE inputs must match.
 
-The [adapter](../src/anakim/pdk/catalog.py) stages copies, quotes braced expressions and zeros the disabled mismatch term. It uses micrometres with `.option scale=1u`. Compare against the original ngspice cards at each corner. Never use this adapter for mismatch or Monte Carlo.
+Use the [adapter](../src/anakim/pdk/catalog.py) for deterministic comparisons with the original ngspice cards. It disables mismatch and cannot support Monte Carlo analysis.

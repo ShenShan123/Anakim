@@ -1,15 +1,9 @@
 # Anakim
 
-Start with the [plan](docs/plan.md) and the [audited releases](docs/dataset.md). Resolve ambiguity before coding. Wait for the user's decision on any critical change to the plan.
+Start with the [plan](docs/plan.md) and [audited releases](docs/dataset.md). Resolve ambiguity before coding. Wait for the user's decision on critical plan changes.
 
-Aim for MAPE ≤10% and R² ≥0.9 together on each of 40 comparisons at ≤100 support designs per cell. Use one shared Transformer and one scalar readout across circuits and metrics. No ensembles or output corrections.
+Keep the predictor simple. Test scaling on validation before adding capacity. Report frozen predictions first. Keep joint control, deployment and engineering screens separate. Check measurements against logs and waveforms before accepting simulation changes.
 
-Keep the predictor simple. Test scaling on validation before adding capacity. Both transfer studies start from scratch with the same shared model. Report frozen predictions first. Keep the joint control and deployment separate.
+Write conclusions first. Maintain the plan and [changelog](docs/CHANGELOG.md). Audit and reorganize [dataset.md](docs/dataset.md) for every dataset change, including the evidence.
 
-Use [split_roster](src/anakim/dataset/focus.py). Technology transfer excludes both target kits. Topology transfer excludes the four clusters. Deployment excludes only the eight target cells. Train on frozen training partitions only.
-
-Check simulation results against measurements, logs and waveforms. Preserve legal sizing bounds and document evidence for changes.
-
-Write plainly, with conclusions first. Update the [plan](docs/plan.md) and [changelog](docs/CHANGELOG.md). Commit and push to `main` at task end.
-
-Everything related to datasets should be recorded into `docs/dataset.md`.
+Before finishing, run the [study checks](tests/test_study_contract.py) and `python3 scripts/check_project.py --base HEAD --inventory`. Review each claim in the listed docs, rules and skills. Remove code restatements, enforce testable rules in code before deleting their prose, and keep judgment calls concise. Commit and push to `main`.

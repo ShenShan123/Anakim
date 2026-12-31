@@ -34,8 +34,27 @@ RECIPE = "matched_both"
 SCHEDULE = (*BUDGETS, 100, 100)
 
 
-def representatives(cells, roster, graphs, seed):
-    """Keep one SKY130-only 8/2/2 schematic per category and transistor count, chosen without labels."""
+def reduced_quality(datasets, omitted):
+    """Every omitted cell is a SKY130-only source in both studies. Leave the release intact."""
+    # The historical one-per-size replay uses a parent release without these thresholds.
+    from anakim.dataset.operation import MINIMUM
+
+    fields = ["designs", *MINIMUM, "unknown_points"]
+    checks = pd.concat([pd.read_csv(ds.folder / "design_checks.csv") for ds in datasets])
+    absent = checks[checks.topology.isin(omitted) & checks.split.eq("train")]
+    if (set(absent.topology) != omitted or len(absent) != len(omitted)
+            or not (absent.pdk.eq("sky130") & absent.category.isin(FAMILIES) & absent.designs.eq(8)).all()):
+        raise ValueError("unexpected ablation roster")
+    totals = study_counts(datasets)[0][["axis", "category", *fields]].copy()
+    removed = absent.groupby("category")[fields].sum()
+    for field in fields:
+        totals[field] -= totals.category.map(removed[field]).fillna(0).astype(int).where(totals.axis.ne("release"), 0)
+    require_quality(totals)
+    return totals
+
+
+def representatives(cells, roster, graphs, seed, *, proportional=False):
+    """Hash within category and transistor count, preserving the one-per-size replay by default."""
     small = roster[(roster.pdk == "sky130") & roster.category.isin(FAMILIES)
                    & ~roster.topology.duplicated(keep=False)
                    & (roster.train == 8) & (roster.validation == 2) & (roster.test == 2)]
@@ -51,8 +70,9 @@ def representatives(cells, roster, graphs, seed):
         raise ValueError("incomplete SKY130 population")
     result = {}
     for indices in groups.values():
-        chosen = min(indices, key=lambda i: sha256(f"{seed}/{cells[i].topology}".encode()).digest())
-        result.update(dict.fromkeys(indices, chosen))
+        ordered = sorted(indices, key=lambda i: sha256(f"{seed}/{cells[i].topology}".encode()).digest())
+        keep = (len(indices) + 19) // 20 if proportional else 1
+        result.update({i: ordered[j % keep] for j, i in enumerate(ordered)})
     return result
 
 
@@ -65,7 +85,7 @@ def treatment(cells, arm, matches):
     return [matches.get(i, i) if arm == "thin_all" or c.kind == arm else i for i, c in enumerate(cells)]
 
 
-def run(axis, device, out, seeds, arms):
+def run(axis, device, out, seeds, arms, *, proportional=False):
     root = ROOT / "data/releases"
     datasets, graphs, _, _, _ = inventory(root, axis=axis)
     require_quality(study_counts(datasets)[0])
@@ -75,13 +95,20 @@ def run(axis, device, out, seeds, arms):
     verify_tasks(tasks, schema)
     cells = training_cells(sources, 0, axis=axis)
     del sources
+    if proportional:
+        # Use the same source identities for every initialization and both studies.
+        matches = representatives(cells, roster, graphs, SEED, proportional=True)
+        omitted = {cells[i].topology for i, j in matches.items() if i != j}
+        reduced_quality(datasets, omitted)
+        arms = ("full", "proportional")
     grids = training_grids(cells, device)
     refs = list(source_ids(cells).items())
     for seed in seeds:
-        matches = representatives(cells, roster, graphs, seed)
+        if not proportional:
+            matches = representatives(cells, roster, graphs, seed)
         job = study_job(axis, RECIPE, seed)
         for arm in arms:
-            indices = treatment(cells, arm, matches)
+            indices = treatment(cells, "thin_all" if arm == "proportional" else arm, matches)
             # The category exclusion redraws the usual schedule on the smaller roster.
             base = cells if arm not in EXCLUSIONS else [cells[i] for i in indices]
             plan, counts = episodes(base, job, cover_short=True, category_weight=RUNS[RECIPE][1], budgets=SCHEDULE)
@@ -128,7 +155,11 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seeds", type=int, nargs="+", default=[SEED, SEED+1, SEED+2])
     parser.add_argument("--arms", choices=ARMS, nargs="+", default=ARMS)
+    parser.add_argument("--proportional", action="store_true",
+                        help="Compare full training to a fixed 5%% sample per SKY130 size stratum")
     args = parser.parse_args()
+    if args.proportional and args.arms != ARMS:
+        parser.error("--proportional defines both arms")
     if args.device.startswith("cuda"):
         torch.cuda.set_device(args.device)
-    run(args.axis, args.device, args.out, args.seeds, args.arms)
+    run(args.axis, args.device, args.out, args.seeds, args.arms, proportional=args.proportional)

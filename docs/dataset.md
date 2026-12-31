@@ -2,7 +2,7 @@
 
 **Phase 1 and Phase 5 contain 2,310,184 designs across 7,109 topologies and seven processes.** Each design has three HSPICE observations. All 42 categories meet the [three quality thresholds](#design-quality). Check [source restrictions](#rights-and-attribution) before use.
 
-[Processes](#process-technologies) · [Categories and topologies](#circuit-categories-and-topologies) · [Bandgaps](#additional-bandgap-references) · [Variant audit](#why-four-categories-have-so-many-variants) · [Load data](#load-a-dataset-in-python) · [Measurements](#measured-coverage) · [Transfer tests](#cross-technology-and-cross-topology-tests) · [Netlist references](#netlist-references) · [Verification](#verification) · [Model](architecture.md)
+[Seven-process screen](#seven-process-screen) · [Processes](#process-technologies) · [Categories and topologies](#circuit-categories-and-topologies) · [Bandgaps](#additional-bandgap-references) · [Variant audit](#why-four-categories-have-so-many-variants) · [Load data](#load-a-dataset-in-python) · [Measurements](#measured-coverage) · [Transfer tests](#cross-technology-and-cross-topology-tests) · [Netlist references](#netlist-references) · [Verification](#verification) · [Model](architecture.md)
 
 ## Audited releases
 
@@ -30,18 +30,107 @@ The releases cover **8,319 measured cells**. Of the 7,109 topologies, 6,876 appe
 
 The node identifies the process generation. Drawn L is the MOS channel length specified in the [Phase 1](../data/releases/phase1/models.json) and [Phase 5](../data/releases/phase5/models.json) model mappings. Both releases use nominal VDD at FF/−40 °C, TT/25 °C and SS/125 °C. FreePDK3 uses TT at all three temperatures. See the [PDK revisions](../pdks/README.md) and [design counts by process and split](performance/pretraining/technologies.csv).
 
+## Seven-process screen
+
+**[92 topologies have confirmed operating candidates on all seven kits](#results-for-every-pairing).** The original releases leave 41,444 topology–process pairs unmeasured. The [pair audit](dataset/ports/coverage.csv.gz) covers all 7,109 × 7 combinations. It verifies the source netlist against its graph, binds each process's device models and sizes, and recomputes the released checks at the design level. An empty count means unmeasured. A measured zero means no design passed that check. The engineering results below are separate from the two releases, all transfer fits and the 100-support evaluation.
+
+| Process | Released cells | Cells missing | At least one basic pass | At least one strict pass | Designs with a strict pass |
+|---|---:|---:|---:|---:|---:|
+| GF180MCU | 213 | 6,896 | 197 | 144 | 90,839 |
+| SKY130 | 7,088 | 21 | 4,348 | 3,808 | 112,745 |
+| IHP SG13G2 | 213 | 6,896 | 194 | 154 | 96,633 |
+| ICsprout55 | 121 | 6,988 | 110 | 96 | 599,618 |
+| FreePDK45 | 222 | 6,887 | 197 | 159 | 85,168 |
+| ASAP7 | 231 | 6,878 | 204 | 133 | 72,100 |
+| FreePDK3 | 231 | 6,878 | 199 | 134 | 46,823 |
+
+The table includes every released split. Only training rows were eligible for engineering selection. For the eight reserved cells, selection used only the original first 100 ranked support IDs per cell. The [choices](dataset/ports/choices.csv.gz) include the best attempt even if it failed. Selection prioritizes basic operation at every point, full performance, original functionality and fewer missing or out-of-range readings. The procedure can use the diagnostic probes for circuit review. It never feeds those probes or the new simulations to the predictor.
+
+### Why SKY130 dominates
+
+Exactly **6,855 schematics in 15 categories have only 12 SKY130 designs each**. The [benchmark collector](../src/anakim/simulation/benchmarks.py) restricted the early imports to SKY130, including 2,974 response imports, 2,124 blocks, 1,493 circuit adaptations, 160 interfaces, 87 small amplifiers, nine Git circuits and eight AMPICBench adaptations. The [paired campaign](../configs/spaces/paired_targets.json) subsequently filled missing categories on the two predictive kits with selected representatives. This history explains the imbalance. The source templates can bind other devices, but substitutions change threshold, gain, drive, available headroom and timing.
+
+**88 of 90 pilot ports passed basic operation after rechecks.** We took one SKY130-only example per category, ranked by basic and then strict passes among the eight training designs, with name breaking ties. We drew six settings per RF cell and twelve elsewhere on each destination kit. The [972 trials](dataset/ports/ports.csv.gz) used the target voltage, channel length and legal width or fin count. The same sizing had to pass all three points in both sweep orders and standalone checks with [waveforms](dataset/ports/ports-waves.csv.gz). The selected examples favor strong SKY130 designs, so 88/90 cannot estimate the pass rate of other imports.
+
+The initial sweeps confirmed 85 ports. A fixed matrix order recovered `lb_symmetricala24` on ASAP7 and ICsprout55 and `sky_at_2189` on FreePDK3. Only [`sky_at_1458`](../circuits/lcstage/sky_at_1458/dut.sp) missed both target kits. Even the largest nominal late voltages in the 12 forward trials were below 0.001 VDD on each kit, versus a required response above 0.01 VDD. The [logs and raw table hashes](dataset/ports/ports-runs.csv) identify the runs. One representative from each of `biasref`, `gainstage`, `passbank` and `samplebank` worked on all six destination kits. The [source restrictions](#rights-and-attribution) follow every port, including `ampic_bias_gen`.
+
+### ASAP7 and FreePDK3 tuning
+
+**All eight test cells have a verified operating candidate. Across all 462 previously measured cells on the two kits, 417 have one.** Only the two `folded_cascode` choices have a full numerical pass. Seven choices passed the original functionality checks again. FreePDK3 `pmos_input` passed basic regulation and missed original functionality at 25 °C. These are selected operating examples. The original test failures and scores remain in place.
+
+| Original measured cells | Eligible baseline with a basic pass | Confirmed after tuning | Original function confirmed | Released strict pass among confirmed | Still without confirmation |
+|---|---:|---:|---:|---:|---:|
+| ASAP7 | 203/231 | 210/231 | 200 | 133 | 21 |
+| FreePDK3 | 198/231 | 207/231 | 202 | 133 | 24 |
+
+The [baseline](dataset/ports/baseline.csv) supplied 401 candidates. Independent [single runs](dataset/ports/baseline-waves.csv.gz) reproduced basic operation for 399. With a 0.5 ns maximum step and run level 6, the 25 °C late swing was 82.29 mV for ASAP7 `lb_twostagea_a71_5` and 204.79 mV for FreePDK3 `nested_miller`. Both exceeded 7.5% of their rails. Four ASAP7 resistor DACs needed the [limited Newton step](../src/anakim/simulation/benchmarks.py) at −40 °C after the first DC solve failed.
+
+- The [first search](dataset/ports/gaps.csv.gz) tried 7,864 settings on 61 cells without a passing training example. Eight cells gained a [confirmed candidate](dataset/ports/gaps-waves.csv.gz).
+- The [second search](dataset/ports/refine.csv.gz) tried 828 neighboring settings in eleven cells that had passed two points. It recovered [two FreePDK3 followers](dataset/ports/refine-waves.csv.gz). In `nested_miller`, keeping the fin counts fixed, changing compensation from 1 to 0.1 pF and bias from 0.39897 to 0.366153 VDD restored original function across the three points.
+- The [stability check](dataset/ports/stability.csv.gz) tried another 176 settings. The original 1 ns printed traces missed oscillator peaks. A 20 ps step and run level 6 confirmed [`blk_at_1148` on both kits](dataset/ports/stability-waves.csv.gz). The follower sweeps still showed changes in matrix ordering.
+- The [order check](dataset/ports/order.csv.gz) used disputed measurements only to propose a new draw. With `nopiv`, eight circuits had passing forward and reverse sweeps and [independent checks](dataset/ports/order-waves.csv.gz). These included three SKY130 ports and five measured cells, among them an alternative for ASAP7 `lb_twostagea_a71_5`.
+
+- The broad screen found a promising [filter](../circuits/filter/git_hd_filter/dut.sp) at 12 fins, 50 µS, 4 pF and damping 0.79. We tested [12 neighboring settings per kit](dataset/ports/filter.csv.gz) at the largest registered pilot size. Only ASAP7 had an all-point pass. Its [independent check](dataset/ports/filter-waves.csv.gz) confirmed 12 fins, 40 µS, 4 pF and damping 0.7.
+
+The [remaining 45 cells](dataset/ports/unconfirmed.csv) include 23 op-amps and six regulators. Initially 22 of the 46 had no three-point run with stable ordering. Repeating twelve settings per cell plus twelve on the FreePDK3 LC pilot gave [276 stable trials](dataset/ports/isolate.csv.gz). None passed all three operating points. The [negative checks](dataset/ports/isolate-waves.csv.gz) distinguish failed operation from unresolved solver changes. A bounded search cannot prove that every allowed sizing fails.
+
+The [confirmed list](dataset/ports/candidates.csv.gz) contains 5,441 operating choices, one per cell. **92 topologies have a confirmed sizing on every kit, including 42 with full performance on all seven.** See [each independent check](dataset/ports/checks.csv). The counts above exclude ports of previously unmeasured cells. Each new candidate requires a basic pass in both sweep orders, agreement of the raw readings within the existing replay tolerances and a passing standalone run at each PVT. Each standalone run includes an independently reconstructed printed reading. The 1,812 standalone readings all agreed with their printed traces. The paired and standalone runs, including the cold grid, took 12.08 summed simulator hours with license checkout. The strict designation comes only from the complete released metric set. A functional replay alone cannot confer it.
+
+### Cold bandgap headroom
+
+**None of 19,584 settings met the original minimum-supply limit at −40 °C.** This covers every combination in the eight [additional references](#additional-bandgap-references) on each target kit, 1,224 settings per cell, including previously measured sizes. We kept the registered branch ratios, resistor and PTAT levels. The nearest result was 0.931545 VDD on ASAP7 and 0.829241 VDD on FreePDK3, against a maximum of 0.822 VDD. This single necessary constraint rules out a strict pass on that grid even though all 8,192 released examples passed functionality.
+
+The [supply audit](dataset/ports/cold.csv) compares both orders of a 21-point DC sweep and checks each cell's best setting against an independent single sweep and all printed voltage samples. See [attempt hashes](dataset/ports/cold-runs.csv). The [supply measurement](../src/anakim/performance/metrics.py) follows VDD downward to the first exit from a ±5% reference band. These fractional references lose regulation at the cold point before the required supply reduction. The result is specific to the registered grids and models.
+
+### Results for every pairing
+
+**3,718 of 7,109 topologies had at least one operating sizing per process in the combined screen. Only 92 have confirmed candidates on all seven.** Each process can use a different sizing. Among the 6,855 SKY130-only imports, 3,592 showed basic operation on all six other kits. Including their SKY130 checks leaves 3,546 with evidence on all seven. These counts include preliminary trials.
+
+Of the 41,444 previously unmeasured pairs, 25,980 showed basic operation, including 88 confirmed ports. The same criterion across all seven processes was met by 3,313 of 4,100 gain stages, 124 of 452 pass banks, 39 of 378 bias references and two of 1,343 sample banks. The last group rarely held both required voltages even on [SKY130](#why-four-categories-have-so-many-variants). More sampling alone cannot address a missing driver or a circuit that implements a different function from its bench.
+
+The [pair-by-pair results](dataset/ports/status.csv.gz) and [process totals](dataset/ports/summary.csv) distinguish five outcomes. Use the [confirmed candidate table](dataset/ports/candidates.csv.gz) for operating examples. Each sizing is a JSON object in the units of its category and kit.
+
+| Status | Pairs | Evidence |
+|---|---:|---|
+| `strict` | 4,508 | Confirmed basic operation and a released design with all required numerical and original functional checks passing |
+| `basic` | 933 | Confirmed basic operation without a full released pass for that setting |
+| `screen_only` | 26,025 | A sizing worked at all three points in the preliminary screen. Independent confirmation is outstanding |
+| `no_pass` | 17,136 | Every setting in the broad draw was assessed and none worked at all three points |
+| `incomplete` | 1,161 | No passing setting was established and one or more trials lack reliable measurements |
+
+[Coverage by category and kit](dataset/ports/operation.svg) · [Category counts](dataset/ports/categories.csv) · [Evidence hashes](dataset/ports/audit.json)
+
+The [broad search](dataset/ports/trials.csv.gz) covered all missing pairs and another 2,982 measured cells without a basic pass on training rows. It tried **270,308 settings in 44,426 cells**, using only registered grids and bias intervals. The same sizing had to pass at −40, 25 and 125 °C on that kit. Of those settings, 263,367 had three usable points. A point flag of −1 means unavailable, 0 means failed and 1 means passed. The screening column `screen_limits` reports the numerical test only when the primary bench supplied the entire required metric set. Of the 26,025 preliminary choices, 19,876 passed that test, 5,379 missed it and 770 required other benches.
+
+We grouped up to 96 electrically isolated circuits with identical sweep controls. Each [batch](dataset/ports/runs.csv.gz) has a [binding table](dataset/ports/bindings.csv.gz) and [printed traces](dataset/ports/traces.csv.gz) for the first circuit. Of 20,236 trace comparisons, 72 disagreed and the corresponding points were excluded. These checks do not independently verify every circuit in the batch. We discarded early grouped RF runs with incorrectly scoped tone references and repeated them with the original common references. We split difficult solves after conductance increases, matrix rebuilds and restarted transients. The [exclusion log](dataset/ports/rejected.csv) also includes interrupted and superseded attempts. The 3,092 retained batches used 54.03 summed simulator hours. Excluded attempts with recorded durations used 67.74 hours. These times include license checkout and overlap across workers.
+
+### Reproduce the engineering checks
+
+Run from the repository root with the pinned local kits, HSPICE, and the [Python dependencies](../pyproject.toml). Use a clean workspace for a new collection. Keep the run IDs below together, since the order check reads the earlier sweeps. [The inventory](../scripts/audit_processes.py) rechecks all design counts and freezes the eligible baselines. The [screens](../scripts/screen_processes.py) and [independent traces](../scripts/verify_candidates.py) write only to the evidence directory and local run folders.
+
+```sh
+out=runs/ports/report
+python3 scripts/audit_processes.py --out "$out"
+python3 scripts/verify_candidates.py --mode baseline --run-id baseline_waves --audit "$out" --out "$out"
+for mode in ports gaps refine stability order isolate filter; do
+    python3 scripts/screen_processes.py --mode "$mode" --run-id "devices_$mode" --audit "$out" --out "$out"
+    python3 scripts/verify_candidates.py --mode "$mode" --run-id "${mode}_waves" --audit "$out" --out "$out"
+done
+python3 scripts/check_reference_supply.py --run-id cold_grid --out "$out"
+python3 scripts/port_topologies.py --run-id allkits --audit "$out"
+python3 scripts/report_ports.py --run-id allkits --audit "$out" --out "$out"
+python3 scripts/report_candidates.py --out "$out"
+```
+
+The [broad screen](../scripts/port_topologies.py) records the entire draw first. If some solves fail, inspect their logs and run the [replay and isolation step](../scripts/report_ports.py) after all attempts finish. It retries smaller groups without changing measurements, models or sizes. The collectors and simulator replays accept `--verify` to check existing runs without launching HSPICE. The [decision report](../scripts/report_candidates.py) can rebuild the confirmed list alone with `--confirmed-only`.
+
+### Proposed repairs
+
+Keep original circuits and failed ports identifiable. In [`gap_at_0239`](../circuits/currentstage/gap_at_0239/dut.sp), the NMOS output sinks into the same ground as the 10 kΩ load. No pull-up supplies a sustained positive output. The separate [`gap_pullup`](../circuits/currentstage/gap_pullup/dut.sp) adds one. Similarly, [`port_return`](../circuits/currentport/port_return/dut.sp) adds a missing input return to [`port_at_0238`](../circuits/currentport/port_at_0238/dut.sp). Neither repair earns a pass for its parent. Future low-headroom reference circuits and alternate fixtures require their own identities.
+
 ## Circuit categories and topologies
 
 The [complete topology inventory](dataset/scales/topologies.csv) gives one row per schematic with its category, cluster, transistor count, scale and design counts. A cluster groups related topologies for transfer holdouts. The three split columns sum to `designs`. The seven process columns sum to the same total. A zero in a process column means the release has no designs for that pairing.
-
-For example, [`folded_cascode`](../circuits/ota/folded_cascode/dut.sp) has 9 transistors and 24,720 designs across seven processes. Six processes contribute 4,096 designs each and ICsprout55 contributes 144. To look up all eight OTA topologies from the repository root, filter the inventory by category.
-
-```python
-import pandas as pd
-
-inventory = pd.read_csv("docs/dataset/scales/topologies.csv")
-print(inventory.loc[inventory.category == "ota", ["topology", "transistors", "scale", "designs"]])
-```
 
 ### Topology scales
 
@@ -161,10 +250,6 @@ print(samples.targets.loc[measured, "hold_error_v"].head())
 print(samples.keys.design_id.nunique(), "designs")
 ```
 
-The OTA, op-amp and LDO target tables each use two gzip files to keep each file below 95 MB. `ds.files(category)` lists the parts in order. Both the stream and the pandas loader read them together. The corresponding audit file covers both parts.
-
-Each observation has a unique (`design_id`, `condition_id`) key. The [loader](../src/anakim/dataset/phases.py) also offers `load_samples` across releases, `ds.rows(category)` for streaming and `ds.table(category)` for stored measurements and optional audit columns.
-
 ### Design variables
 
 - `inputs` combines topology, process, corner, temperature, supply and sizing. See `ds.manifest["variables"][category]` for units. `ds.load("graphs")[topology]` maps nets, devices, subcircuits and sizing fields. `models.json` records process revisions.
@@ -226,8 +311,6 @@ The [five metrics per category](../src/anakim/dataset/focus.py) are visible on s
 | bandgap | `ref_v`, `tempco_ppm_c`, `line_regulation`, `psrr_1khz_db`, `supply_power_w` | 14,644 | 22,220 across 15 topologies |
 | ldo | `load_regulation_v`, `line_regulation`, `dropout_v`, `psrr_1khz_db`, `supply_power_w` | 13,468 | 18,596 across 10 topologies |
 
-For example, a test of `folded_cascode` on ASAP7 uses the same 512 test designs in both studies. Cross-technology pretraining includes [132 designs](../data/releases/phase1/cells.csv) of that topology on ICsprout55. Cross-topology pretraining can use seven other OTA topologies on ASAP7. See [frozen results](architecture.md#frozen-results) and [scores by comparison](performance/full_transfer/metrics.csv.gz).
-
 ## Design quality
 
 **1,103,926 of 2,310,184 designs (47.79%) pass every applicable numerical limit and the original functional checks.** The [lowest category rate](performance/pretraining/full-performance.svg) rose from 13.59% for op-amps to 35.59% for OTAs. The expansion added 461,068 designs, including 426,500 full passes. No original designs were removed.
@@ -274,7 +357,29 @@ Among the 16,032 sparse `samplebank` designs, 12,543 missed the first hold and 1
 
 ### Transfer accuracy of the variants
 
-**The thousands of extra variants showed no consistent accuracy benefit across the two studies.** With 100 supports per cell, the full set averaged 0.33 more technology passes and 1.00 fewer topology passes than the reduced set. In all 66 fits, only supply power passed for the held-out bandgap on either kit. Keep the measurements available and test any proposed change to sampling on validation.
+**Keep the four categories and the full training set.** Thinning reduced technology validation passes and tied topology validation. The frozen test results also point in different directions. They do not establish that every extra schematic helps.
+
+| Mean passes out of 40 at 100 supports | Full | Reduced |
+|---|---:|---:|
+| Technology validation | 14.67 | 13.67 |
+| Topology validation | 10.00 | 10.00 |
+| Technology test | 13.33 | 13.00 |
+| Topology test | 10.33 | 11.00 |
+
+The rule was to reduce only if **both validation means increased**. The [12 current fits](dataset/variants/current/fits.csv) paired the two populations across seeds 20261221, 20261222 and 20261223. The full fits for seed 20261221 reproduced all 960 published validation and test scores. Training took 3,069.7 summed GPU seconds and frozen scoring took 25.9 seconds, excluding input preparation. Each started from scratch with the same shared model and 48,000 updates. The [fixed sample](dataset/variants/current/sample.csv.gz) kept 5% rounded up within each category and transistor count, using the hash order for 20261221 across all fits. It retained 37 sparse bias references, 219 gain stages, 39 pass banks and 83 sampling banks. This removed 5,883 schematics and 47,064 training designs from the comparison arm only. Repeated tasks in the same stratum preserved category exposure, PVT, support and query counts, and order. The [quality checks](dataset/variants/current/quality.csv) passed. The older one-per-count strategy would have left just 84 basic passes out of 280 `gainstage` training designs at that seed.
+
+Mean test median MAPE was 22.09% full versus 23.57% reduced for technology and 29.30% versus 33.62% for topology. [Paired scores](dataset/variants/current/paired.csv), [every comparison](dataset/variants/current/metrics.csv.gz), [all budgets](dataset/variants/current/effects.csv) and the [decision record](dataset/variants/current/audit.json) report frozen models separately. Three seeds and the same reused panel limit the inference. The current comparison tested joint thinning. The category-specific tests below used the previous release.
+
+```sh
+for axis in technology topology; do
+    python3 scripts/audit_variant_impact.py --axis "$axis" --proportional --device cuda:0 --out runs/ports/fits
+done
+python3 scripts/report_variant_impact.py --proportional --fits runs/ports/fits --out runs/ports/impact
+```
+
+#### Historical category tests
+
+**The previous release also showed mixed effects.** With 100 supports per cell on the previous release, the full set averaged 0.33 more technology passes and 1.00 fewer topology passes than the reduced set. In all 66 fits, only supply power passed for the held-out bandgap on either kit.
 
 The [experiment](../scripts/audit_variant_impact.py) used the pre-expansion data so the new designs could not affect the comparison. None of the four categories appears among the eight evaluation cells. Each fit started from scratch with the same shared predictor, 48,000 updates, the original transfer exclusions and identical support and query IDs. The original seed reproduced [all 960 scores](https://github.com/ShenShan123/Anakim/blob/996aa0ef7bc2a8211034ed4f77f3be4a4b44f407/docs/performance/full_transfer/metrics.csv.gz) across both splits and six budgets.
 

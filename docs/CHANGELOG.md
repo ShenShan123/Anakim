@@ -2,6 +2,13 @@
 
 [Plan](plan.md) · [Dataset](dataset.md) · [Model and results](architecture.md)
 
+## 2026-12-31
+
+- Kept the full training set after [12 matched fits](dataset.md#transfer-accuracy-of-the-variants). Removing 47,064 training designs lowered technology validation by one pass and tied topology validation. Both studies kept the original test panel.
+- Audited [all 49,763 process pairs](dataset.md#seven-process-screen) and separated engineering trials from the frozen releases. Confirmed [417 of 462 originally measured cells](dataset.md#asap7-and-freepdk3-tuning) on ASAP7 and FreePDK3, including all eight test cells. The [cold supply sweep](dataset.md#cold-bandgap-headroom) ruled out a strict pass across the configured grid for the eight additional references on both target kits.
+- Screened 270,308 legal settings with HSPICE. Of 7,109 topologies, [3,718 showed basic operation across all seven kits](dataset.md#results-for-every-pairing), including 92 with confirmed evidence. Kept failed and incomplete trials separate.
+- Reviewed the [document and rule inventory](performance/guidance/review.csv) before editing. Added byte counts and change checks to the [project checker](../scripts/check_project.py), removed duplicate guidance and added [offline tests](../tests/test_process_screen.py).
+
 ## 2026-12-30
 
 - Retrained the [shared predictor](architecture.md#frozen-results) from scratch on each expanded source roster. At 100 supports the same 13 technology and 11 topology comparisons passed. Packed variable-size training cells and reassigned final-budget tasks to cover all eligible designs without adding updates.
