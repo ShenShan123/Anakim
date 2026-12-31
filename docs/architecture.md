@@ -1,6 +1,6 @@
 # Shared graph Transformer
 
-**At 100 support designs per cell, the frozen predictor passes 13 of 40 technology comparisons and 11 of 40 topology comparisons.** Both studies use the same architecture and train independently from scratch. A pass requires MAPE ≤10% and R² ≥0.9 together for one circuit, process and metric.
+**At 100 support designs per cell, the frozen predictor passes 13 of 40 technology comparisons and 11 of 40 topology comparisons.** Both studies trained independently from scratch on the [original rosters](performance/pretraining/). The unified dataset retains their evaluation IDs. Its expanded source population has not been scored. A pass requires MAPE ≤10% and R² ≥0.9 together for one circuit, process and metric.
 
 [Prediction](#one-prediction-per-metric) · [Training](#train-and-export) · [Inference](#use-the-frozen-checkpoint) · [Dataset and holdouts](dataset.md#splits-and-holdouts)
 

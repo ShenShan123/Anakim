@@ -22,3 +22,5 @@ data/releases/phase1/*.gz binary
 data/releases/phase5/*.csv text eol=lf
 data/releases/phase5/*.json text eol=lf
 data/releases/phase5/*.gz binary
+data/releases/unified/*.json text eol=lf
+data/releases/unified/**/*.gz binary

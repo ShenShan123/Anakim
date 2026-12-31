@@ -150,11 +150,12 @@ class Fixtures:
             self.headers[kit, temp] = header(kit, corner, temp, vdd, cards), corner, vdd
 
     @lru_cache(maxsize=None)
-    def deck(self, top, kit):
+    def deck(self, top, kit, test=None):
         graph = self.graphs[top]
         kind = graph["class"]
-        test = primary(kind)
-        file = inputs(self.repo, kind)[test]
+        test = test or primary(kind)
+        file = (self.repo / "circuits" / kind / "shared/tb_port.sp"
+                if test == kind + "_port" else inputs(self.repo, kind)[test])
         dut = (self.repo / "circuits" / kind / top / "dut.sp").read_text()
         if graph["topology_id"] != key(dut):
             raise ValueError(f"changed DUT {top}")
@@ -171,7 +172,7 @@ class Fixtures:
             loaded = top in config(self.repo, "configs/spaces/icsprout55.json")["loaded_fixtures"]
         deck = bind_bench(file, test, params, top, spec, source, dut, graph, self.models[kit],
                           loaded=loaded, git=source == GIT_SPACE)
-        if kind in ("opamp", "ldo"):
+        if kind in ("opamp", "ldo") and test == primary(kind):
             deck = deck.replace(".tran ", ".option runlvl=6 delmax=0.5n\n.tran ")
         if "$connections" in deck or "$top" in deck:
             raise ValueError(f"unresolved fixture {top}")

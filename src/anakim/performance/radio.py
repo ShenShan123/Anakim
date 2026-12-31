@@ -53,6 +53,29 @@ def functioning(kind, raw, vd):
     return ok
 
 
+def driven(kind, raw, vd):
+    """The transient tones alone provide no AC gain or noise measurement."""
+    out = pd.DataFrame(index=raw.index)
+    load = raw.rk * 1000 if kind == "voltageamp" else 10000 if kind in CONVERTERS else 50
+    drive = .05 if kind == "pa" else .01
+    out["supply_current_a"] = -raw.i_sup
+    out["supply_power_w"] = -vd * raw.i_sup
+    out["output_mean_v"] = raw.v_avg
+    out["output_rms_v"] = raw.v_rms
+    out["peak_to_peak_v"] = raw.v_pk - raw.v_lo
+    for target, probe in zip(("tone1", "tone2", "im3"), ("a", "b", "im")):
+        amplitude = tone(raw, probe)
+        out[target + "_v"] = amplitude
+        out[target + "_power_w"] = amplitude**2 / (2 * load)
+    if kind in CONVERTERS:
+        out["conversion_gain"] = out.tone1_v / drive
+        out["lo_feedthrough_v"] = tone(raw, "lo")
+        out["rf_feedthrough_v"] = tone(raw, "rf")
+    else:
+        out["tone_gain"] = out.tone1_v / drive
+    return out
+
+
 def response(kind, raw, vd):
     required = set(PROBES[kind].split()) - {"half_power", *CYCLES.split()}
     if not np.isfinite(raw[list(required)]).all().all():
@@ -77,23 +100,8 @@ def response(kind, raw, vd):
                 out[f"load_power_{end}_w"] = rms**2 / 50
         out["tuning_slope_hz_per_v"] = (out.frequency_hi_hz - out.frequency_lo_hz) / (.5 * vd)
     else:
-        load = raw.rk * 1000 if kind == "voltageamp" else 10000 if kind in CONVERTERS else 50
-        drive = .05 if kind == "pa" else .01
-        out["supply_current_a"] = -raw.i_sup
-        out["supply_power_w"] = -vd * raw.i_sup
-        out["output_mean_v"] = raw.v_avg
-        out["output_rms_v"] = raw.v_rms
-        out["peak_to_peak_v"] = raw.v_pk - raw.v_lo
-        for target, probe in zip(("tone1", "tone2", "im3"), ("a", "b", "im")):
-            amplitude = tone(raw, probe)
-            out[target + "_v"] = amplitude
-            out[target + "_power_w"] = amplitude**2 / (2 * load)
-        if kind in CONVERTERS:
-            out["conversion_gain"] = out.tone1_v / drive
-            out["lo_feedthrough_v"] = tone(raw, "lo")
-            out["rf_feedthrough_v"] = tone(raw, "rf")
-        else:
-            out["tone_gain"] = out.tone1_v / drive
+        out = driven(kind, raw, vd)
+        if kind in AMPLIFIERS:
             out[list(LINEAR)] = raw[AC.split()]
             if kind == "voltageamp":
                 out["bw_hz"] = raw.half_power

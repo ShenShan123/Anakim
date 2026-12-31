@@ -1,0 +1,345 @@
+{
+  "dataset": "unified",
+  "sources": {
+    "phase1": "58f1eeae2ddf9a46f53fdc9c93614b093ff4978012bc37fc067b99510ad35335",
+    "phase5": "059353ff4d0173ec398a9dfb809f5143cded8531ec5146f691f034305ebbe1ab"
+  },
+  "designs": 2337388,
+  "observations": 7012164,
+  "categories": {
+    "adc": 84575,
+    "bandgap": 219798,
+    "biasref": 12389,
+    "buck": 212251,
+    "chargepump": 409,
+    "clockbank": 1392,
+    "comparator": 106777,
+    "converter": 89914,
+    "currentdac": 670,
+    "currentport": 956,
+    "currentstage": 578,
+    "dac": 116377,
+    "delay": 84575,
+    "differential": 112475,
+    "filter": 84575,
+    "flash": 6449,
+    "gainbank": 670,
+    "gainstage": 71208,
+    "lcstage": 11198,
+    "ldo": 227213,
+    "linearizer": 6785,
+    "lna": 162,
+    "mixer": 246,
+    "mux": 112446,
+    "opamp": 266235,
+    "ota": 209258,
+    "pa": 543,
+    "passbank": 17170,
+    "powergate": 670,
+    "rdac": 6697,
+    "receiver": 593,
+    "rfstage": 2446,
+    "samplebank": 54234,
+    "sampler": 118144,
+    "sensor": 84577,
+    "sensorhub": 1002,
+    "shunt": 6781,
+    "slicer": 1698,
+    "transmitter": 588,
+    "tuning": 1435,
+    "vco": 162,
+    "voltageamp": 1067
+  },
+  "variables": {
+    "ota": {
+      "vb": "VDD",
+      "inp": "size_unit",
+      "mir": "size_unit",
+      "tail": "size_unit",
+      "minp": "1",
+      "mmir": "1",
+      "mtail": "1",
+      "linp": "nm",
+      "lmir": "nm",
+      "ltail": "nm"
+    },
+    "opamp": {
+      "vb": "VDD",
+      "ccpf": "pF",
+      "inp": "size_unit",
+      "mir": "size_unit",
+      "tail": "size_unit",
+      "drive": "size_unit",
+      "sink": "size_unit"
+    },
+    "bandgap": {
+      "rbk": "kohm",
+      "kptat": "1",
+      "biasw": "size_unit",
+      "branch": "size_unit"
+    },
+    "ldo": {
+      "vb": "VDD",
+      "ccpf": "pF",
+      "inp": "size_unit",
+      "mir": "size_unit",
+      "tail": "size_unit",
+      "drive": "size_unit",
+      "ldrive": "nm",
+      "mdrive": "count"
+    },
+    "buck": {
+      "luh": "uH",
+      "cpf": "pF",
+      "gainfb": "1",
+      "highw": "size_unit",
+      "loww": "size_unit"
+    },
+    "linearizer": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "rk": "kohm"
+    },
+    "shunt": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "rk": "kohm"
+    },
+    "biasref": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "gainstage": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "passbank": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "gainbank": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "rk": "kohm"
+    },
+    "powergate": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "rk": "kohm"
+    },
+    "currentport": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "rfstage": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "voltageamp": {
+      "width": "size_unit",
+      "rk": "kohm",
+      "vb": "VDD"
+    },
+    "lna": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "pa": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "sensor": {
+      "rtk": "kohm",
+      "rlk": "kohm",
+      "av": "V/V",
+      "width": "size_unit"
+    },
+    "differential": {
+      "rtk": "kohm",
+      "rlk": "kohm",
+      "width": "size_unit"
+    },
+    "filter": {
+      "cpf": "pF",
+      "gmu": "uS",
+      "damp": "1",
+      "width": "size_unit"
+    },
+    "adc": {
+      "rk": "kohm",
+      "slope": "1",
+      "width": "size_unit"
+    },
+    "dac": {
+      "cpf": "pF",
+      "rk": "kohm",
+      "width": "size_unit"
+    },
+    "converter": {
+      "flypf": "pF",
+      "outpf": "pF",
+      "width": "size_unit"
+    },
+    "sampler": {
+      "cpf": "pF",
+      "rsk": "kohm",
+      "leakmeg": "Mohm",
+      "width": "size_unit"
+    },
+    "mux": {
+      "cpf": "pF",
+      "rlk": "kohm",
+      "rsk": "kohm",
+      "width": "size_unit"
+    },
+    "comparator": {
+      "rtk": "kohm",
+      "rlk": "kohm",
+      "cff": "fF",
+      "width": "size_unit",
+      "lch": "nm"
+    },
+    "delay": {
+      "rk": "kohm",
+      "cff": "fF",
+      "outff": "fF",
+      "width": "size_unit"
+    },
+    "flash": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "rk": "kohm"
+    },
+    "rdac": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "rk": "kohm"
+    },
+    "clockbank": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "currentstage": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "lcstage": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "samplebank": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "slicer": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "tuning": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "chargepump": {
+      "inp": "size_unit",
+      "mir": "size_unit",
+      "tail": "size_unit"
+    },
+    "currentdac": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "rk": "kohm"
+    },
+    "sensorhub": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "rk": "kohm"
+    },
+    "mixer": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "receiver": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "transmitter": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    },
+    "vco": {
+      "width": "size_unit",
+      "mir": "size_unit",
+      "vb": "VDD"
+    }
+  },
+  "test_pdks": [
+    "asap7",
+    "freepdk3"
+  ],
+  "limits": "27adb5f35b48aa793079b5b9d38a7e77c496366daa1d7db913aa59ea3a3ed2b1",
+  "sha256": {
+    "cells.csv.gz": "ef65caf766d2580e3812a59a49356d9eeb4d5fb53a043c16213bd39cb3335835",
+    "conditions.json.gz": "f35205fc09915b792a47a537e3095601709b3f8a1dc6064f16f7a41ae739f0c3",
+    "coverage.csv": "1080bfabf88bda2bf2d2493b46e54e8b6598f2f834db3e6808cf491263c06e4a",
+    "ports/adc.csv.gz": "97fa247961e1a83e1270bd7096467af86f705867765dbd5f14045d16068ff3a7",
+    "ports/bandgap.csv.gz": "0f4e5ffa417f9bf6f23746ec79256f8c95d8a4f9c1b0b273a4792abf5a192b60",
+    "ports/biasref.csv.gz": "48b4e2c7b71f29e5b10e7c19e8954b11abbba9f6f03d4f0b564d0bae2f7f17f0",
+    "ports/buck.csv.gz": "732cfce57b47b6484b2237a370bceea3b9fd88b09772c0e693af963614e0dc90",
+    "ports/chargepump.csv.gz": "25443dcb8ea0bbafcaa46ae23c8a0130bd7d1fa1a4c684a7afd39146cf74c72d",
+    "ports/clockbank.csv.gz": "4e0e2b790f4fc731fdb78c41be07414739b4cfd45018b60ea07fb76edcc95bc0",
+    "ports/comparator.csv.gz": "d2e1b5014d896a07cb7df2c68dd71eb94a6ba535d81d7a1cc8251f317ea6ad82",
+    "ports/currentdac.csv.gz": "5ca91f8b85a2c26289f15d1e5eaddb7c59fe404e4c257114ce5ca3ac894c5e76",
+    "ports/currentport.csv.gz": "cb7f4b24a5cc225368827ebc909a1e7b184b93e05d9f2728086ed71c96fd67bb",
+    "ports/currentstage.csv.gz": "68489c4c739ddfffca148f5004c7badd88e13ac90cba0a7a800c3e6cae25ea98",
+    "ports/dac.csv.gz": "ab3e8a871ca5dac648953f6d5000e887d17034280841b6e08f373edc434825a6",
+    "ports/delay.csv.gz": "5516e46d617d14a2ade0ae9ebb94b929e8c355e7d87057b42581c35dd435c8ae",
+    "ports/differential.csv.gz": "4de3c7259e99095004abea96cecf003fd47aa73ee91e835949ff0215a64c075b",
+    "ports/filter.csv.gz": "af40315b256f39f5663603c4126434fd13defa663142232b23f5670b74148d27",
+    "ports/flash.csv.gz": "18704241821544f57761e2d97908246b0045951013acc4312ff9540f6f9eaa29",
+    "ports/gainbank.csv.gz": "4a57e967fa943e75bbd214f463cd35b8c11c1bf1840b8844d38103254ac03a4f",
+    "ports/gainstage.csv.gz": "e5825f108186d53322a4c8fab2f9db5c06c1e9b245ebe46d08c5a8cc6ab8386f",
+    "ports/lcstage.csv.gz": "9734a0e5998e48916d218787682c543e165fd330ce8d82f64da76e75fbb37352",
+    "ports/ldo.csv.gz": "dcdd8aba1de2a5f819d49af67d5f566e4747b3de0e01d1b4e600e05cb78ca179",
+    "ports/linearizer.csv.gz": "cff391992036f36d7b300da2503d52cae9c8c35cd31ff7f59cd755b33103f536",
+    "ports/lna.csv.gz": "b01039acbfaebd0ffe2cebf040891b61c1c8d27273cb5414f31fda694004c548",
+    "ports/mixer.csv.gz": "a4ab89937de19c4322e1c49316f0fff7b2dd70f98dd8aa97da322ce67f2661bd",
+    "ports/mux.csv.gz": "c7c5a1bf8df44427dfdb3eb29e5f6b5dfd0eb5ee3f30f11165b6967f35463928",
+    "ports/opamp.csv.gz": "027af0c53b8db0266b3e63a64def3be9b5a320faae099666148d633398edb637",
+    "ports/ota.csv.gz": "c18e0eea278c2ea29550570102cd037f0e6c6957ab03175099d4e752675c158d",
+    "ports/pa.csv.gz": "ac737b8705525cc5617de2c8ae93b4e3c5ddf949ed67892dc3feca4ddaec2c56",
+    "ports/passbank.csv.gz": "036fdaf89c2ff138d280f1ae5a98b76df8f01e5be22d175bf58587f1eb527a11",
+    "ports/powergate.csv.gz": "f7827a696e8c89c8464e57391bb158d54a96012e24cfc5af20e629b12a2bd11d",
+    "ports/rdac.csv.gz": "040f701f4e8ee3b91d12b6900ca56923a2ed388d8a59710d1d4a7ff3a5599604",
+    "ports/receiver.csv.gz": "e38625cb6ec026adcac2194a15cd1e3288d022f2598f442f7dde6d3e9d17485c",
+    "ports/rfstage.csv.gz": "ed552d41466963ffd64c20608c13d43f683a73d2d04215624859cd39115cc7e3",
+    "ports/samplebank.csv.gz": "939b135cd6350099c2c3a48cedfe557b3d70f6900e6e4057b12b354a45ebfaaf",
+    "ports/sampler.csv.gz": "4d5294c70afb25ac6e0e5e5cf3237c5518d02d6fbdf616881d46889d4d2bd13e",
+    "ports/sensor.csv.gz": "11810f2fd62cc42ded4e4bf1f24c0eb14530244aa686fd594cdf96a564067cff",
+    "ports/sensorhub.csv.gz": "d820e6165c514084045dc2ed8cfb0f14eda7b8fcaf543b7ef14e85d4aa3f9e6c",
+    "ports/shunt.csv.gz": "8c4c905cdb148cbbfc10ffdce097bf3cab48d7455e44e0eaa3175cfb603cea2b",
+    "ports/slicer.csv.gz": "5fb690e7cf50a70f29f34f3e1ecab9f6f1780b1c62dcdbe51959a220a23c4841",
+    "ports/transmitter.csv.gz": "c5c8d0c04e56368c65f9d1742e42a4f53a59cd82232bedf950fec255f55f1210",
+    "ports/tuning.csv.gz": "febf07095ad0202c959aadee95b0e8719e649b4a76c4673c555dbb2c50e07da6",
+    "ports/vco.csv.gz": "97bf84268667e58bd79f9347bfb4a2731e51516a38c3a68c25241cd800fe9820",
+    "ports/voltageamp.csv.gz": "959d180785e22ad8b7e06ce6569c448dff3181b7e69f7db8c8628ff3bd1348e1",
+    "sky130_devices.csv.gz": "6f7eedd5c39bd6944ae2fb1fb35fb2d586ed02bd2276d5b44f179d2bbf4db566",
+    "test_ids.csv.gz": "963cdd253e251633d29fd4ff22c7d30762323f3f72083d1f6dcf8b48df9a7564",
+    "topologies.csv.gz": "efa213d8cb78db0ca834b721363ec10363252bd3a97d9f6134318368f5ec3438"
+  }
+}

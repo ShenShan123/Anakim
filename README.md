@@ -11,18 +11,18 @@ At 100 support designs per cell, the [frozen models](docs/architecture.md#frozen
 
 ## Use the dataset
 
-[Phase 1 and Phase 5](docs/dataset.md#audited-releases) are the frozen datasets. See the [process audit](docs/dataset.md#seven-process-screen) and [variant comparison](docs/dataset.md#transfer-accuracy-of-the-variants) before choosing a population.
+[One dataset](docs/dataset.md#load-a-dataset-in-python) includes every original design, the eight transfer cells and confirmed process ports. Select [qualified candidates](docs/dataset.md#seven-process-screen) for complete seven-kit coverage. Only the [transfer tests](docs/dataset.md#splits-and-holdouts) need split IDs.
 
 **Usage limits.** Eight Phase 1 `ampic_` adaptations use [CC BY-NC 4.0](docs/licenses/benchmarks/AMPICBench-CC-BY-NC-4.0.txt). Check [attribution and filtering](docs/dataset.md#rights-and-attribution) before use. The [ICsprout55 preview kit](pdks/README.md#icsprout55-source-process) prohibits commercial mass-production tapeouts.
 
 Run from the project root with pandas.
 
 ```sh
-PYTHONPATH=src python3 -c 'from anakim.dataset import load_samples; print(load_samples("gainstage", scale="small", split="train").inputs.head())'
+PYTHONPATH=src python3 -c 'from anakim.dataset import load_samples; print(load_samples("gainstage", qualified=True).inputs.head())'
 python3 scripts/datasets.py
 ```
 
-See [measurement coverage](docs/dataset.md#measured-coverage) and [timestep sensitivity](docs/dataset.md#verification).
+See the [Parquet export](docs/dataset.md#load-a-dataset-in-python), [measurement coverage](docs/dataset.md#measured-coverage) and [verification](docs/dataset.md#verification).
 
 ## Workspace setup
 
@@ -79,6 +79,6 @@ python3 scripts/phase5.py --verify
 
 ## Trace a result
 
-1. Find run IDs, splits and checksums in `data/releases/<release_id>/manifest.json`. Qualification runs use `runs/experiments/<run_id>/manifest.json`.
+1. Find source checksums in the [unified manifest](data/releases/unified/manifest.json) and use the [process screen](docs/dataset.md#seven-process-screen) for new ports. For historical observations follow `data/releases/<release_id>/manifest.json`. Qualification runs use `runs/experiments/<run_id>/manifest.json`.
 2. Resolve `condition_id` to PVT and fixture settings. Match the accepted attempt by design, condition and analysis.
 3. Match `batch_id` and `row_id` to the deck, row map and measurements under `runs/<simulator>/<run_id>/`. Check instance bindings and model revision against the [release records](docs/dataset.md#design-variables).

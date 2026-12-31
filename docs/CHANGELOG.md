@@ -4,6 +4,9 @@
 
 ## 2026-12-31
 
+- Unified the 42 categories and all eight transfer cells in [one catalog](dataset.md). Removed partition labels from ordinary samples. Use [design IDs](dataset.md#splits-and-holdouts) for the two transfer tests. Kept the source tables and frozen scores intact.
+- Tuned all 41,444 [missing process pairs](dataset.md#seven-process-screen). Confirmed 27,044 of those cells. Of 3,989 topologies with seven working kits, 3,657 qualified. Preserved originals, failures and gaps.
+
 - Kept the full training set after [12 matched fits](dataset.md#transfer-accuracy-of-the-variants). Removing 47,064 training designs lowered technology validation by one pass and tied topology validation. Both studies kept the original test panel.
 - Audited [all 49,763 process pairs](dataset.md#seven-process-screen) and separated engineering trials from the frozen releases. Confirmed [417 of 462 originally measured cells](dataset.md#asap7-and-freepdk3-tuning) on ASAP7 and FreePDK3, including all eight test cells. The [cold supply sweep](dataset.md#cold-bandgap-headroom) ruled out a strict pass across the configured grid for the eight additional references on both target kits.
 - Screened 270,308 legal settings with HSPICE. Of 7,109 topologies, [3,718 showed basic operation across all seven kits](dataset.md#results-for-every-pairing), including 92 with confirmed evidence. Kept failed and incomplete trials separate.
