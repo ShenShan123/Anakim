@@ -12,6 +12,7 @@ from tune_ports import AUDIT
 from report_tuning import CELL, FLAGS, POINT, REPO, TEMPS, checks, score, write
 from report_candidates import confirmed
 from check_port_ac import matched_ac
+from report_companions import KEY, recover
 from anakim.dataset.specifications import performance_status
 from anakim.dataset.endpoints import TEST_PDKS
 from anakim.dataset.joint import MANIFESTS
@@ -89,6 +90,9 @@ def verified(folder):
     sizes = accepted.reset_index()[[*POINT[:-1], "sizing", "original_working", "full_pass"]]
     raw = waves[[*POINT, "single", "vdd_v"]].rename(columns={"single": "measurements"})
     selected = sizes.merge(raw, on=POINT[:-1], validate="one_to_many").assign(source=folder.name)
+    # A later companion measurement can complete a primary bench, but cannot erase a limit miss.
+    outside = pd.concat([r.outside for r in records], axis=1).max(axis=1)
+    selected["primary_ok"] = outside.reindex(pd.MultiIndex.from_frame(selected[POINT])).eq(0).to_numpy()
     if (folder / "ac.csv.gz").exists():
         ac = matched_ac(pd.read_csv(folder / "ac.csv.gz", float_precision="round_trip"))
         selected = selected.merge(ac, on=[*POINT, "sizing", "vdd_v"], how="left", validate="one_to_one")
@@ -152,12 +156,33 @@ def targets(kind, part, vd):
     return result.assign(status="completed")
 
 
-def port_rows(ds, kind, choices, graphs, devices, models, conditions):
+def fill_measurements(kind, rows, readings, roster, fields):
+    """Join by exact geometry and operating point. Never overwrite an existing target."""
+    if roster.empty:
+        return
+    designs = rows[["design_id", "topology", "pdk", *fields]].drop_duplicates().set_index("design_id", verify_integrity=True)
+    for item in roster.itertuples():
+        expected = dict(topology=item.topology, pdk=item.pdk, **json.loads(item.sizing))
+        if expected != designs.loc[item.design_id].to_dict():
+            raise ValueError(f"wrong companion sizing for {item.topology}")
+    values = readings[readings.index.get_level_values("design_id").isin(roster.design_id)]
+    index = pd.MultiIndex.from_frame(rows[KEY])
+    if not index.is_unique or len(values.index.difference(index)):
+        raise ValueError("unexpected companion point")
+    names = [n for n in FINAL_TARGETS[kind] if n in values]
+    extra = values[names].reindex(index).set_axis(rows.index)
+    # A repeated AC sweep may supply missing bandwidth only if the common probes still agree.
+    overlap = rows[names].notna() & extra.notna()
+    conflicts = overlap & ~np.isclose(rows[names], extra, rtol=1e-3, atol=1e-12)
+    rows[names] = rows[names].fillna(extra.loc[~conflicts.any(axis=1)])
+
+
+def port_rows(ds, kind, choices, graphs, devices, models, conditions, readings, roster):
     fields = list(ds.variables(kind))
     extra = dimensions(kind, ds)
     entries = []
     fixture = digest(inputs(REPO, kind)[primary(kind)])
-    if (choices.duplicated(["topology", "pdk", "temperature_c"]).any()
+    if (choices.duplicated(["topology", "pdk", "source", "temperature_c"]).any()
             or not choices.temperature_c.isin(TEMPS).all()
             or not choices.groupby(["topology", "pdk", "sizing", "source"]).size().eq(3).all()):
         raise ValueError(f"missing or inconsistent PVT siblings in {kind}")
@@ -165,7 +190,7 @@ def port_rows(ds, kind, choices, graphs, devices, models, conditions):
     registry = {}
     for r in choices.itertuples():
         top, kit = r.topology, r.pdk
-        if (top, kit) not in registry:
+        if (top, kit, r.source) not in registry:
             sizing = json.loads(r.sizing)
             if r.source == "finalists":
                 if sizing not in overrides[kind][top][kit] or set(sizing) != set(fields) | set(extra):
@@ -173,8 +198,8 @@ def port_rows(ds, kind, choices, graphs, devices, models, conditions):
             else:
                 check_sizes(REPO, kind, kit, fields, [sizing])
             design = key([graphs[top]["topology_id"], kit, models[kit]["revision"], sizing])
-            registry[top, kit] = design, sizing
-        design, sizing = registry[top, kit]
+            registry[top, kit, r.source] = design, sizing
+        design, sizing = registry[top, kit, r.source]
         point = dict(devices[kit, r.temperature_c], topology=top, circuit_class=kind,
                      testbench_rev=fixture, campaign=r.source)
         if point["vdd_v"] != r.vdd_v:
@@ -190,10 +215,13 @@ def port_rows(ds, kind, choices, graphs, devices, models, conditions):
     cols = list(dict.fromkeys([*IDS, *CONTEXT, *fields, *FINAL_TARGETS[kind],
                                *PROBES.get(kind, "").split(), "status", "functionality"]))
     rows = values.join(data[fields]).reindex(columns=cols)
+    fill_measurements(kind, rows, readings, roster, fields)
     state = port_status(kind, rows)
     if not state.working.all() or len(state) * 3 != len(rows):
         raise ValueError(f"nonworking candidate in {kind}")
-    return rows, state
+    ids = choices[["topology", "pdk", "source"]].drop_duplicates().copy()
+    ids["design_id"] = [registry[t, k, s][0] for t, k, s in ids.itertuples(index=False, name=None)]
+    return rows, state.merge(ids, validate="one_to_one")
 
 
 def panel_ids():
@@ -249,7 +277,7 @@ def alternate_devices(ds, devices):
     return pd.DataFrame(rows)
 
 
-def publish(root, out, evidence):
+def publish(root, out, evidence, followup=(), companions=()):
     sources = {p: digest(root / p / "manifest.json") for p in PHASES}
     if sources != MANIFESTS:
         raise ValueError("unverified source release")
@@ -271,11 +299,16 @@ def publish(root, out, evidence):
     prior, _ = confirmed(AUDIT)
     points = [old_ports(prior)]
     trials = []
-    if len({p.name for p in evidence}) != len(evidence):
+    campaigns = [*evidence, *followup]
+    if len({p.name for p in campaigns}) != len(campaigns):
         raise ValueError("duplicate campaign name")
-    for folder in evidence:
+    additions = []
+    for folder in campaigns:
         waveforms, draws = verified(folder)
-        points.append(waveforms)
+        if folder in followup:
+            additions.append(waveforms)
+        else:
+            points.append(waveforms)
         trials.append(draws)
     all_trials = pd.concat(trials, ignore_index=True)
     attempts = all_trials.assign(complete=all_trials.checked.eq(3)).groupby(CELL).agg(
@@ -293,12 +326,34 @@ def publish(root, out, evidence):
     accepted = prior[prior.design_id.fillna("").ne("")].rename(columns={"strict": "full_pass", "original": "original_working"})
     columns = [*CELL, "design_id", "sizing", "source", "original_working", "full_pass"]
     choices = [accepted[columns]]
+    # Preserve every earlier port and add a separate design for an improved candidate.
+    prior_full = pd.concat([accepted, winners]).set_index(CELL, verify_integrity=True).full_pass
+    for extra in additions:
+        if extra.empty:
+            continue
+        eligible = extra.join(prior_full.rename("prior_full"), on=CELL)
+        upgrades = eligible.prior_full.isna() | (eligible.full_pass & eligible.prior_full.eq(False))
+        new = extra[upgrades]
+        data = pd.concat([data, new], ignore_index=True)
+        prior_full = pd.concat([prior_full, new.set_index(CELL).full_pass]).groupby(level=CELL).max()
+    roster = pd.DataFrame(columns=["category", "design_id"])
+    readings = pd.DataFrame()
+    if companions:
+        roster = pd.concat([pd.read_csv(folder / "designs.csv") for folder in companions], ignore_index=True)
+        readings = pd.concat([recover(folder) for folder in companions], verify_integrity=True)
+        if roster.design_id.duplicated().any() or not roster.category.isin(data.category).all():
+            raise ValueError("unknown or duplicated companion roster")
     conditions = {}
     for kind, group in data.groupby("category"):
         ds, = [d for d in parts if kind in d.categories]
-        rows, state = port_rows(ds, kind, group.sort_values([*CELL, "temperature_c"]), graphs, devices, models, conditions)
-        chosen = winners[winners.category.eq(kind)].merge(state, on=["topology", "pdk"], validate="one_to_one",
-                                                          suffixes=("", "_measured"))
+        subset = roster[roster.category.eq(kind)]
+        rows, state = port_rows(ds, kind, group.sort_values([*CELL, "source", "temperature_c"]),
+                                graphs, devices, models, conditions, readings, subset)
+        best = group.drop_duplicates([*CELL, "source"]).copy()
+        best["primary_ok"] = group.primary_ok.eq(True).groupby([group[k] for k in [*CELL, "source"]]).transform("all")
+        chosen = best.merge(state, on=["topology", "pdk", "source"], validate="one_to_one", suffixes=("", "_measured"))
+        chosen["full_pass"] |= (chosen.design_id.isin(subset.design_id) & chosen.original_working
+                                & chosen.primary_ok & chosen.full_pass_measured)
         for name in ("original_working", "full_pass"):
             if (chosen[name] & ~chosen[name + "_measured"]).any():
                 raise ValueError(f"unreproduced {kind} {name}")
@@ -306,7 +361,11 @@ def publish(root, out, evidence):
         write(out / "ports", kind, rows)
     with gzip.GzipFile(out / "conditions.json.gz", mode="wb", mtime=0) as stream:
         stream.write(json.dumps(conditions, sort_keys=True, separators=(",", ":")).encode())
+    added = pd.concat(choices[1:], ignore_index=True)
     selected = pd.concat(choices, ignore_index=True).rename(columns={"design_id": "candidate_id"})
+    if selected.candidate_id.duplicated().any():
+        raise ValueError("repeated port design")
+    selected = selected.sort_values(["full_pass", "original_working"], ascending=False).drop_duplicates(CELL)
     defaults = geometry_defaults(graphs, models)
     variables = {kind: ds.manifest["variables"][kind] | dimensions(kind, ds)
                  for ds in parts for kind in ds.categories}
@@ -324,7 +383,8 @@ def publish(root, out, evidence):
                 selected.at[i, "sizing"] = json.dumps(sizing, sort_keys=True)
     cells = coverage[[*CELL, "cluster", "transistors", "designs"]].join(attempts, on=CELL)
     cells = cells.merge(selected, how="left", on=CELL, validate="one_to_one")
-    cells["designs"] = cells.designs.fillna(0).astype(int) + cells.source.isin(set(data.source)).astype(int)
+    counts = added.groupby(CELL).size().reindex(pd.MultiIndex.from_frame(cells[CELL]), fill_value=0)
+    cells["designs"] = cells.designs.fillna(0).astype(int) + counts.to_numpy()
     cells["working"] = cells.candidate_id.notna()
     for k in ("original_working", "full_pass"):
         cells[k] = cells[k].eq(True)
@@ -354,7 +414,8 @@ def publish(root, out, evidence):
     write(out, "cells", cells.sort_values(CELL))
     write(out, "topologies", totals)
     coverage = cells.pivot_table(values="working", index="category", columns="pdk", aggfunc="sum")
-    summary = totals.groupby("category").agg(topologies=("topology", "size"), qualified=("qualified", "sum"))
+    summary = totals.groupby("category").agg(designs=("designs", "sum"), topologies=("topology", "size"),
+                                             qualified=("qualified", "sum"))
     summary["all_seven"] = totals.working.eq(7).groupby(totals.category).sum()
     summary.join(coverage).to_csv(out / "coverage.csv")
     write_json(out / "manifest.json", dict(dataset="unified", sources=sources, designs=n, observations=3 * n,
@@ -370,5 +431,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--evidence", nargs="+", type=Path, required=True)
+    parser.add_argument("--followup", nargs="+", type=Path, default=[])
+    parser.add_argument("--companions", nargs="+", type=Path, default=[])
     args = parser.parse_args()
-    publish(REPO / "data/releases", args.out, args.evidence)
+    publish(REPO / "data/releases", args.out, args.evidence, args.followup, args.companions)

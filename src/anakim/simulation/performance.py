@@ -156,12 +156,16 @@ def windowed_slew(path, results):
     The .mt0 file gives a difference. A short interval can still end after the input reverses.
     Check its absolute endpoints in HSPICE's listing against the raw row and elapsed time.
     """
+    return slew_endpoints((path / "result.lis").read_text(errors="replace"), results, path)
+
+
+def slew_endpoints(log, results, path):
+    """Apply the same timing windows to a full listing or a single .ALTER section."""
     scales = dict(k=1e3, m=1e-3, u=1e-6, n=1e-9, p=1e-12, f=1e-15, a=1e-18)
 
     def number(s):
         return float(s[:-1]) * scales[s[-1]] if s[-1] in scales else float(s)
 
-    log = (path / "result.lis").read_text(errors="replace")
     records = re.split(r"(?m)^ +row_id= +(\S+)", log)[1:]
     checked = {}
     for rid, body in zip(records[::2], records[1::2], strict=True):
@@ -176,8 +180,12 @@ def windowed_slew(path, results):
             if not match:
                 raise ValueError(f"missing {signal} endpoints at {path} row {i}")
             elapsed, target, trigger = map(number, match.groups())
+            # INGOLD=2 prints 10 fractional digits. At 15–25 us each endpoint is
+            # rounded to 1 fs. Check the duration against their joint rounding interval.
+            rounding = sum(0.5 * 10 ** (int(m[1]) - 10) for token in match.groups()
+                           if (m := re.fullmatch(r"-?\d\.\d{10}e([+-]\d+)", token)))
             if (not math.isclose(elapsed, row[signal], rel_tol=1e-8, abs_tol=1e-16)
-                    or not math.isclose(target - trigger, elapsed, abs_tol=2e-16)):
+                    or not math.isclose(target - trigger, elapsed, abs_tol=max(2e-16, rounding))):
                 raise ValueError(f"inconsistent {signal} endpoints at {path} row {i}")
             if not start <= trigger < target <= end:
                 del row[signal]
@@ -365,6 +373,15 @@ def resolve(inputs, deck, run, used, prefix, floors):
     return final, {i: b if a is not None else None for i, (a, b) in pairs.items()}, sweeps, bad, blank
 
 
+def swing_only(deck):
+    """Remove the follower when its operating point fails. Preserve the open-loop inputs."""
+    if deck.count("Xfollow ") != 1 or not ("Xfree ip im free" in deck or
+                                            ("Xneg lo hi neg" in deck and "Xpos hi lo pos" in deck)):
+        raise ValueError("unexpected range fixture")
+    deck = re.sub(r"^(?:Ein vin |Xfollow |\.measure dc s\d+ ).*\n", "", deck, flags=re.M)
+    return deck.replace(".dc Vs 0 1 0.05 ", ".dc Vs 0 1 1 ")
+
+
 def ramp_limits(deck):
     """Trace both open-loop limits from zero supply to the specified PVT, using two unloaded copies."""
     top = re.search(r"^Xfree ip im free bias vdd 0 (\w+)$", deck, re.M)[1]
@@ -495,11 +512,7 @@ def collect(folder, kind, key, params, rows, deck, start, pilot, reuse=(), *, ev
             if single_range:
                 # Reject the entire affected sweep. The open-loop limits have an independent
                 # stimulus and can be measured without the follower that failed to converge.
-                if deck.count("Xfollow ") != 1 or not ("Xfree ip im free" in deck or
-                                                        ("Xneg lo hi neg" in deck and "Xpos hi lo pos" in deck)):
-                    raise ValueError("unexpected range fixture")
-                deck = re.sub(r"^(?:Ein vin |Xfollow |\.measure dc s\d+ ).*\n", "", deck, flags=re.M)
-                deck = deck.replace(".dc Vs 0 1 0.05 ", ".dc Vs 0 1 1 ")
+                deck = swing_only(deck)
                 fields = ["v_neg", "v_pos"]
                 prefix = "swing"
             else:

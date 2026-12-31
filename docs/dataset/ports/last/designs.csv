@@ -1,0 +1,2 @@
+category,design_id,topology,pdk,sizing,finalist,missing
+ldo,71c9864cb1c72569091d08072d3d5e42bc01d71574129eee258dcd854cc80376,ag_ldo_1,sky130,"{""ccpf"": 0.18, ""drive"": 600, ""inp"": 750, ""ldrive"": 500, ""mdrive"": 8, ""mir"": 750, ""tail"": 1400, ""vb"": 0.502474}",False,45

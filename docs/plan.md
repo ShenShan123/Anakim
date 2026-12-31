@@ -8,8 +8,8 @@ Can one shared Transformer and scalar readout transfer to a new process and to a
 
 ## Decisions and priorities
 
-1. A [qualified topology](dataset.md#seven-process-screen) needs one confirmed operating candidate per kit and must pass the original-function and full-performance thresholds across those seven designs. Resolve gaps by sizing on the registered fixtures. Identify any repaired circuits separately.
-2. Preserve the [quality thresholds](dataset.md#design-quality), numerical limits, legal grids and usable measurements from failed designs. Investigate cold bandgap headroom and timestep-sensitive followers before collecting more examples.
+1. Prioritize [unresolved cells](dataset.md#results-for-every-pairing) with one kit left and topologies close to the [seven-process screen](dataset.md#seven-process-screen). Keep sizing on the registered fixtures and identify any repaired circuits separately.
+2. Preserve the [quality thresholds](dataset.md#design-quality), numerical limits, legal grids and usable measurements from failed designs. Check [partial measurements](dataset.md#measured-coverage) against the original stimulus and window. Resolve conflicting operating points and timestep-sensitive responses before accepting replacement values.
 3. Keep the original rosters and scores reproducible. Evaluate new populations independently. Compare sampling and attention at fixed size on validation. Vary width and training data separately with matched budgets and episode order. Require better [forecasts](architecture.md#validation-and-scaling) before extrapolating.
 4. Test fresh designs, real processes and held-out systems. Characterize RF behavior beyond the measured windows before drawing system-level conclusions.
 

@@ -4,6 +4,8 @@
 
 ## 2026-12-31
 
+- Confirmed 491 more cells and qualified 119 more topologies, including the [first transmitter](dataset.md#results-for-every-pairing). Added 706 designs while retaining earlier sizes. The [category table](dataset.md#circuit-categories-and-topologies) covers all 2,338,094 designs and 7,109 topologies.
+- Recovered [26,081 missing values](dataset.md#measured-coverage) across 642 partial ports. Completed 272 designs and rechecked the historical masks. Preserved the [original releases](dataset.md#audited-releases), holdout IDs and published predictions.
 - Unified the 42 categories and all eight transfer cells in [one catalog](dataset.md). Removed partition labels from ordinary samples. Use [design IDs](dataset.md#splits-and-holdouts) for the two transfer tests. Kept the source tables and frozen scores intact.
 - Tuned all 41,444 [missing process pairs](dataset.md#seven-process-screen). Confirmed 27,044 of those cells. Of 3,989 topologies with seven working kits, 3,657 qualified. Preserved originals, failures and gaps.
 

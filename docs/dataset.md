@@ -1,8 +1,8 @@
 # Anakim dataset
 
-**One [dataset](../data/releases/unified/) contains 2,337,388 designs across all 7,109 topologies and 42 categories.** The default includes the eight transfer cells and all earlier partitions. The [qualified subset](#seven-process-screen) contains one verified design on each of seven processes per qualifying topology. Failed originals remain available.
+**One [dataset](../data/releases/unified/) contains 2,338,094 designs across all 7,109 topologies and 42 categories.** This round added 706 designs. The [change table](dataset/ports/changes.csv.gz) identifies 491 newly confirmed cells and 119 newly qualified topologies. All earlier designs, including failures and the eight transfer cells, remain available.
 
-[Load](#load-a-dataset-in-python) · [Seven-process screen](#seven-process-screen) · [Transfer IDs](#splits-and-holdouts) · [Original releases](#audited-releases) · [Terms](#rights-and-attribution) · [Verification](#verification)
+[Load](#load-a-dataset-in-python) · [Categories](#circuit-categories-and-topologies) · [Seven-process screen](#seven-process-screen) · [Transfer IDs](#splits-and-holdouts) · [Original releases](#audited-releases) · [Terms](#rights-and-attribution) · [Verification](#verification)
 
 ## Load a dataset in Python
 
@@ -26,24 +26,94 @@ For direct file access, [export Parquet](../scripts/export_unified.py) with `pyt
 
 ### Measured coverage
 
-`keys` contains only design and condition IDs. `target_mask` preserves measured zeros and usable readings on failed designs. Missing, disputed and inapplicable values stay empty. Of [591 final outputs](performance/pretraining/outputs.csv), three design-wide quantities are stored at 25 °C only. Seven transmitter tank probes remain diagnostic.
+**94,170,237 of 96,301,493 applicable final values are measured.** Of the 332,023 designs with gaps, 331,653 belong to the sealed sources and 370 are process ports. A partial design can still pass basic operation. Only complete measurements can support a full pass.
+
+**HSPICE supplied 26,081 of the 27,539 missing values on process ports.** The reruns covered [623 earlier designs](dataset/ports/companion/designs.csv), [18 new designs](dataset/ports/additional/designs.csv) and [one further regulator](dataset/ports/last/designs.csv). Of 642 partial ports tested, 272 now have complete measurements.
+
+The [paired checks](dataset/ports/companion/cases.csv.gz) include a reading reconstructed from the printed response. The [finer checks](dataset/ports/companion/fine-cases.csv.gz) revisited inconsistent results, including follower timing. On FreePDK3, [separate measurements](dataset/ports/companion/fine-cases.csv.gz) recovered 24 output swings while the corresponding input ranges remained unresolved.
+
+The [historical reruns](dataset/ports/source/coverage.csv.gz) targeted all 2,129,798 missing values on 331,653 designs. HSPICE completed every requested check for 331,465 designs and some checks for another 172. Sixteen op-amp designs had no verified repeat. The [case records](dataset/ports/source/cases.csv.gz) distinguish clean runs with undefined measurements from excluded runs.
+
+| Historical outcome | Values |
+|---|---:|
+| Still undefined in the registered window | 2,127,223 |
+| Finite on one repeat, awaiting independent confirmation | 2,032 |
+| No verified result after retries | 543 |
+
+The 543 unverified values include 404 from timed-out op-amp transients, 65 from solves with raised conductance and 74 from OTA sweeps with matrix rebuilds. See the [attempt records](dataset/ports/source/attempts.csv.gz).
+
+The source masks stay fixed for historical replay. See the [Phase 1](../data/releases/phase1/outcomes.csv) and [Phase 5](../data/releases/phase5/outcomes.csv) reasons for absent crossings, insufficient signal and solver disagreements.
+
+`target_mask` preserves measured zeros and usable readings on failed designs. Three of the [591 final outputs](performance/pretraining/outputs.csv) apply only at 25 °C. Seven transmitter tank probes remain diagnostic.
+
+## Circuit categories and topologies
+
+These [counts](../data/releases/unified/coverage.csv) cover all seven processes and include failed designs. A design with a missing applicable measurement counts once under **Partial designs**. An unresolved cell lacks a confirmed operating design. A working cell can also contain partial designs.
+
+| ID | Circuit category | Designs | Topologies | Qualified topologies | Unresolved cells | Partial designs |
+|---|---|---:|---:|---:|---:|---:|
+| `adc` | Analog-to-digital converters | 84,575 | 4 | 4 | 0 | 17,140 |
+| `bandgap` | Bandgap references | 219,798 | 16 | 14 | 3 | 6,298 |
+| `biasref` | Bias and voltage references | 12,466 | 378 | 116 | 1,183 | 0 |
+| `buck` | Buck converters | 212,251 | 7 | 6 | 0 | 0 |
+| `chargepump` | Charge pumps | 409 | 2 | 2 | 0 | 0 |
+| `clockbank` | Clocked banks | 1,392 | 32 | 1 | 204 | 0 |
+| `comparator` | Comparators | 106,777 | 4 | 3 | 1 | 43,271 |
+| `converter` | Switched-capacitor converters | 89,914 | 4 | 3 | 6 | 0 |
+| `currentdac` | Current-output DACs | 670 | 8 | 8 | 0 | 0 |
+| `currentport` | Current-input stages | 957 | 29 | 15 | 79 | 0 |
+| `currentstage` | Current-output stages | 578 | 13 | 4 | 43 | 0 |
+| `dac` | Digital-to-analog converters | 116,377 | 4 | 4 | 0 | 0 |
+| `delay` | Delay chains | 84,575 | 4 | 4 | 0 | 11,323 |
+| `differential` | Differential amplifiers | 112,475 | 4 | 3 | 6 | 5,675 |
+| `filter` | Analog filters | 84,575 | 4 | 3 | 6 | 0 |
+| `flash` | Flash converter arrays | 6,449 | 12 | 12 | 0 | 0 |
+| `gainbank` | Gain banks | 670 | 8 | 8 | 0 | 0 |
+| `gainstage` | Single-ended gain stages | 71,521 | 4,100 | 3,285 | 2,995 | 0 |
+| `lcstage` | LC control stages | 11,310 | 272 | 1 | 1,273 | 0 |
+| `ldo` | Low-dropout regulators | 227,215 | 17 | 4 | 29 | 38,693 |
+| `linearizer` | Linearizer arrays | 6,787 | 14 | 11 | 2 | 0 |
+| `lna` | Low-noise amplifiers | 162 | 1 | 1 | 0 | 0 |
+| `mixer` | Mixers | 246 | 6 | 2 | 8 | 0 |
+| `mux` | Analog multiplexers | 112,446 | 4 | 3 | 0 | 0 |
+| `opamp` | Operational amplifiers | 266,248 | 132 | 6 | 256 | 99,130 |
+| `ota` | Operational transconductance amplifiers | 209,258 | 8 | 4 | 1 | 109,134 |
+| `pa` | Power amplifiers | 543 | 2 | 0 | 4 | 0 |
+| `passbank` | Pass-device banks | 17,301 | 452 | 175 | 658 | 0 |
+| `powergate` | Power gates | 670 | 8 | 8 | 0 | 0 |
+| `rdac` | Resistive DACs | 6,697 | 13 | 13 | 0 | 0 |
+| `receiver` | Receivers | 593 | 2 | 0 | 8 | 0 |
+| `rfstage` | RF stages | 2,447 | 57 | 0 | 320 | 0 |
+| `samplebank` | Sampling banks | 54,268 | 1,343 | 5 | 9,237 | 0 |
+| `sampler` | Sample-and-hold circuits | 118,144 | 4 | 4 | 0 | 128 |
+| `sensor` | Sensor readouts | 84,578 | 4 | 3 | 0 | 804 |
+| `sensorhub` | Sensor arrays and readouts | 1,002 | 10 | 10 | 0 | 0 |
+| `shunt` | Shunt arrays | 6,781 | 14 | 14 | 0 | 0 |
+| `slicer` | Signal slicers | 1,703 | 40 | 3 | 202 | 0 |
+| `transmitter` | Transmitters | 590 | 2 | 1 | 7 | 0 |
+| `tuning` | Tuning circuits | 1,447 | 37 | 9 | 146 | 0 |
+| `vco` | Voltage-controlled oscillators | 162 | 1 | 1 | 0 | 0 |
+| `voltageamp` | Voltage amplifiers | 1,067 | 33 | 3 | 56 | 427 |
+| **Total** | **42 categories** | **2,338,094** | **7,109** | **3,776** | **16,733** | **332,023** |
+
+The [original inventory](dataset/scales/topologies.csv) lists schematic clusters, transistor counts and original design populations. The [circuit files](../circuits/) include netlists and fixtures. Category names describe the tested response. Some imported circuits were originally labeled for other functions.
 
 ## Seven-process screen
 
-**3,657 topologies qualify, giving 25,599 candidates.** Of 3,989 topologies with confirmed operation on all seven kits, 2,416 passed every limit on every kit. The [topology audit](../data/releases/unified/topologies.csv.gz) lists missing kits and all three pass counts. The [cell table](../data/releases/unified/cells.csv.gz) gives each selected size or gap.
+**3,776 topologies qualify, giving 26,432 selected designs.** Of 4,081 topologies with confirmed operation on all seven kits, 2,419 passed every limit on every kit. Among the 3,333 unqualified topologies, 3,028 lack a confirmed candidate on at least one kit and 305 operate everywhere but have fewer than three full passes. See the [topology audit](../data/releases/unified/topologies.csv.gz) and [cell selections](../data/releases/unified/cells.csv.gz).
 
-The qualified subset covers [38 categories](../data/releases/unified/coverage.csv). Gain stages account for 3,223 qualifying topologies. No power amplifier, RF stage, receiver or transmitter cleared the seven-kit requirements.
+The [qualified subset](../data/releases/unified/coverage.csv) covers 39 categories. Power amplifiers, RF stages and receivers still have no qualifying topology. Gain stages account for 3,285 qualifying topologies. Sampling banks account for 9,237 of the 16,733 unresolved cells.
 
-| Process | Originally missing | Now confirmed in those gaps | Full passes in those gaps | Working cells overall | Unconfirmed overall |
+| Process | Originally missing | Now confirmed in those gaps | Full passes in those gaps | Working cells overall | Unresolved overall |
 |---|---:|---:|---:|---:|---:|
-| GF180MCU | 6,896 | 4,564 | 3,278 | 4,761 | 2,348 |
-| SKY130 | 21 | 21 | 4 | 4,400 | 2,709 |
-| IHP SG13G2 | 6,896 | 4,596 | 3,432 | 4,790 | 2,319 |
-| ICsprout55 | 6,988 | 4,449 | 3,685 | 4,560 | 2,549 |
-| FreePDK45 | 6,887 | 4,434 | 3,200 | 4,631 | 2,478 |
-| ASAP7 | 6,878 | 4,509 | 3,873 | 4,719 | 2,390 |
-| FreePDK3 | 6,878 | 4,471 | 3,193 | 4,678 | 2,431 |
-| Total | 41,444 | 27,044 | 20,665 | 32,539 | 17,224 |
+| GF180MCU | 6,896 | 4,648 | 3,287 | 4,845 | 2,264 |
+| SKY130 | 21 | 21 | 6 | 4,457 | 2,652 |
+| IHP SG13G2 | 6,896 | 4,675 | 3,496 | 4,870 | 2,239 |
+| ICsprout55 | 6,988 | 4,486 | 3,739 | 4,597 | 2,512 |
+| FreePDK45 | 6,887 | 4,485 | 3,225 | 4,683 | 2,426 |
+| ASAP7 | 6,878 | 4,590 | 3,919 | 4,800 | 2,309 |
+| FreePDK3 | 6,878 | 4,571 | 3,223 | 4,778 | 2,331 |
+| Total | 41,444 | 27,476 | 20,895 | 33,030 | 16,733 |
 
 ### Design quality
 
@@ -51,17 +121,37 @@ The qualified subset covers [38 categories](../data/releases/unified/coverage.cs
 
 ### Results for every pairing
 
-**27,044 of the 41,444 original gaps now have confirmed candidates.** Of these, 1,081 had no passing size in the preliminary screen. The 17,224 unresolved cells include 14,400 original gaps and 2,824 previously measured cells. The 8,922 HSPICE attempts used 62.47 summed hours including license checkout and failed runs. Workers ran concurrently.
+**27,476 of the 41,444 original gaps now have confirmed candidates.** The remaining 16,733 unresolved cells comprise 13,968 original gaps and 2,765 cells that already had measurements. Of those unresolved cells, 16,494 missed basic operation, 235 had incomplete solves and four lacked agreement on a promising setting.
 
-The main sweep retested the strongest broad setting in each missing cell, then varied device sizes, bias and applicable passive values. The [second search](dataset/ports/ratios/trials.csv.gz) tested 24 combinations of width ratio and bias per cell in 1,810 promising cases. The [isolation runs](dataset/ports/isolation/trials.csv.gz) revisited 136 cells with incomplete sweeps. The [four SKY130 recoveries](dataset/ports/finalists/trials.csv.gz) use [previously characterized geometries](dataset/ports/finalists/devices.csv.gz). Each new candidate had to pass in both sweep orders and as a single design at each operating point. The replay checked each active circuit, sizing and measurement against the log, then reconstructed a reading from each independent trace. The [100 ps rechecks](dataset/ports/fine/waves.csv.gz) recovered two disputed cold responses. Separate HSPICE analyses shared license checkouts.
+The [first search](dataset/ports/search/trials.csv.gz) tested 191,352 settings across all 17,224 previously unresolved cells and 2,766 working cells on topologies short of full passes. The [follow-up](dataset/ports/near/trials.csv.gz) tested 20,156 more settings in 784 cells. We retained the old design whenever a new sizing improved a candidate. The [first](dataset/ports/search/waves.csv.gz) and [follow-up](dataset/ports/near/waves.csv.gz) checks required both sweep orders and an independent trace at all three operating points.
+
+Finer timesteps confirmed six of the [11 disputed cells](dataset/ports/disputed.csv.gz). At 1 ps, [the IHP measurement](dataset/ports/disputed/waves.csv.gz) gave `ai_tx_match` its third full pass and made it the first qualifying transmitter. The [two-size sweeps](dataset/ports/pairs/trials.csv.gz) separated difficult solves in 69 cells. They recovered three more, including [port_at_0944](dataset/ports/pairs/waves.csv.gz) on GF180MCU.
+
+Among previously working cells, 245 advanced to a full pass. In 212 of them a new size passed. The other 33 passed after completing the original candidate’s measurements.
+
+The [HSPICE audit](dataset/ports/tuning.json) sums elapsed time across concurrent workers, including license waits and failed attempts. The totals below cover this round and exclude compilation and exploratory checks.
+
+| Simulation | Attempts | Summed hours |
+|---|---:|---:|
+| Cell searches | 5,335 | 39.25 |
+| Companion measurements | 2,654 | 17.48 |
+| Historical repeats | 6,269 | 145.58 |
+| Total | 14,258 | 202.31 |
+
+<details>
+<summary>Earlier searches and independent waveform checks</summary>
+
+The first unified catalog covered 27,044 original gaps, including 1,081 that had no preliminary passing size. Its 8,922 HSPICE attempts used 62.47 summed hours. The main sweep retested the strongest broad setting in each missing cell, then varied device sizes, bias and applicable passive values. The [second search](dataset/ports/ratios/trials.csv.gz) tested 24 combinations of width ratio and bias per cell in 1,810 promising cases. The [isolation runs](dataset/ports/isolation/trials.csv.gz) revisited 136 cells with incomplete sweeps. The [four SKY130 recoveries](dataset/ports/finalists/trials.csv.gz) use [previously characterized geometries](dataset/ports/finalists/devices.csv.gz). Each new candidate had to pass in both sweep orders and as a single design at each operating point. The replay checked each active circuit, sizing and measurement against the log, then reconstructed a reading from each independent trace. The [100 ps rechecks](dataset/ports/fine/waves.csv.gz) recovered two disputed cold responses. Separate HSPICE analyses shared license checkouts.
 
 [Missing cells](dataset/ports/missing/trials.csv.gz) · [Reverse and standalone checks](dataset/ports/missing/waves.csv.gz) · [AC measurements](dataset/ports/missing/ac.csv.gz) · [Revisited cells](dataset/ports/revisit/trials.csv.gz) · [Their checks](dataset/ports/revisit/waves.csv.gz) · [Evidence hashes](dataset/ports/tuning.json)
+
+</details>
 
 `full`, `original` and `basic` give the strongest confirmed result. `unconfirmed` identifies a promising size without complete agreement. `incomplete` flags a failed or missing solve. `no_pass` means the tested settings missed basic operation. A finite search cannot rule out every legal size. For example, [gap_at_0239](../circuits/currentstage/gap_at_0239/dut.sp) has no pull-up for its grounded load. The separate [gap_pullup](../circuits/currentstage/gap_pullup/dut.sp) earns no credit for its parent.
 
 ## Splits and holdouts
 
-**Choose an axis only for a transfer test.** Every design ID keeps all three observations together. Technology transfer withholds ASAP7 and FreePDK3, leaving 1,815,158 source designs. Topology transfer withholds the four target clusters across every process, leaving 2,238,482. Each uses the same [support ranks and query IDs](../data/releases/unified/test_ids.csv.gz). The remaining withheld designs are excluded from the source on that axis. Start with the whole catalog for transfer. Qualification uses measured outcomes on all seven kits and would bias the test population.
+**Choose an axis only for a transfer test.** Every design ID keeps all three observations together. Technology transfer withholds ASAP7 and FreePDK3, leaving 1,815,637 source designs. Topology transfer withholds the four target clusters across every process, leaving 2,239,188. Each uses the same [support ranks and query IDs](../data/releases/unified/test_ids.csv.gz). The remaining withheld designs are excluded from the source on that axis. Start with the whole catalog for transfer. Qualification uses measured outcomes on all seven kits and would bias the test population.
 
 ```python
 from anakim.dataset import Dataset
@@ -82,7 +172,7 @@ Four topologies × two kits × [five metrics](../src/anakim/dataset/focus.py) gi
 
 ## Audited releases
 
-The [unified manifest](../data/releases/unified/manifest.json) combines the two verified sources with 27,204 additional designs for 7,012,164 observations. The original files remain intact for historical replay. Their [measurement audit](dataset/training-audit.csv) counts 93,219,436 measured final values out of 95,349,234 eligible values after excluding transmitter diagnostics.
+The [unified manifest](../data/releases/unified/manifest.json) combines the two verified sources with 27,910 additional designs for 7,014,282 observations. The original files remain intact for historical replay. Their [measurement audit](dataset/training-audit.csv) counts 93,219,436 measured final values out of 95,349,234 eligible values after excluding transmitter diagnostics.
 
 | Release | Categories | Topologies | Designs | Observations | Stored category–metric pairs |
 |---|---:|---:|---:|---:|---:|
@@ -134,10 +224,6 @@ The [seven kits](../pdks/README.md) use FF, TT and SS respectively at −40, 25 
 
 </details>
 
-### Circuit categories and topologies
-
-The [inventory](dataset/scales/topologies.csv) lists every schematic, category, cluster, device count and original population. A count of exactly 20 transistors has its own label. See [the circuit files](../circuits/) for the corresponding netlists and fixtures.
-
 ### ASAP7 and FreePDK3 tuning
 
 All eight transfer cells have operating candidates. Across all seven processes, `folded_cascode` and `shunt_trim` qualify. `nested_miller` operates on seven but has just one full pass. `pmos_input` lacks a SKY130 candidate. At −40 °C the smallest late output error in its [4,096 original SKY130 designs](../data/releases/phase1/) was 0.477 V, above the 0.216 V [operating limit](../src/anakim/dataset/operation.py).
@@ -154,7 +240,7 @@ All [19,584 legal settings](dataset/ports/cold.csv) on the two target kits excee
 
 ### Why four categories have so many variants
 
-The [source audit](dataset/variants/sources.csv) traces 6,273 bias references, gain stages, pass banks and sampling banks. Of those, [6,261](dataset/variants/schematics.csv.gz) originally had just twelve SKY130 designs each. The shared benches describe measured behavior. Imported source labels can describe a different function.
+Of the [6,273 variants](dataset/variants/sources.csv), [6,261](dataset/variants/schematics.csv.gz) originally had just twelve SKY130 designs each. This explains why schematic counts and design counts differ so much across categories.
 
 #### Transfer accuracy of the variants
 
@@ -198,11 +284,25 @@ The original netlist comments still cite these former pages. Use the topology ID
 Run `python3 scripts/datasets.py --jobs 8` for the sealed inputs. Run `python3 scripts/audit_unified.py --jobs 8` to check all merged IDs, measurements and [candidate thresholds](../tests/test_unified.py). The [study checks](../tests/test_study_contract.py) replay the original panel. Retain [solver diagnostics](dataset/checks/solver/precision.csv), particularly timestep-sensitive follower responses and tiny bandgap voltages.
 
 <details>
-<summary>Repeat the tuning and rebuild the catalog with HSPICE and the pinned kits</summary>
+<summary>Rebuild from the published measurements without a simulator</summary>
+
+```sh
+e=docs/dataset/ports
+python3 scripts/unify_dataset.py --out runs/rebuilt/unified \
+    --evidence "$e/missing" "$e/revisit" "$e/ratios" "$e/isolation" "$e/finalists" "$e/fine" \
+    --followup "$e/search" "$e/near" "$e/disputed" "$e/pairs" \
+    --companions "$e/companion" "$e/additional" "$e/last"
+diff -rq runs/rebuilt/unified data/releases/unified
+```
+
+</details>
+
+<details>
+<summary>Repeat the searches and partial measurements with HSPICE and the pinned kits</summary>
 
 ```sh
 out=runs/ports-new
-python3 scripts/audit_processes.py --out "$out/audit"
+e=docs/dataset/ports
 collect_ports() {
     name=$1
     run=$2
@@ -217,10 +317,34 @@ collect_ports isolation isolate31 --unresolved
 collect_ports finalists finalist31 --finalists
 collect_ports fine step31 --fine
 python3 scripts/check_port_ac.py --run-id sizing31 --out "$out/missing"
-python3 scripts/unify_dataset.py --out "$out/unified" --evidence \
-    "$out/missing" "$out/revisit" "$out/ratios" "$out/isolation" "$out/finalists" "$out/fine"
+build_catalog() {
+    dest=$1
+    shift
+    python3 scripts/unify_dataset.py --out "$dest" --evidence "$out/missing" "$out/revisit" \
+        "$out/ratios" "$out/isolation" "$out/finalists" "$out/fine" "$@"
+}
+build_catalog "$out/first"
+collect_ports search search31 --search "$e/search.csv.gz"
+build_catalog "$out/stage" --followup "$out/search"
+collect_ports near close31 --search "$e/near.csv.gz"
+collect_ports disputed settle31 --search "$e/disputed.csv.gz"
+collect_ports pairs pairs31 --search "$e/pairs.csv.gz"
+python3 scripts/measure_ports.py --run-id companion31 --catalog "$out/first" --out "$out/companion"
+python3 scripts/measure_ports.py --run-id companion31 --tighten --out "$out/companion"
+python3 scripts/measure_ports.py --run-id additional31 --catalog "$out/stage" \
+    --exclude "$out/companion/designs.csv" --out "$out/additional"
+python3 scripts/measure_ports.py --run-id additional31 --tighten --out "$out/additional"
+build_catalog "$out/combined" --followup "$out/search" "$out/near" --companions "$out/companion" "$out/additional"
+python3 scripts/measure_ports.py --run-id last31 --catalog "$out/combined" --out "$out/last" \
+    --exclude "$out/companion/designs.csv" "$out/additional/designs.csv"
+python3 scripts/measure_ports.py --run-id last31 --tighten --out "$out/last"
+python3 scripts/recheck_partial.py --run-id masks31 --out "$out/source" --isolate
+build_catalog "$out/unified" --followup "$out/search" "$out/near" "$out/disputed" "$out/pairs" \
+    --companions "$out/companion" "$out/additional" "$out/last"
 ```
 
-Use fresh run IDs on a new machine. The [isolation roster](dataset/ports/unresolved.csv) comes from incomplete first sweeps. Use `--verify` on the replay and AC commands to inspect stored runs offline. The [prior collection and replay instructions](https://github.com/ShenShan123/Anakim/blob/d7479b7e09160346f36e32db9b3571fd24f04ed7/docs/dataset.md#reproduce-the-engineering-checks) cover the original broad draw and source checks.
+Each search used a frozen roster. See [sizing budgets](dataset/ports/search.csv.gz), [local refinements](dataset/ports/near.csv.gz), [disputed cases](dataset/ports/disputed.csv.gz) and [isolated pairs](dataset/ports/pairs.csv.gz). To regenerate the first two rosters, run [search_ports.py](../scripts/search_ports.py) on the first cell table, then on the stage table with `--refine "$out/search"`. For companion replay, keep the original `designs.csv` and use `--verify` without `--catalog` or `--exclude`.
+
+Compare against the earlier catalog with `python3 scripts/audit_unified.py --jobs 8 --previous "$out/first"`. Use fresh run IDs on a new machine. The [isolation roster](dataset/ports/unresolved.csv) comes from incomplete first sweeps. Use `--verify` on the replay and AC commands to inspect stored runs offline. The [prior collection and replay instructions](https://github.com/ShenShan123/Anakim/blob/d7479b7e09160346f36e32db9b3571fd24f04ed7/docs/dataset.md#reproduce-the-engineering-checks) cover the original broad draw and source checks.
 
 </details>

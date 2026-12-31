@@ -19,7 +19,10 @@ if AVAILABLE:
     from anakim.dataset.unified import CELL, qualify, split_ids
     from anakim.pdk.catalog import digest
     from report_tuning import POINT, candidates, consistent, exclusion, parse_table
-    from unify_dataset import panel_ids
+    from unify_dataset import fill_measurements, panel_ids
+    from report_companions import recover
+    from search_ports import search_rows
+    from anakim.simulation.performance import slew_endpoints
 
 
 @unittest.skipUnless(AVAILABLE, "install dataset dependencies")
@@ -67,6 +70,44 @@ class QualificationTests(unittest.TestCase):
         self.assertFalse(candidates(consistent(data, changed)))
         self.assertFalse(candidates(consistent(data, data.iloc[:-1])))
 
+    def test_only_improvements_on_existing_cells_advance(self):
+        rows = pd.DataFrame(dict(category="gainstage", topology="stage", pdk="asap7", row=[1]*3 + [2]*3,
+                                 temperature_c=[-40, 25, 125]*2, working=True, original_working=True,
+                                 full_pass=[True, True, False] + [False]*3)).set_index(POINT)
+        jobs = [dict(category="gainstage", pdk="asap7", cells=[dict(top="stage", goal="full")])]
+        self.assertTrue(candidates(rows))
+        self.assertFalse(candidates(rows, jobs))
+        rows.loc[rows.index.get_level_values("row") == 2, "full_pass"] = True
+        self.assertEqual(list(candidates(rows, jobs).values()), [2])
+
+    def test_sizing_search_is_reproducible_and_skips_the_current_design(self):
+        parent = dict(width=1, mir=3, vb=.4)
+        args = ("passbank", "stage", "asap7", list(parent), 40, parent)
+        rows = search_rows(*args)
+        self.assertEqual(search_rows(*args), rows)
+        self.assertNotIn(parent, rows)
+        self.assertEqual(len(rows), 40)
+
+    def test_companions_preserve_existing_values_and_check_geometry_and_temperature(self):
+        rows = pd.DataFrame(dict(design_id="A", topology="stage", pdk="asap7", width=2,
+                                 temperature_c=[-40, 25, 125], gain_db=[0., None, None]))
+        roster = pd.DataFrame([dict(design_id="A", topology="stage", pdk="asap7", sizing='{"width":2}')])
+        extra = rows.iloc[[2, 0]].set_index(["design_id", "temperature_c"])[["gain_db"]].copy()
+        extra["gain_db"] = [24., 2.]
+        fill_measurements("opamp", rows, extra, roster, ["width"])
+        self.assertEqual(rows.gain_db.dropna().tolist(), [0., 24.])
+        with self.assertRaisesRegex(ValueError, "sizing"):
+            fill_measurements("opamp", rows, extra, roster.assign(sizing='{"width":3}'), ["width"])
+        with self.assertRaisesRegex(ValueError, "point"):
+            fill_measurements("opamp", rows, extra.rename(index={125: 126}), roster, ["width"])
+
+    def test_printed_endpoint_rounding_is_bounded(self):
+        log = (" row_id= 1\n fall_s= 1.3114224443e-07  targ= 2.0171979858e-05   trig= 2.0040837614e-05\n")
+        rows = {1: {"fall_s": 1.311422444e-7}}
+        self.assertEqual(slew_endpoints(log, rows, "test"), rows)
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            slew_endpoints(log.replace("9858e", "9868e"), rows, "test")
+
     def test_table_needs_correct_case_order_and_printed_values(self):
         text = "header\ntitle\nrow_id cell_id used_width v_pre temper alter#\n1 3 12 .2 25 3\n"
         log = " row_id= 1\n cell_id= 3\n used_width= 12\n v_pre= 0.2\n"
@@ -97,7 +138,12 @@ class UnifiedReleaseTests(unittest.TestCase):
         cells = ds.cells.set_index(CELL).sort_index()
         base = coverage.designs.reindex(cells.index).fillna(0)
         self.assertEqual(int(base.sum()), 2310184)
-        self.assertTrue((cells.designs - base).isin([0, 1]).all())
+        ports = pd.concat([pd.read_csv(p, usecols=["design_id", "topology", "pdk"]).assign(
+            category=p.name.split(".")[0]) for p in sorted((ds.folder / "ports").glob("*.csv.gz"))])
+        self.assertTrue(ports.groupby("design_id").size().eq(3).all())
+        added = ports.drop_duplicates().groupby(CELL).size().reindex(cells.index, fill_value=0)
+        self.assertTrue((cells.designs - base).eq(added).all())
+        self.assertEqual(len(ports), 3 * (ds.designs - base.sum()))
         self.assertEqual(ds.designs, cells.designs.sum())
         self.assertEqual(3 * ds.designs, ds.observation_count)
         self.assertTrue(cells.candidate_id.dropna().is_unique)
@@ -147,6 +193,8 @@ class UnifiedReleaseTests(unittest.TestCase):
         self.assertTrue(results.loc[["folded_cascode", "shunt_trim"], "qualified"].all())
         self.assertEqual(results.loc["nested_miller", ["working", "full_pass"]].tolist(), [7, 1])
         self.assertEqual(results.loc["pmos_input", "gaps"], "sky130")
+        self.assertTrue(results.loc["ai_tx_match", "qualified"])
+        self.assertTrue(results.loc["stacked_pair", "qualified"])
         samples = self.ds.samples("ldo", topology="pmos_input", pdk="sky130")
         cold = samples.inputs.temperature_c.eq(-40)
         error = samples.targets.loc[cold, "transient_error_v"]
@@ -165,7 +213,8 @@ class UnifiedReleaseTests(unittest.TestCase):
         extra = curves[(curves.pdk == "sky130") & curves["size"].eq(sizing.inp)
                        & curves.length_nm.eq(sizing.linp) & curves.copies.eq(sizing.minp)]
         self.assertEqual(len(extra), 3 * 2 * 5)
-        self.assertFalse(inputs.target_mask.gain_db.any())
+        self.assertTrue(inputs.target_mask.gain_db.all())
+        self.assertTrue(inputs.target_mask.gm_span_s.equals(inputs.inputs.temperature_c.eq(25)))
 
     def test_screen_in_guide_counts_missing_cells_separately(self):
         guide = (ROOT / "docs/dataset.md").read_text()
@@ -178,6 +227,49 @@ class UnifiedReleaseTests(unittest.TestCase):
             self.assertIn("| " + " | ".join(f"{n:,}" for n in numbers) + " |", guide, kit)
         self.assertIn(f"{self.ds.designs:,} designs", guide)
         self.assertIn(f"{self.ds.topologies.qualified.sum():,} topologies qualify", guide)
+
+    def test_guide_lists_all_category_populations_and_qualification(self):
+        guide = (ROOT / "docs/dataset.md").read_text().splitlines()
+        audit = read(self.evidence / "tuning.json")
+        categories = pd.DataFrame(audit["populations"]).set_index("category")
+        for kind, group in self.ds.topologies.groupby("category"):
+            line, = [line for line in guide if line.startswith(f"| `{kind}` |")]
+            numbers = [int(n.strip().replace(",", "")) for n in line.split("|")[3:-1]]
+            self.assertEqual(numbers, [group.designs.sum(), len(group), group.qualified.sum(),
+                                       7 * len(group) - group.working.sum(), categories.loc[kind, "partial"]])
+
+    def test_followup_covers_all_previous_gaps_and_partial_source_values(self):
+        stats = read(self.evidence / "tuning.json")["round"]
+        self.assertEqual(stats["search_cells"], 17224)
+        self.assertEqual(stats["recovered"], self.ds.cells.working.sum() - 32539)
+        self.assertGreater(stats["recovered"], 0)
+        self.assertGreater(self.ds.topologies.qualified.sum(), 3657)
+        self.assertEqual(stats["partial_source"], 331653)
+        self.assertEqual(stats["source_blanks"], 95349234 - 93219436)
+        self.assertGreater(stats["filled"], 0)
+        self.assertGreater(stats["completed_ports"], 0)
+        counts = pd.DataFrame(read(self.evidence / "tuning.json")["populations"])
+        self.assertEqual(counts.partial.sum(), stats["partial_source"] + stats["partial_ports"] - stats["completed_ports"])
+        self.assertEqual(counts.missing.sum(), stats["source_blanks"] + stats["port_blanks"] - stats["filled"])
+        self.assertLessEqual(stats["source_designs_all"], stats["source_designs_checked"])
+        self.assertLessEqual(stats["source_designs_checked"], stats["partial_source"])
+        self.assertEqual(stats["source_checked"] + sum(stats["unverified"].values()), stats["source_blanks"])
+        self.assertEqual(stats["newly_qualified"], self.ds.topologies.qualified.sum() - 3657)
+        self.assertLessEqual(stats["finite_on_repeat"], stats["source_checked"])
+        self.assertEqual(len(pd.read_csv(self.evidence / "companion/designs.csv")), 623)
+
+    def test_companion_raw_results_replay_on_the_catalog_ids(self):
+        for roster in self.evidence.glob("*/designs.csv"):
+            readings = recover(roster.parent)
+            for kind, group in pd.read_csv(roster).groupby("category"):
+                table = pd.read_csv(self.ds.folder / "ports" / f"{kind}.csv.gz", float_precision="round_trip")
+                current = table[table.design_id.isin(group.design_id)].set_index(["design_id", "temperature_c"])
+                self.assertEqual(len(current), 3 * len(group))
+                for name in set(self.ds.targets(kind)).intersection(readings):
+                    values = readings[name].reindex(current.index).dropna()
+                    if kind == "voltageamp" and name != "bw_hz":
+                        continue  # Earlier AC readings stay attached to their original observations.
+                    pd.testing.assert_series_equal(values, current.loc[values.index, name], check_exact=True)
 
     def test_simulation_and_catalog_pins(self):
         record = read(self.evidence / "tuning.json")

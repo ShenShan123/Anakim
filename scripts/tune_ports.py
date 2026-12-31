@@ -17,6 +17,8 @@ from check_extension_waves import measured_trace
 from anakim.dataset.files import read
 from anakim.pdk.catalog import digest
 from anakim.performance import benchmarks, radio
+from anakim.simulation.benchmarks import solver_deck
+from anakim.simulation.performance import finer, ramp_limits, swing_only
 from anakim.simulation.qualification import write_json
 from anakim.simulation.optimization import bind_lengths
 from anakim.simulation.screen import check_sizes, grids
@@ -162,7 +164,7 @@ def plan(fixtures, audit, *, existing=False, focus=False, finalist=False, unreso
     return jobs
 
 
-def template(fixtures, job, temp, mode):
+def template(fixtures, job, temp, mode, *, signal=None):
     """One active DUT and its own stimulus per .ALTER. Only the model cards and controls are common."""
     kind, kit = job["category"], job["pdk"]
     header = fixtures.headers[kit, temp][0]
@@ -170,6 +172,10 @@ def template(fixtures, job, temp, mode):
     for i, cell in enumerate(job["cells"], 1):
         top = cell["top"]
         deck, fields, analysis = fixtures.deck(top, kit, job.get("test"))
+        if job.get("swing"):
+            deck = ramp_limits(deck) if job["swing"] == "ramp" else swing_only(deck)
+        elif job.get("solver"):
+            deck = solver_deck(job["test"], deck, job["solver"])
         if job.get("finalist"):
             deck = bind_lengths(deck, kind, top, kit)
             fields = deck.split(".DATA candidates rid ")[1].splitlines()[0].split()
@@ -203,6 +209,24 @@ def template(fixtures, job, temp, mode):
             raise ValueError("this finer step is only for the 500 ns to 2 us step benches")
         controls = re.sub(r"runlvl=\d delmax=\S+", "runlvl=6 delmax=0.1n", controls)
         controls = re.sub(r"\.tran \S+ ", ".tran 0.1n ", controls)
+    if job.get("pair"):
+        options = options.replace("itl5=50000", "itl5=1000000").replace("itl1=300 dv=0.1", "itl1=500 dv=0.025 converge=1")
+        if kind == "tuning":
+            controls = finer(controls).replace(".tran 20p", ".tran 2p")
+        else:
+            controls = re.sub(r"runlvl=\d delmax=\S+", "runlvl=6 delmax=0.1n", controls)
+            step = "2p" if kind == "currentport" else "0.1n"
+            controls = re.sub(r"\.tran \S+ ", f".tran {step} ", controls)
+    if job.get("disputed"):
+        if kind == "transmitter":
+            controls = controls.replace("delmax=3p pivot=1", "delmax=1p nopiv").replace(".tran 5p ", ".tran 1p ")
+        else:
+            controls = re.sub(r"runlvl=\d delmax=\S+", "runlvl=6 delmax=0.1n", controls)
+            controls = re.sub(r"\.tran \S+ ", ".tran 0.1n ", controls)
+    if job.get("trace"):
+        controls = finer(controls)
+        if kind == "tuning":
+            controls = controls.replace(".tran 20p", ".tran 2p")
     if job.get("gear"):
         options = options.replace("itl5=50000", "itl5=150000")
         if "method=gear" not in controls:
@@ -212,7 +236,8 @@ def template(fixtures, job, temp, mode):
         controls = controls.replace(" SWEEP DATA=candidates", "")
         for field in fields:
             probes += f".measure {analysis} used_{field} param='{field}'\n"
-        probes += f".print {analysis} {measured_trace(deck, analysis)[1]}\n"
+        if signal != "":
+            probes += f".print {analysis} {signal or measured_trace(deck, analysis)[1]}\n"
     controls = re.sub(r"(?im)^\.end\s*$", "", controls).rstrip() + "\n"
     return (header + ".param cellno=1\n" + "".join(definitions + branches) + ".endif\n" + table
             + controls + options + probes + "".join(changes) + ".end\n")
@@ -270,7 +295,8 @@ def collect(args):
         for i, job, temp in todo:
             tag = f"forward-{i}-{temp}"
             source = template(fixtures, job, temp, "forward")
-            tasks[pool.submit(launch, folder / tag, source, 150)] = tag
+            timeout = 480 if job.get("disputed") else 150
+            tasks[pool.submit(launch, folder / tag, source, timeout)] = tag
         for n, task in enumerate(as_completed(tasks), 1):
             info = task.result()
             if info["status"] != "completed" or n % 50 == 0:
@@ -283,6 +309,7 @@ def options(description):
     parser.add_argument("--audit", type=Path, default=AUDIT)
     parser.add_argument("--jobs", type=int, default=8)
     population = parser.add_mutually_exclusive_group()
+    population.add_argument("--search", type=Path, help="frozen sizing roster from search_ports.py")
     population.add_argument("--fine", action="store_true", help="repeat disputed steps at 100 ps")
     population.add_argument("--unresolved", action="store_true", help="recheck incomplete primary sweeps")
     population.add_argument("--finalists", action="store_true", help="registered alternate channel lengths")
@@ -292,6 +319,9 @@ def options(description):
 
 
 def planned_jobs(fixtures, args):
+    if args.search:
+        from search_ports import search_jobs
+        return search_jobs(fixtures, args.search, args.audit)
     return plan(fixtures, args.audit, existing=args.existing, focus=args.focus,
                 finalist=args.finalists, unresolved=args.unresolved, fine=args.fine)
 

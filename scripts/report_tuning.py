@@ -14,7 +14,7 @@ from tune_ports import (CELL, REPO, TEMPS, Fixtures, digest, launch, measured_tr
 from check_extension_waves import sample_trace
 from anakim.dataset.performance import FINAL_TARGETS
 from anakim.dataset.specifications import performance_status
-from anakim.simulation.performance import disputed, floor, optional
+from anakim.simulation.performance import NOMINAL, analysis_for, disputed, floor, optional, slew_endpoints
 from anakim.simulation.screen import evaluate
 from anakim.simulation.sweep import measurements
 
@@ -61,6 +61,9 @@ def inspect(task):
         raise ValueError(f"changed attempt {path}")
     kind, kit = job["category"], job["pdk"]
     analysis = "ac" if trace is None else "dc" if trace[2] == "find" else "tran"
+    test = job.get("test")
+    if test:
+        analysis = analysis_for(test)
     suffix = {"ac": "ma", "dc": "ms", "tran": "mt"}[analysis]
     fields = re.findall(rf"(?im)^\.measure {analysis} (\w+)", source)
     absent = optional(source)
@@ -73,6 +76,8 @@ def inspect(task):
         top = cell["top"]
         section = sections[i] if i < len(sections) else ""
         reason = exclusion(section)
+        if not sections and "Unable to checkout" in header:
+            reason = "license"
         file = path / f"result.{suffix}{i}"
         proofs.append((path.name, i + 1, top, digest(file) if file.exists() else "", reason))
         if reason:
@@ -84,13 +89,16 @@ def inspect(task):
         if mode == "reverse":
             rows = dict(reversed(rows.items()))
         try:
-            raw = parse_table(file.read_text(), section, rows, fields[1:], temp, absent, i + 1)
+            fixed = None if test in NOMINAL else temp
+            raw = parse_table(file.read_text(), section, rows, fields[1:], fixed, absent, i + 1)
+            if test == "opamp_step":
+                raw = slew_endpoints(section, raw, path)
         except (ValueError, KeyError) as e:
             raise ValueError(f"{path.name}/{top}: {e}") from e
         for rid, values in raw.items():
             row = cell.get("row", rid)
             points.append((kind, top, kit, row, temp, vd, values))
-            if mode == "single":
+            if mode == "single" or (test and trace):
                 name, signal, method, start, end = trace
                 estimate, n = sample_trace(section, method, start, end)
                 waves.append((kind, top, kit, row, temp, name, signal, values[name], estimate, n))
@@ -154,13 +162,30 @@ def retry_tasks(fixtures, folder, jobs, mode, records):
         cells = [job["cells"][i - 1] for i in part.circuit]
         deck, _, analysis = fixtures.deck(cells[0]["top"], job["pdk"])
         cap = 3 if job["category"] in ("tuning", "opamp") else 16
+        if part.excluded.eq("license").all():
+            cap = len(cells)
         for start in range(0, len(cells), cap):
             small = dict(job, cells=cells[start:start + cap])
             source = template(fixtures, small, int(temp), mode)
-            source = source.replace("itl5=50000", "itl5=300000").replace(
-                "nopiv itl1=300 dv=0.1", "nopiv itl1=500 dv=0.025 converge=1")
+            if not part.excluded.eq("license").all():
+                source = source.replace("itl5=50000", "itl5=300000").replace(
+                    "nopiv itl1=300 dv=0.1", "nopiv itl1=500 dv=0.025 converge=1")
             yield (folder / f"{batch}-retry{start}", small, int(temp), mode, source,
                    measured_trace(deck, analysis), fixtures.headers[job["pdk"], int(temp)][2])
+
+
+def isolate_remaining(fixtures, tasks, cases):
+    jobs = {t[0].name: t for t in tasks}
+    for batch, part in cases[cases.excluded.ne("")].groupby("batch"):
+        path, job, temp, mode, deck, trace, vd = jobs[batch]
+        if part.excluded.eq("license").all():
+            yield path.with_name(batch + "-replay"), job, temp, mode, deck, trace, vd
+            continue
+        cells = [job["cells"][i - 1] for i in part.circuit]
+        for start in range(0, len(cells), 4):
+            small = dict(job, cells=cells[start:start + 4], gear=True)
+            source = template(fixtures, small, temp, mode)
+            yield path.with_name(f"{batch}-isolated{start}"), small, temp, mode, source, trace, vd
 
 
 def run(tasks, workers, timeout):
@@ -186,19 +211,23 @@ def stage(fixtures, folder, jobs, mode, args):
         else:
             write_json(pin, jobs)
         if not args.verify:
-            run(tasks, args.jobs, 220)
+            run(tasks, args.jobs, 480 if any(j.get("disputed") for j in jobs) else 220)
     logs, bindings, points, waves = replay(tasks, args.readers)
     retry = list(retry_tasks(fixtures, folder, jobs, mode, bindings))
-    if retry:
-        print(mode, len(retry), "smaller retries", flush=True)
+    for level in range(2 if args.search else 1):
+        if not retry:
+            break
+        print(mode, len(retry), "retries", flush=True)
         if not args.verify:
-            run(retry, args.jobs, 240)
+            run(retry, min(args.jobs, 36) if level else args.jobs, 240)
         more, cases, rows, traces = replay(retry, args.readers)
         logs = pd.concat([logs, more], ignore_index=True)
         bindings = pd.concat([bindings, cases], ignore_index=True)
         points.extend(rows)
         if not traces.empty:
             waves = pd.concat([waves, traces], ignore_index=True)
+        if args.search and not level:
+            retry = list(isolate_remaining(fixtures, retry, cases))
     data = score(points)
     print(mode, len(data), "usable points", flush=True)
     return data, logs, bindings, waves
@@ -221,12 +250,16 @@ def consistent(first, second):
     return result
 
 
-def candidates(data):
+def candidates(data, jobs=()):
     """Rank a single sizing per cell over the complete PVT triplet."""
     if not data.index.is_unique or not data.index.get_level_values("temperature_c").isin(TEMPS).all():
         raise ValueError("unexpected/repeated operating point")
     totals = data.groupby(level=POINT[:-1])[FLAGS].sum()
     eligible = totals[totals.working.eq(len(TEMPS))].reset_index()
+    full_only = {(j["category"], c["top"], j["pdk"]) for j in jobs
+                 for c in j["cells"] if c.get("goal") == "full"}
+    if full_only:
+        eligible = eligible[eligible.full_pass.eq(len(TEMPS)) | ~eligible.set_index(CELL).index.isin(full_only)]
     ranked = eligible.sort_values(["full_pass", "original_working", "row"], ascending=[False, False, True])
     return ranked.drop_duplicates(CELL).set_index(CELL).row.to_dict()
 
@@ -294,10 +327,10 @@ def main(args):
     if not args.verify and any(j["pdk"] == "ihp_sg13g2" for j in jobs):
         warmup(fixtures, folder, "verify")
     forward, logs, cases, _ = stage(fixtures, folder, jobs, "forward", args)
-    reverse_jobs = subset(jobs, candidates(forward), single=False)
+    reverse_jobs = subset(jobs, candidates(forward, jobs), single=False)
     reverse, rlogs, rcases, _ = stage(fixtures, folder, reverse_jobs, "reverse", args)
     paired = consistent(forward, reverse)
-    single_jobs = subset(jobs, candidates(paired), single=True)
+    single_jobs = subset(jobs, candidates(paired, jobs), single=True)
     single, slogs, scases, waves = stage(fixtures, folder, single_jobs, "single", args)
     tested = checks(waves, forward, reverse, single)
     write(args.out, "attempts", pd.concat([logs, rlogs, slogs]))
